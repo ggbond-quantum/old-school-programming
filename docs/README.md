@@ -33,6 +33,29 @@ Small tasks must not pay the heavy-doc tax (feasibility R11 / BMad sizing):
 
 Durable acceptance criteria live in the active **Spec**. While a task runs, `.osp/plan.md` mirrors or cites them; the Stop hook reads `.osp/plan.md` only — no hook changes needed.
 
+### `.osp/plan.md` format (session checklist, gitignored)
+
+```markdown
+# Session checklist
+
+- Task: <one line>
+- Spec: docs/specs/<yyyy-mm-dd>-<title>.md (or "none — T-small")
+- Stage: requirement | spec | dev | write-back
+
+## Completion criteria (mirrored from the active Spec)
+
+- [ ] <criterion>
+- [ ] <criterion>
+
+## Write-back items
+
+- [ ] ADR needed? <...>
+- [ ] TRD affected? <...>
+- [ ] Structure changed? → python scripts/osp_init.py
+```
+
+Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines, so keep that exact checkbox syntax.
+
 ## Write-back
 
 When a task finishes, run the Spec's Write-back check: new decision → ADR; conventions/architecture changed → TRD; project structure changed → re-run `python scripts/osp_init.py` to refresh the digest.

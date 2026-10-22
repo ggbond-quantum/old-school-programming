@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-10-22T22:26:09)
+# Project architecture (L0 structural analysis · 2026-10-22T22:35:45)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.
 
@@ -6,7 +6,7 @@
 graph TD
   ROOT["old-school-programming"]
   ROOT --> _trae[".trae (5 items)"]
-  ROOT --> commands["commands (5 items)"]
+  ROOT --> commands["commands (6 items)"]
   ROOT --> docs["docs (8 items)"]
   ROOT --> evals["evals (3 items)"]
   ROOT --> rules["rules (1 items)"]
@@ -19,7 +19,7 @@ graph TD
 
 - Root files (2): .gitignore, README.md
 - `.trae/` (5 entries): commands/, documents/, hooks.json, rules/, skills/
-- `commands/` (5 entries): osp-arm.md, osp-doc.md, osp-init.md, osp-status.md, osp-why.md
+- `commands/` (6 entries): osp-arm.md, osp-doc.md, osp-init.md, osp-status.md, osp-why.md, osp-workflow.md
 - `docs/` (8 entries): README.md, adr/, intent/, plans/, prd/, research/, specs/, trd/
 - `evals/` (3 entries): README.md, cases/, run_evals.py
 - `rules/` (1 entries): osp-core.md

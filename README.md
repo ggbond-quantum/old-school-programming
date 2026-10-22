@@ -22,6 +22,7 @@ For two audiences: **programming beginners** lost in vibe coding, and **newcomer
 /osp-why      Explanation channel: ask for a restatement; explains reason codes and how to resolve blocks
 /osp-arm      Switch enforcement: OBSERVING (default, record-only) ⇄ ARMED (machine-enforced)
 /osp-doc      Scaffold durable project docs (Plan / ADR / Spec / PRD / TRD) from canonical templates, date-named
+/osp-workflow Run a requirement or bug end-to-end: intent mining → docs → build → write-back; bootstraps .osp/plan.md (activates the evidence gate)
 ```
 
 **Recommended rhythm**: work in OBSERVING for a few rounds, check that the would_block previews in `/osp-status` match expectations, then switch to ARMED via `/osp-arm`.
