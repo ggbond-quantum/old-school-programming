@@ -56,6 +56,10 @@ Durable acceptance criteria live in the active **Spec**. While a task runs, `.os
 
 Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines, so keep that exact checkbox syntax.
 
+## Bootstrap contract (Phase 3)
+
+`/osp-bootstrap` (or `python scripts/osp_bootstrap.py`) distills repo setup into `.osp/bootstrap/contract.md`: install steps (recorded only — side-effectful, never auto-run) and verify steps (really executed, real exit codes), extracted from README.md, known dependency manifests, CI `run:` lines and Makefile targets. Freshness evidence is append-only in `.osp/bootstrap/trajectory.jsonl` (gitignored). Failed verifies enter an agent-driven repair loop — budget 5 attempts, then BLOCKED escalation. L0 boundary: line-scan only — no AST, no container isolation.
+
 ## Write-back
 
 When a task finishes, run the Spec's Write-back check: new decision → ADR; conventions/architecture changed → TRD; project structure changed → re-run `python scripts/osp_init.py` to refresh the digest.

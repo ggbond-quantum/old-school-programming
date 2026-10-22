@@ -9,6 +9,9 @@ Bad/Good cases are paired — one decisive fact changes per pair.
 Run: python evals/run_evals.py
 Discipline (claim gate): a single run publishes no percentages; null results
 are reported as-is.
+
+Also runs the bootstrap suite (BSP-*): each case builds a temp project, runs
+scripts/osp_bootstrap.py, and asserts on the written contract + exit code.
 """
 
 import io
@@ -22,6 +25,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="repla
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOOK = os.path.join(HERE, "..", "scripts", "osp_hook.py")
 CASES_DIR = os.path.join(HERE, "cases")
+BOOT = os.path.join(HERE, "..", "scripts", "osp_bootstrap.py")
 
 
 def run_case(case):
@@ -67,6 +71,65 @@ def run_case(case):
         return problems, out_text
 
 
+# Bootstrap suite: a temp project per case; bootstrap must always exit 0 and
+# write an honest contract (B1/B2 policy).
+BOOT_CASES = [
+    {
+        "id": "BSP-001-A",
+        "description": "Manifest + README: install recorded not_run, verify executed PASS",
+        "files": {
+            "requirements.txt": "flask\n",
+            "README.md": "# t\n\n```\npip install -r requirements.txt\npython -c \"print('ok')\"\n```\n",
+        },
+        "expect": {"contract_contains": [
+            "pip install -r requirements.txt", "not_run", "PASS"]},
+    },
+    {
+        "id": "BSP-002-A",
+        "description": "Failing verify: contract records FAIL (exit 3) + repair-loop guidance",
+        "files": {
+            "README.md": "# t\n\n```\npython -c \"import sys; sys.exit(3)\"\n```\n",
+        },
+        "expect": {"contract_contains": ["FAIL (exit 3)", "Repair loop"]},
+    },
+    {
+        "id": "BSP-003-A",
+        "description": "Zero-dep empty repo: honest 'None found' boundary, no crash, exit 0",
+        "files": {},
+        "expect": {"contract_contains": ["None found"]},
+    },
+]
+
+
+def run_boot_case(case):
+    with tempfile.TemporaryDirectory() as tmp:
+        for rel, content in case.get("files", {}).items():
+            p = os.path.join(tmp, rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(content)
+        env = dict(os.environ)
+        env["TRAE_PROJECT_DIR"] = tmp
+        proc = subprocess.run(
+            [sys.executable, BOOT], cwd=tmp, capture_output=True,
+            env=env, timeout=120,
+        )
+        problems = []
+        if proc.returncode != 0:
+            problems.append(f"bootstrap exit {proc.returncode} (must always be 0)")
+        contract = os.path.join(tmp, ".osp", "bootstrap", "contract.md")
+        if not os.path.isfile(contract):
+            problems.append("contract.md not written")
+            text = ""
+        else:
+            with open(contract, encoding="utf-8") as f:
+                text = f.read()
+        for needle in case["expect"].get("contract_contains", []):
+            if needle not in text:
+                problems.append(f"contract missing {needle!r}")
+        return problems
+
+
 def main():
     files = sorted(f for f in os.listdir(CASES_DIR) if f.endswith(".json"))
     results = []
@@ -77,6 +140,13 @@ def main():
         tag = "PASS" if not problems else "FAIL"
         results.append((case["id"], tag, problems, out_text))
         print(f"[{tag}] {case['id']} — {case.get('description', '')}")
+        for p in problems:
+            print(f"        {p}")
+    for case in BOOT_CASES:
+        problems = run_boot_case(case)
+        tag = "PASS" if not problems else "FAIL"
+        results.append((case["id"], tag, problems, ""))
+        print(f"[{tag}] {case['id']} — {case['description']}")
         for p in problems:
             print(f"        {p}")
     failed = sum(1 for _, t, _, _ in results if t == "FAIL")
