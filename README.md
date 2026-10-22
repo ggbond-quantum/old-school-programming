@@ -44,6 +44,7 @@ The repo root holds the **canonical package source**; `.trae/` is the deployed i
 ```
 rules/osp-core.md                    # canonical: always-on standing orders (advisory, word-budgeted)
 skills/old-school-programming/       # canonical: the full old-school skill (When / How / What)
+roles/                               # canonical: role cards (analyst / architect / engineer / reviewer) — read on demand per /osp-workflow stage
 commands/                            # canonical: /osp-init /osp-status /osp-why /osp-arm /osp-doc /osp-workflow /osp-bootstrap
 templates/                           # canonical: doc templates (Plan / ADR / Spec / PRD / TRD), word-budgeted
 scripts/
@@ -71,7 +72,7 @@ Passing counts only prove the rules are correctly encoded; the three-arm methodo
 
 - **Phase 0 (this MVP)**: old-school SKILL + quality-gate HOOK + init L0 + evaluation
 - **Phase 1**: document infrastructure — Plan / PRD / TRD / Spec / ADR mechanisms + canonical templates + `/osp-doc` scaffolding + size tiers (docs-first evolution path, per ADR 2026-10-22)
-- **Phase 2**: user-to-development workflow, single-agent serial (requirement line: intent mining → PRD → Spec; bug line: tests → red-green → write-back to ADR/Spec)
+- **Phase 2**: user-to-development workflow, single-agent serial with role cards (analyst / architect / engineer / reviewer, read per stage; requirement line: intent mining → PRD → Spec; bug line: tests → red-green → write-back to ADR/Spec)
 - **Phase 3 (bootstrap delivered 2026-10-22)**: Bootstrap contract under `.osp/bootstrap/` via `/osp-bootstrap`; init L1 (archex dependency-graph seam; WSL on Windows) still open
 - **Phase 4+**: file-based kanban → controlled multi-agent (workflow upgrades to parallel doc-line roles) → self-evolution flywheel → standalone panel
 - **Distribution (when Phase 1 validates)**: npm package with an interactive installer (`npx osp install`) + the skills CLI channel (`npx skills add`) + Claude Code / Codex plugin marketplaces — four channels, one canonical source

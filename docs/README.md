@@ -24,6 +24,8 @@ Small tasks must not pay the heavy-doc tax (feasibility R11 / BMad sizing):
 
 ## Read-on-demand — who reads what
 
+Role cards in [`roles/`](../roles/) define each role's Mission / Reads / Produces / Checklist; the matrix below is derived from them. Single-agent mode: one agent wears the hats in sequence (per `/osp-workflow`); Phase 5 mode: a task card assigns a role card to a sub-agent.
+
 - Requirement analyst → PRD `business.md` + `features.md`
 - Engineer → TRD `conventions.md` + the active Spec (+ `features.md` for flows)
 - Architect → ADRs + TRD `architecture.md`
