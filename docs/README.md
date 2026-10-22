@@ -1,0 +1,38 @@
+# OSP Project Documentation
+
+Durable project documents live here (committed). Session runtime state lives in `.osp/` (state/ledger gitignored). Personal research and design inputs live in `docs/intent/` and `docs/research/` (gitignored).
+
+## Document types
+
+| Type | Location | Naming | Form |
+|---|---|---|---|
+| Plan | `docs/plans/` | `<yyyy-mm-dd>-<title>.md` | single file |
+| ADR | `docs/adr/` | `<yyyy-mm-dd>-<title>.md` | single file |
+| Spec | `docs/specs/` | `<yyyy-mm-dd>-<title>.md` | single file |
+| PRD | `docs/prd/` | `<yyyy-mm-dd>-<title>/` | directory: index / business / features / user-flows / roadmap / structure |
+| TRD | `docs/trd/` | `<yyyy-mm-dd>-<title>/` | directory: index / architecture / conventions |
+
+Titles: lowercase ASCII slugs, hyphenated. Scaffold any type with the `/osp-doc` command; canonical templates live in [`templates/`](../templates/) (each carries a word budget).
+
+## Size tiers — right-size the process
+
+Small tasks must not pay the heavy-doc tax (feasibility R11 / BMad sizing):
+
+- **T-small** (bug fixes, tiny changes): no durable docs — use the session checklist `.osp/plan.md`. Add an ADR only if a real architectural decision was made.
+- **T-medium** (a small feature): Plan + Spec.
+- **T-large** (feature sets / product changes): PRD + TRD + Spec + Plan.
+
+## Read-on-demand — who reads what
+
+- Requirement analyst → PRD `business.md` + `features.md`
+- Engineer → TRD `conventions.md` + the active Spec (+ `features.md` for flows)
+- Architect → ADRs + TRD `architecture.md`
+- Reviewer → the active Spec's acceptance criteria
+
+## Evidence-gate contract
+
+Durable acceptance criteria live in the active **Spec**. While a task runs, `.osp/plan.md` mirrors or cites them; the Stop hook reads `.osp/plan.md` only — no hook changes needed.
+
+## Write-back
+
+When a task finishes, run the Spec's Write-back check: new decision → ADR; conventions/architecture changed → TRD; project structure changed → re-run `python scripts/osp_init.py` to refresh the digest.

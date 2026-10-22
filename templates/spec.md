@@ -1,0 +1,31 @@
+<!--
+Template: Spec | Word budget: aim <= 400 words.
+Naming: docs/specs/<yyyy-mm-dd>-<title>.md.
+Evidence-gate contract: the ACTIVE spec's acceptance criteria are the durable source of truth;
+.osp/plan.md mirrors or cites them while the task runs (the Stop hook reads .osp/plan.md only).
+-->
+
+# Spec: <title>
+
+- Date: <yyyy-mm-dd>
+- Status: draft | active | satisfied
+- traces_to: PRD <docs/prd/...> (required for T-large; optional otherwise)
+- Tech refs: TRD <docs/trd/.../conventions.md> (engineers must honor conventions)
+
+## Background
+
+<2-4 sentences: what requirement this spec pins down.>
+
+## Acceptance criteria
+
+- [ ] <checkable criterion — with the observable evidence that proves it>
+- [ ] <checkable criterion>
+- [ ] <checkable criterion>
+
+## Write-back check
+
+After all criteria pass, close the loop before declaring done:
+
+- [ ] New architectural decision made? → write an ADR (docs/adr/)
+- [ ] Conventions or architecture changed? → update the TRD (docs/trd/.../)
+- [ ] Project structure changed? → refresh the digest: `python scripts/osp_init.py`

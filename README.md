@@ -21,6 +21,7 @@ For two audiences: **programming beginners** lost in vibe coding, and **newcomer
 /osp-status   Inspect anytime: three-line status (doing / just did / next) + mode + recent block previews
 /osp-why      Explanation channel: ask for a restatement; explains reason codes and how to resolve blocks
 /osp-arm      Switch enforcement: OBSERVING (default, record-only) ⇄ ARMED (machine-enforced)
+/osp-doc      Scaffold durable project docs (Plan / ADR / Spec / PRD / TRD) from canonical templates, date-named
 ```
 
 **Recommended rhythm**: work in OBSERVING for a few rounds, check that the would_block previews in `/osp-status` match expectations, then switch to ARMED via `/osp-arm`.
@@ -41,13 +42,15 @@ The repo root holds the **canonical package source**; `.trae/` is the deployed i
 ```
 rules/osp-core.md                    # canonical: always-on standing orders (advisory, word-budgeted)
 skills/old-school-programming/       # canonical: the full old-school skill (When / How / What)
-commands/                            # canonical: /osp-init /osp-status /osp-why /osp-arm
+commands/                            # canonical: /osp-init /osp-status /osp-why /osp-arm /osp-doc
+templates/                           # canonical: doc templates (Plan / ADR / Spec / PRD / TRD), word-budgeted
 scripts/
 ├── osp_hook.py                      # hook single-entry dispatcher (OBSERVING→ARMED, reason codes, honest degradation)
 └── osp_init.py                      # init L0: zero-dependency git distill + structure + mermaid + receipt
 .trae/                               # deployed instance (dogfooding): hooks.json wiring + copies of the above
 .osp/                                # runtime state (files are truth; state/ledger not committed)
 └── context/                         # architecture.md / git-summary.md / receipt.json (committed)
+docs/                                # durable project docs: plans/ adr/ specs/ prd/ trd/ (+ README with the doc map)
 evals/                               # executable policy cases + three-arm methodology + claim gate
 ```
 
@@ -64,7 +67,8 @@ Passing counts only prove the rules are correctly encoded; the three-arm methodo
 ## Roadmap (see "Evolution path" in the feasibility study)
 
 - **Phase 0 (this MVP)**: old-school SKILL + quality-gate HOOK + init L0 + evaluation
-- **Phase 1**: Bootstrap contract + experience library (Agent Notes pattern) + init L1 (archex dependency-graph seam; WSL on Windows)
-- **Phase 2**: file-based kanban (facts/inference separation) + HITL three pauses; multi-agent per docs/intent/multi-agent-workflow.md (pull claim + handoff files, coding stays single-agent)
-- **Phase 3+**: controlled multi-agent (worktrees) → self-evolution flywheel → standalone panel
+- **Phase 1**: document infrastructure — Plan / PRD / TRD / Spec / ADR mechanisms + canonical templates + `/osp-doc` scaffolding + size tiers (docs-first evolution path, per ADR 2026-10-22)
+- **Phase 2**: user-to-development workflow, single-agent serial (requirement line: intent mining → PRD → Spec; bug line: tests → red-green → write-back to ADR/Spec)
+- **Phase 3**: Bootstrap contract under `.osp/bootstrap/` + init L1 (archex dependency-graph seam; WSL on Windows)
+- **Phase 4+**: file-based kanban → controlled multi-agent (workflow upgrades to parallel doc-line roles) → self-evolution flywheel → standalone panel
 - **Distribution (when Phase 1 validates)**: npm package with an interactive installer (`npx osp install`) + the skills CLI channel (`npx skills add`) + Claude Code / Codex plugin marketplaces — four channels, one canonical source

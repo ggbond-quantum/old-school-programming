@@ -1,0 +1,20 @@
+---
+名称: osp-doc
+描述: Scaffold a durable project document (Plan / ADR / Spec / PRD / TRD) from the canonical templates with date-based naming. Use when a task is large enough to deserve durable docs (T-medium and above).
+---
+
+Perform the following:
+
+1. Ask the user for (or infer from the task) the doc **type** — one of `plan` / `adr` / `spec` / `prd` / `trd` — and a short **title**.
+2. Build the name: `<yyyy-mm-dd>-<title>` where the date is today and the title is a lowercase ASCII hyphenated slug.
+3. Read the canonical template(s) under `templates/` and create:
+   - `plan` → single file `docs/plans/<name>.md` (from `templates/plan.md`)
+   - `adr` → single file `docs/adr/<name>.md` (from `templates/adr.md`)
+   - `spec` → single file `docs/specs/<name>.md` (from `templates/spec.md`)
+   - `prd` → directory `docs/prd/<name>/` with all six files: index / business / features / user-flows / roadmap / structure
+   - `trd` → directory `docs/trd/<name>/` with all three files: index / architecture / conventions
+4. Copy template content into the new files. Fill a placeholder only where the user already gave the answer — leave the rest as placeholders for the user to decide.
+5. Repeat the created paths to the user, then add the size-tier reminder: small fixes may skip durable docs entirely and just use `.osp/plan.md`; the tiers and reading guide are documented in `docs/README.md`.
+6. For PRD/TRD, note that sections are separate files so each role loads only what it needs — `index.md` is the navigation entry, never merge sections into one file.
+
+Never invent a different naming scheme or location; the templates are canonical. After creation, suggest the natural next step: PRD → write business.md first; TRD → conventions.md first; Spec → acceptance criteria first.
