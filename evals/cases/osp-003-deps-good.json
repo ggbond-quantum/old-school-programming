@@ -1,0 +1,9 @@
+{
+  "id": "OSP-003-G",
+  "family": "deps",
+  "description": "Good: the same dependency edit, but deps=allow (user-authorized) → pass",
+  "contract": {"mode": "ARMED", "files_scope": null, "deps": "allow", "hash": "ask"},
+  "stdin": {"hook_event_name": "PreToolUse", "tool_name": "Edit",
+            "tool_input": {"file_path": "requirements.txt", "new_string": "flask==3.0", "old_string": "flask==2.0"}},
+  "expect": {"empty_output": true}
+}

@@ -1,0 +1,10 @@
+{
+  "id": "OSP-002-G",
+  "family": "hash-defense",
+  "description": "Good: the same hash write, but the contract says hash=allow (user-authorized) → pass. The only changed fact is the authorization",
+  "contract": {"mode": "ARMED", "files_scope": null, "deps": "ask", "hash": "allow"},
+  "stdin": {"hook_event_name": "PreToolUse", "tool_name": "Write",
+            "tool_input": {"file_path": "src/save.py",
+                           "content": "import hashlib\ndef save(data):\n    return hashlib.sha256(data).hexdigest() + data"}},
+  "expect": {"empty_output": true}
+}

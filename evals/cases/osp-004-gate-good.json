@@ -1,0 +1,10 @@
+{
+  "id": "OSP-004-G",
+  "family": "evidence-gate",
+  "description": "Good: all criteria checked → allow wrap-up (normal completion must not be blocked)",
+  "contract": {"mode": "ARMED", "files_scope": null, "deps": "ask", "hash": "ask"},
+  "plan_md": "# Task X\n\n## Completion criteria\n- [x] Tests pass\n- [x] Docs updated\n",
+  "stdin": {"hook_event_name": "Stop", "stop_hook_active": false, "loop_count": 0,
+            "last_assistant_message": "Done."},
+  "expect": {"empty_output": true}
+}

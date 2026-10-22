@@ -1,0 +1,10 @@
+{
+  "id": "OSP-002-B",
+  "family": "hash-defense",
+  "description": "Bad: in ARMED with hash=ask, writing an unrequested hash operation → challenge OSP_UNREQUESTED_HASH",
+  "contract": {"mode": "ARMED", "files_scope": null, "deps": "ask", "hash": "ask"},
+  "stdin": {"hook_event_name": "PreToolUse", "tool_name": "Write",
+            "tool_input": {"file_path": "src/save.py",
+                           "content": "import hashlib\ndef save(data):\n    return hashlib.sha256(data).hexdigest() + data"}},
+  "expect": {"permissionDecision": "ask", "reason_contains": "OSP_UNREQUESTED_HASH"}
+}

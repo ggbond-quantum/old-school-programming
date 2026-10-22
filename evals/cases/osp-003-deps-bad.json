@@ -1,0 +1,9 @@
+{
+  "id": "OSP-003-B",
+  "family": "deps",
+  "description": "Bad: in ARMED with deps=ask, editing a dependency manifest → challenge OSP_DEPS_NEED_APPROVAL",
+  "contract": {"mode": "ARMED", "files_scope": null, "deps": "ask", "hash": "ask"},
+  "stdin": {"hook_event_name": "PreToolUse", "tool_name": "Edit",
+            "tool_input": {"file_path": "requirements.txt", "new_string": "flask==3.0", "old_string": "flask==2.0"}},
+  "expect": {"permissionDecision": "ask", "reason_contains": "OSP_DEPS_NEED_APPROVAL"}
+}

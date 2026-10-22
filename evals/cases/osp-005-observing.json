@@ -1,0 +1,9 @@
+{
+  "id": "OSP-005-O",
+  "family": "observing",
+  "description": "OBSERVING mode: out-of-bounds actions are recorded but never blocked (core of progressive adoption)",
+  "contract": {"mode": "OBSERVING", "files_scope": ["src"], "deps": "ask", "hash": "ask"},
+  "stdin": {"hook_event_name": "PreToolUse", "tool_name": "Write",
+            "tool_input": {"file_path": "scripts/other.py", "content": "x = 1"}},
+  "expect": {"empty_output": true}
+}

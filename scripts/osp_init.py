@@ -1,0 +1,185 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""osp:init L0 fallback implementation — zero dependencies, always runs.
+
+Outputs (written under .osp/):
+- context/git-summary.md    distilled git history (latest 20 commits)
+- context/architecture.md   directory-level structure + mermaid module graph
+                            (honest boundary: no dependency analysis)
+- context/receipt.json      analysis receipt (freshness / scope / omissions / next)
+- contract.json             enforcement contract (defaults to OBSERVING)
+- state.md                  three-line status, initial values
+- ledger.jsonl             event ledger (empty file)
+
+The L1 enhancement layer (archex: AST dependency graph / blast radius /
+context bundles) is a separate, optional integration; when absent we degrade
+silently to this L0 — init never fails because a tool is missing.
+"""
+
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime
+
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+
+SKIP_DIRS = {".git", ".osp", "node_modules", "__pycache__", ".venv", "venv",
+             "dist", "build", ".idea", ".vscode", "target", ".pytest_cache"}
+MAX_DIRS = 30
+
+DEFAULT_CONTRACT = {
+    "mode": "OBSERVING",
+    "files_scope": None,
+    "deps": "ask",
+    "hash": "ask",
+    "_note": "mode: OBSERVING record-only / ARMED machine-enforced; files_scope: null=unrestricted or whitelist; deps/hash: ask=confirm-first allow=pass-through. Modify via /osp-arm.",
+}
+
+
+def git_summary(root):
+    """Distill git history: store conclusions + pointers, never full logs."""
+    try:
+        out = subprocess.run(
+            ["git", "log", "-n", "20", "--pretty=format:%h|%ad|%s", "--date=short"],
+            cwd=root, capture_output=True, timeout=15,
+        )
+        if out.returncode != 0:
+            return None, 0
+        text = out.stdout.decode("utf-8", "replace").strip()
+        if not text:
+            return None, 0
+        rows = [l.split("|", 2) for l in text.splitlines() if l.count("|") >= 2]
+        total = subprocess.run(["git", "rev-list", "--count", "HEAD"],
+                               cwd=root, capture_output=True, timeout=10)
+        total_n = int(total.stdout.decode("utf-8", "replace").strip() or 0)
+        lines = ["# git history digest (latest 20; use git log for the full history)", ""]
+        for h, d, s in rows:
+            lines.append(f"- `{h}` ({d}) {s[:80]}")
+        lines.append("")
+        lines.append(f"> Total commits: {total_n}. This file is a pointer-style digest; it does not replace git itself.")
+        return "\n".join(lines), total_n
+    except Exception:
+        return None, 0
+
+
+def scan_structure(root):
+    """Two-level directory scan. Returns [(dir_path, [files])] with each
+    directory's entry list as reachable evidence."""
+    entries = []
+    for name in sorted(os.listdir(root)):
+        p = os.path.join(root, name)
+        if not os.path.isdir(p) or name in SKIP_DIRS:
+            continue
+        files = []
+        for sub in sorted(os.listdir(p)):
+            sp = os.path.join(p, sub)
+            if os.path.isfile(sp):
+                files.append(sub)
+            elif os.path.isdir(sp) and sub not in SKIP_DIRS:
+                files.append(sub + "/")
+        entries.append((name, files))
+    root_files = [f for f in sorted(os.listdir(root))
+                  if os.path.isfile(os.path.join(root, f))]
+    return entries, root_files
+
+
+def mermaid_graph(repo_name, entries):
+    """Directory-level module graph. Node labels carry entry counts — the
+    reachable evidence for each claim is the path itself.
+
+    Labels containing parentheses/dots must be double-quoted or mermaid
+    fails to parse; directory names are sanitized into legal IDs
+    (digit-leading names get an n_ prefix).
+    """
+    lines = ["graph TD", f'  ROOT["{repo_name}"]']
+    for name, files in entries[:MAX_DIRS]:
+        safe = re.sub(r"[^\w]", "_", name)
+        if safe[0].isdigit():
+            safe = "n" + safe
+        n = len(files)
+        lines.append(f'  ROOT --> {safe}["{name} ({n} items)"]')
+    return "\n".join(lines)
+
+
+def main():
+    root = os.environ.get("TRAE_PROJECT_DIR") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    osp = os.path.join(root, ".osp")
+    os.makedirs(os.path.join(osp, "context"), exist_ok=True)
+
+    repo_name = os.path.basename(os.path.normpath(root))
+    now = datetime.now().isoformat(timespec="seconds")
+
+    # 1. git digest
+    git_md, total_commits = git_summary(root)
+    if git_md:
+        with open(os.path.join(osp, "context", "git-summary.md"), "w", encoding="utf-8") as f:
+            f.write(git_md)
+
+    # 2. structure scan + mermaid
+    entries, root_files = scan_structure(root)
+    arch_lines = [
+        f"# Project architecture (L0 structural analysis · {now})",
+        "",
+        "> Honest boundary: this graph is **directory-level file structure**; no "
+        "dependency/import analysis was performed (L0). Each node's evidence is the "
+        "entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.",
+        "",
+        "```mermaid",
+        mermaid_graph(repo_name, entries),
+        "```",
+        "",
+        "## Directory details (evidence inventory)",
+        "",
+        f"- Root files ({len(root_files)}): " + ", ".join(root_files[:20]) + ("…" if len(root_files) > 20 else ""),
+    ]
+    for name, files in entries[:MAX_DIRS]:
+        arch_lines.append(f"- `{name}/` ({len(files)} entries): " + ", ".join(files[:12]) + ("…" if len(files) > 12 else ""))
+    with open(os.path.join(osp, "context", "architecture.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(arch_lines) + "\n")
+
+    # 3. Receipt (freshness / scope / omissions / next)
+    scanned = sum(len(files) for _, files in entries) + len(root_files)
+    receipt = {
+        "generator": "osp-init L0",
+        "timestamp": now,
+        "repo": repo_name,
+        "files_scanned": scanned,
+        "dirs": len(entries),
+        "git_commits_total": total_commits,
+        "dependency_analysis": "not_performed",
+        "dependency_analysis_reason": "L0 structural analysis has no import/dependency graph",
+        "skipped_dirs": sorted(SKIP_DIRS),
+        "recommended_next_action": "Connect archex L1 for a dependency graph (optional; WSL on Windows)",
+    }
+    with open(os.path.join(osp, "context", "receipt.json"), "w", encoding="utf-8") as f:
+        json.dump(receipt, f, ensure_ascii=False, indent=2)
+
+    # 4. Contract + state + ledger (idempotent: existing contract is never overwritten)
+    contract_path = os.path.join(osp, "contract.json")
+    if not os.path.exists(contract_path):
+        with open(contract_path, "w", encoding="utf-8") as f:
+            json.dump(DEFAULT_CONTRACT, f, ensure_ascii=False, indent=2)
+    state_path = os.path.join(osp, "state.md")
+    if not os.path.exists(state_path):
+        with open(state_path, "w", encoding="utf-8") as f:
+            f.write("# OSP state (machine-maintained; do not edit by hand; view via /osp-status)\n\n"
+                    "| Current task | (not set) |\n| Last action | - |\n| Next step | (pending) |\n| Steps | 0 |\n")
+    ledger = os.path.join(osp, "ledger.jsonl")
+    if not os.path.exists(ledger):
+        open(ledger, "a", encoding="utf-8").close()
+
+    # stdout digest (relayed by the /osp-init command)
+    print(f"OSP L0 initialization complete: {repo_name}")
+    print(f"- Scanned {scanned} files across {len(entries)} directories (skipped: {', '.join(sorted(SKIP_DIRS)[:6])}…)")
+    print(f"- git history: {total_commits} commits; latest 20 distilled into .osp/context/git-summary.md")
+    print("- Module graph (directory-level): .osp/context/architecture.md (mermaid previewable)")
+    print("- Receipt: .osp/context/receipt.json (dependency analysis = not performed, L0 honest boundary)")
+    print("- Enforcement mode: OBSERVING (record-only; switch via /osp-arm)")
+    print("- Three-line status: .osp/state.md | ledger: .osp/ledger.jsonl")
+
+
+if __name__ == "__main__":
+    main()

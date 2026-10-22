@@ -1,0 +1,7 @@
+{
+  "mode": "OBSERVING",
+  "files_scope": null,
+  "deps": "ask",
+  "hash": "ask",
+  "_note": "mode: OBSERVING record-only / ARMED machine-enforced; files_scope: null=unrestricted or whitelist; deps/hash: ask=confirm-first allow=pass-through. Modify via /osp-arm."
+}

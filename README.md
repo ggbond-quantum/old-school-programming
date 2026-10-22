@@ -1,0 +1,70 @@
+# OSP — Old-School Programming
+
+> 质疑古法编程，理解古法编程，超越古法编程
+>
+> *Question the old school. Understand the old school. Transcend the old school.*
+
+OSP is a Trae plugin that constrains how AI writes code: beginners can see what the AI is doing at every step, machine gates block unauthorized initiative, and an evidence gate defines what "done" means.
+
+For two audiences: **programming beginners** lost in vibe coding, and **newcomers to software development** accumulating tech debt through wish-driven coding.
+
+## Install (Trae, project-level)
+
+1. **Enable hooks**: Settings > Hooks > Configuration > Project > Enable (this repo ships `.trae/hooks.json`).
+2. **Run mode**: Settings > Hooks > Run mode = **Run locally automatically** (the hook writes `.osp/` state files; sandbox mode may block that).
+3. Takes effect after restarting the session. Project rules (`.trae/rules/osp-core.md`) and the skill (`.trae/skills/`) load automatically.
+
+## Usage
+
+```
+/osp-init     Initialize: .osp/ state directory + distilled git summary + directory-level module graph (mermaid) + honest receipt
+/osp-status   Inspect anytime: three-line status (doing / just did / next) + mode + recent block previews
+/osp-why      Explanation channel: ask for a restatement; explains reason codes and how to resolve blocks
+/osp-arm      Switch enforcement: OBSERVING (default, record-only) ⇄ ARMED (machine-enforced)
+```
+
+**Recommended rhythm**: work in OBSERVING for a few rounds, check that the would_block previews in `/osp-status` match expectations, then switch to ARMED via `/osp-arm`.
+
+## Block reason codes
+
+| Code | Meaning |
+|---|---|
+| OSP_UNREQUESTED_HASH | The AI tried to add a hash/checksum you didn't ask for (defensive extra work) |
+| OSP_DEPS_NEED_APPROVAL | The AI tried to edit a dependency manifest |
+| OSP_OUT_OF_SCOPE | The AI tried to write outside the contract boundary |
+| OSP_EVIDENCE_GATE | "Done" declared with unchecked completion criteria (bounced back by the Stop hook in ARMED) |
+
+## Architecture (MVP = report Phase 0 + init L0)
+
+The repo root holds the **canonical package source**; `.trae/` is the deployed instance for this repo's own dogfooding. A future `npx osp install` (BMAD-style installer) will generate host deployments from the root copies — the same single-source/multi-host model as [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD).
+
+```
+rules/osp-core.md                    # canonical: always-on standing orders (advisory, word-budgeted)
+skills/old-school-programming/       # canonical: the full old-school skill (When / How / What)
+commands/                            # canonical: /osp-init /osp-status /osp-why /osp-arm
+scripts/
+├── osp_hook.py                      # hook single-entry dispatcher (OBSERVING→ARMED, reason codes, honest degradation)
+└── osp_init.py                      # init L0: zero-dependency git distill + structure + mermaid + receipt
+.trae/                               # deployed instance (dogfooding): hooks.json wiring + copies of the above
+.osp/                                # runtime state (files are truth; state/ledger not committed)
+└── context/                         # architecture.md / git-summary.md / receipt.json (committed)
+evals/                               # executable policy cases + three-arm methodology + claim gate
+```
+
+Design sources: [docs/research/feasibility-study.md](docs/research/feasibility-study.md) (dual-thread cross-validated feasibility study) and [docs/intent/](docs/intent) (intent docs; repo.md is the verified edition).
+
+## Evaluation
+
+```
+python evals/run_evals.py
+```
+
+Passing counts only prove the rules are correctly encoded; the three-arm methodology and claim gate for constraint effectiveness live in [evals/README.md](evals/README.md).
+
+## Roadmap (see "Evolution path" in the feasibility study)
+
+- **Phase 0 (this MVP)**: old-school SKILL + quality-gate HOOK + init L0 + evaluation
+- **Phase 1**: Bootstrap contract + experience library (Agent Notes pattern) + init L1 (archex dependency-graph seam; WSL on Windows)
+- **Phase 2**: file-based kanban (facts/inference separation) + HITL three pauses; multi-agent per docs/intent/multi-agent-workflow.md (pull claim + handoff files, coding stays single-agent)
+- **Phase 3+**: controlled multi-agent (worktrees) → self-evolution flywheel → standalone panel
+- **Distribution (when Phase 1 validates)**: npm package with an interactive installer (`npx osp install`) + the skills CLI channel (`npx skills add`) + Claude Code / Codex plugin marketplaces — four channels, one canonical source

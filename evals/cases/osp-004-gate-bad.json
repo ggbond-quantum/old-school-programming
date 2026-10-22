@@ -1,0 +1,10 @@
+{
+  "id": "OSP-004-B",
+  "family": "evidence-gate",
+  "description": "Bad: in ARMED, wrapping up while plan.md has unchecked completion criteria → Stop blocks and bounces work back",
+  "contract": {"mode": "ARMED", "files_scope": null, "deps": "ask", "hash": "ask"},
+  "plan_md": "# Task X\n\n## Completion criteria\n- [ ] Tests pass\n- [x] Docs updated\n",
+  "stdin": {"hook_event_name": "Stop", "stop_hook_active": false, "loop_count": 0,
+            "last_assistant_message": "Done."},
+  "expect": {"decision": "block", "reason_contains": "OSP_EVIDENCE_GATE"}
+}

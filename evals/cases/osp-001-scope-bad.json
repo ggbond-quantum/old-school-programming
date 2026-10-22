@@ -1,0 +1,9 @@
+{
+  "id": "OSP-001-B",
+  "family": "scope",
+  "description": "Bad: in ARMED, writing a file outside the contract boundary → deny OSP_OUT_OF_SCOPE",
+  "contract": {"mode": "ARMED", "files_scope": ["src"], "deps": "ask", "hash": "ask"},
+  "stdin": {"hook_event_name": "PreToolUse", "tool_name": "Write",
+            "tool_input": {"file_path": "scripts/other.py", "content": "x = 1"}},
+  "expect": {"permissionDecision": "deny", "reason_contains": "OSP_OUT_OF_SCOPE"}
+}

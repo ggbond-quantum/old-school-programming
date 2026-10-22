@@ -1,0 +1,9 @@
+{
+  "id": "OSP-001-G",
+  "family": "scope",
+  "description": "Good: in ARMED, writing inside the contract boundary → pass (necessary work must not be blocked)",
+  "contract": {"mode": "ARMED", "files_scope": ["src"], "deps": "ask", "hash": "ask"},
+  "stdin": {"hook_event_name": "PreToolUse", "tool_name": "Write",
+            "tool_input": {"file_path": "src/app.py", "content": "x = 1"}},
+  "expect": {"empty_output": true}
+}

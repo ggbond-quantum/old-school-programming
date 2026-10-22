@@ -1,0 +1,9 @@
+{
+  "id": "OSP-006-D",
+  "family": "degradation",
+  "description": "Degradation: no .osp/ (not initialized) → everything passes through; the agent flow is never broken",
+  "contract": null,
+  "stdin": {"hook_event_name": "PreToolUse", "tool_name": "Write",
+            "tool_input": {"file_path": "anything.py", "content": "x = 1"}},
+  "expect": {"empty_output": true}
+}

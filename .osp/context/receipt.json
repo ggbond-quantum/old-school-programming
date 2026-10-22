@@ -1,0 +1,25 @@
+{
+  "generator": "osp-init L0",
+  "timestamp": "2026-10-22T21:31:18",
+  "repo": "old-school-programming",
+  "files_scanned": 21,
+  "dirs": 7,
+  "git_commits_total": 0,
+  "dependency_analysis": "not_performed",
+  "dependency_analysis_reason": "L0 structural analysis has no import/dependency graph",
+  "skipped_dirs": [
+    ".git",
+    ".idea",
+    ".osp",
+    ".pytest_cache",
+    ".venv",
+    ".vscode",
+    "__pycache__",
+    "build",
+    "dist",
+    "node_modules",
+    "target",
+    "venv"
+  ],
+  "recommended_next_action": "Connect archex L1 for a dependency graph (optional; WSL on Windows)"
+}
