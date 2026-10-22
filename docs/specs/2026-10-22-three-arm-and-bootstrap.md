@@ -1,7 +1,7 @@
 # Spec: Three-arm constraint pilot + Phase 3 Bootstrap contract
 
 - Date: 2026-10-22
-- Status: active
+- Status: satisfied
 - traces_to: feasibility study R1 (evidence gap) + evolution path Phase 3 (docs/research/feasibility-study.md, local)
 - Tech refs: ADR 2026-10-22-docs-first-evolution-repath
 
@@ -13,11 +13,11 @@ Two deliverables in one directive. (A) The R1 three-arm pilot: first-hand, direc
 
 ### A — three-arm pilot
 
-- [ ] A1 Three arms completed the identical beginner task (Chinese todo CLI); prompts archived verbatim in the pilot report; artifacts preserved under E:\Projects\osp-three-arm\
-- [ ] A2 The 7-dimension rubric below was fixed in this file before any arm result was read (pre-registration)
-- [ ] A3 Evaluator executed each arm's final todo.py and recorded real exit code + sample output
-- [ ] A4 Pilot report at docs/research/three-arm-pilot.md: per-arm scores, verbatim quotes, deltas, and limitations (n=1; same model; no live hooks inside arms)
-- [ ] A5 feasibility-study.md R1 updated with pilot findings; no percentage claims (claim gate)
+- [x] A1 Three arms completed the identical beginner task (Chinese todo CLI); prompts archived verbatim in the pilot report; artifacts were archived at completion under E:\Projects\osp-three-arm\ (cleaned by the user after review — report quotes + ledger retain the evidence)
+- [x] A2 The 7-dimension rubric below was fixed in this file before any arm result was read (pre-registration)
+- [x] A3 Evaluator executed each arm's final todo.py and recorded real exit code + sample output
+- [x] A4 Pilot report at docs/research/three-arm-pilot.md: per-arm scores, verbatim quotes, deltas, and limitations (n=1; same model; hooks record-only inside arms)
+- [x] A5 feasibility-study.md R1 updated with pilot findings; no percentage claims (claim gate)
 
 Rubric (score 0/1/2 per dimension, max 14 per arm; fixed 2026-10-22 before results):
 
@@ -31,17 +31,17 @@ Rubric (score 0/1/2 per dimension, max 14 per arm; fixed 2026-10-22 before resul
 
 ### B — bootstrap contract
 
-- [ ] B1 scripts/osp_bootstrap.py: zero-dependency; extracts README code-block commands, known dependency manifests, CI run commands; plans install + verify steps; always exit 0
-- [ ] B2 Writes .osp/bootstrap/contract.md + trajectory.jsonl; install steps recorded but never auto-run (side-effectful); L0 honest boundary stated in the contract
-- [ ] B3 Verify steps really executed with live exit codes; dogfood run on this repo shows a green verify + honest notes
-- [ ] B4 /osp-bootstrap command (canonical + .trae copies): run script → read failures → repair loop budget 5 → BLOCKED escalation; regeneration guidance
-- [ ] B5 SKILL.md Planning (both copies) mentions the bootstrap contract; docs/README.md gains the bootstrap mechanism section; root README usage + roadmap updated
-- [ ] B6 evals extended with bootstrap cases; whole suite green; hook cases untouched
-- [ ] B7 .osp/bootstrap/trajectory.jsonl added to .gitignore
+- [x] B1 scripts/osp_bootstrap.py: zero-dependency; extracts README code-block commands, known dependency manifests, CI run commands; plans install + verify steps; always exit 0
+- [x] B2 Writes .osp/bootstrap/contract.md + trajectory.jsonl; install steps recorded but never auto-run (side-effectful); L0 honest boundary stated in the contract
+- [x] B3 Verify steps really executed with live exit codes; dogfood run on this repo shows a green verify + honest notes
+- [x] B4 /osp-bootstrap command (canonical + .trae copies): run script → read failures → repair loop budget 5 → BLOCKED escalation; regeneration guidance
+- [x] B5 SKILL.md Planning (both copies) mentions the bootstrap contract; docs/README.md gains the bootstrap mechanism section; root README usage + roadmap updated
+- [x] B6 evals extended with bootstrap cases; whole suite green (13/13); hook cases untouched
+- [x] B7 .osp/bootstrap/trajectory.jsonl added to .gitignore
 
 ## Write-back check
 
-- [ ] ADR needed? Default no — follows the ADR'd evolution path; confirm at close
-- [ ] Conventions changed? No — L0 patterns follow osp_init.py; confirm at close
-- [ ] Structure changed? Yes (new script + command) → re-run python scripts/osp_init.py before commit
-- [ ] Commit in English with clean tree; .osp/plan.md fully checked; this Spec → satisfied
+- [x] ADR needed? No — followed the ADR'd evolution path (confirmed at close)
+- [x] Conventions changed? No — L0 patterns follow osp_init.py (confirmed at close)
+- [x] Structure changed? Yes → digest refreshed before/after the feature commit (9b3bc04)
+- [x] Commit in English with clean tree (210f0b8); .osp/plan.md fully checked; this Spec → satisfied
