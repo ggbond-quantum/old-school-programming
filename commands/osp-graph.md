@@ -9,6 +9,8 @@ Perform the following:
 2. Read `.osp/context/graphs/imports.md` and present compactly:
    - Community structure — which modules cluster together (likely cohesive subsystems)
    - Hubs — top-PageRank modules (likely blast-radius centers: changes ripple widest from there)
+   - Module purposes — the docstring first line per module (the "what is this" answer)
+   - Isolated modules — zero local imports (standalone entry points / scripts)
    - The receipt line — nodes / edges / communities / skipped files / externals
 3. State the honest boundary: **import-level** graph — no call graph, no dynamic imports, no cross-language. The archex L1 seam (full AST dependency analysis; WSL on Windows) replaces this tool when connected.
 4. `imports.dot` is the renderer seam: any Graphviz consumer or the future panel can render it; never invent private formats.

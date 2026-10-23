@@ -21,7 +21,9 @@ import sys
 from datetime import datetime
 
 SKIP_DIRS = {".git", ".osp", "node_modules", "__pycache__", ".venv", "venv",
-             "dist", "build", ".idea", ".vscode", "target", ".pytest_cache"}
+             "dist", "build", ".idea", ".vscode", "target", ".pytest_cache",
+             # agent/plugin/CI config dirs are not product code (dsh finding)
+             ".trae", ".claude", ".agents", ".github"}
 
 
 def _walk_py_files(root):
@@ -59,17 +61,27 @@ def extract_imports(root):
     file_modules = set()
     for rel in rels:
         mod = _module_name(rel)
-        node_of_module[mod] = mod.replace(".", "/")
-        if rel.replace(os.sep, "/").endswith("__init__.py"):
-            pkg_modules.add(mod)
-        else:
-            file_modules.add(mod)
+        node = mod.replace(".", "/")
+        node_of_module[mod] = node
+        is_pkg = rel.replace(os.sep, "/").endswith("__init__.py")
+        (pkg_modules if is_pkg else file_modules).add(mod)
+        # src-layout support: files under a src/ segment are also importable
+        # by their dotted name relative to src (hatch/uv/flit packaging) —
+        # the dsh validation miss (office -> _resources)
+        parts = mod.split(".")
+        if "src" in parts:
+            src_mod = ".".join(parts[parts.index("src") + 1:])
+            node_of_module.setdefault(src_mod, node)
+            (pkg_modules if is_pkg else file_modules).add(src_mod)
 
     # bare-name fallback: sys.path-style imports (import tool) resolve when
     # exactly one repo module has that basename; ambiguous names stay external
     basename_index = {}
     for mod, node in node_of_module.items():
-        basename_index.setdefault(mod.split(".")[-1], []).append(node)
+        base = mod.split(".")[-1]
+        holders = basename_index.setdefault(base, [])
+        if node not in holders:
+            holders.append(node)
 
     def resolve(dotted):
         """Dotted module -> node name if local; bare names try unique basename."""
@@ -81,17 +93,25 @@ def extract_imports(root):
 
     edges = set()
     externals = {}
+    purposes = {}
     skipped = 0
     for rel in rels:
         mod = _module_name(rel)
         node = node_of_module[mod]
         path = os.path.join(root, rel)
+        purposes[node] = "(no docstring)"  # honest default until proven otherwise
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
                 tree = ast.parse(f.read())
         except SyntaxError:
             skipped += 1  # the file exists as a node; its imports are unknown
+            purposes[node] = "(unparseable)"
             continue
+        doc = ast.get_docstring(tree)
+        if doc:
+            first = next((ln.strip() for ln in doc.splitlines() if ln.strip()), "")
+            if first:
+                purposes[node] = first
         # package containing this file (pkg/__init__.py belongs to "pkg")
         if mod in pkg_modules:
             own_pkg = mod
@@ -105,18 +125,18 @@ def extract_imports(root):
         def note_external(dotted):
             ext_here.append(dotted.split(".")[0])
 
-        def add_edge(dotted):
+        def record_target(dotted):
+            """Edge to the resolved node; external only when nothing resolves."""
             target = resolve(dotted)
-            if target is not None and target != node:
-                edges.add((node, target))
-            else:
+            if target is None:
                 note_external(dotted)
-            return target is not None
+            elif target != node:
+                edges.add((node, target))
 
         for t in tree.body:
             if isinstance(t, ast.Import):
                 for alias in t.names:
-                    add_edge(alias.name)
+                    record_target(alias.name)
             elif isinstance(t, ast.ImportFrom):
                 # absolute imports (level 0) resolve from the project root;
                 # relative imports strip (level - 1) packages off own_pkg
@@ -128,19 +148,24 @@ def extract_imports(root):
                     base = ""
                 prefix = base + "." + t.module if (base and t.module) else (base or t.module or "")
                 for alias in t.names:
-                    # most specific target first: PREFIX.name, then PREFIX
+                    # most specific target first: PREFIX.name, then PREFIX;
+                    # external only when BOTH fail — never double-record
                     if t.module or t.level:
-                        candidate = prefix + "." + alias.name if prefix else alias.name
-                        if not add_edge(candidate):
-                            if not add_edge(prefix):
-                                note_external((t.module or "").split(".")[0] or alias.name.split(".")[0])
+                        target = resolve(prefix + "." + alias.name if prefix else alias.name)
+                        if target is None:
+                            target = resolve(prefix)
+                        if target is None:
+                            note_external(prefix if prefix else alias.name)
+                        elif target != node:
+                            edges.add((node, target))
                     else:
-                        add_edge(alias.name)
+                        record_target(alias.name)
 
     return {
-        "nodes": sorted(node_of_module.values()),
+        "nodes": sorted(set(node_of_module.values())),  # src-aliases map 2 keys -> 1 node
         "edges": sorted([list(e) for e in edges]),
         "externals": {k: sorted(set(v)) for k, v in sorted(externals.items())},
+        "purposes": purposes,
         "skipped_files": skipped,
     }
 
@@ -356,7 +381,16 @@ def main():
 
         comm = louvain(data["edges"])
         ranks = pagerank(data["edges"])
-        out = render(data["nodes"], data["edges"], comm, ranks)
+        # zero-edge nodes carry no graph structure: keep them OUT of the
+        # mermaid clusters, list them in their own section instead (dsh
+        # finding: defaulting them into cluster 0 polluted a real cluster)
+        edge_nodes = set()
+        for u, v in data["edges"]:
+            edge_nodes.add(u)
+            edge_nodes.add(v)
+        graph_nodes = [n for n in data["nodes"] if n in edge_nodes]
+        isolated = [n for n in data["nodes"] if n not in edge_nodes]
+        out = render(graph_nodes, data["edges"], comm, ranks)
         n_communities = len(set(comm.values()))
 
         lines = [
@@ -378,12 +412,22 @@ def main():
                 lines.append(f"- `{h}` (PageRank {ranks.get(h, 0):.3f})")
         else:
             lines.append("- (none)")
+        if isolated:
+            lines += ["", "## Isolated (no local imports)"]
+            for n in isolated:
+                lines.append(f"- `{n}` — {data['purposes'].get(n, '(no docstring)')}")
+        lines += ["", "## Module purposes (docstring first line)"]
+        lines += ["| module | purpose |", "|---|---|"]
+        for n in data["nodes"]:
+            purpose = data["purposes"].get(n, "(no docstring)").replace("|", "\\|")
+            lines.append(f"| `{n}` | {purpose} |")
         ext_total = sum(len(v) for v in data["externals"].values())
         lines += [
             "",
             "## Receipt (evidence)",
-            f"- nodes: {len(data['nodes'])}; edges: {len(data['edges'])}; "
-            f"communities: {n_communities}; skipped_files: {data['skipped_files']}",
+            f"- nodes: {len(data['nodes'])} (isolated: {len(isolated)}); "
+            f"edges: {len(data['edges'])}; communities: {n_communities}; "
+            f"skipped_files: {data['skipped_files']}",
             f"- external imports recorded (never edges): {ext_total}",
         ]
         with open(md_path, "w", encoding="utf-8") as f:

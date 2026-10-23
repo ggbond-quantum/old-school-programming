@@ -87,6 +87,58 @@ class ExtractImportsTest(unittest.TestCase):
             fx.close()
 
 
+    def test_module_purpose_from_docstring(self):
+        """The user's dsh note: outputs must say what each module IS."""
+        fx = ProjectFixture({
+            "a.py": '"""Adds numbers together.\nLonger story follows.\n"""\nimport os\n',
+            "b.py": "import os\n",
+        })
+        try:
+            result = osp_graph.extract_imports(fx.root)
+            self.assertEqual(result["purposes"]["a"], "Adds numbers together.")
+            self.assertEqual(result["purposes"]["b"], "(no docstring)")
+        finally:
+            fx.close()
+
+    def test_agent_and_ci_dirs_skipped(self):
+        """Plugin/agent/CI config dirs are not product code (dsh noise finding)."""
+        fx = ProjectFixture({
+            ".trae/scripts/osp_hook.py": "import os\n",
+            ".claude/tool.py": "x = 1\n",
+            ".agents/skill.py": "x = 1\n",
+            ".github/tools/check.py": "import json\n",
+            "app.py": "import os\n",
+        })
+        try:
+            result = osp_graph.extract_imports(fx.root)
+            self.assertEqual(result["nodes"], ["app"])
+        finally:
+            fx.close()
+
+    def test_src_layout_package_resolves(self):
+        """src-layout packages are importable by their runtime dotted names
+        (hatch/uv style) — the office->_resources miss found in dsh."""
+        fx = ProjectFixture({
+            "python/sdk-runtime/src/myrt/__init__.py": "",
+            "python/sdk-runtime/src/myrt/_res.py": "x = 1\n",
+            "app/office.py": "import myrt\n"
+                             "from myrt._res import run_office_process\n",
+        })
+        try:
+            result = osp_graph.extract_imports(fx.root)
+            edges = {tuple(e) for e in result["edges"]}
+            self.assertIn(("app/office", "python/sdk-runtime/src/myrt"), edges)
+            self.assertIn(("app/office", "python/sdk-runtime/src/myrt/_res"), edges)
+            self.assertEqual(result["externals"]["app/office"], [])
+            # src-aliases must not duplicate the node list (dsh regression:
+            # hub list printed the same node twice)
+            self.assertEqual(result["nodes"],
+                             ["app/office", "python/sdk-runtime/src/myrt",
+                              "python/sdk-runtime/src/myrt/_res"])
+        finally:
+            fx.close()
+
+
 class LouvainTest(unittest.TestCase):
     """Seam 2: Louvain communities — planted partitions, determinism.
 
@@ -198,7 +250,7 @@ class CliEndToEndTest(unittest.TestCase):
     def test_writes_outputs_and_exits_zero(self):
         fx = ProjectFixture({
             "pkg/__init__.py": "",
-            "pkg/a.py": "from pkg import b\n",
+            "pkg/a.py": '"""Add todos to the store."""\nfrom pkg import b\n',
             "pkg/b.py": "import json\n",
         })
         try:
@@ -212,6 +264,28 @@ class CliEndToEndTest(unittest.TestCase):
             self.assertIn("import-level", md)   # honest boundary stated
             self.assertIn("pkg/a", md)
             self.assertIn("digraph", dot)
+            self.assertIn("## Module purposes", md)          # E1: purposes section
+            self.assertIn("Add todos to the store.", md)    # docstring surfaced
+        finally:
+            fx.close()
+
+    def test_isolated_nodes_listed_separately(self):
+        """dsh finding: zero-edge nodes must not pollute a real cluster —
+        they get their own md section instead."""
+        fx = ProjectFixture({
+            "pkg/__init__.py": "",
+            "pkg/a.py": "from pkg import b\n",
+            "pkg/b.py": "import json\n",
+            "lonely.py": "import os\n",
+        })
+        try:
+            proc = self._run(fx.root)
+            self.assertEqual(proc.returncode, 0)
+            with open(os.path.join(fx.root, ".osp", "context", "graphs", "imports.md"),
+                      encoding="utf-8") as f:
+                md = f.read()
+            self.assertIn("## Isolated (no local imports)", md)
+            self.assertIn("`lonely`", md)
         finally:
             fx.close()
 

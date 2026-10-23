@@ -64,7 +64,7 @@ Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines
 
 ## Import graph (L0.5)
 
-`/osp-graph` (or `python scripts/osp_graph.py`) decomposes the project's Python imports along the standard route — AST extraction → Louvain communities → PageRank hubs — into `.osp/context/graphs/imports.md` (mermaid clusters + hub highlight + receipt) and `imports.dot` (the renderer/panel seam). Zero-dependency, regenerable on demand (outputs gitignored). Honest boundary: import-level only — no call graph, dynamic imports, or cross-language analysis; the archex L1 seam replaces it when connected. Built test-first (evals/test_osp_graph.py); see ADR 2026-10-23-import-graph-l05.
+`/osp-graph` (or `python scripts/osp_graph.py`) decomposes the project's Python imports along the standard route — AST extraction → Louvain communities → PageRank hubs — into `.osp/context/graphs/imports.md` (mermaid clusters + hub highlight + module purposes + isolated list + receipt) and `imports.dot` (the renderer/panel seam). Zero-dependency, regenerable on demand (outputs gitignored). Honest boundary: import-level only — no call graph, dynamic imports, or cross-language analysis; the archex L1 seam replaces it when connected. Built test-first (evals/test_osp_graph.py); see ADR 2026-10-23-import-graph-l05. The dsh validation round added: module purposes (docstring first line), an isolated-modules section, src-layout package resolution, and agent/CI config-dir exclusion — evidence in docs/research/2026-10-23-osp-graph-dsh-validation.md.
 
 ## Write-back
 

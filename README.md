@@ -24,7 +24,7 @@ For two audiences: **programming beginners** lost in vibe coding, and **newcomer
 /osp-doc      Scaffold durable project docs (Plan / ADR / Spec / PRD / TRD) from canonical templates, date-named
 /osp-workflow Run a requirement or bug end-to-end: intent mining → docs → build → write-back; bootstraps .osp/plan.md (activates the evidence gate)
 /osp-bootstrap Distill setup into .osp/bootstrap/contract.md — install/verify steps from README/manifests/CI; verifies really executed; failures → repair loop (budget 5 → BLOCKED)
-/osp-graph    Import-graph decomposition (L0.5): AST imports → Louvain communities → PageRank hubs → mermaid + .dot under .osp/context/graphs/ (regenerable, gitignored)
+/osp-graph    Import-graph decomposition (L0.5): AST imports → Louvain communities → PageRank hubs → mermaid + .dot with module purposes; agent/CI config dirs excluded (regenerable, gitignored)
 ```
 
 **Recommended rhythm**: work in OBSERVING for a few rounds, check that the would_block previews in `/osp-status` match expectations, then switch to ARMED via `/osp-arm`.
