@@ -247,6 +247,42 @@ class CliTest(unittest.TestCase):
         self.assertIn("score", data["mojofm"])
         self.assertEqual(data["graph"]["isolated"], ["pkg", "pkg/iso"])
 
+    def test_cli_interprets_low_mojofm_against_weaker_reference(self):
+        """A 0% MoJoFM must not read as 'recovered is worse' when its MQ is higher."""
+        with tempfile.TemporaryDirectory(prefix="osp-eval-interp-") as root:
+            files = {
+                "scripts/__init__.py": "",
+                "scripts/a.py": "from scripts import b\n",
+                "scripts/b.py": "",
+                "evals/__init__.py": "",
+                "evals/test_a.py": "from scripts import a\n",
+                "evals/test_b.py": "from scripts import b\n",
+            }
+            for rel, content in files.items():
+                path = os.path.join(root, *rel.split("/"))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(content)
+            env = dict(os.environ)
+            env["TRAE_PROJECT_DIR"] = root
+            proc = subprocess.run(
+                [sys.executable, os.path.join(SCRIPTS, "osp_eval.py")],
+                cwd=root, env=env, capture_output=True, timeout=30,
+            )
+            self.assertEqual(proc.returncode, 0,
+                             proc.stderr.decode("utf-8", "replace"))
+            md_path = os.path.join(
+                root, ".osp", "context", "metrics", "module-eval.md")
+            json_path = os.path.join(
+                root, ".osp", "context", "metrics", "module-eval.json")
+            with open(md_path, encoding="utf-8") as f:
+                markdown = f.read()
+            with open(json_path, encoding="utf-8") as f:
+                data = json.load(f)
+            self.assertTrue(data["graph"]["unit_weights"])
+            self.assertIn("TurboMQ equals MQ", markdown)
+            self.assertIn("scores higher than the reference", markdown)
+
     def test_cli_empty_project_is_no_signal(self):
         with tempfile.TemporaryDirectory(prefix="osp-eval-empty-") as root:
             env = dict(os.environ)

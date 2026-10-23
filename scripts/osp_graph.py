@@ -53,6 +53,8 @@ def extract_imports(root):
     - nodes:        file-level module paths, posix, no extension ("pkg/a")
     - edges:        [src, dst] local imports only — src imports dst
     - externals:    node -> external top-level modules (never edges)
+    - purposes:     node -> docstring first line (or honest placeholder)
+    - paths:        node -> root-relative posix source path
     - skipped_files: unparseable files (still listed as nodes, imports unknown)
     """
     rels = _walk_py_files(root)
@@ -171,6 +173,19 @@ def extract_imports(root):
         "paths": paths,
         "skipped_files": skipped,
     }
+
+
+def split_nodes(nodes, edges):
+    """Split project nodes into (edge nodes, isolated nodes).
+
+    One shared definition for the graph and evaluation tools: an edge node is
+    any endpoint of a local import edge; isolated nodes keep the input order.
+    """
+    edge_nodes = set()
+    for u, v in edges:
+        edge_nodes.add(u)
+        edge_nodes.add(v)
+    return edge_nodes, [n for n in nodes if n not in edge_nodes]
 
 
 def _symmetrize(edges):
@@ -387,12 +402,8 @@ def main():
         # zero-edge nodes carry no graph structure: keep them OUT of the
         # mermaid clusters, list them in their own section instead (dsh
         # finding: defaulting them into cluster 0 polluted a real cluster)
-        edge_nodes = set()
-        for u, v in data["edges"]:
-            edge_nodes.add(u)
-            edge_nodes.add(v)
+        edge_nodes, isolated = split_nodes(data["nodes"], data["edges"])
         graph_nodes = [n for n in data["nodes"] if n in edge_nodes]
-        isolated = [n for n in data["nodes"] if n not in edge_nodes]
         out = render(graph_nodes, data["edges"], comm, ranks)
         n_communities = len(set(comm.values()))
 

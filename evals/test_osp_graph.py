@@ -72,6 +72,13 @@ class ExtractImportsTest(unittest.TestCase):
         self.assertIn("pkg/bad", self.result["nodes"])
         self.assertEqual(self.result["skipped_files"], 1)
 
+    def test_return_keys_are_documented(self):
+        """J1: the extract_imports docstring must describe every returned key."""
+        doc = osp_graph.extract_imports.__doc__
+        for key in ("nodes", "edges", "externals", "purposes", "paths",
+                    "skipped_files"):
+            self.assertIn(key, doc)
+
     def test_bare_name_resolved_by_unique_basename(self):
         """sys.path-style bare imports resolve when the basename is unique."""
         fx = ProjectFixture({
@@ -235,6 +242,19 @@ class RenderTest(unittest.TestCase):
         self.assertIn("subgraph cluster", d)
         self.assertIn('"a (2)"', d)
         self.assertIn("->", d)
+
+
+class SplitNodesTest(unittest.TestCase):
+    """J2: one shared definition of edge nodes vs isolated nodes."""
+
+    def test_splits_edge_nodes_from_isolated(self):
+        nodes = ["a", "b", "c", "d"]
+        edges = [["a", "b"], ["b", "c"]]
+
+        edge_nodes, isolated = osp_graph.split_nodes(nodes, edges)
+
+        self.assertEqual(sorted(edge_nodes), ["a", "b", "c"])
+        self.assertEqual(isolated, ["d"])
 
 
 class CliEndToEndTest(unittest.TestCase):

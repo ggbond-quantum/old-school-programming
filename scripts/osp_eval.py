@@ -57,10 +57,10 @@ def partition_metrics(nodes, edges, partition):
     """
     weights = _weighted_pairs(edges)
     basic_pairs = {pair: 1 for pair in weights}
-    edge_nodes = {node for pair in weights for node in pair}
+    edge_nodes, isolated = osp_graph.split_nodes(nodes, edges)
 
     scored = [n for n in nodes if n in partition and n in edge_nodes]
-    excluded_isolated = len([n for n in nodes if n not in edge_nodes])
+    excluded_isolated = len(isolated)
     unassigned = len([n for n in edge_nodes if n not in partition])
 
     labels = sorted({partition[n] for n in scored})
@@ -252,11 +252,9 @@ def mojofm(source, target):
     farthest possible partition from B (every object in its own cluster).
     When the reference is already all singletons the denominator is zero;
     identical partitions stay 100, anything else is reported as 0 with the
-    degenerate reason rather than dividing by zero.
+    degenerate reason rather than dividing by zero. Both partitions must cover
+    the same object set — mojo_distance enforces that precondition.
     """
-    if set(source) != set(target):
-        raise ValueError(
-            "source and target must partition the same set of objects")
     n = len(source)
     target_clusters = len(set(target.values()))
     max_mno = n - target_clusters
@@ -304,8 +302,10 @@ def _cross_edges(edges, partition, limit=10):
 def evaluate_project(root):
     """Extract the import graph, recover a partition, and score both partitions."""
     data = osp_graph.extract_imports(root)
-    edge_nodes = sorted({node for u, v in data["edges"] for node in (u, v)})
-    isolated = [n for n in data["nodes"] if n not in set(edge_nodes)]
+    edge_nodes, isolated = osp_graph.split_nodes(data["nodes"], data["edges"])
+    edge_nodes = sorted(edge_nodes)
+    weights = _weighted_pairs(data["edges"])
+    unit_weights = all(weight == 1 for weight in weights.values())
     result = {
         "generated": datetime.now().isoformat(timespec="seconds"),
         "project": os.path.basename(os.path.normpath(root)),
@@ -316,6 +316,7 @@ def evaluate_project(root):
             "edges": len(data["edges"]),
             "isolated": isolated,
             "skipped_files": data["skipped_files"],
+            "unit_weights": unit_weights,
         },
         "reference": {
             "source": "none",
@@ -414,6 +415,12 @@ def render_markdown(result):
     ]
     if mojo["note"]:
         lines.append(f"- note: {mojo['note']}")
+    if recovered["mq"] > reference["mq"] and mojo["score"] < 100.0:
+        lines.append(
+            f"- interpretation: the recovered partition scores higher than the "
+            f"reference (MQ {recovered['mq']:.3f} vs {reference['mq']:.3f}); a "
+            "low MoJoFM here means the decompositions differ, not that the "
+            "recovered one is worse.")
     lines += [
         "",
         "## Recovered partition (Louvain)",
@@ -468,6 +475,10 @@ def render_markdown(result):
     ]
     for note in result["reference"]["notes"]:
         lines.append(f"- reference note: {note}")
+    if graph["unit_weights"]:
+        lines.append(
+            "- weights: all import edges are deduplicated (weight 1); "
+            "TurboMQ equals MQ in this run.")
     lines += [
         "- MQ = Σ 2μ/(2μ+ε) over clusters (μ = intra-cluster edge weight, "
         "ε = cross-cluster weight); TurboMQ uses weighted edges; normalized "
