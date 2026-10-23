@@ -1,5 +1,7 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `4de7f02` (2026-10-23) chore: refresh architecture digest and receipt (structure counts)
+- `cb0f1f3` (2026-10-23) chore: refresh git digest (osp-graph enhancement commit)
 - `1d94961` (2026-10-23) feat(osp-graph): dsh-validation enhancements - src layout, purposes, isolated, n
 - `a25aa6e` (2026-10-23) chore: refresh .osp context digest (osp_graph + tests + command)
 - `63cdc0e` (2026-10-23) feat: add /osp-graph import-level decomposition (L0.5, TDD)
@@ -12,4 +14,4 @@
 - `9022a19` (2026-10-22) docs: add doc-system infrastructure (Plan/PRD/TRD/Spec/ADR) and revise evolution
 - `5685ac4` (2026-10-22) feat: add OSP MVP (skill, hooks, init L0, eval suite)
 
-> Total commits: 11. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 13. This file is a pointer-style digest; it does not replace git itself.
