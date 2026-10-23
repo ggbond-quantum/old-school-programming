@@ -1,5 +1,8 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `63cdc0e` (2026-10-23) feat: add /osp-graph import-level decomposition (L0.5, TDD)
+- `3c53db4` (2026-10-22) chore: close out both specs (criteria checked, status satisfied)
+- `bfd1e9f` (2026-10-22) chore: refresh .osp context digest (roles/ dir + role-card commits)
 - `09f39eb` (2026-10-22) feat: add workflow role cards (analyst/architect/engineer/reviewer) in roles/
 - `9b3bc04` (2026-10-22) chore: refresh .osp context digest (structure + git history)
 - `210f0b8` (2026-10-22) feat: add /osp-bootstrap setup contract (Phase 3) + pilot Plan/Spec
@@ -7,4 +10,4 @@
 - `9022a19` (2026-10-22) docs: add doc-system infrastructure (Plan/PRD/TRD/Spec/ADR) and revise evolution
 - `5685ac4` (2026-10-22) feat: add OSP MVP (skill, hooks, init L0, eval suite)
 
-> Total commits: 6. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 9. This file is a pointer-style digest; it does not replace git itself.
