@@ -62,6 +62,10 @@ Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines
 
 `/osp-bootstrap` (or `python scripts/osp_bootstrap.py`) distills repo setup into `.osp/bootstrap/contract.md`: install steps (recorded only — side-effectful, never auto-run) and verify steps (really executed, real exit codes), extracted from README.md, known dependency manifests, CI `run:` lines and Makefile targets. Freshness evidence is append-only in `.osp/bootstrap/trajectory.jsonl` (gitignored). Failed verifies enter an agent-driven repair loop — budget 5 attempts, then BLOCKED escalation. L0 boundary: line-scan only — no AST, no container isolation.
 
+## Import graph (L0.5)
+
+`/osp-graph` (or `python scripts/osp_graph.py`) decomposes the project's Python imports along the standard route — AST extraction → Louvain communities → PageRank hubs — into `.osp/context/graphs/imports.md` (mermaid clusters + hub highlight + receipt) and `imports.dot` (the renderer/panel seam). Zero-dependency, regenerable on demand (outputs gitignored). Honest boundary: import-level only — no call graph, dynamic imports, or cross-language analysis; the archex L1 seam replaces it when connected. Built test-first (evals/test_osp_graph.py); see ADR 2026-10-23-import-graph-l05.
+
 ## Write-back
 
 When a task finishes, run the Spec's Write-back check: new decision → ADR; conventions/architecture changed → TRD; project structure changed → re-run `python scripts/osp_init.py` to refresh the digest.

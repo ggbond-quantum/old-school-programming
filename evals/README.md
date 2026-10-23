@@ -26,6 +26,14 @@ Cases (`cases/`, Bad/Good paired):
 | OSP-005 | observing | OBSERVING records but never blocks |
 | OSP-006 | degradation | without init, everything passes through silently |
 
+Unit suites (deterministic, stdlib unittest):
+
+```
+python evals/test_osp_graph.py
+```
+
+`test_osp_graph.py` locks the five `/osp-graph` seams (extract_imports / louvain / pagerank / render / CLI end-to-end) with planted-partition and definition-derived expectations — independent worked examples, never re-computation.
+
 ## Layer 2: three-arm comparison (manual; to be accumulated)
 
 The real test of constraint effectiveness (risk R1): run the same task set under three conditions and compare.
