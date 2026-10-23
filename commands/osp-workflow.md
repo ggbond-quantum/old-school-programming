@@ -21,11 +21,12 @@ Perform the following:
    - `Task:` one line; `Stage:` one of `requirement → spec → dev → write-back`
    - Completion criteria mirrored from the active Spec as `- [ ]` checkboxes
    - Write-back items from the Spec's Write-back check
-   Also set the `Current task` line in `.osp/state.md`. Update the `Stage:` line as you progress.
+   Also set the `Current task` line in `.osp/state.md` (it mirrors the kanban doing row). Update the `Stage:` line as you progress.
+   Also ensure the task has a kanban row: `python scripts/osp_board.py add "<task>" --spec <spec path>` if it is not on the board yet, then `move <id> doing`.
 
 4. **Build** (engineer hat — `roles/engineer.md` is your working contract): follow the old-school-programming skill for all code (small steps, three essentials per step; the hooks are watching in ARMED mode).
 
-5. **Write-back close-out** (reviewer hat — `roles/reviewer.md`): execute the Spec's Write-back check — new decision → ADR; conventions/architecture changed → TRD; structure changed → `python scripts/osp_init.py`; then check off every criterion in BOTH the Spec and `.osp/plan.md` before declaring done.
+5. **Write-back close-out** (reviewer hat — `roles/reviewer.md`): execute the Spec's Write-back check — new decision → ADR; conventions/architecture changed → TRD; structure changed → `python scripts/osp_init.py`; then check off every criterion in BOTH the Spec and `.osp/plan.md` before declaring done. Then move the kanban row to done via `python scripts/osp_board.py move <id> done` — if it REFUSES, finish the listed criteria first; never hand-edit the board.
 
 6. **Never argue with the evidence gate**: if the Stop hook bounces the wrap-up, either finish the unchecked criteria or mark stale ones as updated — never bypass.
 

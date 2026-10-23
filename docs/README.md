@@ -70,6 +70,10 @@ Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines
 
 `/osp-eval` (or `python scripts/osp_eval.py`) scores the import graph's partitions in `.osp/context/metrics/module-eval.md` + `.json`: **MQ/TurboMQ** (cohesion vs coupling of a partition; TurboMQ supports edge weights) and **MoJoFM** (exact Move/Join distance from the recovered Louvain partition to a reference, normalized by `n - |reference clusters|`). The reference is `.osp/context/reference.json` (`{"clusters": {"label": ["module", ...]}}`) when valid; otherwise the directory layout. Invalid/partial/duplicate JSON is rejected with the reason in the receipt. Isolated modules carry no structural evidence and are excluded from scoring, not silently clustered. Honest boundary: import-level only — no call graph, dynamic imports, or cross-language analysis; MQ/TurboMQ score the partition, not code quality, and MoJoFM is a distance to a reference, not absolute correctness. Built test-first (`evals/test_osp_eval.py`); see ADR 2026-10-23-module-eval-metrics. Outputs are regenerable and gitignored.
 
+## Kanban (Phase 4)
+
+`/osp-board` (or `python scripts/osp_board.py`) manages the cross-session task pool at `.osp/kanban.md` — a durable, **committed** markdown table (id | task | status | spec | updated | note; backlog/doing/blocked/done). The session checklist keeps its role; state.md's Current task mirrors the doing row. A move to done is hard-gated: the row's Spec must have every `- [ ]` criterion checked, otherwise the move REFUSES with the missing items listed — never hand-edit statuses. See ADR 2026-10-23-kanban-board.
+
 ## Write-back
 
 When a task finishes, run the Spec's Write-back check: new decision → ADR; conventions/architecture changed → TRD; project structure changed → re-run `python scripts/osp_init.py` to refresh the digest.
