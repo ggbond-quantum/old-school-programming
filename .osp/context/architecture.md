@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-10-23T14:22:39)
+# Project architecture (L0 structural analysis · 2026-10-23T14:50:38)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.
 
