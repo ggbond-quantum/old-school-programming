@@ -54,6 +54,23 @@ Suggested tasks (behavioral; record observations, no machine assertions):
 
 Recording metrics: per task, note "rework count / user corrections / explanation gaps". At least 3 rounds per arm before comparing; if differences are not significant, record null honestly.
 
-## Layers 3/4 (later)
+## Layer 3: host-integration smoke (ARMED round, 2026-10-23 — executed)
 
-Host-integration smoke (real blocking path + sentinel-file verification) and EVIDENCE.md-style per-version verification records — see Phase 0 in the feasibility study.
+First live test of ARMED enforcement on a real task (regen-hint fix, full TDD cycle) plus four declared canaries. Evidence: `.osp/ledger.jsonl`; all four OSP reason codes exercised on host Trae CN 3.4.4.
+
+| Mechanism | Reason code | Hook returned | Host effect | Verdict |
+|---|---|---|---|---|
+| PreToolUse deny | OSP_OUT_OF_SCOPE | `permissionDecision: deny` | tool call SKIPPED, no file created, "You MUST respect this restriction" relayed | **works live** |
+| Stop block | OSP_EVIDENCE_GATE | `decision: block` + criteria listed | premature wrap bounced back; agent resumed work | **works live** |
+| PreToolUse ask | OSP_DEPS_NEED_APPROVAL, OSP_UNREQUESTED_HASH | `permissionDecision: ask` (ledger `would_block: true`) | NO prompt; the write executed anyway | **ask tier NOT honored by this host — degrades to allow; ledger records are the only ask-tier effect** |
+| PostToolUse | — | state updated | normal | quirk: fires even for hook-denied calls |
+
+Additional findings from the same round:
+
+- **False-positive test passed**: the entire TDD cycle (test edit → red → implementation → green → dogfood rerun) ran under ARMED with zero false blocks on necessary work.
+- **`files_scope` path-format discipline**: relative entries ("scripts", ".osp") never match the absolute paths in tool input → deny-everything, including the contract file itself (restoration required the shell channel, which the PreToolUse matcher does not cover). Scope entries must be written in the same path format as tool input (absolute). Candidate improvement: `/osp-arm` normalizes scope entries against the project root.
+- **Practical posture on this host**: ARMED means deny + evidence-gate; the ask tier is advisory-only (equivalent to OBSERVING for hash/deps).
+
+## Layer 4 (later)
+
+EVIDENCE.md-style per-version verification records — see Phase 0 in the feasibility study.

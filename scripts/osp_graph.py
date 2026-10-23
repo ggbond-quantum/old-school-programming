@@ -376,6 +376,16 @@ def render(nodes, edges, communities, ranks, hub_count=3):
     return {"mermaid": "\n".join(m), "dot": "\n".join(d), "hubs": hubs}
 
 
+def regen_hint(root):
+    """Regeneration command relative to the project root — foreign
+    deployments run from .trae/scripts, so the hint must name itself."""
+    try:
+        rel = os.path.relpath(os.path.abspath(__file__), os.path.abspath(root))
+        return "python " + rel.replace(os.sep, "/")
+    except Exception:
+        return "python scripts/osp_graph.py"
+
+
 def main():
     """CLI: extract -> cluster -> rank -> emit. Always exit 0 (honest degradation)."""
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
@@ -413,7 +423,7 @@ def main():
             "> Honest boundary: **import-level** graph — stdlib `ast` imports only.",
             "> No call graph, no dynamic imports, no cross-language analysis. The",
             "> archex L1 seam (full AST dependency analysis) replaces this tool",
-            "> when connected. Regenerate: `python scripts/osp_graph.py` (guided: /osp-graph).",
+            "> when connected. Regenerate: `" + regen_hint(root) + "` (guided: /osp-graph).",
             "",
             "```mermaid",
             out["mermaid"],

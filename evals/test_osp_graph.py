@@ -322,5 +322,19 @@ class CliEndToEndTest(unittest.TestCase):
             fx.close()
 
 
+class RegenHintTest(unittest.TestCase):
+    """ARMED-round real task: the Regenerate hint must name the script's own
+    location relative to the project root (foreign deployments live under
+    .trae/scripts — the old hardcoded hint was wrong there)."""
+
+    def test_hint_names_the_running_script_relative_to_root(self):
+        here = os.path.dirname(os.path.abspath(osp_graph.__file__))
+        root = os.path.dirname(here)
+        self.assertEqual(osp_graph.regen_hint(root), "python scripts/osp_graph.py")
+        # a foreign root (the parent dir) yields the deeper relative path
+        self.assertEqual(osp_graph.regen_hint(os.path.dirname(root)),
+                         "python old-school-programming/scripts/osp_graph.py")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
