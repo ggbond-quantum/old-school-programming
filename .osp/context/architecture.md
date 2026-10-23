@@ -1,11 +1,11 @@
-# Project architecture (L0 structural analysis · 2026-10-23T09:27:31)
+# Project architecture (L0 structural analysis · 2026-10-23T09:53:07)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.
 
 ```mermaid
 graph TD
   ROOT["old-school-programming"]
-  ROOT --> _trae[".trae (6 items)"]
+  ROOT --> _trae[".trae (8 items)"]
   ROOT --> commands["commands (8 items)"]
   ROOT --> docs["docs (8 items)"]
   ROOT --> evals["evals (4 items)"]
@@ -19,7 +19,7 @@ graph TD
 ## Directory details (evidence inventory)
 
 - Root files (2): .gitignore, README.md
-- `.trae/` (6 entries): commands/, documents/, hooks.json, roles/, rules/, skills/
+- `.trae/` (8 entries): commands/, documents/, hooks.json, roles/, rules/, scripts/, skills/, templates/
 - `commands/` (8 entries): osp-arm.md, osp-bootstrap.md, osp-doc.md, osp-graph.md, osp-init.md, osp-status.md, osp-why.md, osp-workflow.md
 - `docs/` (8 entries): README.md, adr/, intent/, plans/, prd/, research/, specs/, trd/
 - `evals/` (4 entries): README.md, cases/, run_evals.py, test_osp_graph.py
