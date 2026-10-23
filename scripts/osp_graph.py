@@ -94,11 +94,13 @@ def extract_imports(root):
     edges = set()
     externals = {}
     purposes = {}
+    paths = {}
     skipped = 0
     for rel in rels:
         mod = _module_name(rel)
         node = node_of_module[mod]
         path = os.path.join(root, rel)
+        paths[node] = rel.replace(os.sep, "/")
         purposes[node] = "(no docstring)"  # honest default until proven otherwise
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
@@ -166,6 +168,7 @@ def extract_imports(root):
         "edges": sorted([list(e) for e in edges]),
         "externals": {k: sorted(set(v)) for k, v in sorted(externals.items())},
         "purposes": purposes,
+        "paths": paths,
         "skipped_files": skipped,
     }
 
