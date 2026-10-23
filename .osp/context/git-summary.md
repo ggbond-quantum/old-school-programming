@@ -1,5 +1,7 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `df94f88` (2026-10-23) feat: add /osp-board lightweight kanban (Phase 4, gated done moves)
+- `82bcac3` (2026-10-23) chore: refresh .osp context digest (osp-eval review fixes)
 - `a83a324` (2026-10-23) fix(osp-eval): address code-review findings and clarify report interpretation
 - `8a320a4` (2026-10-23) chore: refresh .osp context digest (osp_eval structure)
 - `6fdb3e3` (2026-10-23) feat(osp-eval): add MQ/TurboMQ/MoJoFM module evaluation (L0.5, TDD)
@@ -17,4 +19,4 @@
 - `9022a19` (2026-10-22) docs: add doc-system infrastructure (Plan/PRD/TRD/Spec/ADR) and revise evolution
 - `5685ac4` (2026-10-22) feat: add OSP MVP (skill, hooks, init L0, eval suite)
 
-> Total commits: 16. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 18. This file is a pointer-style digest; it does not replace git itself.
