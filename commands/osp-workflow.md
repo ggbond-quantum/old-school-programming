@@ -7,12 +7,12 @@ Perform the following:
 
 0. **Line selection**: ask the user — or infer and confirm in one sentence — whether this is a NEW REQUIREMENT or a BUG.
 
-1. **Requirement line** (new requirements; analyst hat — read `roles/analyst.md` first):
+1. **Requirement line** (new requirements; analyst hat — read `roles/osp-analyst/SKILL.md` first):
    a. **Intent mining at one pause**: ask ALL clarifying questions in ONE batch (goal, users, boundaries, what "done" looks like). Do not start building before the user confirms — this is the HITL requirement-confirmation pause.
    b. **Size the task** (per docs/README.md): T-small → skip durable docs; T-medium → `/osp-doc plan` + `/osp-doc spec`; T-large → `/osp-doc prd` + `/osp-doc trd` + `/osp-doc spec` + plan.
-   c. Create the docs via /osp-doc (architect hat for PRD/TRD structure: `roles/architect.md`); fill the Spec's acceptance criteria as a checkable `- [ ]` list.
+   c. Create the docs via /osp-doc (architect hat for PRD/TRD structure: `roles/osp-architect/SKILL.md`); fill the Spec's acceptance criteria as a checkable `- [ ]` list.
 
-2. **Bug line** (defects; engineer hat: `roles/engineer.md`):
+2. **Bug line** (defects; engineer hat: `roles/engineer/SKILL.md`):
    a. **Reproduce first**: write a failing test or a minimal repro command (RED) before touching the fix.
    b. Fix following the old-school-programming skill: smallest correct change, one error at a time, no new features while red.
    c. Verify the test turns GREEN; report the red→green evidence to the user.
@@ -24,9 +24,9 @@ Perform the following:
    Also set the `Current task` line in `.osp/state.md` (it mirrors the kanban doing row). Update the `Stage:` line as you progress.
    Also ensure the task has a kanban row: `python scripts/osp_board.py add "<task>" --spec <spec path>` if it is not on the board yet, then `move <id> doing`.
 
-4. **Build** (engineer hat — `roles/engineer.md` is your working contract): follow the old-school-programming skill for all code (small steps, three essentials per step; the hooks are watching in ARMED mode).
+4. **Build** (engineer hat — `roles/engineer/SKILL.md` is your working contract): follow the old-school-programming skill for all code (small steps, three essentials per step; the hooks are watching in ARMED mode).
 
-5. **Write-back close-out** (reviewer hat — `roles/reviewer.md`): execute the Spec's Write-back check — new decision → ADR; conventions/architecture changed → TRD; structure changed → `python scripts/osp_init.py`; then check off every criterion in BOTH the Spec and `.osp/plan.md` before declaring done. Then move the kanban row to done via `python scripts/osp_board.py move <id> done` — if it REFUSES, finish the listed criteria first; never hand-edit the board.
+5. **Write-back close-out** (reviewer hat — `roles/reviewer/SKILL.md`): execute the Spec's Write-back check — new decision → ADR; conventions/architecture changed → TRD; structure changed → `python scripts/osp_init.py`; then check off every criterion in BOTH the Spec and `.osp/plan.md` before declaring done. Then move the kanban row to done via `python scripts/osp_board.py move <id> done` — if it REFUSES, finish the listed criteria first; never hand-edit the board.
 
 6. **Never argue with the evidence gate**: if the Stop hook bounces the wrap-up, either finish the unchecked criteria or mark stale ones as updated — never bypass.
 
