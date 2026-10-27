@@ -61,6 +61,7 @@ Migration mapping from BMAD: `[agent]` → `[role]`; `[[agent.menu]]` → `[[men
 | `server/commits.py` | Request/review/approve/reject, git snapshot comparison, commit |
 | `server/modules.py` | osp_graph reuse, snapshot insertion, latest snapshot read |
 | `server/runs.py` | Workflow run lifecycle |
+| `server/board.py` | Board read/add/move over `.osp/kanban.md`, reusing `scripts.osp_board` parse/render and the done-gate; markdown stays canonical |
 | `console/index.html`, `console/build.mjs` | Console shell, tsc + asset build |
 | `console/src/*.ts` | API client, views, constellation, module graph |
 | `console/src/styles.css` | Dark console theme (copied into dist by the build) |
@@ -113,6 +114,9 @@ erDiagram
 | POST | `/api/modules/refresh` | Run osp_graph analysis, store a snapshot |
 | GET | `/api/modules` | Latest snapshot with nodes and edges |
 | POST | `/api/runs` / `GET /api/runs` / `POST /api/runs/{id}/close` | Workflow run lifecycle |
+| GET | `/api/board` | Board rows from `.osp/kanban.md` plus one count per status; missing file → empty board |
+| POST | `/api/board/tasks` | Append a backlog row (auto id, optional spec); empty task → 400 |
+| POST | `/api/board/tasks/{id}/move` | Move a row; bad status 400, unknown id 404, gated done move 409 with the missing Spec criteria |
 | POST | `/api/shutdown` | Set `uvicorn_server.should_exit = True` |
 
 The console builds the constellation client-side from `/api/worklogs` plus `/api/roles`; no graph endpoint is needed.
@@ -127,7 +131,9 @@ The console builds the constellation client-side from `/api/worklogs` plus `/api
 
 **Module refresh:** `POST /api/modules/refresh` → `scripts.osp_graph.extract_imports(root)` → `louvain(edges)` → `pagerank(edges)` → `split_nodes` → insert snapshot, modules, edges in one transaction → `GET /api/modules` returns the latest snapshot. Isolated modules are stored with `isolated=1` and excluded from clusters.
 
-**Console:** the browser loads `/` from `console/dist`; each view fetches the same-origin JSON API. Roles reads `/api/roles` + `/api/roles/{id}/activation`; Work logs reads `/api/roles` + `/api/worklogs` and builds the constellation client-side; Modules reads `/api/modules` and can `POST /api/modules/refresh`. Canvas views keep their own pan/zoom state and use deterministic seeded layouts, so a reload reproduces the same picture.
+**Board:** each request re-reads `.osp/kanban.md` through `scripts.osp_board.parse_kanban` and returns rows plus one count per status; a missing file serves an empty board, not an error. `POST /api/board/tasks` appends a backlog row with `next_id` and an optional spec path, then renders and writes the file; an empty task is 400. `POST /api/board/tasks/{id}/move` validates the target status (400) and the id (404); for `done` it reuses `_unchecked_spec_items` — any unchecked `- [ ]` criterion returns 409 with the missing items and leaves the file untouched. Mutations are never auto-committed; like any other edit they reach git only through the commit gate. ADR 2026-10-23-kanban-board stays binding: markdown is the source of truth.
+
+**Console:** the browser loads `/` from `console/dist`; each view fetches the same-origin JSON API. Roles reads `/api/roles` + `/api/roles/{id}/activation`; Work logs reads `/api/roles` + `/api/worklogs` and builds the constellation client-side; Modules reads `/api/modules` and can `POST /api/modules/refresh`; Board reads `/api/board` and can `POST /api/board/tasks` and `/api/board/tasks/{id}/move`. Canvas views keep their own pan/zoom state and use deterministic seeded layouts, so a reload reproduces the same picture.
 
 **Workflow dispatch:** `/osp-workflow` checks health, starts the server only when down (`server_started` recorded), syncs, confirms a 1–4 role cast, and calls `POST /api/runs`. For each role sequentially it loads the activation bundle, dispatches one sub-agent, and waits. The sub-agent works test-first and submits `POST /api/commits/requests`; the main agent reviews evidence and calls `approve` or `reject`. Approval runs the commit gate and returns the hash; the main agent then calls `POST /api/worklogs` with that hash and `run_id`. `POST /api/runs/{id}/close` records `completed|failed|blocked`; `roleloader stop` runs only when the workflow started the server.
 
@@ -137,6 +143,6 @@ The console builds the constellation client-side from `/api/worklogs` plus `/api
 
 - Localhost only; no auth, no TLS, no multi-user.
 - Module analysis is import-level Python only; no call graph, dynamic imports, or cross-language edges.
-- The console is read-only; role authoring stays in `roleloader new` and TOML.
+- The console is read-only except board add/move (`POST /api/board/tasks` and `/api/board/tasks/{id}/move`); role authoring stays in `roleloader new` and TOML. Board mutations are not auto-committed.
 - No LLM calls, embeddings, or semantic memory; "constellation" is a visualization.
 - Docker is not delivered now; `OSP_ROLE_PORT` and `OSP_ROLE_DB` keep the process container-ready.

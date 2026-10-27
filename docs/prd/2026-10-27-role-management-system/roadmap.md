@@ -15,6 +15,7 @@
 | F9 Constellation view | high | high | 9 |
 | F10 Module graph view | high | high | 10 |
 | F11 Workflow dispatch | high | high | 11 |
+| F13 Kanban in the local server | high | medium | 12 |
 | F12 Docker packaging | medium | low | deferred |
 
 ## Milestones
@@ -53,6 +54,19 @@
 - One real two-role run is recorded with two approved commits and two logs.
 - The existing requirement/bug lines and evidence gate still work.
 - Commands are synced to `commands/` and `.trae/commands/`.
+
+### M4 — Kanban in the local server
+
+**Includes:** F13 — board endpoints, `roleloader` board verbs, and the console Board tab; `.osp/kanban.md` stays canonical.
+
+**Definition of done:**
+- `GET /api/board` returns rows plus one count per status from `.osp/kanban.md` (re-read per request); a missing file is an empty board, not an error.
+- `POST /api/board/tasks` appends a backlog row with an auto id and optional spec path (201); an empty task is 400.
+- `POST /api/board/tasks/{id}/move` moves a row; a bad status is 400, an unknown id 404, and a gated done move is 409 with the missing Spec criteria and no file change.
+- `roleloader board`, `board-add`, and `board-move` work and appear in `--help`; a refused move exits 1.
+- The console Board tab shows four columns, cards with id/task/spec/updated/note, move buttons, and an add form; `cd console && npm run build` stays green.
+- `tests/test_board.py` and the node tests cover read, add, move, the gate, 400, and 404; existing pytest, `node --test`, and evals stay green.
+- TRD (module map, API surface, board flow, console boundary), README, `docs/README.md`, and `commands/roleloader.md` (+ `.trae` copy) are updated; board mutations are never auto-committed.
 
 ## Deferred
 

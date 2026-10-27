@@ -16,6 +16,7 @@
 | F10 | Console: module graph view | P0 | draft |
 | F11 | Workflow role dispatch | P0 | draft |
 | F12 | Docker packaging | P2 | deferred |
+| F13 | Kanban in the local server | P0 | draft |
 
 ## F1: Role packages + BMAD migration
 
@@ -75,3 +76,9 @@
 ## F12: Docker packaging (deferred)
 
 - **What it does:** Future `Dockerfile` + `docker-compose.yml` exposing 6677 with the DB mounted from a volume. Not in M1-M3; the server reads `OSP_ROLE_PORT` and `OSP_ROLE_DB` so packaging needs no code rewrite.
+
+## F13: Kanban in the local server
+
+- **What it does:** The board at `.osp/kanban.md` becomes a server citizen. `GET /api/board` returns the rows plus one count per status; `POST /api/board/tasks` appends a backlog row with an auto id and an optional spec path; `POST /api/board/tasks/{id}/move` moves a row under the same done-gate as `scripts/osp_board.py`. `roleloader` gains `board [--json]`, `board-add "task" [--spec path]`, and `board-move <id> <status>`; the console gains a Board tab with four columns (backlog / doing / blocked / done), move buttons, and an add form.
+- **Flow:** the server re-reads `.osp/kanban.md` per request and reuses the script's parse/render and done-gate → add validates a non-empty task, move validates the status and id, and a done move checks the row's Spec for unchecked `- [ ]` criteria → the console reads `/api/board` and posts add/move; a refused move prints the reason with exit 1 in the CLI and appears inline with the missing criteria in the console, followed by a fresh board read.
+- **Edge cases:** Missing board file → empty board, not an error. Empty task → 400. Unknown status → 400; unknown id → 404. A done move whose Spec still has unchecked criteria → 409 with the missing items and no file change — never hand-edit statuses. Board mutations are never auto-committed; they go through the commit gate like any other change. Markdown stays canonical (ADR 2026-10-23-kanban-board).

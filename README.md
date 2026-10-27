@@ -78,12 +78,17 @@ node scripts/roleloader.mjs serve                 # start the local server on 12
 node scripts/roleloader.mjs sync                  # index roles/*/role.toml → 10 roles, 0 errors
 node scripts/roleloader.mjs load architect --prompt   # profile + SKILL.md + 5 logs + 5 ADRs + context
 node scripts/roleloader.mjs new reviewer-qa --name "..." --title "..." --icon "🔍"
+node scripts/roleloader.mjs board                 # board rows + counts from .osp/kanban.md
+node scripts/roleloader.mjs board-add "task" --spec docs/specs/<file>.md
+node scripts/roleloader.mjs board-move K6 done    # refused with the missing Spec criteria + exit 1
 node scripts/roleloader.mjs stop                  # or POST /api/shutdown
 ```
 
 The server is FastAPI + uvicorn over stdlib SQLite (`.osp/roles.db`, WAL + foreign keys). It stores role profiles, per-role work logs (mirrored to `worklog.jsonl`), the commit-request gate, and module-graph snapshots; the database is a rebuildable index, the files are canonical. `OSP_ROLE_PORT` and `OSP_ROLE_DB` override the port and database path, keeping the process container-ready for later Docker packaging. `POST /api/modules/refresh` reuses `scripts/osp_graph.py` (imports → Louvain → PageRank) and `POST /api/commits/requests` → `approve` runs only `git add -- <files>`, `git commit -m <message> -- <files>`, and `git rev-parse HEAD`.
 
 The same CLI drives the M3 dispatch loop: `run-start` → `load` → one sub-agent per role → `request` → `requests`/`approve|reject` → `log` → `run-close`. `/osp-workflow` starts the server when needed, confirms a 1–4 role cast, runs the roles sequentially, gates every commit through the main agent, and stops the server only when it started it.
+
+The board is served too (M4): `GET /api/board` returns the `.osp/kanban.md` rows plus one count per status, `POST /api/board/tasks` appends a backlog row, and `POST /api/board/tasks/{id}/move` moves one under the same done-gate as `scripts/osp_board.py` (bad status 400, unknown id 404, gated done 409 with the missing Spec criteria). Markdown stays canonical and board mutations are never auto-committed — they pass through the commit gate.
 
 ## Console (M2)
 
@@ -97,7 +102,7 @@ cd ..
 node scripts/roleloader.mjs serve
 ```
 
-Views: **Roles** (10 cards plus the activation bundle), **Work logs** (list and constellation: role hubs, role/file/date links, pan/zoom/hover/click), **Modules** (community hulls, connected-hub purposes, directed import arrows, isolated list, search, refresh). The console is read-only; the only write action is "Refresh analysis" (`POST /api/modules/refresh`). Port 6677 replaces the originally requested 6666 because Chromium blocks 6666 as an IRC unsafe port; `OSP_ROLE_PORT` still overrides it.
+Views: **Roles** (10 cards plus the activation bundle), **Work logs** (list and constellation: role hubs, role/file/date links, pan/zoom/hover/click), **Modules** (community hulls, connected-hub purposes, directed import arrows, isolated list, search, refresh), **Board** (four columns backlog/doing/blocked/done, cards with id, task, spec, updated, note; move buttons and an add form, with a refused done move listing the missing Spec criteria inline). The console is read-only except board add/move; "Refresh analysis" (`POST /api/modules/refresh`) and board changes stay uncommitted until a commit request is approved. Port 6677 replaces the originally requested 6666 because Chromium blocks 6666 as an IRC unsafe port; `OSP_ROLE_PORT` still overrides it.
 
 Design sources: [docs/research/feasibility-study.md](docs/research/feasibility-study.md) (dual-thread cross-validated feasibility study) and [docs/intent/](docs/intent) (intent docs; repo.md is the verified edition).
 
@@ -119,4 +124,5 @@ Passing counts only prove the rules are correctly encoded; the three-arm methodo
 - **Role system (M1 delivered 2026-10-27)**: 10 role packages + 19 local `osp-*` workflow skills, SQLite store + FastAPI server on 6677, `roleloader` CLI (sync/load/new/serve/stop), activation bundle, dual work log (DB + JSONL), content-snapshot commit gate, module snapshots; M2 TypeScript console (profiles, work-log list + constellation, module graph) and M3 workflow role dispatch + Docker packaging follow
 - **Role system (M2 delivered 2026-10-27)**: read-only TypeScript console served at `/` — role profiles, work-log list, constellation (role/file/date links, deterministic layout, pan/zoom/hover), module graph (community hulls, hub purposes, directed imports, isolated list, refresh); `tsc` only, no framework or bundler
 - **Role system (M3 delivered 2026-10-27)**: `/osp-workflow` role dispatch — server start/reuse, 1–4 role cast, one sub-agent per role sequentially, commit-request gate, work log with the approved hash, run close (`completed|failed|blocked`), and server stop only when the workflow started it; orchestration verbs in `roleloader`
+- **Role system (M4 delivered 2026-10-28)**: kanban in the local server — `GET /api/board` + add/move endpoints reusing `scripts/osp_board.py`'s done-gate, `roleloader board|board-add|board-move`, and a console Board tab (four columns, move buttons, add form, inline refusal); `.osp/kanban.md` stays canonical and mutations are not auto-committed
 - **Distribution (when Phase 1 validates)**: npm package with an interactive installer (`npx osp install`) + the skills CLI channel (`npx skills add`) + Claude Code / Codex plugin marketplaces — four channels, one canonical source

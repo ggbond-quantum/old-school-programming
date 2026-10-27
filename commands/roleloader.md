@@ -12,8 +12,12 @@ Perform the following:
    - `node scripts/roleloader.mjs load <role-id> --json` — the full activation bundle as JSON (profile, `SKILL.md`, 5 latest work logs, 5 latest ADRs, project-context excerpt).
    - `node scripts/roleloader.mjs load <role-id> --prompt` — the same bundle rendered as one prompt block, ready to hand to a sub-agent.
    - Repeat `load` once per role; one role = one sub-agent.
-4. **Create a role when none fits**: `node scripts/roleloader.mjs new <role-id> --name "<Name>" --title "<Title>" --icon "<emoji>"`. It writes `roles/<role-id>/role.toml` + an empty `SKILL.md` and refuses a duplicate id or a bad slug. Fill the persona, menu, and activation fields by editing the files, then run `sync` again.
-5. **Run the commit-gate workflow**:
+4. **Read and move the kanban** (`.osp/kanban.md` stays canonical; mutations are not auto-committed):
+   - `node scripts/roleloader.mjs board [--json]` — rows plus one count per status from the board file; a missing file is an empty board.
+   - `node scripts/roleloader.mjs board-add "task" [--spec docs/specs/<file>.md]` — append a backlog row with an auto id; an empty task is refused.
+   - `node scripts/roleloader.mjs board-move <id> <status>` — move a row to backlog/doing/blocked/done. A refused move (bad status, unknown id, or a gated done move) prints the reason, including the missing Spec criteria, and exits 1; the file is unchanged.
+5. **Create a role when none fits**: `node scripts/roleloader.mjs new <role-id> --name "<Name>" --title "<Title>" --icon "<emoji>"`. It writes `roles/<role-id>/role.toml` + an empty `SKILL.md` and refuses a duplicate id or a bad slug. Fill the persona, menu, and activation fields by editing the files, then run `sync` again.
+6. **Run the commit-gate workflow**:
    - `run-start --task "<task>" --roles dev,engineer [--server-started]` → prints the run JSON; keep `id` as `run_id`.
    - `request --role dev --run <run_id> --task "<slice>" --message "<subject>" --files "a,b" --evidence "<test output>"` → prints the pending request; keep its `id`.
    - `requests --status pending [--role dev]` → JSON list of requests to review.
@@ -21,7 +25,7 @@ Perform the following:
    - `reject <request-id> --note "<findings>"` → marks the request rejected; no git action.
    - `log --role dev --run <run_id> --summary "<what changed>" --files "a,b" --commit <hash>` → writes the DB row and appends `.osp/roles/<id>/worklog.jsonl`.
    - `run-close <run_id> --status completed|failed|blocked` → stores `ended_at` and the terminal status.
-6. **Stop when done**: `node scripts/roleloader.mjs stop` (or `POST /api/shutdown`). Both set the uvicorn `should_exit` flag, wait for the process to exit, and remove the PID file.
+7. **Stop when done**: `node scripts/roleloader.mjs stop` (or `POST /api/shutdown`). Both set the uvicorn `should_exit` flag, wait for the process to exit, and remove the PID file.
 
 Rules:
 

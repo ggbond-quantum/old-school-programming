@@ -74,6 +74,16 @@ Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines
 
 `/osp-board` (or `python scripts/osp_board.py`) manages the cross-session task pool at `.osp/kanban.md` — a durable, **committed** markdown table (id | task | status | spec | updated | note; backlog/doing/blocked/done). The session checklist keeps its role; state.md's Current task mirrors the doing row. A move to done is hard-gated: the row's Spec must have every `- [ ]` criterion checked, otherwise the move REFUSES with the missing items listed — never hand-edit statuses. See ADR 2026-10-23-kanban-board.
 
+The board is also a server citizen (M4), and `.osp/kanban.md` stays canonical — the server reuses `scripts/osp_board.py`'s parse/render and done-gate:
+
+| Verb | Effect |
+|---|---|
+| `roleloader board [--json]` | rows plus one count per status from `.osp/kanban.md` (missing file → empty board) |
+| `roleloader board-add "task" [--spec path]` | append a backlog row with an auto id; an empty task is refused |
+| `roleloader board-move <id> <status>` | move a row; a bad status, unknown id, or gated done move prints the reason and exits 1 |
+
+API: `GET /api/board`, `POST /api/board/tasks`, `POST /api/board/tasks/{id}/move` (bad status 400, unknown id 404, gated done 409 with the missing criteria and no file change). The console's **Board** tab renders four columns (backlog / doing / blocked / done) with move buttons and an add form; a refused move shows the missing criteria inline. Board mutations are never auto-committed — they go through the commit gate like any other change.
+
 ## Role server + roleloader (M1)
 
 `node scripts/roleloader.mjs serve` starts a localhost FastAPI server on port 6677 (`OSP_ROLE_PORT` / `OSP_ROLE_DB` override the port and database). It indexes the role packages into `.osp/roles.db` (SQLite, WAL, foreign keys — a rebuildable index, never the authoring source) and records per-role work logs (mirrored to `roles/<id>/worklog.jsonl`), commit requests, and module snapshots.
