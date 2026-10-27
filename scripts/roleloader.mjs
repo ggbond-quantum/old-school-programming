@@ -437,6 +437,11 @@ function usage() {
   stop                     ask the server to shut down
   status                   report whether the server is running
 
+  board [--json]           read the kanban board from the server
+  board-add "task" [--spec path]
+                           append a backlog row
+  board-move <id> <status> move a row (backlog | doing | blocked | done)
+
   run-start --task "..." --roles dev,engineer [--server-started]
                            create a workflow run
   run-close <id> [--status completed|failed|blocked]
@@ -571,6 +576,48 @@ async function rejectRequest(args, options) {
   console.log(JSON.stringify(request, null, 2));
 }
 
+async function showBoard(options) {
+  const board = await requestJson("/api/board");
+  if (options.json) {
+    console.log(JSON.stringify(board, null, 2));
+    return;
+  }
+  for (const row of board.rows) {
+    console.log(`${row.id}  ${row.status}  ${row.task}`);
+  }
+  const counts = board.counts;
+  console.log(
+    `backlog ${counts.backlog} · doing ${counts.doing} · blocked ${counts.blocked} · done ${counts.done}`,
+  );
+}
+
+async function addBoardTask(positionals, options) {
+  const task = positionals.join(" ").trim();
+  if (!task) {
+    throw new Error('usage: roleloader board-add "task" [--spec path]');
+  }
+  const row = await requestJson("/api/board/tasks", {
+    method: "POST",
+    body: {
+      task,
+      spec: typeof options.spec === "string" ? options.spec : "",
+    },
+  });
+  console.log(`added ${row.id} '${row.task}' (${row.status})`);
+}
+
+async function moveBoardTask(positionals) {
+  const [id, status] = positionals;
+  if (!id || !status) {
+    throw new Error("usage: roleloader board-move <id> <status>");
+  }
+  const row = await requestJson(
+    `/api/board/tasks/${encodeURIComponent(id)}/move`,
+    { method: "POST", body: { status } },
+  );
+  console.log(`moved ${row.id} -> ${row.status}`);
+}
+
 async function addLog(options) {
   const role = requiredOption(
     options,
@@ -625,6 +672,15 @@ async function main() {
       break;
     case "status":
       await status();
+      break;
+    case "board":
+      await showBoard(options);
+      break;
+    case "board-add":
+      await addBoardTask(positionals, options);
+      break;
+    case "board-move":
+      await moveBoardTask(positionals);
       break;
     case "run-start":
       await startRun(options);

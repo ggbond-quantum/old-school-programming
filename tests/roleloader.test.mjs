@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 
 import { packageFiles, parseId, renderPrompt, splitList, validateRoleId } from "../scripts/roleloader.mjs";
 
@@ -16,6 +17,26 @@ function runCli(args, env = {}) {
     cwd: join(HERE, ".."),
     env: { ...process.env, ...env },
     encoding: "utf8",
+  });
+}
+
+function runCliAsync(args, env = {}) {
+  return new Promise((done) => {
+    const child = spawn(process.execPath, [CLI, ...args], {
+      cwd: join(HERE, ".."),
+      env: { ...process.env, ...env },
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk;
+    });
+    child.on("close", (status) => done({ status, stdout, stderr }));
   });
 }
 
@@ -49,6 +70,36 @@ test("help lists the orchestration verbs", () => {
   assert.equal(result.status, 0);
   for (const verb of ["run-start", "run-close", "request", "requests", "approve", "reject", "log"]) {
     assert.match(result.stdout, new RegExp(verb));
+  }
+});
+
+test("help lists the board verbs", () => {
+  const result = runCli(["--help"]);
+
+  assert.equal(result.status, 0);
+  for (const verb of ["board", "board-add", "board-move"]) {
+    assert.match(result.stdout, new RegExp(`\\b${verb}\\b`));
+  }
+});
+
+test("board-move surfaces a refused move and exits 1", async () => {
+  const server = createServer((request, response) => {
+    response.writeHead(409, { "content-type": "application/json" });
+    response.end(
+      JSON.stringify({ detail: "REFUSED: spec still has 1 unchecked criterion" })
+    );
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  try {
+    const port = String(server.address().port);
+    const result = await runCliAsync(["board-move", "K1", "done"], {
+      OSP_ROLE_PORT: port,
+    });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /REFUSED/);
+  } finally {
+    await new Promise((done) => server.close(done));
   }
 });
 

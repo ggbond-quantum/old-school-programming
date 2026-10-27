@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from server import commits, modules, roles, runs, worklogs
+from server import board, commits, modules, roles, runs, worklogs
 from server.db import init_db, resolve_db_path
 
 VERSION = "0.1.0"
@@ -46,6 +46,15 @@ class RunInput(BaseModel):
 
 class RunCloseInput(BaseModel):
     status: str = "completed"
+
+
+class BoardTaskInput(BaseModel):
+    task: str
+    spec: str = ""
+
+
+class BoardMoveInput(BaseModel):
+    status: str
 
 
 def create_app(
@@ -227,6 +236,30 @@ def create_app(
                 payload.status if payload else "completed",
             )
         except runs.RunError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    @app.get("/api/board")
+    def get_board(request: Request) -> dict:
+        return board.read_board(request.app.state.root)
+
+    @app.post("/api/board/tasks", status_code=201)
+    def create_board_task(payload: BoardTaskInput, request: Request) -> dict:
+        try:
+            return board.add_task(
+                request.app.state.root, payload.task, payload.spec
+            )
+        except board.BoardError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    @app.post("/api/board/tasks/{task_id}/move")
+    def move_board_task(
+        task_id: str, payload: BoardMoveInput, request: Request
+    ) -> dict:
+        try:
+            return board.move_task(
+                request.app.state.root, task_id, payload.status
+            )
+        except board.BoardError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
     @app.get("/api/modules")
