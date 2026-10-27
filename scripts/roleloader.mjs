@@ -24,6 +24,21 @@ export function validateRoleId(id) {
   return "role id must use lowercase letters, digits, and hyphens (no leading hyphen)";
 }
 
+export function splitList(value) {
+  if (typeof value !== "string") {
+    return [];
+  }
+  return value
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+export function parseId(value) {
+  const parsed = Number.parseInt(String(value ?? ""), 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
 function tomlString(value) {
   return JSON.stringify(String(value));
 }
@@ -410,7 +425,7 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  console.log(`roleloader — local role index
+  console.log(`roleloader — local role index and workflow control
 
   list                     list roles from the server
   sync                     index roles/*/role.toml into the server
@@ -420,11 +435,173 @@ function usage() {
                            create roles/<id>/ with role.toml and SKILL.md
   serve                    start the server if it is not running
   stop                     ask the server to shut down
-  status                   report whether the server is running`);
+  status                   report whether the server is running
+
+  run-start --task "..." --roles dev,engineer [--server-started]
+                           create a workflow run
+  run-close <id> [--status completed|failed|blocked]
+                           close a workflow run
+  request --role <id> --task "..." --message "..." --files a,b
+          [--run <id>] [--diff-summary "..."] [--evidence "..."]
+                           create a pending commit request
+  requests [--status pending|committed|rejected] [--role <id>] [--limit N]
+                           list commit requests as JSON
+  approve <id> [--note "..."]
+                           approve a pending request (server commits)
+  reject <id> [--note "..."]
+                           reject a pending request (no git action)
+  log --role <id> --summary "..." [--files a,b] [--commit <hash>]
+      [--run <id>] [--date YYYY-MM-DD]
+                           append a work log to the database and JSONL ledger`);
+}
+
+function requiredOption(options, key, usageText) {
+  const value = options[key];
+  if (typeof value !== "string" || !value.trim()) {
+    throw new Error(`usage: ${usageText}`);
+  }
+  return value.trim();
+}
+
+async function startRun(options) {
+  const task = requiredOption(
+    options,
+    "task",
+    'roleloader run-start --task "..." --roles dev,engineer',
+  );
+  const roles = splitList(options.roles);
+  if (roles.length === 0) {
+    throw new Error(
+      'usage: roleloader run-start --task "..." --roles dev,engineer',
+    );
+  }
+  const run = await requestJson("/api/runs", {
+    method: "POST",
+    body: {
+      task,
+      roles,
+      server_started: Boolean(options["server-started"]),
+    },
+  });
+  console.log(JSON.stringify(run, null, 2));
+}
+
+async function closeRun(args, options) {
+  const id = parseId(args[0]);
+  if (!id) {
+    throw new Error(
+      "usage: roleloader run-close <id> [--status completed|failed|blocked]",
+    );
+  }
+  const status = typeof options.status === "string" ? options.status : "completed";
+  const run = await requestJson(`/api/runs/${id}/close`, {
+    method: "POST",
+    body: { status },
+  });
+  console.log(JSON.stringify(run, null, 2));
+}
+
+async function createRequest(options) {
+  const role = requiredOption(
+    options,
+    "role",
+    'roleloader request --role dev --task "..." --message "..." --files a,b',
+  );
+  const task = requiredOption(
+    options,
+    "task",
+    'roleloader request --role dev --task "..." --message "..." --files a,b',
+  );
+  const message = requiredOption(
+    options,
+    "message",
+    'roleloader request --role dev --task "..." --message "..." --files a,b',
+  );
+  const files = splitList(options.files);
+  if (files.length === 0) {
+    throw new Error(
+      'usage: roleloader request --role dev --task "..." --message "..." --files a,b',
+    );
+  }
+  const request = await requestJson("/api/commits/requests", {
+    method: "POST",
+    body: {
+      role_id: role,
+      task,
+      message,
+      files,
+      diff_summary: typeof options["diff-summary"] === "string" ? options["diff-summary"] : "",
+      evidence: typeof options.evidence === "string" ? options.evidence : "",
+      run_id: parseId(options.run),
+    },
+  });
+  console.log(JSON.stringify(request, null, 2));
+}
+
+async function listRequests(options) {
+  const query = new URLSearchParams();
+  if (typeof options.status === "string") query.set("status", options.status);
+  if (typeof options.role === "string") query.set("role_id", options.role);
+  query.set("limit", parseId(options.limit) ? String(parseId(options.limit)) : "50");
+  const requests = await requestJson(`/api/commits/requests?${query.toString()}`);
+  console.log(JSON.stringify(requests, null, 2));
+}
+
+async function approveRequest(args, options) {
+  const id = parseId(args[0]);
+  if (!id) {
+    throw new Error('usage: roleloader approve <id> [--note "..."]');
+  }
+  const request = await requestJson(`/api/commits/requests/${id}/approve`, {
+    method: "POST",
+    body: { note: typeof options.note === "string" ? options.note : "" },
+  });
+  console.log(JSON.stringify(request, null, 2));
+}
+
+async function rejectRequest(args, options) {
+  const id = parseId(args[0]);
+  if (!id) {
+    throw new Error('usage: roleloader reject <id> [--note "..."]');
+  }
+  const request = await requestJson(`/api/commits/requests/${id}/reject`, {
+    method: "POST",
+    body: { note: typeof options.note === "string" ? options.note : "" },
+  });
+  console.log(JSON.stringify(request, null, 2));
+}
+
+async function addLog(options) {
+  const role = requiredOption(
+    options,
+    "role",
+    'roleloader log --role dev --summary "..." [--files a,b] [--commit <hash>]',
+  );
+  const summary = requiredOption(
+    options,
+    "summary",
+    'roleloader log --role dev --summary "..." [--files a,b] [--commit <hash>]',
+  );
+  const log = await requestJson("/api/worklogs", {
+    method: "POST",
+    body: {
+      role_id: role,
+      summary,
+      files: splitList(options.files),
+      commit_hash: typeof options.commit === "string" ? options.commit : null,
+      run_id: parseId(options.run),
+      date: typeof options.date === "string" ? options.date : null,
+    },
+  });
+  console.log(JSON.stringify(log, null, 2));
 }
 
 async function main() {
   const [command, ...rest] = process.argv.slice(2);
+  if (command === undefined || command === "--help" || command === "-h" || command === "help") {
+    usage();
+    return;
+  }
   const { positionals, options } = parseArgs(rest);
 
   switch (command) {
@@ -448,6 +625,27 @@ async function main() {
       break;
     case "status":
       await status();
+      break;
+    case "run-start":
+      await startRun(options);
+      break;
+    case "run-close":
+      await closeRun(positionals, options);
+      break;
+    case "request":
+      await createRequest(options);
+      break;
+    case "requests":
+      await listRequests(options);
+      break;
+    case "approve":
+      await approveRequest(positionals, options);
+      break;
+    case "reject":
+      await rejectRequest(positionals, options);
+      break;
+    case "log":
+      await addLog(options);
       break;
     default:
       usage();

@@ -6,7 +6,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-import { packageFiles, renderPrompt, validateRoleId } from "../scripts/roleloader.mjs";
+import { packageFiles, parseId, renderPrompt, splitList, validateRoleId } from "../scripts/roleloader.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CLI = join(HERE, "..", "scripts", "roleloader.mjs");
@@ -25,6 +25,31 @@ test("validateRoleId accepts a slug and rejects bad ids", () => {
   assert.notEqual(validateRoleId("Bad_ID"), null);
   assert.notEqual(validateRoleId(""), null);
   assert.notEqual(validateRoleId("-leading"), null);
+});
+
+test("splitList trims comma-separated values and drops blanks", () => {
+  assert.deepEqual(splitList("dev, engineer ,,"), ["dev", "engineer"]);
+  assert.deepEqual(splitList("README.md"), ["README.md"]);
+  assert.deepEqual(splitList(undefined), []);
+  assert.deepEqual(splitList(42), []);
+});
+
+test("parseId accepts positive integers only", () => {
+  assert.equal(parseId("7"), 7);
+  assert.equal(parseId(12), 12);
+  assert.equal(parseId("0"), null);
+  assert.equal(parseId("-2"), null);
+  assert.equal(parseId("abc"), null);
+  assert.equal(parseId(undefined), null);
+});
+
+test("help lists the orchestration verbs", () => {
+  const result = runCli(["--help"]);
+
+  assert.equal(result.status, 0);
+  for (const verb of ["run-start", "run-close", "request", "requests", "approve", "reject", "log"]) {
+    assert.match(result.stdout, new RegExp(verb));
+  }
 });
 
 test("packageFiles writes the required fields and no menu action", () => {
