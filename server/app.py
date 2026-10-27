@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from server import commits, modules, roles, worklogs
@@ -182,6 +183,10 @@ def create_app(
         report = roles.sync_roles(request.app.state.conn, request.app.state.roles_dir)
         request.app.state.sync_report = report
         return report
+
+    dist = root_path / "console" / "dist"
+    if dist.is_dir():
+        app.mount("/", StaticFiles(directory=str(dist), html=True), name="console")
 
     return app
 

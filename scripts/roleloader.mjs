@@ -10,7 +10,7 @@ import { request as httpRequest } from "node:http";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const DEFAULT_PORT = "6666";
+const DEFAULT_PORT = "6677";
 const ICON_DEFAULT = "🤖";
 
 export function apiBase(port = process.env.OSP_ROLE_PORT || DEFAULT_PORT) {
