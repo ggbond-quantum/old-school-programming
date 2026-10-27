@@ -13,7 +13,7 @@ Evidence for the reference UX: Hindsight's Constellation view (dark canvas, forc
 
 ## Decision
 
-Keep `roles/<id>/role.toml` + `SKILL.md` as the committed authoring source, and treat `.osp/roles.db` (SQLite) as a rebuildable index plus the runtime record for work logs, commit requests, runs, and module snapshots. Expose it through a localhost FastAPI server on port 6666, a TypeScript console, and a Node `roleloader` CLI; the workflow dispatches one sub-agent per selected role and gates every commit through a main-agent approval.
+Keep `roles/<id>/role.toml` + `SKILL.md` as the committed authoring source, and treat `.osp/roles.db` (SQLite) as a rebuildable index plus the runtime record for work logs, commit requests, runs, and module snapshots. Expose it through a localhost FastAPI server on port 6677, a TypeScript console, and a Node `roleloader` CLI; the workflow dispatches one sub-agent per selected role and gates every commit through a main-agent approval.
 
 ## Alternatives considered
 

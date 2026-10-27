@@ -11,7 +11,7 @@ flowchart TB
     MG[Module snapshot]
   end
   subgraph Services
-    API[FastAPI server :6666]
+    API[FastAPI server :6677]
     CLI[roleloader Node CLI]
     WF[/osp-workflow/]
   end

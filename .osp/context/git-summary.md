@@ -1,5 +1,10 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `6325a25` (2026-10-27) docs: record role system M1 and sync project state
+- `0700c5a` (2026-10-27) feat(cli): add roleloader for role packages and server lifecycle
+- `86a7d15` (2026-10-27) feat(server): add role database, HTTP API, work logs, commit gate, module snapsh
+- `800fd77` (2026-10-27) feat(skills): port 19 BMAD workflow skills to OSP
+- `47d540a` (2026-10-27) feat(roles): add ten role packages without BMAD prefixes
 - `5ca20c8` (2026-10-23) chore: kanban K2 done row + digest refresh (ARMED round close)
 - `db3993e` (2026-10-23) feat: ARMED-round - script-relative regen hint + Layer 3 host-integration findin
 - `ad62c33` (2026-10-23) chore: refresh .osp context digest (kanban board)
@@ -15,10 +20,5 @@
 - `63cdc0e` (2026-10-23) feat: add /osp-graph import-level decomposition (L0.5, TDD)
 - `3c53db4` (2026-10-22) chore: close out both specs (criteria checked, status satisfied)
 - `bfd1e9f` (2026-10-22) chore: refresh .osp context digest (roles/ dir + role-card commits)
-- `09f39eb` (2026-10-22) feat: add workflow role cards (analyst/architect/engineer/reviewer) in roles/
-- `9b3bc04` (2026-10-22) chore: refresh .osp context digest (structure + git history)
-- `210f0b8` (2026-10-22) feat: add /osp-bootstrap setup contract (Phase 3) + pilot Plan/Spec
-- `9f8b016` (2026-10-22) feat: add Phase 2 workflow (/osp-workflow) and the plan.md session-checklist for
-- `9022a19` (2026-10-22) docs: add doc-system infrastructure (Plan/PRD/TRD/Spec/ADR) and revise evolution
 
-> Total commits: 21. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 26. This file is a pointer-style digest; it does not replace git itself.

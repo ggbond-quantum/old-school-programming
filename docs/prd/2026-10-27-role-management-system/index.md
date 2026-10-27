@@ -13,7 +13,7 @@
 
 ## Summary
 
-OSP promotes its four stage cards into a complete role system: canonical role packages in `roles/`, a local role server (Python/FastAPI + SQLite, default port 6666), a TypeScript console, a `roleloader` command, and a workflow that dispatches one sub-agent per selected role. Work logs, commit requests, and the project's module graph become queryable data instead of scattered files.
+OSP promotes its four stage cards into a complete role system: canonical role packages in `roles/`, a local role server (Python/FastAPI + SQLite, default port 6677), a TypeScript console, a `roleloader` command, and a workflow that dispatches one sub-agent per selected role. Work logs, commit requests, and the project's module graph become queryable data instead of scattered files.
 
 ## Reading guide (load only what your role needs)
 

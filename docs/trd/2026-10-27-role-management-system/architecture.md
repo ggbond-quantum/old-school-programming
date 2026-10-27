@@ -54,15 +54,17 @@ Migration mapping from BMAD: `[agent]` → `[role]`; `[[agent.menu]]` → `[[men
 | `roles/<id>/role.toml`, `SKILL.md` | Canonical role definitions (committed) |
 | `skills/osp-*/SKILL.md` | 19 ported workflow skills (committed) |
 | `server/__main__.py` | Process entry: uvicorn Server with `should_exit` access |
-| `server/app.py` | FastAPI app, static mount, route registration |
+| `server/app.py` | FastAPI app, route registration, static console mount at `/` |
 | `server/db.py` | Connection, schema init, idempotent migrations |
 | `server/roles.py` | TOML validation, sync, profile, activation bundle |
-| `server/worklogs.py` | DB rows + JSONL append, list, graph payload |
+| `server/worklogs.py` | DB rows + JSONL append, list, work-log payload |
 | `server/commits.py` | Request/review/approve/reject, git snapshot comparison, commit |
 | `server/modules.py` | osp_graph reuse, snapshot insertion, latest snapshot read |
-| `server/runs.py` | Workflow run lifecycle |
+| `server/runs.py` | Workflow run lifecycle (M3) |
+| `console/index.html`, `console/build.mjs` | Console shell, tsc + asset build |
 | `console/src/*.ts` | API client, views, constellation, module graph |
-| `console/dist/*.js` | tsc output served by FastAPI |
+| `console/src/styles.css` | Dark console theme (copied into dist by the build) |
+| `console/dist/*` | tsc output and copied assets served by FastAPI |
 | `scripts/roleloader.mjs` | CLI verbs: list/sync/load/new/serve/stop/status |
 | `scripts/__init__.py` | Lets the server import `scripts.osp_graph` cleanly |
 | `commands/roleloader.md` | Slash-command wrapper (canonical + `.trae` copy) |
@@ -95,6 +97,7 @@ erDiagram
 
 | Method | Path | Purpose |
 |---|---|---|
+| GET | `/` | Built console from `console/dist` when present |
 | GET | `/api/health` | `{status:"ok", version, db}` |
 | GET | `/api/roles` | List profiles and menu counts |
 | GET | `/api/roles/{id}` | Profile + menu |
@@ -102,16 +105,17 @@ erDiagram
 | POST | `/api/roles/sync` | Scan `roles/*/role.toml`, upsert, report added/updated/errors |
 | GET | `/api/worklogs` | Filter by role, search, limit/offset |
 | POST | `/api/worklogs` | Append DB row + JSONL |
-| GET | `/api/worklogs/graph` | Nodes (logs + role hubs), links (role/file/date) |
 | POST | `/api/commits/requests` | Create a pending commit request |
-| GET | `/api/commits/requests` | List, filter by status/role |
-| GET | `/api/commits/requests/{id}` | Request + stored git snapshots |
+| GET | `/api/commits/requests` | List, filter by status/role (M3) |
+| GET | `/api/commits/requests/{id}` | Request + stored git snapshots (M3) |
 | POST | `/api/commits/requests/{id}/approve` | Re-check tree, commit listed files, store hash |
 | POST | `/api/commits/requests/{id}/reject` | Store reason, no git action |
 | POST | `/api/modules/refresh` | Run osp_graph analysis, store a snapshot |
 | GET | `/api/modules` | Latest snapshot with nodes and edges |
-| POST | `/api/runs` / `POST /api/runs/{id}/close` | Workflow run lifecycle |
+| POST | `/api/runs` / `POST /api/runs/{id}/close` | Workflow run lifecycle (M3) |
 | POST | `/api/shutdown` | Set `uvicorn_server.should_exit = True` |
+
+The console builds the constellation client-side from `/api/worklogs` plus `/api/roles`; no graph endpoint is needed.
 
 ## Key flows
 
@@ -122,6 +126,8 @@ erDiagram
 **Commit gate:** sub-agent → `POST /api/commits/requests` with files, message, diff summary, evidence → server stores `git status --porcelain -- <files>` plus a **content snapshot** (size + first 4000 bytes of each listed file, or `{"missing": true}`) → main agent reviews → `POST .../approve` → server recomputes both snapshots; mismatch → 409 `TREE_CHANGED`; match → `git add -- <files>` + `git commit -m <message> -- <files>` + `git rev-parse HEAD` → store hash → sub-agent writes the work log with that hash. The content snapshot replaced `git diff --stat` because stat cannot tell two same-size edits apart and omits untracked files. Never `git push`, `reset`, `checkout`, or `--no-verify`.
 
 **Module refresh:** `POST /api/modules/refresh` → `scripts.osp_graph.extract_imports(root)` → `louvain(edges)` → `pagerank(edges)` → `split_nodes` → insert snapshot, modules, edges in one transaction → `GET /api/modules` returns the latest snapshot. Isolated modules are stored with `isolated=1` and excluded from clusters.
+
+**Console:** the browser loads `/` from `console/dist`; each view fetches the same-origin JSON API. Roles reads `/api/roles` + `/api/roles/{id}/activation`; Work logs reads `/api/roles` + `/api/worklogs` and builds the constellation client-side; Modules reads `/api/modules` and can `POST /api/modules/refresh`. Canvas views keep their own pan/zoom state and use deterministic seeded layouts, so a reload reproduces the same picture.
 
 **Constellation payload:** nodes = work logs (id, role_id, date, summary, files, commit_hash, degree); hubs = roles (id, name, icon, color); links = role membership (`role`), shared file (`file`, one link per shared file pair), same local date (`date`). Payload order is deterministic (date desc, id asc) so the client's seeded layout is stable.
 

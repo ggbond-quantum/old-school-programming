@@ -13,7 +13,7 @@ M1 turns the four thin stage cards into ten role packages, adds the local SQLite
 
 - [x] C1 `roles/` holds 10 role packages (`analyst`, `architect`, `builder`, `dev`, `pm`, `ux-designer`, `osp-analyst`, `osp-architect`, `engineer`, `reviewer`), each with `role.toml` + `SKILL.md`; `skills/` holds the 19 ported `osp-*` workflow skills they reference. Evidence: `node scripts/roleloader.mjs sync` reports `10 roles, 0 errors`.
 - [x] C2 Server start creates `.osp/roles.db` with `roles`, `role_menu`, `worklogs`, `workflow_runs`, `commit_requests`, `graph_snapshots`, `modules`, `module_edges`, foreign keys on, WAL on; a second init changes nothing. Evidence: `uv run pytest -k schema`.
-- [x] C3 `GET http://127.0.0.1:6666/api/health` returns `{"status":"ok"}`; `OSP_ROLE_PORT=6667` serves on 6667. Evidence: terminal output from both ports.
+- [x] C3 `GET http://127.0.0.1:6677/api/health` returns `{"status":"ok"}`; `OSP_ROLE_PORT=6667` serves on 6667. Evidence: terminal output from both ports.
 - [x] C4 `GET /api/roles` lists 10; `GET /api/roles/architect` returns the profile + menu; `GET /api/roles/architect/activation` returns profile, `SKILL.md`, latest 5 work logs, latest 5 ADRs, and a project-context excerpt. Evidence: `node scripts/roleloader.mjs load architect --json`.
 - [x] C5 A second `sync` reports `0 added, 0 updated`; an invalid package returns an error entry while the other 10 rows remain intact. Evidence: `uv run pytest -k sync`.
 - [x] C6 `POST /api/worklogs` writes a DB row and appends `.osp/roles/<id>/worklog.jsonl`; `GET /api/worklogs?role_id=...` returns it after a server restart. Evidence: `uv run pytest -k worklog`.

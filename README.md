@@ -27,7 +27,7 @@ For two audiences: **programming beginners** lost in vibe coding, and **newcomer
 /osp-graph    Import-graph decomposition (L0.5): AST imports → Louvain communities → PageRank hubs → mermaid + .dot with module purposes; agent/CI config dirs excluded (regenerable, gitignored)
 /osp-board    Cross-session task pool (.osp/kanban.md, committed): add/move/list; a done move is hard-gated on the row's Spec criteria all checked
 /osp-eval     Module evaluation (L0.5): MQ/TurboMQ on the recovered and reference partitions + MoJoFM distance; JSON reference preferred, directory fallback
-/roleloader   Load or create roles from `roles/` and drive the local role server (port 6666): status/sync/list/load/new/serve/stop
+/roleloader   Load or create roles from `roles/` and drive the local role server (port 6677): status/sync/list/load/new/serve/stop
 ```
 
 **Recommended rhythm**: work in OBSERVING for a few rounds, check that the would_block previews in `/osp-status` match expectations, then switch to ARMED via `/osp-arm`.
@@ -74,7 +74,7 @@ evals/                               # executable policy cases + three-arm metho
 Roles are packages under `roles/<id>/`: `role.toml` (persona, communication style, principles, menu), `SKILL.md` (activation and menu behavior), and an append-only `worklog.jsonl`. Ten packages ship today — six BMAD-derived personas (`analyst`, `architect`, `builder`, `dev`, `pm`, `ux-designer`) plus four OSP stage roles (`osp-analyst`, `osp-architect`, `engineer`, `reviewer`). Every menu action points at a local skill under `skills/osp-*/` (19 ported skills).
 
 ```bash
-node scripts/roleloader.mjs serve                 # start the local server on 127.0.0.1:6666
+node scripts/roleloader.mjs serve                 # start the local server on 127.0.0.1:6677
 node scripts/roleloader.mjs sync                  # index roles/*/role.toml → 10 roles, 0 errors
 node scripts/roleloader.mjs load architect --prompt   # profile + SKILL.md + 5 logs + 5 ADRs + context
 node scripts/roleloader.mjs new reviewer-qa --name "..." --title "..." --icon "🔍"
@@ -82,6 +82,20 @@ node scripts/roleloader.mjs stop                  # or POST /api/shutdown
 ```
 
 The server is FastAPI + uvicorn over stdlib SQLite (`.osp/roles.db`, WAL + foreign keys). It stores role profiles, per-role work logs (mirrored to `worklog.jsonl`), the commit-request gate, and module-graph snapshots; the database is a rebuildable index, the files are canonical. `OSP_ROLE_PORT` and `OSP_ROLE_DB` override the port and database path, keeping the process container-ready for later Docker packaging. `POST /api/modules/refresh` reuses `scripts/osp_graph.py` (imports → Louvain → PageRank) and `POST /api/commits/requests` → `approve` runs only `git add -- <files>`, `git commit -m <message> -- <files>`, and `git rev-parse HEAD`.
+
+## Console (M2)
+
+`console/` is a read-only TypeScript console compiled by `tsc` (no framework, no bundler) and served by the role server at `http://127.0.0.1:6677/`.
+
+```bash
+cd console
+npm install
+npm run build        # src/*.ts -> dist/*.js, copies index.html + styles.css
+cd ..
+node scripts/roleloader.mjs serve
+```
+
+Views: **Roles** (10 cards plus the activation bundle), **Work logs** (list and constellation: role hubs, role/file/date links, pan/zoom/hover/click), **Modules** (community hulls, connected-hub purposes, directed import arrows, isolated list, search, refresh). The console is read-only; the only write action is "Refresh analysis" (`POST /api/modules/refresh`). Port 6677 replaces the originally requested 6666 because Chromium blocks 6666 as an IRC unsafe port; `OSP_ROLE_PORT` still overrides it.
 
 Design sources: [docs/research/feasibility-study.md](docs/research/feasibility-study.md) (dual-thread cross-validated feasibility study) and [docs/intent/](docs/intent) (intent docs; repo.md is the verified edition).
 
@@ -100,5 +114,6 @@ Passing counts only prove the rules are correctly encoded; the three-arm methodo
 - **Phase 2**: user-to-development workflow, single-agent serial with role cards (analyst / architect / engineer / reviewer, read per stage; requirement line: intent mining → PRD → Spec; bug line: tests → red-green → write-back to ADR/Spec)
 - **Phase 3 (bootstrap delivered 2026-10-22)**: Bootstrap contract under `.osp/bootstrap/` via `/osp-bootstrap`; L0.5 import-graph decomposition delivered 2026-10-23 via `/osp-graph` (TDD); L0.5 module evaluation (MQ/TurboMQ/MoJoFM) delivered 2026-10-23 via `/osp-eval` (TDD); init L1 (archex dependency-graph seam; WSL on Windows) still open
 - **Phase 4 (kanban delivered 2026-10-23)**: file-based kanban via `/osp-board` — durable `.osp/kanban.md`, done moves gated on Spec criteria; Phase 5+: controlled multi-agent (workflow upgrades to parallel doc-line roles, kanban gains claiming/custody) → self-evolution flywheel → standalone panel
-- **Role system (M1 delivered 2026-10-27)**: 10 role packages + 19 local `osp-*` workflow skills, SQLite store + FastAPI server on 6666, `roleloader` CLI (sync/load/new/serve/stop), activation bundle, dual work log (DB + JSONL), content-snapshot commit gate, module snapshots; M2 TypeScript console (profiles, work-log list + constellation, module graph) and M3 workflow role dispatch + Docker packaging follow
+- **Role system (M1 delivered 2026-10-27)**: 10 role packages + 19 local `osp-*` workflow skills, SQLite store + FastAPI server on 6677, `roleloader` CLI (sync/load/new/serve/stop), activation bundle, dual work log (DB + JSONL), content-snapshot commit gate, module snapshots; M2 TypeScript console (profiles, work-log list + constellation, module graph) and M3 workflow role dispatch + Docker packaging follow
+- **Role system (M2 delivered 2026-10-27)**: read-only TypeScript console served at `/` — role profiles, work-log list, constellation (role/file/date links, deterministic layout, pan/zoom/hover), module graph (community hulls, hub purposes, directed imports, isolated list, refresh); `tsc` only, no framework or bundler
 - **Distribution (when Phase 1 validates)**: npm package with an interactive installer (`npx osp install`) + the skills CLI channel (`npx skills add`) + Claude Code / Codex plugin marketplaces — four channels, one canonical source

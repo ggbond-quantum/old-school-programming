@@ -62,7 +62,7 @@ flowchart TD
 
 ### Console navigation
 
-1. Open `http://127.0.0.1:6666/`.
+1. Open `http://127.0.0.1:6677/`.
 2. Choose Roles / Work logs / Modules.
 3. Roles: card grid → detail panel → recent logs.
 4. Work logs: list filters → click a row → constellation highlight; toggle "constellation" for the graph.

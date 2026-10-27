@@ -17,7 +17,7 @@ The user's Obsidian notes (`AI Agent 角色档案.md`, `AI Agent 角色记忆.md
 - **Goals**
   - 10 role packages: 6 BMAD-derived personas (`analyst`, `architect`, `builder`, `dev`, `pm`, `ux-designer`) plus 4 OSP stage roles (`osp-analyst`, `osp-architect`, `engineer`, `reviewer`).
   - 19 local workflow skills under `skills/osp-*/`, ported from BMAD and rewritten for OSP documents, kanban, and TDD; role menus point only at local skills.
-  - A local server on port 6666 that stores role profiles, work logs, commit requests, and module snapshots in SQLite.
+  - A local server on port 6677 that stores role profiles, work logs, commit requests, and module snapshots in SQLite.
   - A read-only console to inspect role profiles, work logs (list + constellation), and the module graph.
   - A `roleloader` command that syncs files to the database and loads or creates roles.
   - A workflow that starts the server on demand, loads roles, dispatches one sub-agent per role, gates each commit, writes a work log, and stops the server if it started it.
@@ -34,7 +34,7 @@ The user's Obsidian notes (`AI Agent 角色档案.md`, `AI Agent 角色记忆.md
 ```mermaid
 flowchart LR
   U[User prompt] --> W[Updated /osp-workflow]
-  W --> S{Server healthy on 6666?}
+  W --> S{Server healthy on 6677?}
   S -- no --> START[roleloader serve]
   S -- yes --> LOAD
   START --> LOAD[roleloader load/new]
@@ -55,7 +55,7 @@ flowchart LR
 ## Success metrics
 
 - `roleloader sync` imports all 10 role packages with 0 errors; a second run reports 0 added / 0 updated.
-- `GET /api/health` answers on port 6666; `POST /api/shutdown` stops the process.
+- `GET /api/health` answers on port 6677; `POST /api/shutdown` stops the process.
 - The console renders 10 role profiles, at least 3 work logs, and a module graph with purposes and reference edges.
 - A workflow run with two roles produces two approved commits and two work-log rows, each carrying the commit hash.
 - `uv run pytest` and the Node test suite pass; the evidence is shown in the transcript.

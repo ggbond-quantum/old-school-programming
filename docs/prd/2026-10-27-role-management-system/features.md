@@ -31,7 +31,7 @@
 
 ## F3: Local FastAPI server
 
-- **What it does:** Serves the JSON API and the built console on `127.0.0.1:6666` (override `OSP_ROLE_PORT`). Endpoints cover health, roles, activation, work logs, commit requests, modules, runs, and shutdown.
+- **What it does:** Serves the JSON API and the built console on `127.0.0.1:6677` (override `OSP_ROLE_PORT`). Endpoints cover health, roles, activation, work logs, commit requests, modules, runs, and shutdown.
 - **Flow:** `roleloader serve` spawns `uv run python -m server`, waits for `/api/health`, writes a PID file; `roleloader stop` terminates it.
 - **Edge cases:** Port already in use by another process → fail with a readable message, do not kill it. Server already running → reuse it. Invalid JSON → 422 with field details.
 
@@ -74,4 +74,4 @@
 
 ## F12: Docker packaging (deferred)
 
-- **What it does:** Future `Dockerfile` + `docker-compose.yml` exposing 6666 with the DB mounted from a volume. Not in M1-M3; the server reads `OSP_ROLE_PORT` and `OSP_ROLE_DB` so packaging needs no code rewrite.
+- **What it does:** Future `Dockerfile` + `docker-compose.yml` exposing 6677 with the DB mounted from a volume. Not in M1-M3; the server reads `OSP_ROLE_PORT` and `OSP_ROLE_DB` so packaging needs no code rewrite.

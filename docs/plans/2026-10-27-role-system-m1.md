@@ -6,7 +6,7 @@
 
 ## Goal
 
-Ship the M1 vertical slice: ten role packages, nineteen local workflow skills, the SQLite store, the local FastAPI server, the activation/work-log/commit-gate/module APIs, and the `roleloader` CLI — all proven by tests and runnable on port 6666.
+Ship the M1 vertical slice: ten role packages, nineteen local workflow skills, the SQLite store, the local FastAPI server, the activation/work-log/commit-gate/module APIs, and the `roleloader` CLI — all proven by tests and runnable on port 6677.
 
 ## Scope
 
@@ -18,7 +18,7 @@ Ship the M1 vertical slice: ten role packages, nineteen local workflow skills, t
 1. **Pre-register** the Plan, Spec, ADR, `.osp/plan.md`, and kanban row. Evidence: files exist; `python scripts/osp_board.py list` shows the M1 row in doing.
 2. **Slice A — role packages:** write `roles/<id>/role.toml` + `SKILL.md` for 10 roles and port the 19 BMAD skills to `skills/osp-*`; add the TOML validator test first (missing field, duplicate id, unknown capability). Evidence: validator tests green; `roleloader sync` reports `10 roles, 0 errors`.
 3. **Slice B — schema:** write the failing schema test (8 tables, FK on, idempotent second init), then `server/db.py`. Evidence: `uv run pytest -k schema` green.
-4. **Slice C — server core:** failing health/list/detail test, then `server/app.py` + `server/roles.py` read paths. Evidence: health on 6666; 10 roles returned.
+4. **Slice C — server core:** failing health/list/detail test, then `server/app.py` + `server/roles.py` read paths. Evidence: health on 6677; 10 roles returned.
 5. **Slice D — activation:** failing bundle test (5 logs, 5 ADRs, context excerpt), then `server/roles.py` activation builder. Evidence: `roleloader load architect --json` shows all sections.
 6. **Slice E — work logs:** failing append/list/restart test, then `server/worklogs.py` + JSONL writer. Evidence: pytest green; `.osp/roles/<id>/worklog.jsonl` has one line.
 7. **Slice F — commit gate:** failing temp-git tests (approve exact files, reject, stale tree 409, no push), then `server/commits.py`. Evidence: pytest green; a temp repo commit hash is stored.
@@ -35,7 +35,7 @@ Each step reports: (1) what the step does, (2) what the new code does, (3) what 
 
 - Role package volume (10 roles) invites copy-paste drift → one validator + one sync test enforce the schema.
 - Git commit tests can touch the real repo → every test runs against a temporary git repo, never the workspace.
-- Port 6666 may be occupied → `serve` fails readably and never kills an unknown process.
+- Port 6677 may be occupied → `serve` fails readably and never kills an unknown process.
 - ADR/rollback: DB is rebuildable; deleting `.osp/roles.db` and running `sync` restores the index.
 
 ## Revision 2026-10-27b — naming and skill port

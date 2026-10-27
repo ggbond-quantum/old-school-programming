@@ -26,7 +26,7 @@
 **Definition of done:**
 - 10 role packages + 5 capability docs exist and sync cleanly.
 - `.osp/roles.db` schema is created and idempotent.
-- The server answers on 6666, serves health/roles/activation/logs/commits/modules/runs/shutdown.
+- The server answers on 6677, serves health/roles/activation/logs/commits/modules/runs/shutdown.
 - `roleloader list|sync|load|new|serve|stop` work.
 - Work log append writes both SQLite and `.osp/roles/<id>/worklog.jsonl`.
 - Commit request approval commits exactly the listed files; rejection and stale-tree paths are tested.
@@ -38,7 +38,7 @@
 **Includes:** F8, F9, F10; role profiles, work-log list, constellation, module graph.
 
 **Definition of done:**
-- The console loads at `http://127.0.0.1:6666/` and renders the real M1 data.
+- The console loads at `http://127.0.0.1:6677/` and renders the real M1 data.
 - Constellation: zoom, pan, hover, click, role filter, edge-type toggle, stable layout.
 - Module graph: community clusters, purposes, reference arrows, hub glow, search, hover.
 - Empty/error states are visible and honest.

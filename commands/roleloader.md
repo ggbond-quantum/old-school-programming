@@ -1,11 +1,11 @@
 ---
 名称: roleloader
-描述: Load or create OSP roles from the roles/ packages and start/stop the local role server (port 6666). Use when a workflow needs one or more role bundles (profile + SKILL.md + recent work logs + ADRs + project context) or when a new role should be scaffolded.
+描述: Load or create OSP roles from the roles/ packages and start/stop the local role server (port 6677). Use when a workflow needs one or more role bundles (profile + SKILL.md + recent work logs + ADRs + project context) or when a new role should be scaffolded.
 ---
 
 Perform the following:
 
-1. **Server first**: run `node scripts/roleloader.mjs status`. If it is not running, run `node scripts/roleloader.mjs serve` (writes `.osp/role-server.pid`, waits for health on `http://127.0.0.1:6666`). `OSP_ROLE_PORT` overrides the port; `OSP_ROLE_DB` overrides the database path.
+1. **Server first**: run `node scripts/roleloader.mjs status`. If it is not running, run `node scripts/roleloader.mjs serve` (writes `.osp/role-server.pid`, waits for health on `http://127.0.0.1:6677`). `OSP_ROLE_PORT` overrides the port; `OSP_ROLE_DB` overrides the database path.
 2. **Sync packages**: `node scripts/roleloader.mjs sync` — scans `roles/*/role.toml`, validates each package, upserts changed rows, and prints `N roles, E errors`. A bad package is reported and isolated; it never blocks the others.
 3. **Pick the roles** for the task:
    - `node scripts/roleloader.mjs list` — show id, name, title, icon, menu count.

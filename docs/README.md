@@ -76,7 +76,7 @@ Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines
 
 ## Role server + roleloader (M1)
 
-`node scripts/roleloader.mjs serve` starts a localhost FastAPI server on port 6666 (`OSP_ROLE_PORT` / `OSP_ROLE_DB` override the port and database). It indexes the role packages into `.osp/roles.db` (SQLite, WAL, foreign keys — a rebuildable index, never the authoring source) and records per-role work logs (mirrored to `roles/<id>/worklog.jsonl`), commit requests, and module snapshots.
+`node scripts/roleloader.mjs serve` starts a localhost FastAPI server on port 6677 (`OSP_ROLE_PORT` / `OSP_ROLE_DB` override the port and database). It indexes the role packages into `.osp/roles.db` (SQLite, WAL, foreign keys — a rebuildable index, never the authoring source) and records per-role work logs (mirrored to `roles/<id>/worklog.jsonl`), commit requests, and module snapshots.
 
 | Verb | Effect |
 |---|---|
@@ -88,6 +88,8 @@ Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines
 | `serve` / `stop` | start (writes `.osp/role-server.pid`) / shut down (`POST /api/shutdown` or PID kill) |
 
 API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/roles/sync`, `GET|POST /api/worklogs`, `POST /api/commits/requests` + `approve|reject` (content-snapshot gate; a changed tree returns 409 `TREE_CHANGED`), `POST /api/modules/refresh` + `GET /api/modules`. The console (M2) reads these same endpoints. The commit gate runs only `git add -- <files>`, `git commit -m`, and `git rev-parse HEAD` — never push/reset/checkout/`--no-verify`.
+
+`GET /` serves the compiled console (M2): **Roles** (profiles + activation), **Work logs** (list + constellation), **Modules** (community graph + refresh). Build it with `cd console && npm install && npm run build`; `tsc` only, no framework or bundler. The default port is 6677 because Chromium blocks 6666 as an IRC unsafe port.
 
 ## Write-back
 

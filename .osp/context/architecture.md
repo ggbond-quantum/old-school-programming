@@ -1,13 +1,14 @@
-# Project architecture (L0 structural analysis · 2026-10-27T21:32:06)
+# Project architecture (L0 structural analysis · 2026-10-27T23:40:16)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.
 
 ```mermaid
 graph TD
   ROOT["old-school-programming"]
-  ROOT --> _screenshots[".screenshots (1 items)"]
+  ROOT --> _screenshots[".screenshots (5 items)"]
   ROOT --> _trae[".trae (8 items)"]
   ROOT --> commands["commands (11 items)"]
+  ROOT --> console["console (6 items)"]
   ROOT --> docs["docs (8 items)"]
   ROOT --> evals["evals (6 items)"]
   ROOT --> roles["roles (10 items)"]
@@ -16,15 +17,16 @@ graph TD
   ROOT --> server["server (8 items)"]
   ROOT --> skills["skills (20 items)"]
   ROOT --> templates["templates (5 items)"]
-  ROOT --> tests["tests (8 items)"]
+  ROOT --> tests["tests (10 items)"]
 ```
 
 ## Directory details (evidence inventory)
 
 - Root files (4): .gitignore, README.md, pyproject.toml, uv.lock
-- `.screenshots/` (1 entries): .tmp/
+- `.screenshots/` (5 entries): .tmp/, m2-constellation.png, m2-logs-list.png, m2-modules.png, m2-roles.png
 - `.trae/` (8 entries): commands/, documents/, hooks.json, roles/, rules/, scripts/, skills/, templates/
 - `commands/` (11 entries): osp-arm.md, osp-board.md, osp-bootstrap.md, osp-doc.md, osp-eval.md, osp-graph.md, osp-init.md, osp-status.md, osp-why.md, osp-workflow.md, roleloader.md
+- `console/` (6 entries): build.mjs, index.html, package-lock.json, package.json, src/, tsconfig.json
 - `docs/` (8 entries): README.md, adr/, intent/, plans/, prd/, research/, specs/, trd/
 - `evals/` (6 entries): README.md, cases/, run_evals.py, test_osp_board.py, test_osp_eval.py, test_osp_graph.py
 - `roles/` (10 entries): analyst/, architect/, builder/, dev/, engineer/, osp-analyst/, osp-architect/, pm/, reviewer/, ux-designer/
@@ -33,4 +35,4 @@ graph TD
 - `server/` (8 entries): __init__.py, __main__.py, app.py, commits.py, db.py, modules.py, roles.py, worklogs.py
 - `skills/` (20 entries): old-school-programming/, osp-advanced-elicitation/, osp-architecture/, osp-brainstorming/, osp-build/, osp-code-review/, osp-correct-course/, osp-create-epics-and-stories/, osp-customize/, osp-deep-recon/, osp-help/, osp-party-mode/…
 - `templates/` (5 entries): adr.md, plan.md, prd/, spec.md, trd/
-- `tests/` (8 entries): roleloader.test.mjs, test_activation.py, test_api_roles.py, test_commits.py, test_db.py, test_modules.py, test_role_packages.py, test_worklogs.py
+- `tests/` (10 entries): console.test.mjs, roleloader.test.mjs, test_activation.py, test_api_roles.py, test_commits.py, test_console.py, test_db.py, test_modules.py, test_role_packages.py, test_worklogs.py
