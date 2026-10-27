@@ -11,3 +11,4 @@
 | K3 | Role system M1 — roles, database, API, roleloader | done | docs/specs/2026-10-27-role-system-m1.md | 2026-10-27T18:49:07 |  |
 | K4 | Role system M2 — TypeScript console (profiles, work logs, constellation, modules) | done | docs/specs/2026-10-27-role-system-m2.md | 2026-10-27T23:40:17 |  |
 | K5 | Role system M3 — workflow role dispatch + commit gate | done | docs/specs/2026-10-27-role-system-m3.md | 2026-10-27T23:53:49 |  |
+| K6 | Role system M4 — kanban in the local server | done | docs/specs/2026-10-28-role-system-m4.md | 2026-10-28T00:55:22 |  |
