@@ -163,6 +163,31 @@ def get_request(conn, request_id: int) -> dict | None:
     return None if row is None else _row_to_dict(row)
 
 
+def list_requests(
+    conn,
+    status: str | None = None,
+    role_id: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[dict]:
+    """Newest requests first, optionally filtered by status and role."""
+    query = f"SELECT {REQUEST_COLUMNS} FROM commit_requests"
+    clauses: list[str] = []
+    params: list = []
+    if status is not None:
+        clauses.append("status = ?")
+        params.append(status)
+    if role_id is not None:
+        clauses.append("role_id = ?")
+        params.append(role_id)
+    if clauses:
+        query += " WHERE " + " AND ".join(clauses)
+    query += " ORDER BY id DESC LIMIT ? OFFSET ?"
+    params.extend([limit, offset])
+    rows = conn.execute(query, params).fetchall()
+    return [_row_to_dict(row) for row in rows]
+
+
 def approve_request(conn, root: Path, request_id: int, note: str = "") -> dict:
     """Re-check the tree, then commit exactly the listed files."""
     request = get_request(conn, request_id)

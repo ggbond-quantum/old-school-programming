@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from server import commits, modules, roles, worklogs
+from server import commits, modules, roles, runs, worklogs
 from server.db import init_db, resolve_db_path
 
 VERSION = "0.1.0"
@@ -36,6 +36,16 @@ class CommitRequestInput(BaseModel):
 
 class DecisionInput(BaseModel):
     note: str = ""
+
+
+class RunInput(BaseModel):
+    task: str = Field(min_length=1)
+    roles: list[str] = Field(min_length=1)
+    server_started: bool = False
+
+
+class RunCloseInput(BaseModel):
+    status: str = "completed"
 
 
 def create_app(
@@ -117,6 +127,33 @@ def create_app(
             request.app.state.conn, role_id, limit, offset
         )
 
+    @app.get("/api/commits/requests")
+    def list_commit_requests(
+        request: Request,
+        status: str | None = None,
+        role_id: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict]:
+        if status is not None and status not in (
+            commits.PENDING,
+            commits.COMMITTED,
+            commits.REJECTED,
+        ):
+            raise HTTPException(status_code=400, detail=f"bad request status '{status}'")
+        return commits.list_requests(
+            request.app.state.conn, status, role_id, limit, offset
+        )
+
+    @app.get("/api/commits/requests/{request_id}")
+    def get_commit_request(request_id: int, request: Request) -> dict:
+        item = commits.get_request(request.app.state.conn, request_id)
+        if item is None:
+            raise HTTPException(
+                status_code=404, detail=f"unknown request '{request_id}'"
+            )
+        return item
+
     @app.post("/api/commits/requests", status_code=201)
     def create_commit_request(payload: CommitRequestInput, request: Request) -> dict:
         try:
@@ -162,6 +199,35 @@ def create_app(
         return modules.refresh_modules(
             request.app.state.conn, request.app.state.root
         )
+
+    @app.post("/api/runs", status_code=201)
+    def create_run(payload: RunInput, request: Request) -> dict:
+        try:
+            return runs.create_run(
+                request.app.state.conn,
+                payload.task,
+                payload.roles,
+                payload.server_started,
+            )
+        except runs.RunError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    @app.get("/api/runs")
+    def list_runs(request: Request, limit: int = 50, offset: int = 0) -> list[dict]:
+        return runs.list_runs(request.app.state.conn, limit, offset)
+
+    @app.post("/api/runs/{run_id}/close")
+    def close_run(
+        run_id: int, request: Request, payload: RunCloseInput | None = None
+    ) -> dict:
+        try:
+            return runs.close_run(
+                request.app.state.conn,
+                run_id,
+                payload.status if payload else "completed",
+            )
+        except runs.RunError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
     @app.get("/api/modules")
     def get_modules(request: Request) -> dict:
