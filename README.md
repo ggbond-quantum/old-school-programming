@@ -8,11 +8,37 @@ OSP is a Trae plugin that constrains how AI writes code: beginners can see what 
 
 For two audiences: **programming beginners** lost in vibe coding, and **newcomers to software development** accumulating tech debt through wish-driven coding.
 
-## Install (Trae, project-level)
+## Install
 
-1. **Enable hooks**: Settings > Hooks > Configuration > Project > Enable (this repo ships `.trae/hooks.json`).
-2. **Run mode**: Settings > Hooks > Run mode = **Run locally automatically** (the hook writes `.osp/` state files; sandbox mode may block that).
-3. Takes effect after restarting the session. Project rules (`.trae/rules/osp-core.md`) and the skill (`.trae/skills/`) load automatically.
+OSP installs once per machine, then wires each project you want it in. Trae is the only supported host today (`--host trae`).
+
+1. **Install the machine runtime** (once, or to upgrade):
+
+   ```bash
+   python scripts/osp_install.py --runtime-dir "%LOCALAPPDATA%\osp"   # default; ~/.local/share/osp on POSIX
+   ```
+
+   The runtime directory holds `server/`, `console/dist/`, the default `roles/`, `templates/`, runtime `scripts/`, `.venv/`, `runtime.json` (`version`, `port`, `python`), and `projects.json` (the registry). One server instance serves every registered project on one port.
+
+2. **Install OSP into a project** (run from this repo):
+
+   ```bash
+   python scripts/osp_install.py --target <project-dir>
+   ```
+
+   It copies `.trae/` and the thin `scripts/` (`osp_hook.py`, `roleloader.mjs`), seeds `roles/`, writes `.osp/config.json`, merges `hooks.json` (an existing file is backed up first), appends a marked `.gitignore` block, writes `.osp/install.json`, starts or reuses the server, and registers the project — `GET /api/projects` lists it.
+
+3. **Enable hooks** in Trae: Settings > Hooks > Configuration > Project > Enable.
+
+4. **Run mode**: Settings > Hooks > Run mode = **Run locally automatically** (the hook writes `.osp/` state files; sandbox mode may block that).
+
+5. **Restart the session.** Project rules (`.trae/rules/osp-core.md`) and the skill (`.trae/skills/`) load automatically.
+
+Options: `--target`, `--runtime-dir`, `--port`, `--python`, `--host trae`, `--no-venv`, `--no-hooks`, `--force`, `--dry-run`, `--upgrade`, `--uninstall-project`, `--json`. `--upgrade` refuses to overwrite files you edited unless `--force`; `--uninstall-project` removes the installed files and keeps `roles/`, `docs/`, and `.osp/kanban.md`; `--no-venv` covers offline and test installs.
+
+**This repo needs no installer:** dev mode is unchanged — a repository without `.osp/config.json` runs `roleloader` and the server from the current directory, exactly as before.
+
+**Docker** is not shipped. A container is feasible with boundaries — it runs the server, console, board, and commit gate, while hooks and sub-agents stay on the host, and multiple projects need host↔container path mapping — planned as an M6 spike (ADR [2026-10-28-machine-runtime-multi-project](docs/adr/2026-10-28-machine-runtime-multi-project.md)).
 
 ## Usage
 
@@ -27,7 +53,7 @@ For two audiences: **programming beginners** lost in vibe coding, and **newcomer
 /osp-graph    Import-graph decomposition (L0.5): AST imports → Louvain communities → PageRank hubs → mermaid + .dot with module purposes; agent/CI config dirs excluded (regenerable, gitignored)
 /osp-board    Cross-session task pool (.osp/kanban.md, committed): add/move/list; a done move is hard-gated on the row's Spec criteria all checked
 /osp-eval     Module evaluation (L0.5): MQ/TurboMQ on the recovered and reference partitions + MoJoFM distance; JSON reference preferred, directory fallback
-/roleloader   Load or create roles from `roles/` and drive the local role server (port 6677): status/sync/list/load/new/serve/stop
+/roleloader   Load or create roles from `roles/` and drive the local role server (one instance, many projects; `--project` selects one): status/sync/list/load/new/serve/stop
 ```
 
 **Recommended rhythm**: work in OBSERVING for a few rounds, check that the would_block previews in `/osp-status` match expectations, then switch to ARMED via `/osp-arm`.
@@ -43,7 +69,7 @@ For two audiences: **programming beginners** lost in vibe coding, and **newcomer
 
 ## Architecture (MVP = report Phase 0 + init L0)
 
-The repo root holds the **canonical package source**; `.trae/` is the deployed instance for this repo's own dogfooding. A future `npx osp install` (BMAD-style installer) will generate host deployments from the root copies — the same single-source/multi-host model as [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD).
+The repo root holds the **canonical package source**; `.trae/` is the deployed instance for this repo's own dogfooding. `python scripts/osp_install.py` (M5, standard library only) installs a machine-level runtime at a custom `--runtime-dir` and wires each project from these root copies — `.trae/`, a thin `scripts/`, a seeded `roles/`, and `.osp/config.json`; one server instance then serves every registered project. `--host` and `install.json.host` are the adapter seam for other agents, and npm distribution (`npx osp install`) remains a later channel — the same single-source/multi-host model as [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD).
 
 ```
 rules/osp-core.md                    # canonical: always-on standing orders (advisory, word-budgeted)
@@ -58,7 +84,8 @@ scripts/
 ├── osp_bootstrap.py                 # bootstrap L0: extract → plan → verify → contract (.osp/bootstrap/)
 ├── osp_graph.py                     # graph L0.5: extract → Louvain → PageRank → mermaid/DOT (.osp/context/graphs/)
 ├── osp_eval.py                      # eval L0.5: MQ/TurboMQ + MoJoFM report (.osp/context/metrics/)
-└── roleloader.mjs                   # role CLI: status/sync/list/load/new/serve/stop (Node, built-in modules only)
+├── osp_install.py                   # install M5: machine runtime + project wiring (stdlib only)
+└── roleloader.mjs                   # role CLI (Node, built-in modules only): status/sync/list/load/new/serve/stop; --project + machine mode
 server/                              # role server (FastAPI + stdlib sqlite3): db / roles / worklogs / commits / modules
 console/                             # TypeScript console (M2): profiles, work-log list + constellation, module graph
 tests/                               # pytest (API/DB/commit gate/modules) + node:test (roleloader)
@@ -86,6 +113,8 @@ node scripts/roleloader.mjs stop                  # or POST /api/shutdown
 
 The server is FastAPI + uvicorn over stdlib SQLite (`.osp/roles.db`, WAL + foreign keys). It stores role profiles, per-role work logs (mirrored to `worklog.jsonl`), the commit-request gate, and module-graph snapshots; the database is a rebuildable index, the files are canonical. `OSP_ROLE_PORT` and `OSP_ROLE_DB` override the port and database path, keeping the process container-ready for later Docker packaging. `POST /api/modules/refresh` reuses `scripts/osp_graph.py` (imports → Louvain → PageRank) and `POST /api/commits/requests` → `approve` runs only `git add -- <files>`, `git commit -m <message> -- <files>`, and `git rev-parse HEAD`.
 
+It also has a machine mode (M5): with a runtime installed, one server instance reads `<runtime>/projects.json` and serves every registered project on one port. `GET|POST|DELETE /api/projects` manages the registry, every business route takes `?project=<id>` (`OSP_PROJECT` → the sole project → 400 `PROJECT_REQUIRED`), `runtime.json` is the only port authority, and each project keeps its own `.osp/roles.db` — delete it and `roleloader sync` rebuilds it. `roleloader --project <id>` selects a project and `status` reports the runtime directory, port, and project count. A repository without `.osp/config.json` keeps the single-root dev mode.
+
 The same CLI drives the M3 dispatch loop: `run-start` → `load` → one sub-agent per role → `request` → `requests`/`approve|reject` → `log` → `run-close`. `/osp-workflow` starts the server when needed, confirms a 1–4 role cast, runs the roles sequentially, gates every commit through the main agent, and stops the server only when it started it.
 
 The board is served too (M4): `GET /api/board` returns the `.osp/kanban.md` rows plus one count per status, `POST /api/board/tasks` appends a backlog row, and `POST /api/board/tasks/{id}/move` moves one under the same done-gate as `scripts/osp_board.py` (bad status 400, unknown id 404, gated done 409 with the missing Spec criteria). Markdown stays canonical and board mutations are never auto-committed — they pass through the commit gate.
@@ -102,7 +131,7 @@ cd ..
 node scripts/roleloader.mjs serve
 ```
 
-Views: **Roles** (10 cards plus the activation bundle), **Work logs** (list and constellation: role hubs, role/file/date links, pan/zoom/hover/click), **Modules** (community hulls, connected-hub purposes, directed import arrows, isolated list, search, refresh), **Board** (four columns backlog/doing/blocked/done, cards with id, task, spec, updated, note; move buttons and an add form, with a refused done move listing the missing Spec criteria inline). The console is read-only except board add/move; "Refresh analysis" (`POST /api/modules/refresh`) and board changes stay uncommitted until a commit request is approved. Port 6677 replaces the originally requested 6666 because Chromium blocks 6666 as an IRC unsafe port; `OSP_ROLE_PORT` still overrides it.
+Views: **Roles** (10 cards plus the activation bundle), **Work logs** (list and constellation: role hubs, role/file/date links, pan/zoom/hover/click), **Modules** (community hulls, connected-hub purposes, directed import arrows, isolated list, search, refresh), **Board** (four columns backlog/doing/blocked/done, cards with id, task, spec, updated, note; move buttons and an add form, with a refused done move listing the missing Spec criteria inline). A topbar project selector switches projects (M5): the choice persists in `localStorage` and every API call carries `?project=<id>`, so all four views and the board follow the selected project; an empty registry shows a "run the installer first" state. The console is read-only except board add/move and project selection; "Refresh analysis" (`POST /api/modules/refresh`) and board changes stay uncommitted until a commit request is approved. Port 6677 replaces the originally requested 6666 because Chromium blocks 6666 as an IRC unsafe port; `OSP_ROLE_PORT` still overrides it.
 
 Design sources: [docs/research/feasibility-study.md](docs/research/feasibility-study.md) (dual-thread cross-validated feasibility study) and [docs/intent/](docs/intent) (intent docs; repo.md is the verified edition).
 
@@ -125,4 +154,5 @@ Passing counts only prove the rules are correctly encoded; the three-arm methodo
 - **Role system (M2 delivered 2026-10-27)**: read-only TypeScript console served at `/` — role profiles, work-log list, constellation (role/file/date links, deterministic layout, pan/zoom/hover), module graph (community hulls, hub purposes, directed imports, isolated list, refresh); `tsc` only, no framework or bundler
 - **Role system (M3 delivered 2026-10-27)**: `/osp-workflow` role dispatch — server start/reuse, 1–4 role cast, one sub-agent per role sequentially, commit-request gate, work log with the approved hash, run close (`completed|failed|blocked`), and server stop only when the workflow started it; orchestration verbs in `roleloader`
 - **Role system (M4 delivered 2026-10-28)**: kanban in the local server — `GET /api/board` + add/move endpoints reusing `scripts/osp_board.py`'s done-gate, `roleloader board|board-add|board-move`, and a console Board tab (four columns, move buttons, add form, inline refusal); `.osp/kanban.md` stays canonical and mutations are not auto-committed
+- **Role system (M5)**: machine runtime + multi-project installer — one runtime at a custom `--runtime-dir` (`runtime.json`, `projects.json`), per-project `.osp/roles.db` and `.osp/config.json`, one server instance serving many projects through `?project`, the stdlib `scripts/osp_install.py` (hooks merge with backup, roles seed, manifest, upgrade/uninstall), `roleloader --project`, and a console project selector; Trae is the only host and Docker is a documented M6 spike
 - **Distribution (when Phase 1 validates)**: npm package with an interactive installer (`npx osp install`) + the skills CLI channel (`npx skills add`) + Claude Code / Codex plugin marketplaces — four channels, one canonical source

@@ -109,6 +109,21 @@ API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/r
 
 `/osp-workflow` starts the server when it is down, syncs the packages, confirms a cast of 1–4 roles (loading or creating them), and opens a run with `run-start`. One sub-agent per role runs sequentially; each follows its role bundle and the old-school skill, then submits a commit request with `request`. The main agent reviews the evidence and either `approve` (the server commits exactly the listed files) or `reject` (no git action), then writes the work log with `log` and closes the run with `run-close`. The server is stopped only when the workflow started it.
 
+## Machine runtime + multi-project installer (M5)
+
+M1–M4 assumed one project root and the current working directory. M5 separates a **machine-level runtime** from **project data** and lets one server instance serve many projects (ADR 2026-10-28-machine-runtime-multi-project).
+
+- **Runtime** (custom `--runtime-dir`; default `%LOCALAPPDATA%\osp` / `~/.local/share/osp`): `server/`, `console/dist/`, default `roles/`, `templates/`, runtime `scripts/`, `.venv/`, `runtime.json` `{version, port, python}`, and `projects.json` — the registry `{version, projects:[{id, name, root, added_at}]}`. The runtime holds code and the environment only.
+- **Project**: `.trae/`, a thin `scripts/` (`osp_hook.py` + `roleloader.mjs`), a seeded `roles/`, `.osp/config.json` `{project_id, runtime_dir}`, `.osp/roles.db`, `.osp/roles/*.jsonl`, `.osp/kanban.md`, `docs/`, and the installer manifest `.osp/install.json`. Roles, work logs, board, and runs stay in the project and in git.
+- **One instance, many projects.** `GET|POST|DELETE /api/projects` manages the registry; every business route takes `?project=<id>`, resolved as `OSP_PROJECT` → the sole project → 400 `PROJECT_REQUIRED`. `runtime.json` is the only port authority and each project has its own SQLite DB, rebuilt by `roleloader sync` if deleted.
+- **Project id** = directory-name slug; collisions append `-2`, `-3`; no hashing.
+- **CLI:** `roleloader --project <id|path>` resolves the project (`--project` → `OSP_PROJECT` → `./.osp/config.json` → dev-mode `cwd`); machine-mode `serve` starts `<runtime>/.venv` `python -m server` and reuses a healthy instance, `status` prints the runtime directory, port, and project count, and every verb (sync, board, run, request, log) acts on the selected project.
+- **Install:** `python scripts/osp_install.py` (standard library only) with `--target`, `--runtime-dir`, `--port`, `--python`, `--host`, `--no-venv`, `--no-hooks`, `--force`, `--dry-run`, `--upgrade`, `--uninstall-project`, `--json`. It copies the runtime, builds the venv (uv or pip), copies `.trae/` and the thin scripts, merges `hooks.json` with a backup, seeds `roles/`, writes the config plus a marked `.gitignore` block and `.osp/install.json`, then registers the project.
+- **Dev mode** is unchanged: no `.osp/config.json` → `cwd`, `create_app(root=...)`, single root; this repo and its tests need no configuration.
+- **Console** gains a project selector; the choice persists in `localStorage.osp_project` and every request carries `?project`.
+- **Hosts:** Trae only today; `--host` and `install.json.host` are the adapter seam for codex / claude / others.
+- **Docker:** feasible with boundaries (server, console, board, and commit gate in the container; hooks and sub-agents on the host; host↔container path mapping for multiple projects; still `127.0.0.1`), planned as an M6 spike, not implemented.
+
 ## Write-back
 
 When a task finishes, run the Spec's Write-back check: new decision → ADR; conventions/architecture changed → TRD; project structure changed → re-run `python scripts/osp_init.py` to refresh the digest.

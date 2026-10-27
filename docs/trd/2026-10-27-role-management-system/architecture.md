@@ -12,7 +12,7 @@
 | CLI | Node.js 24, ESM, built-in modules only (`node:http`) | `roleloader` needs fs/readline/http/child_process, nothing else; `node:http` is used for localhost calls because global `fetch` does not reach loopback in the sandbox |
 | Tests | pytest + httpx (Python), `node:test` (CLI) | Real HTTP and real temp-git evidence |
 
-Decision record: [ADR 2026-10-27-role-system-database-and-server](../../adr/2026-10-27-role-system-database-and-server.md). It supersedes the file-only decision in ADR 2026-10-22.
+Decision records: [ADR 2026-10-27-role-system-database-and-server](../../adr/2026-10-27-role-system-database-and-server.md), which supersedes the file-only decision in ADR 2026-10-22, and [ADR 2026-10-28-machine-runtime-multi-project](../../adr/2026-10-28-machine-runtime-multi-project.md), which adds the machine runtime and the multi-project registry.
 
 ## Role package schema
 
@@ -55,6 +55,8 @@ Migration mapping from BMAD: `[agent]` → `[role]`; `[[agent.menu]]` → `[[men
 | `skills/osp-*/SKILL.md` | 19 ported workflow skills (committed) |
 | `server/__main__.py` | Process entry: uvicorn Server with `should_exit` access |
 | `server/app.py` | FastAPI app, route registration, static console mount at `/` |
+| `server/config.py` | Runtime and project config: `runtime.json` + `projects.json` load/save (atomic write) and runtime-dir resolution |
+| `server/projects.py` | Project registry: id slug + collision suffix, per-project DB and roles paths, connection cache closed at shutdown |
 | `server/db.py` | Connection, schema init, idempotent migrations |
 | `server/roles.py` | TOML validation, sync, profile, activation bundle |
 | `server/worklogs.py` | DB rows + JSONL append, list, work-log payload |
@@ -66,10 +68,43 @@ Migration mapping from BMAD: `[agent]` → `[role]`; `[[agent.menu]]` → `[[men
 | `console/src/*.ts` | API client, views, constellation, module graph |
 | `console/src/styles.css` | Dark console theme (copied into dist by the build) |
 | `console/dist/*` | tsc output and copied assets served by FastAPI |
-| `scripts/roleloader.mjs` | CLI verbs: list/sync/load/new/serve/stop/status |
+| `scripts/roleloader.mjs` | CLI verbs: list/sync/load/new/serve/stop/status, plus `--project` resolution and machine-mode `serve`/`status` |
+| `scripts/osp_install.py` | Stdlib installer: runtime copy, venv, `.trae` copy, hooks merge with backup, roles seed, config, `.gitignore` block, registry write, manifest |
 | `scripts/__init__.py` | Lets the server import `scripts.osp_graph` cleanly |
 | `commands/roleloader.md` | Slash-command wrapper (canonical + `.trae` copy) |
 | `tests/test_*.py`, `tests/*.test.mjs` | API, commit gate, module, CLI tests |
+
+## Runtime and project layout
+
+One machine-level runtime serves many projects (ADR 2026-10-28-machine-runtime-multi-project). The runtime holds code and the Python environment; every project holds its own data, roles, board, and docs, all committed.
+
+```
+<runtime-dir>/                     # default %LOCALAPPDATA%\osp / ~/.local/share/osp; --runtime-dir overrides
+├── server/                        # server code
+├── console/dist/                  # built console
+├── roles/                         # default role seed
+├── templates/                     # doc templates
+├── scripts/                       # runtime-side scripts
+├── .venv/                         # fastapi + uvicorn
+├── runtime.json                   # {version, port, python} — the only port authority
+└── projects.json                  # {version, projects:[{id, name, root, added_at}]}
+
+<project>/
+├── .trae/                         # plugin deployment: commands, roles, skills, rules, templates, scripts, hooks.json
+├── scripts/                       # thin copy: osp_hook.py + roleloader.mjs
+├── roles/                         # role packages (seeded by the installer, then reviewable and editable)
+├── .osp/config.json               # {project_id, runtime_dir}
+├── .osp/roles.db                  # per-project SQLite (rebuildable index)
+├── .osp/roles/<id>/worklog.jsonl  # append-only ledger
+├── .osp/kanban.md                 # committed board
+├── .osp/install.json              # installer manifest: files, runtime version, host
+└── docs/                          # durable docs
+```
+
+- `runtime.json` is the only port authority; `.osp/config.json` stores `project_id` and `runtime_dir`, never a port.
+- Project ids are directory-name slugs; collisions append `-2`, `-3`; no hashing.
+- Deleting `.osp/roles.db` and running `roleloader sync` rebuilds that project's index from `roles/`.
+- A repo without `.osp/config.json` (this one) runs in dev mode from `cwd` through `create_app(root=...)`.
 
 ## Data model
 
@@ -98,8 +133,11 @@ erDiagram
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/` | Built console from `console/dist` when present |
-| GET | `/api/health` | `{status:"ok", version, db}` |
+| GET | `/` | Built console from `<runtime>/console/dist` in machine mode, `root/console/dist` in dev mode |
+| GET | `/api/health` | `{status:"ok", version, db}`; machine mode adds the project count and `runtime_dir` |
+| GET | `/api/projects` | Registry list: `id`, `name`, `root`, `added_at`, plus `missing` when the project root is gone |
+| POST | `/api/projects` | Register `{root, name}`: generate the id, initialise the project DB, sync its roles |
+| DELETE | `/api/projects/{id}` | Unregister only; project files and data stay on disk |
 | GET | `/api/roles` | List profiles and menu counts |
 | GET | `/api/roles/{id}` | Profile + menu |
 | GET | `/api/roles/{id}/activation` | Profile, SKILL.md, 5 latest logs, 5 latest ADRs, context excerpt |
@@ -119,9 +157,15 @@ erDiagram
 | POST | `/api/board/tasks/{id}/move` | Move a row; bad status 400, unknown id 404, gated done move 409 with the missing Spec criteria |
 | POST | `/api/shutdown` | Set `uvicorn_server.should_exit = True` |
 
+Every business route below `/api/` accepts `?project=<id>`. A missing parameter resolves in order: `OSP_PROJECT` → the sole registered project → 400 `PROJECT_REQUIRED`. Dev mode has one root and ignores the parameter. `/api/projects`, `/api/health`, and `/api/shutdown` are runtime-wide.
+
 The console builds the constellation client-side from `/api/worklogs` plus `/api/roles`; no graph endpoint is needed.
 
 ## Key flows
+
+**Install and register:** `python scripts/osp_install.py --target <project> --runtime-dir <dir>` → validate both directories → copy `server/`, `console/dist/`, `templates/`, the default `roles/`, and runtime `scripts/` into the runtime and write `runtime.json` → create `.venv` (uv when available, otherwise `venv` + pip; `--no-venv` skips) → copy `.trae/` and the thin `scripts/`, merge `hooks.json` (existing file backed up to `hooks.json.bak-<timestamp>`, deduped by `osp_hook.py`), seed `roles/` only when missing, write `.osp/config.json`, append the marked `.gitignore` block, and write the manifest → start or reuse the server → `POST /api/projects` → read `GET /api/projects` back. `--dry-run` prints the plan; `--upgrade` refuses to overwrite locally modified files unless `--force`; `--uninstall-project` removes installed files and keeps data.
+
+**Serve and switch projects:** `roleloader` resolves the project (`--project <id|path>` → `OSP_PROJECT` → `./.osp/config.json` → dev-mode `cwd`) and the runtime (the project config `runtime_dir` → `OSP_RUNTIME_DIR` → dev-mode `cwd`). In machine mode `serve` starts `<runtime>/.venv` `python -m server` with `cwd=<runtime>` and `OSP_RUNTIME_DIR`/`OSP_PROJECT` set, waits for health, and reuses a healthy instance; `status` prints the runtime directory, the port, and the project count. Every route resolves its project from `?project`, so the console switches projects without restarting the server. `sync` indexes the selected project's `roles/`.
 
 **Sync:** `roleloader sync` → `POST /api/roles/sync` → `tomllib` parse each `role.toml` → validate required keys → upsert role and replace its menu rows in one transaction per role → return `{added, updated, errors}`. A bad package does not abort the others.
 
@@ -133,7 +177,7 @@ The console builds the constellation client-side from `/api/worklogs` plus `/api
 
 **Board:** each request re-reads `.osp/kanban.md` through `scripts.osp_board.parse_kanban` and returns rows plus one count per status; a missing file serves an empty board, not an error. `POST /api/board/tasks` appends a backlog row with `next_id` and an optional spec path, then renders and writes the file; an empty task is 400. `POST /api/board/tasks/{id}/move` validates the target status (400) and the id (404); for `done` it reuses `_unchecked_spec_items` — any unchecked `- [ ]` criterion returns 409 with the missing items and leaves the file untouched. Mutations are never auto-committed; like any other edit they reach git only through the commit gate. ADR 2026-10-23-kanban-board stays binding: markdown is the source of truth.
 
-**Console:** the browser loads `/` from `console/dist`; each view fetches the same-origin JSON API. Roles reads `/api/roles` + `/api/roles/{id}/activation`; Work logs reads `/api/roles` + `/api/worklogs` and builds the constellation client-side; Modules reads `/api/modules` and can `POST /api/modules/refresh`; Board reads `/api/board` and can `POST /api/board/tasks` and `/api/board/tasks/{id}/move`. Canvas views keep their own pan/zoom state and use deterministic seeded layouts, so a reload reproduces the same picture.
+**Console:** the browser loads `/` from `<runtime>/console/dist` in machine mode; a topbar project selector lists `GET /api/projects` and every request carries `?project=<id>`, with the choice persisted in `localStorage.osp_project` and views reloaded on change. An empty registry shows a "run the installer first" state instead of empty views. Each view then fetches the same-origin JSON API for the selected project. Roles reads `/api/roles` + `/api/roles/{id}/activation`; Work logs reads `/api/roles` + `/api/worklogs` and builds the constellation client-side; Modules reads `/api/modules` and can `POST /api/modules/refresh`; Board reads `/api/board` and can `POST /api/board/tasks` and `/api/board/tasks/{id}/move`. Canvas views keep their own pan/zoom state and use deterministic seeded layouts, so a reload reproduces the same picture.
 
 **Workflow dispatch:** `/osp-workflow` checks health, starts the server only when down (`server_started` recorded), syncs, confirms a 1–4 role cast, and calls `POST /api/runs`. For each role sequentially it loads the activation bundle, dispatches one sub-agent, and waits. The sub-agent works test-first and submits `POST /api/commits/requests`; the main agent reviews evidence and calls `approve` or `reject`. Approval runs the commit gate and returns the hash; the main agent then calls `POST /api/worklogs` with that hash and `run_id`. `POST /api/runs/{id}/close` records `completed|failed|blocked`; `roleloader stop` runs only when the workflow started the server.
 
@@ -141,8 +185,11 @@ The console builds the constellation client-side from `/api/worklogs` plus `/api
 
 ## Boundaries
 
-- Localhost only; no auth, no TLS, no multi-user.
+- Localhost only; no auth, no TLS, no multi-user. The bind stays `127.0.0.1` even in machine mode.
+- Machine runtime holds code and the environment only; roles, work logs, board, runs, and docs stay inside the project and in git. One server instance serves every registered project.
+- Dev mode (`create_app(root=...)` with no `.osp/config.json`) keeps single-root `cwd` behavior and is the regression guard for the multi-project paths.
+- Trae is the only implemented host; `--host` and `install.json.host` are the adapter seam (codex, claude, Hermes, deepseek harness, kimi code, pi are not implemented).
 - Module analysis is import-level Python only; no call graph, dynamic imports, or cross-language edges.
-- The console is read-only except board add/move (`POST /api/board/tasks` and `/api/board/tasks/{id}/move`); role authoring stays in `roleloader new` and TOML. Board mutations are not auto-committed.
+- The console is read-only except board add/move (`POST /api/board/tasks` and `/api/board/tasks/{id}/move`) and project selection; role authoring stays in `roleloader new` and TOML. Board mutations are not auto-committed.
 - No LLM calls, embeddings, or semantic memory; "constellation" is a visualization.
-- Docker is not delivered now; `OSP_ROLE_PORT` and `OSP_ROLE_DB` keep the process container-ready.
+- Docker is not delivered now. M5 documents feasibility and M6 is the spike: a container would run only server, console, board, and commit gate, while hooks and sub-agents stay on the host, and multiple projects would need host↔container path mapping. `OSP_ROLE_PORT` and `OSP_ROLE_DB` keep the process container-ready.

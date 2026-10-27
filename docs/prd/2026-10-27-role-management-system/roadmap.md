@@ -16,6 +16,7 @@
 | F10 Module graph view | high | high | 10 |
 | F11 Workflow dispatch | high | high | 11 |
 | F13 Kanban in the local server | high | medium | 12 |
+| F14 Machine runtime + multi-project installer | high | high | 13 |
 | F12 Docker packaging | medium | low | deferred |
 
 ## Milestones
@@ -68,9 +69,23 @@
 - `tests/test_board.py` and the node tests cover read, add, move, the gate, 400, and 404; existing pytest, `node --test`, and evals stay green.
 - TRD (module map, API surface, board flow, console boundary), README, `docs/README.md`, and `commands/roleloader.md` (+ `.trae` copy) are updated; board mutations are never auto-committed.
 
+### M5 — Machine runtime and installer
+
+**Includes:** F14 — a machine-level runtime at a custom `--runtime-dir`, the `projects.json` registry, per-project SQLite, the `?project` API convention, `roleloader --project`, the stdlib installer, and the console project selector. Trae stays the only host; Docker stays documented but unbuilt.
+
+**Definition of done:**
+- A machine runtime installs once at a custom `--runtime-dir`; `runtime.json` stores version, port, and python; two projects share one server instance and one port.
+- Project isolation: roles, work logs, board, and runs read and write only the selected project's root; each project has `.osp/roles.db`; deleting it and running `roleloader sync` rebuilds the index.
+- Dev mode is unchanged: a repo without `.osp/config.json` runs from `cwd` through `create_app(root=...)`, and every existing pytest and node test stays green.
+- `python scripts/osp_install.py` installs two temporary projects end to end (`--no-venv --python <repo venv>`): runtime copy, `.trae` copy, hooks merge with backup, roles seed, `.osp/config.json`, registry write, and a health read that lists both projects.
+- The console has a project selector; Roles, Work logs, Modules, and Board follow the selected project, and the choice persists in `localStorage`; `cd console && npm run build` stays green.
+- The new ADR, TRD architecture/conventions, PRD F14, roadmap M5, README, `docs/README.md`, and `commands/roleloader.md` (+ `.trae` copy) are synced; `python scripts/osp_init.py` runs; the Spec and `.osp/plan.md` are checked.
+- The Docker feasibility verdict and M6 plan are documented; no Dockerfile ships in this milestone.
+
 ## Deferred
 
-- **Docker packaging (F12):** the user plans future deployment; the server keeps `OSP_ROLE_PORT` and `OSP_ROLE_DB` overridable so a container needs no code change.
+- **Docker packaging (F12):** feasible with boundaries (server, console, board, and commit gate in the container; hooks and sub-agents on the host; host↔container path mapping for multiple projects; still `127.0.0.1`). M5 documents the verdict and M6 is the spike; the server keeps `OSP_ROLE_PORT` and `OSP_ROLE_DB` overridable so a container needs no code change.
+- **Other host adapters (codex, claude, Hermes, deepseek harness, kimi code, pi):** M5 ships only the `--host` / `install.json.host` seam; adapters are future work.
 - **Editing roles in the console:** read-only in this scope; role authoring stays in `roleloader new` and TOML.
 - **Remote/multi-user access and auth:** localhost only.
 - **Semantic memory, embeddings, consolidation:** explicitly out of scope; this is a work-log and module inspector, not a Hindsight memory engine.
