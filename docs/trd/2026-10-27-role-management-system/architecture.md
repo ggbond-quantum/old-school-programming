@@ -60,7 +60,7 @@ Migration mapping from BMAD: `[agent]` → `[role]`; `[[agent.menu]]` → `[[men
 | `server/worklogs.py` | DB rows + JSONL append, list, work-log payload |
 | `server/commits.py` | Request/review/approve/reject, git snapshot comparison, commit |
 | `server/modules.py` | osp_graph reuse, snapshot insertion, latest snapshot read |
-| `server/runs.py` | Workflow run lifecycle (M3) |
+| `server/runs.py` | Workflow run lifecycle |
 | `console/index.html`, `console/build.mjs` | Console shell, tsc + asset build |
 | `console/src/*.ts` | API client, views, constellation, module graph |
 | `console/src/styles.css` | Dark console theme (copied into dist by the build) |
@@ -106,13 +106,13 @@ erDiagram
 | GET | `/api/worklogs` | Filter by role, search, limit/offset |
 | POST | `/api/worklogs` | Append DB row + JSONL |
 | POST | `/api/commits/requests` | Create a pending commit request |
-| GET | `/api/commits/requests` | List, filter by status/role (M3) |
-| GET | `/api/commits/requests/{id}` | Request + stored git snapshots (M3) |
+| GET | `/api/commits/requests` | List, filter by status/role |
+| GET | `/api/commits/requests/{id}` | Request + stored git snapshots |
 | POST | `/api/commits/requests/{id}/approve` | Re-check tree, commit listed files, store hash |
 | POST | `/api/commits/requests/{id}/reject` | Store reason, no git action |
 | POST | `/api/modules/refresh` | Run osp_graph analysis, store a snapshot |
 | GET | `/api/modules` | Latest snapshot with nodes and edges |
-| POST | `/api/runs` / `POST /api/runs/{id}/close` | Workflow run lifecycle (M3) |
+| POST | `/api/runs` / `GET /api/runs` / `POST /api/runs/{id}/close` | Workflow run lifecycle |
 | POST | `/api/shutdown` | Set `uvicorn_server.should_exit = True` |
 
 The console builds the constellation client-side from `/api/worklogs` plus `/api/roles`; no graph endpoint is needed.
@@ -128,6 +128,8 @@ The console builds the constellation client-side from `/api/worklogs` plus `/api
 **Module refresh:** `POST /api/modules/refresh` → `scripts.osp_graph.extract_imports(root)` → `louvain(edges)` → `pagerank(edges)` → `split_nodes` → insert snapshot, modules, edges in one transaction → `GET /api/modules` returns the latest snapshot. Isolated modules are stored with `isolated=1` and excluded from clusters.
 
 **Console:** the browser loads `/` from `console/dist`; each view fetches the same-origin JSON API. Roles reads `/api/roles` + `/api/roles/{id}/activation`; Work logs reads `/api/roles` + `/api/worklogs` and builds the constellation client-side; Modules reads `/api/modules` and can `POST /api/modules/refresh`. Canvas views keep their own pan/zoom state and use deterministic seeded layouts, so a reload reproduces the same picture.
+
+**Workflow dispatch:** `/osp-workflow` checks health, starts the server only when down (`server_started` recorded), syncs, confirms a 1–4 role cast, and calls `POST /api/runs`. For each role sequentially it loads the activation bundle, dispatches one sub-agent, and waits. The sub-agent works test-first and submits `POST /api/commits/requests`; the main agent reviews evidence and calls `approve` or `reject`. Approval runs the commit gate and returns the hash; the main agent then calls `POST /api/worklogs` with that hash and `run_id`. `POST /api/runs/{id}/close` records `completed|failed|blocked`; `roleloader stop` runs only when the workflow started the server.
 
 **Constellation payload:** nodes = work logs (id, role_id, date, summary, files, commit_hash, degree); hubs = roles (id, name, icon, color); links = role membership (`role`), shared file (`file`, one link per shared file pair), same local date (`date`). Payload order is deterministic (date desc, id asc) so the client's seeded layout is stable.
 

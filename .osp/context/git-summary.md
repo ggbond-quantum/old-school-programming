@@ -1,5 +1,8 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `d0721b7` (2026-10-27) docs: record role system M2 and the console workflow
+- `de1ab74` (2026-10-27) feat(server): serve the console and move the default port to 6677
+- `473fa0e` (2026-10-27) feat(console): add TypeScript console for roles, work logs, constellation, modul
 - `6325a25` (2026-10-27) docs: record role system M1 and sync project state
 - `0700c5a` (2026-10-27) feat(cli): add roleloader for role packages and server lifecycle
 - `86a7d15` (2026-10-27) feat(server): add role database, HTTP API, work logs, commit gate, module snapsh
@@ -17,8 +20,5 @@
 - `cb0f1f3` (2026-10-23) chore: refresh git digest (osp-graph enhancement commit)
 - `1d94961` (2026-10-23) feat(osp-graph): dsh-validation enhancements - src layout, purposes, isolated, n
 - `a25aa6e` (2026-10-23) chore: refresh .osp context digest (osp_graph + tests + command)
-- `63cdc0e` (2026-10-23) feat: add /osp-graph import-level decomposition (L0.5, TDD)
-- `3c53db4` (2026-10-22) chore: close out both specs (criteria checked, status satisfied)
-- `bfd1e9f` (2026-10-22) chore: refresh .osp context digest (roles/ dir + role-card commits)
 
-> Total commits: 26. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 29. This file is a pointer-style digest; it does not replace git itself.

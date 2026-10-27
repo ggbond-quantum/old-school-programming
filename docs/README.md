@@ -86,10 +86,18 @@ Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines
 | `load <id> --json\|--prompt` | activation bundle: profile + `SKILL.md` + 5 latest logs + 5 latest ADRs + project-context excerpt |
 | `new <id> --name --title --icon` | scaffold `roles/<id>/role.toml` + `SKILL.md`; refuses duplicate ids and bad slugs |
 | `serve` / `stop` | start (writes `.osp/role-server.pid`) / shut down (`POST /api/shutdown` or PID kill) |
+| `run-start` / `run-close` | open a workflow run / store its terminal status and `ended_at` |
+| `request` / `requests` | create a pending commit request / list requests by status and role |
+| `approve` / `reject` | the only commit path (exact files, re-checked tree) / mark rejected with no git action |
+| `log` | append a work log to SQLite and `roles/<id>/worklog.jsonl` |
 
-API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/roles/sync`, `GET|POST /api/worklogs`, `POST /api/commits/requests` + `approve|reject` (content-snapshot gate; a changed tree returns 409 `TREE_CHANGED`), `POST /api/modules/refresh` + `GET /api/modules`. The console (M2) reads these same endpoints. The commit gate runs only `git add -- <files>`, `git commit -m`, and `git rev-parse HEAD` — never push/reset/checkout/`--no-verify`.
+API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/roles/sync`, `GET|POST /api/worklogs`, `POST /api/commits/requests` + `approve|reject` (content-snapshot gate; a changed tree returns 409 `TREE_CHANGED`), `GET /api/commits/requests` + `/{id}`, `POST|GET /api/runs`, `POST /api/modules/refresh` + `GET /api/modules`. The console (M2) reads these same endpoints. The commit gate runs only `git add -- <files>`, `git commit -m`, and `git rev-parse HEAD` — never push/reset/checkout/`--no-verify`.
 
 `GET /` serves the compiled console (M2): **Roles** (profiles + activation), **Work logs** (list + constellation), **Modules** (community graph + refresh). Build it with `cd console && npm install && npm run build`; `tsc` only, no framework or bundler. The default port is 6677 because Chromium blocks 6666 as an IRC unsafe port.
+
+### Workflow dispatch (M3)
+
+`/osp-workflow` starts the server when it is down, syncs the packages, confirms a cast of 1–4 roles (loading or creating them), and opens a run with `run-start`. One sub-agent per role runs sequentially; each follows its role bundle and the old-school skill, then submits a commit request with `request`. The main agent reviews the evidence and either `approve` (the server commits exactly the listed files) or `reject` (no git action), then writes the work log with `log` and closes the run with `run-close`. The server is stopped only when the workflow started it.
 
 ## Write-back
 

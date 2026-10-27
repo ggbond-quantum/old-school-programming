@@ -10,4 +10,4 @@
 | K2 | Fix osp_graph Regenerate hint (script-relative) | done |  | 2026-10-23T14:50:23 |  |
 | K3 | Role system M1 — roles, database, API, roleloader | done | docs/specs/2026-10-27-role-system-m1.md | 2026-10-27T18:49:07 |  |
 | K4 | Role system M2 — TypeScript console (profiles, work logs, constellation, modules) | done | docs/specs/2026-10-27-role-system-m2.md | 2026-10-27T23:40:17 |  |
-| K5 | Role system M3 — workflow role dispatch + commit gate | backlog |  | 2026-10-27T18:14:29 |  |
+| K5 | Role system M3 — workflow role dispatch + commit gate | done | docs/specs/2026-10-27-role-system-m3.md | 2026-10-27T23:53:49 |  |

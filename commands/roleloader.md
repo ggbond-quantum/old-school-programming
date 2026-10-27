@@ -1,6 +1,6 @@
 ---
 名称: roleloader
-描述: Load or create OSP roles from the roles/ packages and start/stop the local role server (port 6677). Use when a workflow needs one or more role bundles (profile + SKILL.md + recent work logs + ADRs + project context) or when a new role should be scaffolded.
+描述: Load or create OSP roles from the roles/ packages, drive the local role server (port 6677), and run the workflow commit gate (run / request / approve / log). Use when a workflow needs one or more role bundles, a new role, or the commit + work-log protocol.
 ---
 
 Perform the following:
@@ -13,10 +13,19 @@ Perform the following:
    - `node scripts/roleloader.mjs load <role-id> --prompt` — the same bundle rendered as one prompt block, ready to hand to a sub-agent.
    - Repeat `load` once per role; one role = one sub-agent.
 4. **Create a role when none fits**: `node scripts/roleloader.mjs new <role-id> --name "<Name>" --title "<Title>" --icon "<emoji>"`. It writes `roles/<role-id>/role.toml` + an empty `SKILL.md` and refuses a duplicate id or a bad slug. Fill the persona, menu, and activation fields by editing the files, then run `sync` again.
-5. **Stop when done**: `node scripts/roleloader.mjs stop` (or `POST /api/shutdown`). Both set the uvicorn `should_exit` flag, wait for the process to exit, and remove the PID file.
+5. **Run the commit-gate workflow**:
+   - `run-start --task "<task>" --roles dev,engineer [--server-started]` → prints the run JSON; keep `id` as `run_id`.
+   - `request --role dev --run <run_id> --task "<slice>" --message "<subject>" --files "a,b" --evidence "<test output>"` → prints the pending request; keep its `id`.
+   - `requests --status pending [--role dev]` → JSON list of requests to review.
+   - `approve <request-id> --note "<why>"` → the server re-checks the tree, commits exactly the listed files, and returns the commit hash.
+   - `reject <request-id> --note "<findings>"` → marks the request rejected; no git action.
+   - `log --role dev --run <run_id> --summary "<what changed>" --files "a,b" --commit <hash>` → writes the DB row and appends `.osp/roles/<id>/worklog.jsonl`.
+   - `run-close <run_id> --status completed|failed|blocked` → stores `ended_at` and the terminal status.
+6. **Stop when done**: `node scripts/roleloader.mjs stop` (or `POST /api/shutdown`). Both set the uvicorn `should_exit` flag, wait for the process to exit, and remove the PID file.
 
 Rules:
 
 - Role definitions stay files (`roles/<id>/role.toml` + `SKILL.md`); the database is a rebuildable index. Never hand-edit `.osp/roles.db`.
 - Read only the roles the task actually needs, one at a time — never eagerly load the whole catalogue into a prompt.
-- Report the exact command output to the user (added/updated counts, errors, the loaded role ids).
+- Sub-agents never run git; only `approve` commits, and only the listed files. Never `push`, `reset`, `checkout`, or `--no-verify`.
+- Report the exact command output to the user (added/updated counts, errors, the loaded role ids, request ids, commit hashes).

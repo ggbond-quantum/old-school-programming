@@ -83,6 +83,8 @@ node scripts/roleloader.mjs stop                  # or POST /api/shutdown
 
 The server is FastAPI + uvicorn over stdlib SQLite (`.osp/roles.db`, WAL + foreign keys). It stores role profiles, per-role work logs (mirrored to `worklog.jsonl`), the commit-request gate, and module-graph snapshots; the database is a rebuildable index, the files are canonical. `OSP_ROLE_PORT` and `OSP_ROLE_DB` override the port and database path, keeping the process container-ready for later Docker packaging. `POST /api/modules/refresh` reuses `scripts/osp_graph.py` (imports → Louvain → PageRank) and `POST /api/commits/requests` → `approve` runs only `git add -- <files>`, `git commit -m <message> -- <files>`, and `git rev-parse HEAD`.
 
+The same CLI drives the M3 dispatch loop: `run-start` → `load` → one sub-agent per role → `request` → `requests`/`approve|reject` → `log` → `run-close`. `/osp-workflow` starts the server when needed, confirms a 1–4 role cast, runs the roles sequentially, gates every commit through the main agent, and stops the server only when it started it.
+
 ## Console (M2)
 
 `console/` is a read-only TypeScript console compiled by `tsc` (no framework, no bundler) and served by the role server at `http://127.0.0.1:6677/`.
@@ -116,4 +118,5 @@ Passing counts only prove the rules are correctly encoded; the three-arm methodo
 - **Phase 4 (kanban delivered 2026-10-23)**: file-based kanban via `/osp-board` — durable `.osp/kanban.md`, done moves gated on Spec criteria; Phase 5+: controlled multi-agent (workflow upgrades to parallel doc-line roles, kanban gains claiming/custody) → self-evolution flywheel → standalone panel
 - **Role system (M1 delivered 2026-10-27)**: 10 role packages + 19 local `osp-*` workflow skills, SQLite store + FastAPI server on 6677, `roleloader` CLI (sync/load/new/serve/stop), activation bundle, dual work log (DB + JSONL), content-snapshot commit gate, module snapshots; M2 TypeScript console (profiles, work-log list + constellation, module graph) and M3 workflow role dispatch + Docker packaging follow
 - **Role system (M2 delivered 2026-10-27)**: read-only TypeScript console served at `/` — role profiles, work-log list, constellation (role/file/date links, deterministic layout, pan/zoom/hover), module graph (community hulls, hub purposes, directed imports, isolated list, refresh); `tsc` only, no framework or bundler
+- **Role system (M3 delivered 2026-10-27)**: `/osp-workflow` role dispatch — server start/reuse, 1–4 role cast, one sub-agent per role sequentially, commit-request gate, work log with the approved hash, run close (`completed|failed|blocked`), and server stop only when the workflow started it; orchestration verbs in `roleloader`
 - **Distribution (when Phase 1 validates)**: npm package with an interactive installer (`npx osp install`) + the skills CLI channel (`npx skills add`) + Claude Code / Codex plugin marketplaces — four channels, one canonical source

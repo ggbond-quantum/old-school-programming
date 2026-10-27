@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-10-27T23:40:16)
+# Project architecture (L0 structural analysis · 2026-10-27T23:53:49)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.
 
@@ -14,10 +14,10 @@ graph TD
   ROOT --> roles["roles (10 items)"]
   ROOT --> rules["rules (1 items)"]
   ROOT --> scripts["scripts (8 items)"]
-  ROOT --> server["server (8 items)"]
+  ROOT --> server["server (9 items)"]
   ROOT --> skills["skills (20 items)"]
   ROOT --> templates["templates (5 items)"]
-  ROOT --> tests["tests (10 items)"]
+  ROOT --> tests["tests (13 items)"]
 ```
 
 ## Directory details (evidence inventory)
@@ -32,7 +32,7 @@ graph TD
 - `roles/` (10 entries): analyst/, architect/, builder/, dev/, engineer/, osp-analyst/, osp-architect/, pm/, reviewer/, ux-designer/
 - `rules/` (1 entries): osp-core.md
 - `scripts/` (8 entries): __init__.py, osp_board.py, osp_bootstrap.py, osp_eval.py, osp_graph.py, osp_hook.py, osp_init.py, roleloader.mjs
-- `server/` (8 entries): __init__.py, __main__.py, app.py, commits.py, db.py, modules.py, roles.py, worklogs.py
+- `server/` (9 entries): __init__.py, __main__.py, app.py, commits.py, db.py, modules.py, roles.py, runs.py, worklogs.py
 - `skills/` (20 entries): old-school-programming/, osp-advanced-elicitation/, osp-architecture/, osp-brainstorming/, osp-build/, osp-code-review/, osp-correct-course/, osp-create-epics-and-stories/, osp-customize/, osp-deep-recon/, osp-help/, osp-party-mode/…
 - `templates/` (5 entries): adr.md, plan.md, prd/, spec.md, trd/
-- `tests/` (10 entries): console.test.mjs, roleloader.test.mjs, test_activation.py, test_api_roles.py, test_commits.py, test_console.py, test_db.py, test_modules.py, test_role_packages.py, test_worklogs.py
+- `tests/` (13 entries): console.test.mjs, roleloader.test.mjs, test_activation.py, test_api_roles.py, test_commit_requests_api.py, test_commits.py, test_console.py, test_db.py, test_modules.py, test_orchestration.py, test_role_packages.py, test_runs.py…

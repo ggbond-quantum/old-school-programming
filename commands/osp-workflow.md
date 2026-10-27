@@ -1,9 +1,9 @@
 ---
 名称: osp-workflow
-描述: The user-to-development workflow entry point (Phase 2, single agent, serial). Walks a new requirement or a bug through intent mining → docs → build → write-back, wearing the role cards in roles/ at each stage, and bootstraps .osp/plan.md from the active Spec (activating the Stop evidence gate). Use when starting any structured task.
+描述: The user-to-development workflow entry point. Walks a requirement or bug through intent mining → docs → role dispatch → commit gate → work log → write-back. Starts the local role server when needed, loads or creates roles, dispatches one sub-agent per role, and stops the server only if this workflow started it. Use when starting any structured task.
 ---
 
-Perform the following:
+Perform the following **in English**:
 
 0. **Line selection**: ask the user — or infer and confirm in one sentence — whether this is a NEW REQUIREMENT or a BUG.
 
@@ -24,10 +24,67 @@ Perform the following:
    Also set the `Current task` line in `.osp/state.md` (it mirrors the kanban doing row). Update the `Stage:` line as you progress.
    Also ensure the task has a kanban row: `python scripts/osp_board.py add "<task>" --spec <spec path>` if it is not on the board yet, then `move <id> doing`.
 
-4. **Build** (engineer hat — `roles/engineer/SKILL.md` is your working contract): follow the old-school-programming skill for all code (small steps, three essentials per step; the hooks are watching in ARMED mode).
+4. **Start the role server (only if it is down)**:
+   - Run `node scripts/roleloader.mjs status`.
+   - If it is not running, run `node scripts/roleloader.mjs serve` and remember `startedByWorkflow = true`; otherwise `startedByWorkflow = false` and reuse the running server.
+   - Run `node scripts/roleloader.mjs sync`; require `0 errors` and report the role count to the user.
 
-5. **Write-back close-out** (reviewer hat — `roles/reviewer/SKILL.md`): execute the Spec's Write-back check — new decision → ADR; conventions/architecture changed → TRD; structure changed → `python scripts/osp_init.py`; then check off every criterion in BOTH the Spec and `.osp/plan.md` before declaring done. Then move the kanban row to done via `python scripts/osp_board.py move <id> done` — if it REFUSES, finish the listed criteria first; never hand-edit the board.
+5. **Select the role cast from the user's prompt** (1–4 roles):
+   - Run `node scripts/roleloader.mjs list` and `load <id> --json` only for the roles you are considering.
+   - Typical mapping: research/product discovery → `analyst`; PRD and sequencing → `pm`; UX flows → `ux-designer`; architecture/TRD → `architect`; implementation → `dev` or `engineer`; write-back/evidence → `reviewer`; role-package work → `builder`; repo-wide requirement mining → `osp-analyst`; TRD/ADR structure → `osp-architect`.
+   - If no existing role fits, create one: `node scripts/roleloader.mjs new <id> --name "<Name>" --title "<Title>" --icon "<icon>"`, fill `roles/<id>/role.toml` and `SKILL.md`, then `sync` again.
+   - State the cast in one line (ids + why) and ask the user to confirm. Do not dispatch before the confirmation.
 
-6. **Never argue with the evidence gate**: if the Stop hook bounces the wrap-up, either finish the unchecked criteria or mark stale ones as updated — never bypass.
+6. **Open a workflow run**:
+   ```bash
+   node scripts/roleloader.mjs run-start --task "<one-line task>" --roles <id,id> --server-started
+   ```
+   Add `--server-started` only when step 4 started the server. Remember the returned `run_id`.
 
-Role cards live in `roles/` — read the named card at stage entry, one at a time, never eagerly. The workflow is deliberately single-agent: one agent wears these hats in sequence. Parallel agents, handoff files, and pull-claim arrive in Phase 5 — at that point a task card simply assigns a role card to a sub-agent; no workflow rewrite.
+7. **Dispatch one sub-agent per role, sequentially**:
+   - For each role, run `node scripts/roleloader.mjs load <id> --prompt` and capture the bundle.
+   - Launch exactly ONE sub-agent per role (Agent tool, general-purpose). The sub-agent prompt must contain:
+     - the role bundle and the role id;
+     - the task slice and the exact files in scope (nothing else);
+     - the requirement to follow `skills/old-school-programming/SKILL.md` (TDD, small runnable steps, evidence);
+     - the prohibition: never run `git add`, `git commit`, `git push`, `reset`, `checkout`, or `--no-verify`;
+     - the completion protocol:
+       ```bash
+       node scripts/roleloader.mjs request --role <id> --run <run_id> \
+         --task "<slice>" --message "<imperative subject>" \
+         --files "<a,b>" --evidence "<test command and result>"
+       ```
+       It must return the request id, the changed files, and the evidence, then stop.
+   - Wait for the sub-agent to finish before starting the next one. Roles run sequentially; never in parallel.
+
+8. **Gate every commit** (main agent):
+   - Run `node scripts/roleloader.mjs requests --status pending` and inspect the request (`files`, `evidence`, `diff_summary`).
+   - Check the working tree and the evidence; approve only when tests are green and every file is in scope:
+     ```bash
+     node scripts/roleloader.mjs approve <request-id> --note "<why this is safe>"
+     ```
+   - On failure, reject and resume the same sub-agent with the findings:
+     ```bash
+     node scripts/roleloader.mjs reject <request-id> --note "<what must change>"
+     ```
+     Then have it fix and resubmit. Never approve on a promise; never bypass the gate.
+   - The server commits exactly the listed files and returns the commit hash.
+
+9. **Write the work log after each approved commit**:
+   ```bash
+   node scripts/roleloader.mjs log --role <id> --run <run_id> \
+     --summary "<what changed>" --files "<a,b>" --commit <hash>
+   ```
+   This writes the database row and appends `.osp/roles/<id>/worklog.jsonl`.
+
+10. **Close the run**:
+    - All roles done: `node scripts/roleloader.mjs run-close <run_id> --status completed`.
+    - A sub-agent is blocked or unrecoverable: `node scripts/roleloader.mjs run-close <run_id> --status blocked`, write no work log for the unfinished role, and report the blocker.
+
+11. **Write-back close-out** (reviewer hat — read `roles/reviewer/SKILL.md`): execute the Spec's Write-back check — new decision → ADR; conventions/architecture changed → TRD; structure changed → `python scripts/osp_init.py`; then check off every criterion in BOTH the Spec and `.osp/plan.md` before declaring done. Then move the kanban row to done via `python scripts/osp_board.py move <id> done` — if it REFUSES, finish the listed criteria first; never hand-edit the board.
+
+12. **Stop the server only if this workflow started it**: when `startedByWorkflow = true`, run `node scripts/roleloader.mjs stop`; otherwise leave it running and say so. Report the run id, each approved commit hash, each work log, and the final run status, then end the conversation.
+
+13. **Never argue with the evidence gate**: if the Stop hook bounces the wrap-up, either finish the unchecked criteria or mark stale ones as updated — never bypass. Never `git push`, `reset`, `checkout`, or `--no-verify` outside the server's commit gate.
+
+Role packages live in `roles/<id>/` (`role.toml` + `SKILL.md`); their menu actions point at local skills in `skills/osp-*/`. Load a role bundle only when the task needs it, one role at a time. The workflow is deliberately sequential in M3: parallel agents, handoff files, and pull-claim remain future work.
