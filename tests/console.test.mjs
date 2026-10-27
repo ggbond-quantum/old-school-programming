@@ -8,6 +8,7 @@ import {
   simulate,
 } from "../console/dist/graph.js";
 import { buildModuleLayout } from "../console/dist/module-layout.js";
+import { groupBoardRows } from "../console/dist/views/board.js";
 
 const ROLES = [
   { id: "analyst", name: "Mary", icon: "📊", title: "Business Analyst" },
@@ -76,4 +77,31 @@ test("module layout groups communities and keeps isolated modules aside", () => 
   assert.equal(layout.hulls.length, 2);
   assert.equal(layout.isolated.length, 1);
   assert.equal(layout.isolated[0].module, "app/alone.py");
+});
+
+test("board grouping builds four columns in status order and keeps row order", () => {
+  const rows = [
+    { id: "K1", task: "one", status: "doing", spec: "", updated: "2026-10-28T00:00:00", note: "" },
+    { id: "K2", task: "two", status: "backlog", spec: "", updated: "2026-10-28T00:00:00", note: "" },
+    { id: "K3", task: "three", status: "doing", spec: "", updated: "2026-10-28T00:00:00", note: "" },
+    { id: "K4", task: "four", status: "done", spec: "", updated: "2026-10-28T00:00:00", note: "" },
+    { id: "K5", task: "five", status: "archived", spec: "", updated: "2026-10-28T00:00:00", note: "" },
+    { id: "K6", task: "six", status: "blocked", spec: "", updated: "2026-10-28T00:00:00", note: "" },
+  ];
+
+  const columns = groupBoardRows(rows);
+  assert.deepEqual(
+    columns.map((column) => column.status),
+    ["backlog", "doing", "blocked", "done"],
+  );
+  assert.deepEqual(
+    columns.map((column) => column.rows.map((row) => row.id)),
+    [["K2"], ["K1", "K3"], ["K6"], ["K4"]],
+  );
+});
+
+test("board grouping on an empty board yields four empty columns", () => {
+  const columns = groupBoardRows([]);
+  assert.equal(columns.length, 4);
+  for (const column of columns) assert.equal(column.rows.length, 0);
 });

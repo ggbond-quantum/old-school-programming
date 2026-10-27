@@ -1,5 +1,6 @@
 import { api, errorMessage } from "./api.js";
 import { el } from "./dom.js";
+import { renderBoard } from "./views/board.js";
 import { renderModules } from "./views/modules.js";
 import { renderRoles } from "./views/roles.js";
 import { renderWorklogs } from "./views/worklogs.js";
@@ -7,6 +8,7 @@ const VIEWS = {
     roles: renderRoles,
     logs: renderWorklogs,
     modules: renderModules,
+    board: renderBoard,
 };
 const view = document.getElementById("view");
 const tabs = document.getElementById("tabs");
@@ -15,7 +17,7 @@ const statusText = document.getElementById("status-text");
 let renderToken = 0;
 function currentView() {
     const hash = window.location.hash.replace("#", "");
-    if (hash === "roles" || hash === "logs" || hash === "modules")
+    if (hash === "roles" || hash === "logs" || hash === "modules" || hash === "board")
         return hash;
     return "roles";
 }

@@ -1,5 +1,8 @@
 import type {
   ActivationBundle,
+  BoardData,
+  BoardRow,
+  BoardStatus,
   Health,
   ModuleData,
   Role,
@@ -52,6 +55,26 @@ export const api = {
 
   refreshModules(): Promise<ModuleData> {
     return request<ModuleData>("/api/modules/refresh", { method: "POST" });
+  },
+
+  board(): Promise<BoardData> {
+    return request<BoardData>("/api/board");
+  },
+
+  addBoardTask(task: string, spec: string): Promise<BoardRow> {
+    return request<BoardRow>("/api/board/tasks", {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json" },
+      body: JSON.stringify({ task, spec }),
+    });
+  },
+
+  moveBoardTask(id: string, status: BoardStatus): Promise<BoardRow> {
+    return request<BoardRow>(`/api/board/tasks/${encodeURIComponent(id)}/move`, {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
   },
 };
 

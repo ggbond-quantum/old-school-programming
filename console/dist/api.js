@@ -36,6 +36,23 @@ export const api = {
     refreshModules() {
         return request("/api/modules/refresh", { method: "POST" });
     },
+    board() {
+        return request("/api/board");
+    },
+    addBoardTask(task, spec) {
+        return request("/api/board/tasks", {
+            method: "POST",
+            headers: { accept: "application/json", "content-type": "application/json" },
+            body: JSON.stringify({ task, spec }),
+        });
+    },
+    moveBoardTask(id, status) {
+        return request(`/api/board/tasks/${encodeURIComponent(id)}/move`, {
+            method: "POST",
+            headers: { accept: "application/json", "content-type": "application/json" },
+            body: JSON.stringify({ status }),
+        });
+    },
 };
 export function errorMessage(error) {
     if (error instanceof Error)
