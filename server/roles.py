@@ -1,0 +1,393 @@
+"""Role package loading, validation, and indexing.
+
+A role package is a directory under ``roles/`` holding ``role.toml`` and
+``SKILL.md``. Validation reads files only; the index functions write to the
+local SQLite store. Nothing here touches the network.
+"""
+
+import json
+import tomllib
+from datetime import datetime, timezone
+from pathlib import Path
+
+REQUIRED_ROLE_FIELDS = (
+    "id",
+    "name",
+    "title",
+    "icon",
+    "role",
+    "identity",
+    "communication_style",
+)
+
+MENU_ACTIONS = ("skill", "prompt", "capability")
+
+CAPABILITIES_DIR_NAME = "_capabilities"
+
+
+def known_capabilities(capabilities_dir: Path) -> set[str]:
+    """Return the capability names available as shared documents."""
+    if not capabilities_dir.is_dir():
+        return set()
+    return {path.stem for path in capabilities_dir.glob("*.md")}
+
+
+def validate_package(
+    package_dir: Path, capabilities: set[str]
+) -> tuple[dict, list[str], list[str]]:
+    """Validate one role package.
+
+    Returns ``(data, errors, warnings)``. ``data`` is empty when the package
+    has errors; ``warnings`` do not block loading.
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    toml_path = package_dir / "role.toml"
+    skill_path = package_dir / "SKILL.md"
+
+    if not toml_path.is_file():
+        return {}, [f"{package_dir.name}: missing role.toml"], warnings
+    if not skill_path.is_file():
+        errors.append(f"{package_dir.name}: missing SKILL.md")
+
+    try:
+        with toml_path.open("rb") as handle:
+            raw = tomllib.load(handle)
+    except tomllib.TOMLDecodeError as exc:
+        return {}, [f"{package_dir.name}: role.toml is not valid TOML ({exc})"], warnings
+
+    role = raw.get("role")
+    if not isinstance(role, dict):
+        return {}, [f"{package_dir.name}: missing [role] section"], warnings
+
+    for field in REQUIRED_ROLE_FIELDS:
+        value = role.get(field)
+        if not isinstance(value, str) or not value.strip():
+            errors.append(f"{package_dir.name}: missing required field [role].{field}")
+
+    principles = role.get("principles", [])
+    if not isinstance(principles, list):
+        errors.append(f"{package_dir.name}: [role].principles must be a list")
+
+    activation = raw.get("activation", {})
+    if not isinstance(activation, dict):
+        errors.append(f"{package_dir.name}: [activation] must be a table")
+        activation = {}
+    for field in ("prepend", "append", "persistent_facts"):
+        if not isinstance(activation.get(field, []), list):
+            errors.append(f"{package_dir.name}: [activation].{field} must be a list")
+
+    menu = raw.get("menu", [])
+    if not isinstance(menu, list):
+        errors.append(f"{package_dir.name}: [[menu]] must be an array of tables")
+        menu = []
+
+    for index, item in enumerate(menu, start=1):
+        if not isinstance(item, dict):
+            errors.append(f"{package_dir.name}: menu item {index} is not a table")
+            continue
+        for field in ("code", "description"):
+            if not isinstance(item.get(field), str) or not item[field].strip():
+                errors.append(f"{package_dir.name}: menu item {index} needs {field}")
+        actions = [name for name in MENU_ACTIONS if name in item]
+        if len(actions) != 1:
+            errors.append(
+                f"{package_dir.name}: menu item {index} needs exactly one of "
+                f"{', '.join(MENU_ACTIONS)}"
+            )
+        if "capability" in item and item["capability"] not in capabilities:
+            warnings.append(
+                f"{package_dir.name}: menu item {index} references unknown "
+                f"capability '{item['capability']}'"
+            )
+
+    if errors:
+        return {}, errors, warnings
+
+    data = {
+        "id": role["id"],
+        "role": role,
+        "activation": {
+            "prepend": activation.get("prepend", []),
+            "append": activation.get("append", []),
+            "persistent_facts": activation.get("persistent_facts", []),
+        },
+        "menu": menu,
+        "source_path": str(package_dir),
+    }
+    return data, errors, warnings
+
+
+def sync_roles(conn, roles_dir: Path) -> dict:
+    """Upsert every valid package into the database.
+
+    A package with errors keeps its previous row. A package whose content did
+    not change is left untouched, so a second sync reports nothing updated.
+    """
+    roles, errors, warnings = scan_roles(roles_dir)
+    added = 0
+    updated = 0
+    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+    profile_columns = (
+        "name",
+        "title",
+        "icon",
+        "role",
+        "identity",
+        "communication_style",
+        "principles",
+        "activation_prepend",
+        "activation_append",
+        "persistent_facts",
+        "source_path",
+    )
+
+    for role_id, data in roles.items():
+        profile = data["role"]
+        activation = data["activation"]
+        new_profile = (
+            profile["name"],
+            profile["title"],
+            profile["icon"],
+            profile["role"],
+            profile["identity"],
+            profile["communication_style"],
+            json.dumps(profile.get("principles", []), ensure_ascii=False),
+            json.dumps(activation["prepend"], ensure_ascii=False),
+            json.dumps(activation["append"], ensure_ascii=False),
+            json.dumps(activation["persistent_facts"], ensure_ascii=False),
+            data["source_path"],
+        )
+        new_menu = tuple(
+            (
+                item["code"],
+                item["description"],
+                item.get("skill"),
+                item.get("prompt"),
+                item.get("capability"),
+            )
+            for item in data["menu"]
+        )
+
+        existing = conn.execute(
+            f"SELECT {', '.join(profile_columns)} FROM roles WHERE id = ?",
+            (role_id,),
+        ).fetchone()
+        if existing is not None:
+            old_menu = tuple(
+                tuple(row)
+                for row in conn.execute(
+                    """
+                    SELECT code, description, skill, prompt, capability
+                    FROM role_menu WHERE role_id = ? ORDER BY sort_order
+                    """,
+                    (role_id,),
+                ).fetchall()
+            )
+            if tuple(existing) == new_profile and old_menu == new_menu:
+                continue
+
+        with conn:
+            conn.execute(
+                """
+                INSERT INTO roles (
+                    id, name, title, icon, role, identity, communication_style,
+                    principles, activation_prepend, activation_append,
+                    persistent_facts, source_path, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    name = excluded.name,
+                    title = excluded.title,
+                    icon = excluded.icon,
+                    role = excluded.role,
+                    identity = excluded.identity,
+                    communication_style = excluded.communication_style,
+                    principles = excluded.principles,
+                    activation_prepend = excluded.activation_prepend,
+                    activation_append = excluded.activation_append,
+                    persistent_facts = excluded.persistent_facts,
+                    source_path = excluded.source_path,
+                    updated_at = excluded.updated_at
+                """,
+                (role_id, *new_profile, now),
+            )
+            conn.execute("DELETE FROM role_menu WHERE role_id = ?", (role_id,))
+            conn.executemany(
+                """
+                INSERT INTO role_menu (
+                    role_id, code, description, skill, prompt, capability, sort_order
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (role_id, *item, order)
+                    for order, item in enumerate(new_menu, start=1)
+                ],
+            )
+        if existing is None:
+            added += 1
+        else:
+            updated += 1
+
+    return {
+        "added": added,
+        "updated": updated,
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def _role_row_to_dict(row) -> dict:
+    principles = json.loads(row["principles"])
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "title": row["title"],
+        "icon": row["icon"],
+        "role": row["role"],
+        "identity": row["identity"],
+        "communication_style": row["communication_style"],
+        "principles": principles,
+        "menu_count": row["menu_count"],
+        "source_path": row["source_path"],
+        "updated_at": row["updated_at"],
+    }
+
+
+def list_roles(conn) -> list[dict]:
+    """Return every indexed role with its menu count."""
+    rows = conn.execute(
+        """
+        SELECT r.*, (
+            SELECT COUNT(*) FROM role_menu m WHERE m.role_id = r.id
+        ) AS menu_count
+        FROM roles r
+        ORDER BY r.id
+        """
+    ).fetchall()
+    return [_role_row_to_dict(row) for row in rows]
+
+
+def get_role(conn, role_id: str) -> dict | None:
+    """Return one role profile with its ordered menu, or ``None``."""
+    row = conn.execute(
+        """
+        SELECT r.*, (
+            SELECT COUNT(*) FROM role_menu m WHERE m.role_id = r.id
+        ) AS menu_count
+        FROM roles r
+        WHERE r.id = ?
+        """,
+        (role_id,),
+    ).fetchone()
+    if row is None:
+        return None
+
+    profile = _role_row_to_dict(row)
+    profile["activation"] = {
+        "prepend": json.loads(row["activation_prepend"]),
+        "append": json.loads(row["activation_append"]),
+        "persistent_facts": json.loads(row["persistent_facts"]),
+    }
+    menu_rows = conn.execute(
+        """
+        SELECT code, description, skill, prompt, capability
+        FROM role_menu
+        WHERE role_id = ?
+        ORDER BY sort_order
+        """,
+        (role_id,),
+    ).fetchall()
+    profile["menu"] = [dict(menu_row) for menu_row in menu_rows]
+    return profile
+
+
+def load_activation_bundle(
+    conn,
+    role_id: str,
+    root: Path,
+    log_limit: int = 5,
+    adr_limit: int = 5,
+    excerpt_chars: int = 1200,
+) -> dict | None:
+    """Build everything a dispatched role needs to activate.
+
+    Returns ``None`` when the role is unknown.
+    """
+    from server.worklogs import list_worklogs
+
+    profile = get_role(conn, role_id)
+    if profile is None:
+        return None
+
+    skill_path = Path(profile["source_path"]) / "SKILL.md"
+    skill_md = skill_path.read_text(encoding="utf-8") if skill_path.is_file() else ""
+
+    return {
+        "profile": profile,
+        "skill_md": skill_md,
+        "worklogs": list_worklogs(conn, role_id, log_limit),
+        "adrs": latest_adrs(root / "docs" / "adr", adr_limit),
+        "context_excerpt": read_context_excerpt(
+            root / ".osp" / "context" / "architecture.md", excerpt_chars
+        ),
+    }
+
+
+def latest_adrs(adr_dir: Path, limit: int) -> list[dict]:
+    """Return the newest ADR files, newest name first, with their titles."""
+    if not adr_dir.is_dir():
+        return []
+    entries = []
+    for path in sorted(adr_dir.glob("*.md"), reverse=True)[:limit]:
+        title = ""
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("# "):
+                title = line[2:].strip()
+                break
+        entries.append(
+            {
+                "name": path.name,
+                "title": title or path.stem,
+                "path": f"docs/adr/{path.name}",
+            }
+        )
+    return entries
+
+
+def read_context_excerpt(path: Path, limit: int) -> str:
+    """Return the first ``limit`` characters of the project context, if any."""
+    if not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8").strip()[:limit]
+
+
+def scan_roles(roles_dir: Path) -> tuple[dict, list[str], list[str]]:
+    """Scan ``roles_dir`` for packages, keeping the first id on duplicates."""
+    roles: dict[str, dict] = {}
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    capabilities = known_capabilities(roles_dir / CAPABILITIES_DIR_NAME)
+
+    for package_dir in sorted(path for path in roles_dir.iterdir() if path.is_dir()):
+        if package_dir.name.startswith("_"):
+            continue
+        data, package_errors, package_warnings = validate_package(
+            package_dir, capabilities
+        )
+        errors.extend(package_errors)
+        warnings.extend(package_warnings)
+        if not data:
+            continue
+        role_id = data["id"]
+        if role_id in roles:
+            errors.append(
+                f"{package_dir.name}: duplicate role id '{role_id}' "
+                f"(already loaded from {Path(roles[role_id]['source_path']).name})"
+            )
+            continue
+        roles[role_id] = data
+
+    return roles, errors, warnings

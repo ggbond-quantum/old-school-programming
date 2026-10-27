@@ -1,0 +1,189 @@
+"""FastAPI application for the local role server."""
+
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from pydantic import BaseModel, Field
+
+from server import commits, modules, roles, worklogs
+from server.db import init_db, resolve_db_path
+
+VERSION = "0.1.0"
+DEFAULT_ROLES_DIR = Path(__file__).resolve().parents[1] / "roles"
+DEFAULT_ROOT = Path(__file__).resolve().parents[1]
+
+
+class WorklogInput(BaseModel):
+    role_id: str
+    summary: str = Field(min_length=1)
+    files: list[str] = Field(default_factory=list)
+    date: str | None = None
+    commit_hash: str | None = None
+    run_id: int | None = None
+
+
+class CommitRequestInput(BaseModel):
+    role_id: str
+    task: str
+    message: str
+    files: list[str]
+    diff_summary: str = ""
+    evidence: str = ""
+    run_id: int | None = None
+
+
+class DecisionInput(BaseModel):
+    note: str = ""
+
+
+def create_app(
+    db_path: Path | str | None = None,
+    roles_dir: Path | str | None = None,
+    root: Path | str | None = None,
+) -> FastAPI:
+    """Build the app. Startup opens the database and indexes the role packages."""
+    roles_path = Path(roles_dir) if roles_dir is not None else DEFAULT_ROLES_DIR
+    root_path = Path(root) if root is not None else DEFAULT_ROOT
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        conn = init_db(db_path)
+        app.state.conn = conn
+        app.state.db_file = resolve_db_path(db_path)
+        app.state.roles_dir = roles_path
+        app.state.root = root_path
+        app.state.sync_report = roles.sync_roles(conn, roles_path)
+        yield
+        conn.close()
+
+    app = FastAPI(title="OSP role server", version=VERSION, lifespan=lifespan)
+
+    @app.get("/api/health")
+    def health(request: Request) -> dict:
+        return {
+            "status": "ok",
+            "version": VERSION,
+            "db": str(request.app.state.db_file),
+        }
+
+    @app.get("/api/roles")
+    def list_roles(request: Request) -> list[dict]:
+        return roles.list_roles(request.app.state.conn)
+
+    @app.get("/api/roles/{role_id}")
+    def get_role(role_id: str, request: Request) -> dict:
+        profile = roles.get_role(request.app.state.conn, role_id)
+        if profile is None:
+            raise HTTPException(status_code=404, detail=f"unknown role '{role_id}'")
+        return profile
+
+    @app.get("/api/roles/{role_id}/activation")
+    def activation(role_id: str, request: Request) -> dict:
+        bundle = roles.load_activation_bundle(
+            request.app.state.conn, role_id, request.app.state.root
+        )
+        if bundle is None:
+            raise HTTPException(status_code=404, detail=f"unknown role '{role_id}'")
+        return bundle
+
+    @app.post("/api/worklogs", status_code=201)
+    def create_worklog(payload: WorklogInput, request: Request) -> dict:
+        log = worklogs.add_worklog(
+            request.app.state.conn,
+            request.app.state.root,
+            payload.role_id,
+            payload.summary,
+            payload.files,
+            payload.date,
+            payload.commit_hash,
+            payload.run_id,
+        )
+        if log is None:
+            raise HTTPException(
+                status_code=404, detail=f"unknown role '{payload.role_id}'"
+            )
+        return log
+
+    @app.get("/api/worklogs")
+    def list_worklogs(
+        request: Request,
+        role_id: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict]:
+        return worklogs.list_worklogs(
+            request.app.state.conn, role_id, limit, offset
+        )
+
+    @app.post("/api/commits/requests", status_code=201)
+    def create_commit_request(payload: CommitRequestInput, request: Request) -> dict:
+        try:
+            return commits.create_request(
+                request.app.state.conn,
+                request.app.state.root,
+                payload.role_id,
+                payload.task,
+                payload.message,
+                payload.files,
+                payload.diff_summary,
+                payload.evidence,
+                payload.run_id,
+            )
+        except commits.CommitGateError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    @app.post("/api/commits/requests/{request_id}/approve")
+    def approve_commit(
+        request_id: int, request: Request, payload: DecisionInput | None = None
+    ) -> dict:
+        try:
+            return commits.approve_request(
+                request.app.state.conn,
+                request.app.state.root,
+                request_id,
+                payload.note if payload else "",
+            )
+        except commits.CommitGateError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    @app.post("/api/commits/requests/{request_id}/reject")
+    def reject_commit(request_id: int, payload: DecisionInput, request: Request) -> dict:
+        try:
+            return commits.reject_request(
+                request.app.state.conn, request_id, payload.note
+            )
+        except commits.CommitGateError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    @app.post("/api/modules/refresh")
+    def refresh_modules(request: Request) -> dict:
+        return modules.refresh_modules(
+            request.app.state.conn, request.app.state.root
+        )
+
+    @app.get("/api/modules")
+    def get_modules(request: Request) -> dict:
+        return modules.latest_snapshot(request.app.state.conn)
+
+    @app.post("/api/shutdown")
+    def shutdown(request: Request) -> dict:
+        server = getattr(request.app.state, "uvicorn_server", None)
+        if server is None:
+            raise HTTPException(
+                status_code=409,
+                detail="SHUTDOWN_UNAVAILABLE: not running under the managed server",
+            )
+        server.should_exit = True
+        return {"status": "stopping"}
+
+    @app.post("/api/roles/sync")
+    def sync(request: Request) -> dict:
+        report = roles.sync_roles(request.app.state.conn, request.app.state.roles_dir)
+        request.app.state.sync_report = report
+        return report
+
+    return app
+
+
+app = create_app()
