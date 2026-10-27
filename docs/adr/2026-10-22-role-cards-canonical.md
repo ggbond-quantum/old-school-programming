@@ -1,7 +1,7 @@
 # ADR: Role cards as canonical package content (`roles/`)
 
 - Date: 2026-10-22
-- Status: accepted
+- Status: superseded by 2026-10-27-role-system-database-and-server
 
 ## Context
 

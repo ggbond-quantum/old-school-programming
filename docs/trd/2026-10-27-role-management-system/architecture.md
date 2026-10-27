@@ -1,0 +1,134 @@
+# Architecture — OSP role management system
+
+## Tech choices
+
+| Layer | Choice | Why |
+|---|---|---|
+| Runtime | Python 3.12.12 + uv 0.12.17 | Already installed; `uv run` gives a reproducible env without a manual venv |
+| API | FastAPI + uvicorn | Small typed HTTP layer; auto docs; no ORM needed |
+| Storage | stdlib `sqlite3` (WAL, foreign keys) | Zero extra dependency; one file; easy to rebuild |
+| TOML | stdlib `tomllib` | Role packages are TOML; no parser dependency |
+| Console | TypeScript compiled by `tsc`, plain DOM + Canvas 2D | Uses TypeScript without a framework or runtime bundle |
+| CLI | Node.js 24, ESM, built-in modules only (`node:http`) | `roleloader` needs fs/readline/http/child_process, nothing else; `node:http` is used for localhost calls because global `fetch` does not reach loopback in the sandbox |
+| Tests | pytest + httpx (Python), `node:test` (CLI) | Real HTTP and real temp-git evidence |
+
+Decision record: [ADR 2026-10-27-role-system-database-and-server](../../adr/2026-10-27-role-system-database-and-server.md). It supersedes the file-only decision in ADR 2026-10-22.
+
+## Role package schema
+
+Every role is `roles/<role-id>/` with exactly two authored files plus an append-only ledger:
+
+```toml
+# roles/architect/role.toml
+[role]
+id = "architect"
+name = "Winston"
+title = "System Architect"
+icon = "🏗️"
+role = "Convert the PRD and UX into technical architecture decisions..."
+identity = "Channels Martin Fowler's pragmatism and Werner Vogels's cloud-scale realism."
+communication_style = "Calm and pragmatic. Answers with trade-offs, not verdicts."
+principles = ["Rule of Three before abstraction.", "Boring technology for stability."]
+
+[activation]
+prepend = []
+append = []
+persistent_facts = []
+
+[[menu]]
+code = "CA"
+description = "Produce the architecture spine"
+skill = "osp-architecture"   # or prompt = "..."
+```
+
+Migration mapping from BMAD: `[agent]` → `[role]`; `[[agent.menu]]` → `[[menu]]`; `activation_steps_prepend/append` and `persistent_facts` → `[activation]`; a migrated tool becomes a local skill under `skills/osp-*/`, referenced as `skill = "osp-<name>"`.
+
+- `SKILL.md` keeps the persona, activation order, and menu behavior, but replaces `_bmad/scripts/resolve_*.py` calls with the roleloader activation bundle.
+- `worklog.jsonl` is append-only, one JSON object per line: `{"date","summary","files","commit_hash","run_id"}`.
+- `skills/osp-<name>/SKILL.md` holds the 19 ported workflow skills (14 role workflows + 5 shared tools); they are not listed as roles.
+
+## Module map
+
+| Path | Responsibility |
+|---|---|
+| `roles/<id>/role.toml`, `SKILL.md` | Canonical role definitions (committed) |
+| `skills/osp-*/SKILL.md` | 19 ported workflow skills (committed) |
+| `server/__main__.py` | Process entry: uvicorn Server with `should_exit` access |
+| `server/app.py` | FastAPI app, static mount, route registration |
+| `server/db.py` | Connection, schema init, idempotent migrations |
+| `server/roles.py` | TOML validation, sync, profile, activation bundle |
+| `server/worklogs.py` | DB rows + JSONL append, list, graph payload |
+| `server/commits.py` | Request/review/approve/reject, git snapshot comparison, commit |
+| `server/modules.py` | osp_graph reuse, snapshot insertion, latest snapshot read |
+| `server/runs.py` | Workflow run lifecycle |
+| `console/src/*.ts` | API client, views, constellation, module graph |
+| `console/dist/*.js` | tsc output served by FastAPI |
+| `scripts/roleloader.mjs` | CLI verbs: list/sync/load/new/serve/stop/status |
+| `scripts/__init__.py` | Lets the server import `scripts.osp_graph` cleanly |
+| `commands/roleloader.md` | Slash-command wrapper (canonical + `.trae` copy) |
+| `tests/test_*.py`, `tests/*.test.mjs` | API, commit gate, module, CLI tests |
+
+## Data model
+
+```mermaid
+erDiagram
+  roles ||--o{ role_menu : has
+  roles ||--o{ worklogs : writes
+  roles ||--o{ commit_requests : submits
+  workflow_runs ||--o{ worklogs : groups
+  workflow_runs ||--o{ commit_requests : groups
+  graph_snapshots ||--o{ modules : contains
+  graph_snapshots ||--o{ module_edges : contains
+```
+
+- `roles(id PK, name, title, icon, role, identity, communication_style, principles JSON, activation_prepend JSON, activation_append JSON, persistent_facts JSON, source_path, updated_at)`
+- `role_menu(role_id, code, description, skill, prompt, capability, sort_order)` — exactly one of skill/prompt/capability is non-null.
+- `worklogs(id PK, role_id FK, date, summary, files JSON, commit_hash, run_id FK, created_at)`
+- `workflow_runs(id PK, task, roles JSON, started_at, ended_at, server_started, status)`
+- `commit_requests(id PK, run_id FK, role_id FK, task, message, files JSON, diff_summary, evidence JSON, status_snapshot, content_snapshot, status, decision_note, commit_hash, created_at, decided_at)`
+- `graph_snapshots(id PK, generated_at, source, node_count, edge_count, isolated_count, receipt)`
+- `modules(snapshot_id FK, module, purpose, community, rank, degree, isolated, path)`
+- `module_edges(snapshot_id FK, source, target)`
+- `worklog.jsonl` mirrors `worklogs` for durability; the DB is rebuildable, the JSONL is the committed ledger.
+
+## API surface
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | `{status:"ok", version, db}` |
+| GET | `/api/roles` | List profiles and menu counts |
+| GET | `/api/roles/{id}` | Profile + menu |
+| GET | `/api/roles/{id}/activation` | Profile, SKILL.md, 5 latest logs, 5 latest ADRs, context excerpt |
+| POST | `/api/roles/sync` | Scan `roles/*/role.toml`, upsert, report added/updated/errors |
+| GET | `/api/worklogs` | Filter by role, search, limit/offset |
+| POST | `/api/worklogs` | Append DB row + JSONL |
+| GET | `/api/worklogs/graph` | Nodes (logs + role hubs), links (role/file/date) |
+| POST | `/api/commits/requests` | Create a pending commit request |
+| GET | `/api/commits/requests` | List, filter by status/role |
+| GET | `/api/commits/requests/{id}` | Request + stored git snapshots |
+| POST | `/api/commits/requests/{id}/approve` | Re-check tree, commit listed files, store hash |
+| POST | `/api/commits/requests/{id}/reject` | Store reason, no git action |
+| POST | `/api/modules/refresh` | Run osp_graph analysis, store a snapshot |
+| GET | `/api/modules` | Latest snapshot with nodes and edges |
+| POST | `/api/runs` / `POST /api/runs/{id}/close` | Workflow run lifecycle |
+| POST | `/api/shutdown` | Set `uvicorn_server.should_exit = True` |
+
+## Key flows
+
+**Sync:** `roleloader sync` → `POST /api/roles/sync` → `tomllib` parse each `role.toml` → validate required keys → upsert role and replace its menu rows in one transaction per role → return `{added, updated, errors}`. A bad package does not abort the others.
+
+**Activation:** `roleloader load architect --prompt` → `GET /api/roles/architect/activation` → profile + SKILL.md + latest 5 logs + latest 5 ADRs + `.osp/context` excerpt → CLI renders one prompt block per role.
+
+**Commit gate:** sub-agent → `POST /api/commits/requests` with files, message, diff summary, evidence → server stores `git status --porcelain -- <files>` plus a **content snapshot** (size + first 4000 bytes of each listed file, or `{"missing": true}`) → main agent reviews → `POST .../approve` → server recomputes both snapshots; mismatch → 409 `TREE_CHANGED`; match → `git add -- <files>` + `git commit -m <message> -- <files>` + `git rev-parse HEAD` → store hash → sub-agent writes the work log with that hash. The content snapshot replaced `git diff --stat` because stat cannot tell two same-size edits apart and omits untracked files. Never `git push`, `reset`, `checkout`, or `--no-verify`.
+
+**Module refresh:** `POST /api/modules/refresh` → `scripts.osp_graph.extract_imports(root)` → `louvain(edges)` → `pagerank(edges)` → `split_nodes` → insert snapshot, modules, edges in one transaction → `GET /api/modules` returns the latest snapshot. Isolated modules are stored with `isolated=1` and excluded from clusters.
+
+**Constellation payload:** nodes = work logs (id, role_id, date, summary, files, commit_hash, degree); hubs = roles (id, name, icon, color); links = role membership (`role`), shared file (`file`, one link per shared file pair), same local date (`date`). Payload order is deterministic (date desc, id asc) so the client's seeded layout is stable.
+
+## Boundaries
+
+- Localhost only; no auth, no TLS, no multi-user.
+- Module analysis is import-level Python only; no call graph, dynamic imports, or cross-language edges.
+- The console is read-only; role authoring stays in `roleloader new` and TOML.
+- No LLM calls, embeddings, or semantic memory; "constellation" is a visualization.
+- Docker is not delivered now; `OSP_ROLE_PORT` and `OSP_ROLE_DB` keep the process container-ready.

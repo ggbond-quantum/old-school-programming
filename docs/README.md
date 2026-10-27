@@ -24,7 +24,7 @@ Small tasks must not pay the heavy-doc tax (feasibility R11 / BMad sizing):
 
 ## Read-on-demand — who reads what
 
-Role cards in [`roles/`](../roles/) define each role's Mission / Reads / Produces / Checklist; the matrix below is derived from them. Single-agent mode: one agent wears the hats in sequence (per `/osp-workflow`); Phase 5 mode: a task card assigns a role card to a sub-agent.
+Role packages in [`roles/`](../roles/) define each role's Mission / Reads / Produces / Checklist (`role.toml` + `SKILL.md`); the matrix below is derived from them. Menu actions point at local workflow skills in [`skills/osp-*`](../skills/). Single-agent mode: one agent wears the hats in sequence (per `/osp-workflow`); Phase 5 mode: a task card assigns a role package to a sub-agent.
 
 - Requirement analyst → PRD `business.md` + `features.md`
 - Engineer → TRD `conventions.md` + the active Spec (+ `features.md` for flows)
@@ -73,6 +73,21 @@ Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines
 ## Kanban (Phase 4)
 
 `/osp-board` (or `python scripts/osp_board.py`) manages the cross-session task pool at `.osp/kanban.md` — a durable, **committed** markdown table (id | task | status | spec | updated | note; backlog/doing/blocked/done). The session checklist keeps its role; state.md's Current task mirrors the doing row. A move to done is hard-gated: the row's Spec must have every `- [ ]` criterion checked, otherwise the move REFUSES with the missing items listed — never hand-edit statuses. See ADR 2026-10-23-kanban-board.
+
+## Role server + roleloader (M1)
+
+`node scripts/roleloader.mjs serve` starts a localhost FastAPI server on port 6666 (`OSP_ROLE_PORT` / `OSP_ROLE_DB` override the port and database). It indexes the role packages into `.osp/roles.db` (SQLite, WAL, foreign keys — a rebuildable index, never the authoring source) and records per-role work logs (mirrored to `roles/<id>/worklog.jsonl`), commit requests, and module snapshots.
+
+| Verb | Effect |
+|---|---|
+| `status` | health probe + PID |
+| `sync` | parse `roles/*/role.toml`, validate, upsert changed rows, report `N roles, E errors` |
+| `list` | id, name, title, icon, menu count |
+| `load <id> --json\|--prompt` | activation bundle: profile + `SKILL.md` + 5 latest logs + 5 latest ADRs + project-context excerpt |
+| `new <id> --name --title --icon` | scaffold `roles/<id>/role.toml` + `SKILL.md`; refuses duplicate ids and bad slugs |
+| `serve` / `stop` | start (writes `.osp/role-server.pid`) / shut down (`POST /api/shutdown` or PID kill) |
+
+API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/roles/sync`, `GET|POST /api/worklogs`, `POST /api/commits/requests` + `approve|reject` (content-snapshot gate; a changed tree returns 409 `TREE_CHANGED`), `POST /api/modules/refresh` + `GET /api/modules`. The console (M2) reads these same endpoints. The commit gate runs only `git add -- <files>`, `git commit -m`, and `git rev-parse HEAD` — never push/reset/checkout/`--no-verify`.
 
 ## Write-back
 
