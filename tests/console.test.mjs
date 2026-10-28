@@ -7,6 +7,7 @@ import {
   seedUnit,
   simulate,
 } from "../console/dist/graph.js";
+import { projectQuery } from "../console/dist/api.js";
 import { buildModuleLayout } from "../console/dist/module-layout.js";
 import { groupBoardRows } from "../console/dist/views/board.js";
 
@@ -104,4 +105,18 @@ test("board grouping on an empty board yields four empty columns", () => {
   const columns = groupBoardRows([]);
   assert.equal(columns.length, 4);
   for (const column of columns) assert.equal(column.rows.length, 0);
+});
+
+test("projectQuery adds or extends the project parameter and encodes the id", () => {
+  assert.equal(projectQuery("/api/roles", "alpha"), "/api/roles?project=alpha");
+  assert.equal(
+    projectQuery("/api/board?x=1", "alpha"),
+    "/api/board?x=1&project=alpha",
+  );
+  assert.equal(
+    projectQuery("/api/worklogs?role_id=a%20b", "my project"),
+    "/api/worklogs?role_id=a%20b&project=my%20project",
+  );
+  assert.equal(projectQuery("/api/roles", null), "/api/roles");
+  assert.equal(projectQuery("/api/roles", ""), "/api/roles");
 });

@@ -5,10 +5,23 @@ import type {
   BoardStatus,
   Health,
   ModuleData,
+  ProjectEntry,
   Role,
   RoleDetail,
   Worklog,
 } from "./types.js";
+
+let activeProjectId: string | null = null;
+
+export function setActiveProject(id: string | null): void {
+  activeProjectId = id && id.trim() ? id : null;
+}
+
+export function projectQuery(path: string, id: string | null): string {
+  if (!id) return path;
+  const separator = path.includes("?") ? "&" : "?";
+  return `${path}${separator}project=${encodeURIComponent(id)}`;
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -24,20 +37,29 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health(): Promise<Health> {
-    return request<Health>("/api/health");
+    return request<Health>(projectQuery("/api/health", activeProjectId));
+  },
+
+  projects(): Promise<ProjectEntry[]> {
+    return request<ProjectEntry[]>("/api/projects");
   },
 
   roles(): Promise<Role[]> {
-    return request<Role[]>("/api/roles");
+    return request<Role[]>(projectQuery("/api/roles", activeProjectId));
   },
 
   role(roleId: string): Promise<RoleDetail> {
-    return request<RoleDetail>(`/api/roles/${encodeURIComponent(roleId)}`);
+    return request<RoleDetail>(
+      projectQuery(`/api/roles/${encodeURIComponent(roleId)}`, activeProjectId),
+    );
   },
 
   activation(roleId: string): Promise<ActivationBundle> {
     return request<ActivationBundle>(
-      `/api/roles/${encodeURIComponent(roleId)}/activation`,
+      projectQuery(
+        `/api/roles/${encodeURIComponent(roleId)}/activation`,
+        activeProjectId,
+      ),
     );
   },
 
@@ -46,23 +68,27 @@ export const api = {
     if (params.roleId) query.set("role_id", params.roleId);
     query.set("limit", String(params.limit ?? 200));
     query.set("offset", String(params.offset ?? 0));
-    return request<Worklog[]>(`/api/worklogs?${query.toString()}`);
+    return request<Worklog[]>(
+      projectQuery(`/api/worklogs?${query.toString()}`, activeProjectId),
+    );
   },
 
   modules(): Promise<ModuleData> {
-    return request<ModuleData>("/api/modules");
+    return request<ModuleData>(projectQuery("/api/modules", activeProjectId));
   },
 
   refreshModules(): Promise<ModuleData> {
-    return request<ModuleData>("/api/modules/refresh", { method: "POST" });
+    return request<ModuleData>(projectQuery("/api/modules/refresh", activeProjectId), {
+      method: "POST",
+    });
   },
 
   board(): Promise<BoardData> {
-    return request<BoardData>("/api/board");
+    return request<BoardData>(projectQuery("/api/board", activeProjectId));
   },
 
   addBoardTask(task: string, spec: string): Promise<BoardRow> {
-    return request<BoardRow>("/api/board/tasks", {
+    return request<BoardRow>(projectQuery("/api/board/tasks", activeProjectId), {
       method: "POST",
       headers: { accept: "application/json", "content-type": "application/json" },
       body: JSON.stringify({ task, spec }),
@@ -70,11 +96,17 @@ export const api = {
   },
 
   moveBoardTask(id: string, status: BoardStatus): Promise<BoardRow> {
-    return request<BoardRow>(`/api/board/tasks/${encodeURIComponent(id)}/move`, {
-      method: "POST",
-      headers: { accept: "application/json", "content-type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
+    return request<BoardRow>(
+      projectQuery(
+        `/api/board/tasks/${encodeURIComponent(id)}/move`,
+        activeProjectId,
+      ),
+      {
+        method: "POST",
+        headers: { accept: "application/json", "content-type": "application/json" },
+        body: JSON.stringify({ status }),
+      },
+    );
   },
 };
 

@@ -1,5 +1,5 @@
-import { api, errorMessage } from "./api.js";
-import { el } from "./dom.js";
+import { api, errorMessage, setActiveProject } from "./api.js";
+import { el, showBanner } from "./dom.js";
 import { renderBoard } from "./views/board.js";
 import { renderModules } from "./views/modules.js";
 import { renderRoles } from "./views/roles.js";
@@ -10,16 +10,24 @@ const VIEWS = {
     modules: renderModules,
     board: renderBoard,
 };
+const PROJECT_KEY = "osp_project";
 const view = document.getElementById("view");
 const tabs = document.getElementById("tabs");
+const projectSelect = document.getElementById("project");
 const statusDot = document.getElementById("status-dot");
 const statusText = document.getElementById("status-text");
 let renderToken = 0;
+let hasProjects = true;
 function currentView() {
     const hash = window.location.hash.replace("#", "");
     if (hash === "roles" || hash === "logs" || hash === "modules" || hash === "board")
         return hash;
     return "roles";
+}
+function emptyRegistry(container) {
+    const empty = el("div", "empty");
+    empty.append(el("h3", "", "No projects registered"), el("p", "", "Run python scripts/osp_install.py --target <project> --runtime-dir <dir> first, then reload."));
+    container.append(empty);
 }
 async function show(name) {
     const token = ++renderToken;
@@ -27,6 +35,11 @@ async function show(name) {
         button.classList.toggle("active", button.dataset.view === name);
     });
     view.replaceChildren(el("p", "faint", "Loading…"));
+    if (!hasProjects) {
+        view.replaceChildren();
+        emptyRegistry(view);
+        return;
+    }
     try {
         await VIEWS[name](view);
     }
@@ -38,6 +51,36 @@ async function show(name) {
     }
     if (token !== renderToken)
         return;
+}
+function populateProjects(list) {
+    projectSelect.replaceChildren();
+    hasProjects = list.length > 0;
+    for (const entry of list) {
+        const option = document.createElement("option");
+        option.value = entry.id;
+        option.textContent = entry.missing ? `${entry.name} (missing)` : entry.name;
+        option.title = entry.root;
+        projectSelect.append(option);
+    }
+    if (!hasProjects) {
+        projectSelect.disabled = true;
+        setActiveProject(null);
+        return;
+    }
+    projectSelect.disabled = false;
+    const saved = localStorage.getItem(PROJECT_KEY);
+    const chosen = list.find((entry) => entry.id === saved) ?? list[0];
+    projectSelect.value = chosen.id;
+    setActiveProject(chosen.id);
+}
+async function loadProjects() {
+    try {
+        populateProjects(await api.projects());
+    }
+    catch (error) {
+        projectSelect.disabled = true;
+        showBanner(`Could not load projects: ${errorMessage(error)}`);
+    }
 }
 async function refreshHealth() {
     try {
@@ -64,9 +107,19 @@ tabs.addEventListener("click", (event) => {
         window.location.hash = name;
     }
 });
+projectSelect.addEventListener("change", () => {
+    const id = projectSelect.value;
+    localStorage.setItem(PROJECT_KEY, id);
+    setActiveProject(id);
+    void show(currentView());
+});
 window.addEventListener("hashchange", () => {
     void show(currentView());
 });
-void refreshHealth();
+async function boot() {
+    await refreshHealth();
+    await loadProjects();
+    await show(currentView());
+}
+void boot();
 window.setInterval(() => void refreshHealth(), 15000);
-void show(currentView());

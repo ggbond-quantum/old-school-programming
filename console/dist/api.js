@@ -1,3 +1,13 @@
+let activeProjectId = null;
+export function setActiveProject(id) {
+    activeProjectId = id && id.trim() ? id : null;
+}
+export function projectQuery(path, id) {
+    if (!id)
+        return path;
+    const separator = path.includes("?") ? "&" : "?";
+    return `${path}${separator}project=${encodeURIComponent(id)}`;
+}
 async function request(path, init) {
     const response = await fetch(path, {
         headers: { accept: "application/json" },
@@ -11,16 +21,19 @@ async function request(path, init) {
 }
 export const api = {
     health() {
-        return request("/api/health");
+        return request(projectQuery("/api/health", activeProjectId));
+    },
+    projects() {
+        return request("/api/projects");
     },
     roles() {
-        return request("/api/roles");
+        return request(projectQuery("/api/roles", activeProjectId));
     },
     role(roleId) {
-        return request(`/api/roles/${encodeURIComponent(roleId)}`);
+        return request(projectQuery(`/api/roles/${encodeURIComponent(roleId)}`, activeProjectId));
     },
     activation(roleId) {
-        return request(`/api/roles/${encodeURIComponent(roleId)}/activation`);
+        return request(projectQuery(`/api/roles/${encodeURIComponent(roleId)}/activation`, activeProjectId));
     },
     worklogs(params = {}) {
         const query = new URLSearchParams();
@@ -28,26 +41,28 @@ export const api = {
             query.set("role_id", params.roleId);
         query.set("limit", String(params.limit ?? 200));
         query.set("offset", String(params.offset ?? 0));
-        return request(`/api/worklogs?${query.toString()}`);
+        return request(projectQuery(`/api/worklogs?${query.toString()}`, activeProjectId));
     },
     modules() {
-        return request("/api/modules");
+        return request(projectQuery("/api/modules", activeProjectId));
     },
     refreshModules() {
-        return request("/api/modules/refresh", { method: "POST" });
+        return request(projectQuery("/api/modules/refresh", activeProjectId), {
+            method: "POST",
+        });
     },
     board() {
-        return request("/api/board");
+        return request(projectQuery("/api/board", activeProjectId));
     },
     addBoardTask(task, spec) {
-        return request("/api/board/tasks", {
+        return request(projectQuery("/api/board/tasks", activeProjectId), {
             method: "POST",
             headers: { accept: "application/json", "content-type": "application/json" },
             body: JSON.stringify({ task, spec }),
         });
     },
     moveBoardTask(id, status) {
-        return request(`/api/board/tasks/${encodeURIComponent(id)}/move`, {
+        return request(projectQuery(`/api/board/tasks/${encodeURIComponent(id)}/move`, activeProjectId), {
             method: "POST",
             headers: { accept: "application/json", "content-type": "application/json" },
             body: JSON.stringify({ status }),

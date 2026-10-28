@@ -134,6 +134,24 @@ h3 {
   box-shadow: 0 0 0 1px #35518a inset;
 }
 
+.project-select {
+  max-width: 260px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.project-select option {
+  background: var(--panel);
+}
+
+.project-select:disabled {
+  opacity: 0.5;
+}
+
 .status {
   margin-left: auto;
   display: flex;

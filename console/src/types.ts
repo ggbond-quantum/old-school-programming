@@ -54,10 +54,21 @@ export interface ActivationBundle {
   context_excerpt: string;
 }
 
+export interface ProjectEntry {
+  id: string;
+  name: string;
+  root: string;
+  added_at?: string | null;
+  missing?: boolean;
+}
+
 export interface Health {
   status: string;
   version: string;
   db: string;
+  mode?: string;
+  runtime_dir?: string | null;
+  projects?: number;
 }
 
 export interface ModuleNode {
