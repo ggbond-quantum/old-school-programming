@@ -70,7 +70,7 @@ Migration mapping from BMAD: `[agent]` → `[role]`; `[[agent.menu]]` → `[[men
 | `console/dist/*` | tsc output and copied assets served by FastAPI |
 | `cli/osp.py` | Umbrella CLI: native `install`/`serve`/`status`/`stop`/`projects`, plus delegation of role, board, run, request, and log verbs to the bundled `roleloader.mjs`; stdlib JSON/HTTP only |
 | `scripts/roleloader.mjs` | CLI verbs: list/sync/load/new/serve/stop/status, plus `--project` resolution and machine-mode `serve`/`status` |
-| `scripts/osp_install.py` | Stdlib installer: runtime copy, venv, `.trae` copy, hooks merge with backup, roles seed, config, `.gitignore` block, registry write, manifest |
+| `scripts/osp_install.py` | Stdlib installer: runtime copy, venv, optional project plugin copy (the `osp install` path passes `plugin=False`), hooks merge with backup (only when the plugin is copied), roles seed, config, `.gitignore` block, registry write, manifest |
 | `scripts/osp_setup.py` | Installer core: payload copy, uv venv from the bundled Python, vendor package copy, shims, HKCU PATH merge/remove, uninstall key, silent mode |
 | `scripts/osp_setup_gui.py` | tkinter wizard: directory chooser, options, progress, and uninstall entry; calls `scripts/osp_setup.py` |
 | `scripts/build_installer.py` | Build orchestrator: stage `build/payload`, bundle Python/uv/Node/vendor packages, PyInstaller one-file, `--skip-download`, `--no-exe`, silent self-test |
@@ -94,7 +94,6 @@ One machine-level runtime serves many projects (ADR 2026-10-28-machine-runtime-m
 └── projects.json                  # {version, projects:[{id, name, root, added_at}]}
 
 <project>/
-├── .trae/                         # plugin deployment: commands, roles, skills, rules, templates, scripts, hooks.json
 ├── scripts/                       # thin copy: osp_hook.py + roleloader.mjs
 ├── roles/                         # role packages (seeded by the installer, then reviewable and editable)
 ├── .osp/config.json               # {project_id, runtime_dir}
@@ -106,6 +105,7 @@ One machine-level runtime serves many projects (ADR 2026-10-28-machine-runtime-m
 ```
 
 - `runtime.json` is the only port authority; `.osp/config.json` stores `project_id` and `runtime_dir`, never a port.
+- The project's `.trae/` plugin (commands, roles, skills, rules, templates, scripts, `hooks.json`) is installed separately by the Trae channel; `osp install` never copies it and never merges `hooks.json`.
 - Project ids are directory-name slugs; collisions append `-2`, `-3`; no hashing.
 - Deleting `.osp/roles.db` and running `roleloader sync` rebuilds that project's index from `roles/`.
 - A repo without `.osp/config.json` (this one) runs in dev mode from `cwd` through `create_app(root=...)`.
@@ -121,7 +121,7 @@ M5 still assumes a checkout plus Python, Node, and uv. M6 packages the machine r
 
 ```
 <install>/                  # default %LOCALAPPDATA%\Programs\OSP; chosen in the wizard
-├── server/ console/dist/ roles/ templates/ scripts/ .trae/
+├── server/ console/dist/ roles/ templates/ scripts/
 ├── .venv/                 # created by uv from the bundled Python, offline
 ├── runtime.json projects.json
 ├── payload/               # bundled python, vendor site-packages, uv.exe, node.exe, licenses/
@@ -138,8 +138,8 @@ M5 still assumes a checkout plus Python, Node, and uv. M6 packages the machine r
 
 | Command | Effect |
 |---|---|
-| `osp install <project>` | Wire a project (`.trae/`, thin `scripts/`, roles seed, hooks merge + backup, `.osp/config.json`, marked `.gitignore` block, `.osp/install.json`, registry) and register it with the machine server |
-| `osp serve` | Start `<install>/.venv` `python -m server` with `cwd=<install>` (`OSP_RUNTIME_DIR`, `OSP_PROJECT`); reuse a healthy instance |
+| `osp install <project>` | Wire data, config, and thin scripts only (thin `scripts/`, roles seed, `.osp/config.json`, marked `.gitignore` block, `.osp/install.json`, registry) and register it with the machine server; no `.trae/` copy and no `hooks.json` merge — the Trae plugin installs separately |
+| `osp serve [--data <dir>] [--port N]` | Start `<install>/.venv` `python -m server` with `cwd=<install>` (`OSP_RUNTIME_DIR`); `--data` registers that project and sets `OSP_PROJECT` as the default data root; reuse a healthy instance |
 | `osp status` | Print the runtime directory, port, and project count; works from any cwd |
 | `osp stop` | `POST /api/shutdown`, wait for exit, remove the PID file |
 | `osp projects` | List the registry, including `missing` roots |
@@ -149,7 +149,7 @@ M5 still assumes a checkout plus Python, Node, and uv. M6 packages the machine r
 
 **Build pipeline.** `scripts/build_installer.py` (standard library):
 
-1. Stage `build/payload/` from the repo assets (`server/`, `console/dist/`, `roles/`, `templates/`, `scripts/`, `.trae/`, `cli/osp.py`) plus the bundled Python, `uv.exe`, `node.exe` + license, and the vendored packages installed with uv into a staging directory.
+1. Stage `build/payload/` from the repo assets (`server/`, `console/dist/`, `roles/`, `templates/`, `scripts/`, `cli/osp.py`) plus the bundled Python, `uv.exe`, `node.exe` + license, and the vendored packages installed with uv into a staging directory.
 2. Create a build venv, `uv pip install` PyInstaller, and run PyInstaller one-file `--windowed` with the staged payload added; output `build/osp-setup.exe`.
 3. Flags: `--skip-download` (reuse cached downloads), `--no-exe` (stage only), and the headless test mode `--silent --dir <tmp> --no-path`.
 4. `build/` is added to `.gitignore`; the exe, payload, and PyInstaller work directories are never committed.
@@ -211,9 +211,9 @@ The console builds the constellation client-side from `/api/worklogs` plus `/api
 
 ## Key flows
 
-**Install and register:** `python scripts/osp_install.py --target <project> --runtime-dir <dir>` → validate both directories → copy `server/`, `console/dist/`, `templates/`, the default `roles/`, and runtime `scripts/` into the runtime and write `runtime.json` → create `.venv` (uv when available, otherwise `venv` + pip; `--no-venv` skips) → copy `.trae/` and the thin `scripts/`, merge `hooks.json` (existing file backed up to `hooks.json.bak-<timestamp>`, deduped by `osp_hook.py`), seed `roles/` only when missing, write `.osp/config.json`, append the marked `.gitignore` block, and write the manifest → start or reuse the server → `POST /api/projects` → read `GET /api/projects` back. `--dry-run` prints the plan; `--upgrade` refuses to overwrite locally modified files unless `--force`; `--uninstall-project` removes installed files and keeps data.
+**Install and register:** `python scripts/osp_install.py --target <project> --runtime-dir <dir>` → validate both directories → copy `server/`, `console/dist/`, `templates/`, the default `roles/`, and runtime `scripts/` into the runtime and write `runtime.json` → create `.venv` (uv when available, otherwise `venv` + pip; `--no-venv` skips) → copy `.trae/` and the thin `scripts/`, merge `hooks.json` (existing file backed up to `hooks.json.bak-<timestamp>`, deduped by `osp_hook.py`), seed `roles/` only when missing, write `.osp/config.json`, append the marked `.gitignore` block, and write the manifest → start or reuse the server → `POST /api/projects` → read `GET /api/projects` back. `osp install` performs the same project wiring through `plugin=False`: no `.trae/` copy and no `hooks.json` merge. `--dry-run` prints the plan; `--upgrade` refuses to overwrite locally modified files unless `--force`; `--uninstall-project` removes installed files and keeps data.
 
-**Install from the exe (M6):** double-click `osp-setup.exe` → the tkinter wizard validates the chosen directory (default `%LOCALAPPDATA%\Programs\OSP`) → copy `payload/` → `uv venv --python <bundled python>` → copy the vendored packages → write `runtime.json` and an empty `projects.json` → write `bin\osp.cmd`, `bin\python.cmd`, `bin\node.exe`, `bin\uv.exe` → append `<install>\bin` to `HKCU\Environment\Path` once and write the HKCU uninstall key. Then `osp install <project>` performs the M5 project wiring, `osp serve` starts the machine server, `osp status` reports the runtime directory, port, and project count from any cwd, and the console selector lists the project. Uninstall removes the install tree, the PATH entry, and the uninstall key, keeping project data. `--no-path` and `--silent --dir <tmp> --no-path` exist for conservative installs and tests.
+**Install from the exe (M6):** double-click `osp-setup.exe` → the tkinter wizard validates the chosen directory (default `%LOCALAPPDATA%\Programs\OSP`) → copy `payload/` → `uv venv --python <bundled python>` → copy the vendored packages → write `runtime.json` and an empty `projects.json` → write `bin\osp.cmd`, `bin\python.cmd`, `bin\node.exe`, `bin\uv.exe` → append `<install>\bin` to `HKCU\Environment\Path` once and write the HKCU uninstall key. Then `osp install <project>` wires the project's data, config, and thin scripts (no plugin), `osp serve` starts the machine server, `osp status` reports the runtime directory, port, and project count from any cwd, and the console selector lists the project. Uninstall removes the install tree, the PATH entry, and the uninstall key, keeping project data. `--no-path` and `--silent --dir <tmp> --no-path` exist for conservative installs and tests.
 
 **Build the installer:** `python scripts/build_installer.py` stages `build/payload/` and emits `build/osp-setup.exe`; `--skip-download` reuses cached downloads and `--no-exe` stages only. A staged fallback (`build/payload/` + `osp-setup.cmd`) covers AV-blocked machines.
 

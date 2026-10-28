@@ -24,13 +24,14 @@ OSP installs once per machine, then wires each project you want it in. Trae is t
 
    `build/` is gitignored — the exe, payload, caches, and PyInstaller work directories are never committed.
 
-2. **Double-click `build\osp-setup.exe`.** It runs per-user without admin, defaults to `%LOCALAPPDATA%\Programs\OSP`, and lets you choose the directory. The install directory *is* the machine runtime: `server/`, `console/dist/`, `roles/`, `templates/`, `scripts/`, `.trae/`, `.venv/`, `runtime.json`, `projects.json`, plus `payload/`, `cli/osp.py`, `bin/`, and an uninstaller. The payload is fully offline — bundled Python 3.12, `uv.exe`, portable `node.exe` with licenses, and vendored fastapi/uvicorn; the installer creates `.venv` with uv and copies the vendored packages, so it never uses the network.
+2. **Double-click `build\osp-setup.exe`.** It runs per-user without admin, defaults to `%LOCALAPPDATA%\Programs\OSP`, and lets you choose the directory. The install directory *is* the machine runtime: `server/`, `console/dist/`, `roles/`, `templates/`, `scripts/`, `.venv/`, `runtime.json`, `projects.json`, plus `payload/`, `cli/osp.py`, `bin/`, and an uninstaller. The exe ships no Trae plugin (`.trae/` is installed separately by the Trae channel). The payload is fully offline — bundled Python 3.12, `uv.exe`, portable `node.exe` with licenses, and vendored fastapi/uvicorn; the installer creates `.venv` with uv and copies the vendored packages, so it never uses the network.
 
 3. **Use `osp` from any directory.** The installer appends `<install>\bin` to your user `PATH` exactly once (`--no-path` skips it):
 
    ```bash
-   osp install C:\work\my-app   # wire a project: .trae, thin scripts, roles seed, hooks merge + backup, .osp/config.json, registry
-   osp serve                    # one server instance serves every registered project
+   osp install C:\work\my-app   # wire data/config/scripts only (no plugin): roles seed, .osp/config.json, thin scripts
+   osp serve --data C:\work\my-app   # one server instance, this project is the default data root
+   osp serve                    # or serve every registered project (no default data root)
    osp status                   # runtime directory, port, project count (works from any cwd)
    osp projects                 # registry entries
    osp roles list               # role package list (delegates to roleloader)
@@ -38,6 +39,8 @@ OSP installs once per machine, then wires each project you want it in. Trae is t
    osp approve 7                # commit gate
    osp stop                     # POST /api/shutdown
    ```
+
+   Project data lives in the project you pass to `osp install` / `osp serve --data`: role packages in `<project>\roles\`, the index in `<project>\.osp\roles.db`, work logs in `<project>\.osp\roles\<id>\worklog.jsonl`, and the board in `<project>\.osp\kanban.md`. The install directory only holds code, the bundled runtime, and the project registry. Install the Trae plugin separately into the project's `.trae/` through the Trae channel, then run `osp install`.
 
    `osp` delegates `roles|board|board-add|board-move|run-start|run-close|request|requests|approve|reject|log` to the bundled `roleloader.mjs`. `bin\python.cmd` shims the bundled Python so project hooks (`python scripts/osp_hook.py`) work with no system Python, and `bin\node.exe` keeps roleloader usable anywhere. Uninstall removes the install tree, the PATH entry, and the HKCU uninstall key; project `roles/`, `docs/`, `.osp/kanban.md`, and `.osp/roles/` stay. Headless test install: `build\osp-setup.exe --silent --dir %TEMP%\osp-test --no-path`.
 
