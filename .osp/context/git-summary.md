@@ -1,5 +1,10 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `37d5b07` (2026-10-28) fix(install): retry the deferred uninstall cleanup
+- `a696afd` (2026-10-28) build(install): package the offline Windows installer
+- `62d4dd2` (2026-10-28) feat(install): add the offline installer core and osp umbrella CLI
+- `1625d4f` (2026-10-28) docs(m6): specify the Windows installer, offline payload, and osp CLI
+- `84f2a2a` (2026-10-28) docs(m5): close the machine runtime and installer write-back
 - `c419d6c` (2026-10-28) feat(install): add the machine runtime installer and console project selector
 - `bfc4920` (2026-10-28) feat(server): add the machine runtime registry and multi-project addressing
 - `969dc4e` (2026-10-28) docs(m5): specify the machine runtime, multi-project registry, and installer
@@ -15,10 +20,5 @@
 - `473fa0e` (2026-10-27) feat(console): add TypeScript console for roles, work logs, constellation, modul
 - `6325a25` (2026-10-27) docs: record role system M1 and sync project state
 - `0700c5a` (2026-10-27) feat(cli): add roleloader for role packages and server lifecycle
-- `86a7d15` (2026-10-27) feat(server): add role database, HTTP API, work logs, commit gate, module snapsh
-- `800fd77` (2026-10-27) feat(skills): port 19 BMAD workflow skills to OSP
-- `47d540a` (2026-10-27) feat(roles): add ten role packages without BMAD prefixes
-- `5ca20c8` (2026-10-23) chore: kanban K2 done row + digest refresh (ARMED round close)
-- `db3993e` (2026-10-23) feat: ARMED-round - script-relative regen hint + Layer 3 host-integration findin
 
-> Total commits: 39. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 44. This file is a pointer-style digest; it does not replace git itself.
