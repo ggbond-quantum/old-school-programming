@@ -1,0 +1,289 @@
+"""Installer core (M6 C2-C6): payload, shims, PATH, registry, uninstall."""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+from scripts import osp_install, osp_setup
+
+ASSETS = ("server", "console/dist", "roles", "templates", "scripts", ".trae", "cli")
+
+
+def make_payload(root):
+    """A fake staged payload: repo assets plus bundled python/uv/node/vendor."""
+    root = Path(root)
+    for name in ASSETS:
+        folder = root / name
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "marker.txt").write_text(name, encoding="utf-8")
+
+    bundled = root / "payload"
+    (bundled / "python").mkdir(parents=True, exist_ok=True)
+    (bundled / "python" / "python.exe").write_text("", encoding="utf-8")
+    (bundled / "node.exe").write_text("node", encoding="utf-8")
+    (bundled / "uv.exe").write_text("uv", encoding="utf-8")
+    vendor = bundled / "vendor" / "fastapi"
+    vendor.mkdir(parents=True, exist_ok=True)
+    (vendor / "__init__.py").write_text("", encoding="utf-8")
+    return root
+
+
+@pytest.fixture
+def memory_registry(monkeypatch):
+    """Use the in-memory registry backend and start each test clean."""
+    monkeypatch.setenv("OSP_SETUP_SKIP_REGISTRY", "1")
+    osp_setup._MEMORY.update(path="", uninstall=None)
+    return osp_setup._MEMORY
+
+
+def test_merge_path_appends_once_and_ignores_case():
+    existing = r"C:\Windows\System32;C:\Tools\\"
+    assert osp_setup.merge_path(existing, r"C:\OSP\bin") == (
+        r"C:\Windows\System32;C:\Tools\\;C:\OSP\bin"
+    )
+
+    merged = osp_setup.merge_path(existing, r"C:\OSP\bin")
+    assert osp_setup.merge_path(merged, r"c:\osp\BIN") == merged
+    assert osp_setup.merge_path(merged, r"C:\OSP\bin") == merged
+
+
+def test_merge_path_keeps_unrelated_segments_verbatim():
+    existing = r"C:\A ;C:\A ;C:\A\\"
+    merged = osp_setup.merge_path(existing, r"C:\OSP\bin")
+    assert merged == r"C:\A ;C:\A ;C:\A\\;C:\OSP\bin"
+
+
+def test_merge_path_handles_empty_and_single_entries():
+    assert osp_setup.merge_path("", r"C:\OSP\bin") == r"C:\OSP\bin"
+    assert osp_setup.merge_path(r"C:\OSP\bin", r"C:\OSP\bin") == r"C:\OSP\bin"
+
+
+def test_remove_path_is_case_insensitive_and_exact():
+    assert (
+        osp_setup.remove_path(r"C:\A;C:\OSP\bin;C:\B", r"c:\osp\BIN")
+        == r"C:\A;C:\B"
+    )
+    assert osp_setup.remove_path(r"C:\A", r"C:\OSP\bin") == r"C:\A"
+    assert osp_setup.remove_path(r"C:\OSP\bin", r"C:\OSP\bin") == ""
+
+
+def test_remove_path_keeps_remaining_segments_verbatim():
+    existing = r"C:\A ;C:\A ;C:\A\\;C:\OSP\bin;"
+    assert osp_setup.remove_path(existing, r"C:\OSP\BIN") == r"C:\A ;C:\A ;C:\A\\"
+
+
+def test_write_shims_quotes_paths_and_forwards_args(tmp_path):
+    install = tmp_path / "OSP"
+    install.mkdir()
+    written = osp_setup.write_shims(install / "bin", install)
+
+    assert {path.name for path in written} == {
+        "osp.cmd",
+        "python.cmd",
+        "osp-uninstall.cmd",
+    }
+    osp_cmd = (install / "bin" / "osp.cmd").read_text(encoding="utf-8")
+    venv_python = install / ".venv" / "Scripts" / "python.exe"
+    cli = install / "cli" / "osp.py"
+    assert f'"{venv_python}"' in osp_cmd
+    assert f'"{cli}"' in osp_cmd
+    assert "%*" in osp_cmd
+
+    python_cmd = (install / "bin" / "python.cmd").read_text(encoding="utf-8")
+    bundled = install / "payload" / "python" / "python.exe"
+    assert f'"{bundled}"' in python_cmd
+    assert "%*" in python_cmd
+
+    uninstall_cmd = (install / "bin" / "osp-uninstall.cmd").read_text(encoding="utf-8")
+    assert "uninstall" in uninstall_cmd
+    assert "%*" in uninstall_cmd
+
+
+def test_copy_payload_copies_assets_and_skips_caches(tmp_path):
+    payload = make_payload(tmp_path / "build" / "payload")
+    cache = payload / "server" / "__pycache__"
+    cache.mkdir()
+    (cache / "stale.pyc").write_text("", encoding="utf-8")
+    (payload / "server" / "stale.pyc").write_text("", encoding="utf-8")
+
+    install = tmp_path / "install"
+    written = osp_setup.copy_payload(payload, install)
+
+    assert (install / "server" / "marker.txt").is_file()
+    assert (install / "console" / "dist" / "marker.txt").is_file()
+    assert (install / "cli" / "marker.txt").is_file()
+    assert (install / "payload" / "node.exe").is_file()
+    assert not (install / "server" / "__pycache__").exists()
+    assert not (install / "server" / "stale.pyc").exists()
+    assert written
+
+
+def test_copy_payload_rejects_a_missing_asset(tmp_path):
+    payload = tmp_path / "payload"
+    payload.mkdir()
+    with pytest.raises(osp_setup.SetupError):
+        osp_setup.copy_payload(payload, tmp_path / "install")
+
+
+def test_install_without_venv_writes_runtime_files(tmp_path, memory_registry):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+
+    report = osp_setup.install(
+        install,
+        payload,
+        "9.9.9",
+        port=6123,
+        add_path=False,
+        skip_venv=True,
+    )
+
+    runtime = json.loads((install / "runtime.json").read_text(encoding="utf-8"))
+    assert runtime == {
+        "version": "9.9.9",
+        "port": 6123,
+        "python": str(install / ".venv" / "Scripts" / "python.exe"),
+    }
+    registry = json.loads((install / "projects.json").read_text(encoding="utf-8"))
+    assert registry == {"version": 1, "projects": []}
+
+    assert (install / "bin" / "osp.cmd").is_file()
+    assert (install / "bin" / "python.cmd").is_file()
+    assert (install / "bin" / "node.exe").is_file()
+    assert (install / "bin" / "uv.exe").is_file()
+    assert list((install / ".venv").rglob("fastapi/__init__.py"))
+
+    assert report["path_added"] is False
+    assert Path(report["install"]) == install.resolve()
+    assert ".venv" in report["venv"]
+    assert report["port"] == 6123
+    assert report["files"]
+
+    # add_path=False leaves the user PATH alone; the uninstall key is in memory.
+    assert osp_setup.read_user_path() == ""
+    assert osp_setup.read_uninstall_key()["DisplayVersion"] == "9.9.9"
+
+
+def test_install_uses_the_nested_bundle_for_uv_and_python(
+    tmp_path, monkeypatch, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    calls = {}
+
+    def fake_create_venv(install_root, uv_exe, base_python):
+        calls["install"] = Path(install_root)
+        calls["uv"] = Path(uv_exe)
+        calls["python"] = Path(base_python)
+        return Path(install_root) / ".venv" / "Scripts" / "python.exe"
+
+    monkeypatch.setattr(osp_setup, "create_venv", fake_create_venv)
+
+    osp_setup.install(install, payload, "1.0.0", add_path=False)
+
+    bundle = payload.resolve() / "payload"
+    assert calls["uv"] == bundle / "uv.exe"
+    assert calls["python"] == bundle / "python" / "python.exe"
+
+
+def test_install_appends_the_bin_directory_once(tmp_path, memory_registry):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+
+    first = osp_setup.install(install, payload, "1.0.0", add_path=True, skip_venv=True)
+    second = osp_setup.install(install, payload, "1.0.0", add_path=True, skip_venv=True)
+
+    assert first["path_added"] is True
+    assert second["path_added"] is False
+    assert osp_setup.read_user_path() == str(install.resolve() / "bin")
+
+
+def test_registry_backend_round_trips_in_memory(tmp_path, memory_registry):
+    assert osp_setup.read_user_path() == ""
+    osp_setup.write_user_path(r"C:\A")
+    assert osp_setup.read_user_path() == r"C:\A"
+
+    assert osp_setup.read_uninstall_key() is None
+    osp_setup.write_uninstall_key(tmp_path / "OSP", "1.2.3")
+    key = osp_setup.read_uninstall_key()
+    assert key["DisplayName"] == "OSP"
+    assert key["DisplayVersion"] == "1.2.3"
+    assert key["InstallLocation"] == str(tmp_path / "OSP")
+
+    osp_setup.delete_uninstall_key()
+    assert osp_setup.read_uninstall_key() is None
+
+
+def test_uninstall_removes_tree_and_path_entry_keeps_project(
+    tmp_path, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    project = tmp_path / "my-app"
+    project.mkdir()
+    (project / "keep.txt").write_text("keep", encoding="utf-8")
+
+    osp_setup.install(install, payload, "1.0.0", add_path=True, skip_venv=True)
+    entry = install.resolve() / "bin"
+    assert str(entry) in osp_setup.read_user_path()
+
+    report = osp_setup.uninstall(install)
+
+    assert report["removed"] is True
+    assert report["path_removed"] is True
+    assert report["cleanup"] is None
+    assert not install.exists()
+    assert (project / "keep.txt").is_file()
+    assert osp_setup.read_user_path() == ""
+    assert osp_setup.read_uninstall_key() is None
+
+
+def test_uninstall_can_defer_the_tree_to_a_cleanup_command(tmp_path, memory_registry):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
+
+    report = osp_setup.uninstall(install, defer_tree=True)
+
+    assert report["removed"] is False
+    assert install.is_dir()
+    assert report["cleanup"] == (
+        f'cmd /c ping 127.0.0.1 -n 2 >nul & rmdir /s /q "{install.resolve()}"'
+    )
+
+
+def test_wire_project_reuses_osp_install(tmp_path, monkeypatch):
+    install = tmp_path / "OSP"
+    install.mkdir()
+    target = tmp_path / "my-app"
+    target.mkdir()
+    calls = {}
+
+    def fake_install(**kwargs):
+        calls.update(kwargs)
+        return {"project": {"id": "my-app", "root": str(target)}, "runtime": str(install)}
+
+    monkeypatch.setattr(osp_install, "install", fake_install)
+
+    report = osp_setup.wire_project(install, target)
+
+    assert Path(calls["target"]) == target
+    assert Path(calls["runtime_dir"]) == install.resolve()
+    assert calls["python"] == sys.executable
+    assert calls["host"] == "trae"
+    assert calls["venv"] is False
+    assert calls["hooks"] is True
+    assert Path(calls["repo"]) == install.resolve()
+    assert report["project_id"] == "my-app"
+
+
+def test_default_install_dir_is_per_user():
+    directory = osp_setup.default_install_dir()
+    if os.name == "nt":
+        base = os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local")
+        assert directory == Path(base) / "Programs" / "OSP"
+    else:
+        assert directory == Path.home() / ".local" / "share" / "OSP"

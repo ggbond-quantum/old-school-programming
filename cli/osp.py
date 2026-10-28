@@ -1,0 +1,330 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""osp — the umbrella CLI for an installed OSP machine runtime (M6).
+
+Standard library only. Native verbs talk to the local role server; the
+roleloader-backed verbs are delegated to the bundled ``node.exe`` and
+``scripts/roleloader.mjs``. The install root is resolved from this file, so
+``osp`` works from any working directory.
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+INSTALL_ROOT = Path(__file__).resolve().parents[1]
+if str(INSTALL_ROOT) not in sys.path:
+    sys.path.insert(0, str(INSTALL_ROOT))
+
+from scripts import osp_setup  # noqa: E402
+
+DEFAULT_PORT = 6677
+DELEGATED = {
+    "roles": "list",
+    "board": "board",
+    "board-add": "board-add",
+    "board-move": "board-move",
+    "run-start": "run-start",
+    "run-close": "run-close",
+    "request": "request",
+    "requests": "requests",
+    "approve": "approve",
+    "reject": "reject",
+    "log": "log",
+    "sync": "sync",
+    "load": "load",
+    "new": "new",
+}
+
+
+def usage() -> None:
+    print(
+        """osp — OSP umbrella CLI
+
+  osp install <project> [--name N]  wire a project into the machine runtime
+  osp serve [--port N]              start the machine server (reuse a healthy one)
+  osp status                        print mode, port, and project count
+  osp stop                          shut the role server down
+  osp projects                      list registered projects
+  osp uninstall [--yes]             remove this install, its PATH entry, and key
+  osp roles|board|board-add|board-move|run-start|run-close|request|requests|
+      approve|reject|log|sync|load|new ...
+                                    delegate to the bundled roleloader.mjs
+  osp help                          this message"""
+    )
+
+
+def _runtime() -> dict:
+    path = INSTALL_ROOT / "runtime.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _port() -> int:
+    return int(_runtime().get("port") or DEFAULT_PORT)
+
+
+def _node() -> Path:
+    windows = INSTALL_ROOT / "bin" / "node.exe"
+    if windows.is_file() or os.name == "nt":
+        return windows
+    return INSTALL_ROOT / "bin" / "node"
+
+
+def _roleloader() -> Path:
+    return INSTALL_ROOT / "scripts" / "roleloader.mjs"
+
+
+def http_json(path, method="GET", body=None, port=None):
+    """Call the local role server and return the parsed JSON body."""
+    port = port or _port()
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode("utf-8")
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}{path}",
+        data=data,
+        method=method,
+    )
+    if data is not None:
+        request.add_header("Content-Type", "application/json")
+    with urllib.request.urlopen(request, timeout=5) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def _healthy(port) -> bool:
+    try:
+        return http_json("/api/health", port=port).get("status") == "ok"
+    except Exception:
+        return False
+
+
+def _wait_for_health(port, timeout=45.0) -> bool:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if _healthy(port):
+            return True
+        time.sleep(0.3)
+    return False
+
+
+def _wait_for_down(port, timeout=5.0) -> bool:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if not _healthy(port):
+            return True
+        time.sleep(0.3)
+    return False
+
+
+def _base(port) -> str:
+    return f"http://127.0.0.1:{port}"
+
+
+def cmd_install(argv) -> int:
+    parser = argparse.ArgumentParser(prog="osp install")
+    parser.add_argument("project")
+    parser.add_argument("--name", default=None)
+    args = parser.parse_args(argv)
+
+    target = str(Path(args.project).expanduser().resolve())
+    report = osp_setup.wire_project(str(INSTALL_ROOT), target)
+    project_id = report.get("project_id") or (report.get("project") or {}).get("id")
+
+    if args.name and project_id:
+        _rename_project(project_id, args.name)
+
+    print(f"project {project_id} -> {target}")
+    return 0
+
+
+def _rename_project(project_id, name) -> None:
+    """Update the registry display name; the project root is never touched."""
+    from server import config
+
+    data = config.load_registry(INSTALL_ROOT)
+    changed = False
+    for entry in data["projects"]:
+        if entry["id"] == project_id:
+            entry["name"] = name
+            changed = True
+    if changed:
+        config.save_registry(INSTALL_ROOT, data)
+
+
+def cmd_serve(argv) -> int:
+    parser = argparse.ArgumentParser(prog="osp serve")
+    parser.add_argument("--port", type=int, default=None)
+    args = parser.parse_args(argv)
+    port = args.port or _port()
+
+    if _healthy(port):
+        print(f"role server already running at {_base(port)}")
+        return 0
+
+    interpreter = osp_setup.venv_python(INSTALL_ROOT)
+    if not interpreter.is_file():
+        print(f"missing environment interpreter: {interpreter}", file=sys.stderr)
+        return 1
+
+    env = os.environ.copy()
+    env["OSP_RUNTIME_DIR"] = str(INSTALL_ROOT)
+    env["OSP_ROLE_PORT"] = str(port)
+    log_path = INSTALL_ROOT / ".osp" / "role-server.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
+        subprocess, "CREATE_NEW_PROCESS_GROUP", 0
+    )
+    with log_path.open("a", encoding="utf-8") as log:
+        child = subprocess.Popen(
+            [str(interpreter), "-m", "server"],
+            cwd=str(INSTALL_ROOT),
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=log,
+            creationflags=flags,
+            close_fds=True,
+        )
+
+    if _wait_for_health(port):
+        print(f"role server ready at {_base(port)} (pid {child.pid})")
+        return 0
+    print(f"role server did not become healthy; see {log_path}", file=sys.stderr)
+    return 1
+
+
+def cmd_status(argv) -> int:
+    port = _port()
+    try:
+        health = http_json("/api/health", port=port)
+    except Exception:
+        print(f"role server is not running (runtime {INSTALL_ROOT}, port {port})")
+        return 1
+    if health.get("status") != "ok":
+        print(f"role server is not healthy (runtime {INSTALL_ROOT}, port {port})")
+        return 1
+
+    projects = http_json("/api/projects", port=port)
+    mode = "machine" if (INSTALL_ROOT / "runtime.json").is_file() else "dev"
+    print(f"mode {mode}")
+    print(f"port {port}")
+    print(f"projects {len(projects)}")
+    return 0
+
+
+def cmd_stop(argv) -> int:
+    port = _port()
+    pid_path = INSTALL_ROOT / ".osp" / "role-server.pid"
+
+    try:
+        http_json("/api/shutdown", method="POST", port=port)
+    except Exception:
+        if pid_path.is_file():
+            _kill_recorded_pid(pid_path)
+
+    stopped = _wait_for_down(port)
+    if not stopped and pid_path.is_file():
+        _kill_recorded_pid(pid_path)
+        stopped = _wait_for_down(port)
+
+    if pid_path.is_file():
+        pid_path.unlink()
+    print("role server stopped" if stopped else "role server did not stop")
+    return 0 if stopped else 1
+
+
+def _kill_recorded_pid(pid_path: Path) -> None:
+    try:
+        pid = int(pid_path.read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        return
+    try:
+        os.kill(pid, 15)
+    except OSError:
+        pass
+
+
+def cmd_projects(argv) -> int:
+    port = _port()
+    try:
+        projects = http_json("/api/projects", port=port)
+    except Exception:
+        print(f"role server is not running (runtime {INSTALL_ROOT}, port {port})")
+        return 1
+
+    for entry in projects:
+        suffix = " (missing)" if entry.get("missing") else ""
+        print(f"{entry.get('id')}\t{entry.get('root')}{suffix}")
+    return 0
+
+
+def cmd_uninstall(argv) -> int:
+    parser = argparse.ArgumentParser(prog="osp uninstall")
+    parser.add_argument("--yes", action="store_true")
+    args = parser.parse_args(argv)
+
+    if not args.yes:
+        try:
+            answer = input(f"Remove OSP from {INSTALL_ROOT}? [y/N] ")
+        except EOFError:
+            answer = ""
+        if answer.strip().lower() not in ("y", "yes"):
+            print("cancelled")
+            return 1
+
+    report = osp_setup.uninstall(str(INSTALL_ROOT), defer_tree=True)
+    cleanup = report.get("cleanup")
+    if cleanup:
+        flags = getattr(subprocess, "DETACHED_PROCESS", 0)
+        subprocess.Popen(cleanup, creationflags=flags, close_fds=True)
+
+    print(f"removed PATH entry: {report['path_removed']}")
+    print(f"cleanup scheduled for {report['install']}")
+    return 0
+
+
+def cmd_delegate(verb, argv) -> int:
+    env = os.environ.copy()
+    env["OSP_RUNTIME_DIR"] = str(INSTALL_ROOT)
+    completed = subprocess.run(
+        [str(_node()), str(_roleloader()), DELEGATED[verb], *argv],
+        env=env,
+    )
+    return completed.returncode
+
+
+def main(argv=None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if not args or args[0] in ("help", "--help", "-h"):
+        usage()
+        return 0
+
+    verb, rest = args[0], args[1:]
+    handlers = {
+        "install": cmd_install,
+        "serve": cmd_serve,
+        "status": cmd_status,
+        "stop": cmd_stop,
+        "projects": cmd_projects,
+        "uninstall": cmd_uninstall,
+    }
+    if verb in handlers:
+        return handlers[verb](rest)
+    if verb in DELEGATED:
+        return cmd_delegate(verb, rest)
+
+    usage()
+    print(f"unknown command: {verb}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

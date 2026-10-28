@@ -1,0 +1,126 @@
+"""osp umbrella CLI (M6 C5): help, native verbs, delegation, JSON calls."""
+
+import importlib.util
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_cli():
+    """Load cli/osp.py as a module without requiring a cli package."""
+    path = ROOT / "cli" / "osp.py"
+    spec = importlib.util.spec_from_file_location("osp_cli", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
+def osp():
+    return load_cli()
+
+
+@pytest.mark.parametrize("argv", (["--help"], ["help"], ["-h"]))
+def test_help_lists_the_verbs(osp, capsys, argv):
+    assert osp.main(argv) == 0
+    output = capsys.readouterr().out
+    for verb in (
+        "install",
+        "serve",
+        "status",
+        "stop",
+        "projects",
+        "uninstall",
+        "roles",
+        "board",
+        "request",
+        "log",
+    ):
+        assert verb in output
+
+
+def test_install_delegates_to_wire_project(osp, monkeypatch, capsys, tmp_path):
+    calls = {}
+
+    def fake_wire_project(install, target, python=None):
+        calls["install"] = install
+        calls["target"] = target
+        calls["python"] = python
+        return {"project": {"id": "my-app", "root": str(Path(target).resolve())}}
+
+    monkeypatch.setattr(osp.osp_setup, "wire_project", fake_wire_project)
+
+    target = tmp_path / "my-app"
+    assert osp.main(["install", str(target)]) == 0
+
+    assert Path(calls["install"]) == osp.INSTALL_ROOT
+    assert Path(calls["target"]).resolve() == target.resolve()
+    assert "project my-app ->" in capsys.readouterr().out
+
+
+def test_roles_maps_to_list_and_forwards_to_node(osp, monkeypatch):
+    seen = {}
+
+    def fake_run(args, **kwargs):
+        seen["args"] = args
+        seen["env"] = kwargs.get("env")
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(osp.subprocess, "run", fake_run)
+
+    assert osp.main(["roles", "sync", "--json"]) == 0
+
+    assert seen["args"][2:] == ["list", "sync", "--json"]
+    assert Path(seen["args"][0]).name == "node.exe"
+    assert Path(seen["args"][1]) == osp.INSTALL_ROOT / "scripts" / "roleloader.mjs"
+    assert seen["env"]["OSP_RUNTIME_DIR"] == str(osp.INSTALL_ROOT)
+
+
+def test_delegated_verb_returns_the_child_exit_code(osp, monkeypatch):
+    monkeypatch.setattr(
+        osp.subprocess,
+        "run",
+        lambda args, **kwargs: subprocess.CompletedProcess(args, 3),
+    )
+    assert osp.main(["board", "--json"]) == 3
+
+
+def test_http_json_parses_the_body(osp, monkeypatch, tmp_path):
+    monkeypatch.setattr(osp, "INSTALL_ROOT", tmp_path)
+    (tmp_path / "runtime.json").write_text(
+        json.dumps({"version": "1.0.0", "port": 6123, "python": "python"}),
+        encoding="utf-8",
+    )
+    seen = {}
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return b'{"status": "ok", "db": "roles.db"}'
+
+    def fake_urlopen(request, timeout=None):
+        seen["url"] = request.full_url
+        seen["timeout"] = timeout
+        return FakeResponse()
+
+    monkeypatch.setattr(osp.urllib.request, "urlopen", fake_urlopen)
+
+    body = osp.http_json("/api/health")
+
+    assert body == {"status": "ok", "db": "roles.db"}
+    assert seen["url"] == "http://127.0.0.1:6123/api/health"
+    assert seen["timeout"] == 5
+
+
+def test_unknown_verb_prints_usage(osp, capsys):
+    assert osp.main(["nope"]) == 1
+    assert "install" in capsys.readouterr().out
