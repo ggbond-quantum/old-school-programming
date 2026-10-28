@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -241,7 +242,7 @@ def test_uninstall_removes_tree_and_path_entry_keeps_project(
     assert osp_setup.read_uninstall_key() is None
 
 
-def test_uninstall_can_defer_the_tree_to_a_cleanup_command(tmp_path, memory_registry):
+def test_uninstall_can_defer_the_tree_to_a_cleanup_script(tmp_path, memory_registry):
     payload = make_payload(tmp_path / "payload")
     install = tmp_path / "OSP"
     osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
@@ -250,9 +251,20 @@ def test_uninstall_can_defer_the_tree_to_a_cleanup_command(tmp_path, memory_regi
 
     assert report["removed"] is False
     assert install.is_dir()
-    assert report["cleanup"] == (
-        f'cmd /c ping 127.0.0.1 -n 2 >nul & rmdir /s /q "{install.resolve()}"'
-    )
+
+    cleanup = Path(report["cleanup"])
+    assert cleanup.parent == Path(tempfile.gettempdir())
+    assert cleanup.name.startswith("osp-cleanup-")
+    assert cleanup.suffix == ".cmd"
+
+    text = cleanup.read_text(encoding="utf-8")
+    assert str(install.resolve()) in text
+    assert "for /l %%i in (1,1,30)" in text
+    assert "rmdir /s /q" in text
+    assert "exit /b 0" in text
+    assert "exit /b 1" in text
+
+    cleanup.unlink()
 
 
 def test_wire_project_reuses_osp_install(tmp_path, monkeypatch):

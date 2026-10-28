@@ -284,7 +284,11 @@ def cmd_uninstall(argv) -> int:
     cleanup = report.get("cleanup")
     if cleanup:
         flags = getattr(subprocess, "DETACHED_PROCESS", 0)
-        subprocess.Popen(cleanup, creationflags=flags, close_fds=True)
+        subprocess.Popen(
+            ["cmd", "/c", cleanup],
+            creationflags=flags,
+            close_fds=True,
+        )
 
     print(f"removed PATH entry: {report['path_removed']}")
     print(f"cleanup scheduled for {report['install']}")

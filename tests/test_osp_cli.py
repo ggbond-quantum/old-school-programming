@@ -121,6 +121,40 @@ def test_http_json_parses_the_body(osp, monkeypatch, tmp_path):
     assert seen["timeout"] == 5
 
 
+def test_uninstall_spawns_the_cleanup_script_without_a_shell(osp, monkeypatch, capsys):
+    calls = {}
+    cleanup = r"C:\Temp\osp-cleanup-1.cmd"
+
+    monkeypatch.setattr(
+        osp.osp_setup,
+        "uninstall",
+        lambda install, defer_tree=True: {
+            "install": install,
+            "removed": False,
+            "path_removed": True,
+            "cleanup": cleanup,
+        },
+    )
+
+    def fake_popen(args, **kwargs):
+        calls["args"] = args
+        calls["kwargs"] = kwargs
+
+        class Child:
+            pid = 1
+
+        return Child()
+
+    monkeypatch.setattr(osp.subprocess, "Popen", fake_popen)
+
+    assert osp.main(["uninstall", "--yes"]) == 0
+
+    assert calls["args"] == ["cmd", "/c", cleanup]
+    assert calls["kwargs"].get("shell") in (None, False)
+    assert calls["kwargs"]["close_fds"] is True
+    assert "cleanup scheduled for" in capsys.readouterr().out
+
+
 def test_unknown_verb_prints_usage(osp, capsys):
     assert osp.main(["nope"]) == 1
     assert "install" in capsys.readouterr().out

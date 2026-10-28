@@ -14,6 +14,8 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
+from datetime import datetime
 from pathlib import Path
 
 APP_NAME = "OSP"
@@ -33,7 +35,6 @@ PAYLOAD_ASSETS = (
     PAYLOAD_DIRNAME,
 )
 SKIP_REGISTRY_ENV = "OSP_SETUP_SKIP_REGISTRY"
-CLEANUP_COMMAND = 'cmd /c ping 127.0.0.1 -n 2 >nul & rmdir /s /q "{install}"'
 
 # The in-memory registry backend used by tests and by non-Windows hosts.
 _MEMORY = {"path": "", "uninstall": None}
@@ -432,12 +433,34 @@ def _assert_deletable(install: Path) -> None:
         raise SetupError("refusing to delete the directory running the installer")
 
 
+def _write_cleanup_script(install_root: Path) -> Path:
+    """Write a retrying ``rmdir`` script to %TEMP%; the running venv can lock.
+
+    The first attempt may only remove part of the tree, so the script retries
+    for ~30 seconds and exits early once the directory is gone.
+    """
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    path = Path(tempfile.gettempdir()) / f"osp-cleanup-{stamp}.cmd"
+    return _write_cmd(
+        path,
+        [
+            "@echo off",
+            "for /l %%i in (1,1,30) do (",
+            f'  if not exist "{install_root}" exit /b 0',
+            "  ping 127.0.0.1 -n 2 >nul",
+            f'  rmdir /s /q "{install_root}" >nul 2>&1',
+            ")",
+            "exit /b 1",
+        ],
+    )
+
+
 def uninstall(install_dir, remove_path_entry=True, defer_tree=False):
     """Remove the PATH entry and uninstall key, then the install tree.
 
     ``defer_tree`` is for a live ``osp uninstall`` that runs from inside the
-    install: it returns a ``cleanup`` command the CLI spawns detached so the
-    directory can disappear after this process exits.
+    install: it returns the path of a retrying cleanup ``.cmd`` the CLI spawns
+    detached so the directory can disappear after this process exits.
     """
     install_root = Path(install_dir).expanduser().resolve()
     path_removed = False
@@ -452,11 +475,12 @@ def uninstall(install_dir, remove_path_entry=True, defer_tree=False):
     delete_uninstall_key()
 
     if defer_tree:
+        cleanup = _write_cleanup_script(install_root)
         return {
             "install": str(install_root),
             "removed": False,
             "path_removed": path_removed,
-            "cleanup": CLEANUP_COMMAND.format(install=install_root),
+            "cleanup": str(cleanup),
         }
 
     removed = False
