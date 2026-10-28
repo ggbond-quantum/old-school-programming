@@ -21,7 +21,6 @@ import zipfile
 from pathlib import Path
 
 ASSET_DIRS = ("server", "console/dist", "roles", "templates", "scripts", "cli")
-TRAE_ENTRIES = ("commands", "rules", "skills", "templates", "hooks.json")
 BUNDLE_DIRNAME = "payload"
 PYTHON_VERSION = "3.12"
 PYTHON_EMBED_NAME = "python-3.12.13-embed-amd64.zip"
@@ -65,7 +64,7 @@ def copy_tree(source, target) -> list:
 
 
 def copy_assets(repo, payload_dir) -> list:
-    """Copy the repo assets the installer ships (and only those from .trae/)."""
+    """Copy the repo assets the installer ships (no ``.trae`` plugin)."""
     repo = Path(repo)
     payload_dir = Path(payload_dir)
     written = []
@@ -74,19 +73,6 @@ def copy_assets(repo, payload_dir) -> list:
         if not source.is_dir():
             raise BuildError(f"missing repo asset: {source}")
         written.extend(copy_tree(source, payload_dir / name))
-
-    trae = repo / ".trae"
-    for name in TRAE_ENTRIES:
-        source = trae / name
-        if not source.exists():
-            raise BuildError(f"missing repo asset: {source}")
-        if source.is_dir():
-            written.extend(copy_tree(source, payload_dir / ".trae" / name))
-        else:
-            destination = payload_dir / ".trae" / name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, destination)
-            written.append(destination)
     return written
 
 
@@ -305,7 +291,7 @@ def stage_payload(repo, build_dir, cache_dir, skip_download=False, sources=None)
 
     return {
         "payload": str(payload),
-        "assets": sorted(set(ASSET_DIRS) | {".trae"}),
+        "assets": sorted(set(ASSET_DIRS)),
         "bundle": sorted(path.name for path in bundle.iterdir()),
         "size_mb": _size_mb(payload),
     }

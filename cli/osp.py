@@ -47,7 +47,9 @@ def usage() -> None:
         """osp — OSP umbrella CLI
 
   osp install <project> [--name N]  wire a project into the machine runtime
-  osp serve [--port N]              start the machine server (reuse a healthy one)
+  osp serve [--data <dir>] [--port N]
+                                    start the server; --data makes that project
+                                    directory the default data root
   osp status                        print mode, port, and project count
   osp stop                          shut the role server down
   osp projects                      list registered projects
@@ -159,14 +161,35 @@ def _rename_project(project_id, name) -> None:
         config.save_registry(INSTALL_ROOT, data)
 
 
+def _register_data(data: Path) -> str:
+    """Register a project/data directory and return its project id."""
+    from server.projects import ProjectRegistry
+
+    return ProjectRegistry(INSTALL_ROOT).register(data)["id"]
+
+
 def cmd_serve(argv) -> int:
     parser = argparse.ArgumentParser(prog="osp serve")
     parser.add_argument("--port", type=int, default=None)
+    parser.add_argument(
+        "--data",
+        default=None,
+        help="project/data directory served as the default project",
+    )
     args = parser.parse_args(argv)
     port = args.port or _port()
 
+    project_id = None
+    if args.data:
+        data = Path(args.data).expanduser().resolve()
+        if not data.is_dir():
+            print(f"data directory does not exist: {data}", file=sys.stderr)
+            return 1
+        project_id = _register_data(data)
+
     if _healthy(port):
-        print(f"role server already running at {_base(port)}")
+        suffix = f"; project {project_id}" if project_id else ""
+        print(f"role server already running at {_base(port)}{suffix}")
         return 0
 
     interpreter = osp_setup.venv_python(INSTALL_ROOT)
@@ -177,6 +200,8 @@ def cmd_serve(argv) -> int:
     env = os.environ.copy()
     env["OSP_RUNTIME_DIR"] = str(INSTALL_ROOT)
     env["OSP_ROLE_PORT"] = str(port)
+    if project_id:
+        env["OSP_PROJECT"] = project_id
     log_path = INSTALL_ROOT / ".osp" / "role-server.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
@@ -195,7 +220,8 @@ def cmd_serve(argv) -> int:
         )
 
     if _wait_for_health(port):
-        print(f"role server ready at {_base(port)} (pid {child.pid})")
+        suffix = f", project {project_id}" if project_id else ""
+        print(f"role server ready at {_base(port)} (pid {child.pid}{suffix})")
         return 0
     print(f"role server did not become healthy; see {log_path}", file=sys.stderr)
     return 1

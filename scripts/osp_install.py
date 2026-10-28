@@ -250,6 +250,7 @@ def install(
     host=DEFAULT_HOST,
     venv=True,
     hooks=True,
+    plugin=True,
     force=False,
     upgrade=False,
     dry_run=False,
@@ -313,15 +314,16 @@ def install(
         {"version": version, "port": int(chosen_port), "python": python},
     )
 
-    # 3. Project plugin copy.
-    for name in PLUGIN_DIRS:
-        source = repo / ".trae" / name
-        if not source.is_dir():
-            plan.note(f"warning: missing {source}")
-            continue
-        plan.copy_tree(
-            source, target / ".trae" / name, force=force, record=True
-        )
+    # 3. Project plugin copy (skipped when the host installs the plugin itself).
+    if plugin:
+        for name in PLUGIN_DIRS:
+            source = repo / ".trae" / name
+            if not source.is_dir():
+                plan.note(f"warning: missing {source}")
+                continue
+            plan.copy_tree(
+                source, target / ".trae" / name, force=force, record=True
+            )
     for name in PROJECT_SCRIPTS:
         plan.copy_file(
             repo / "scripts" / name,
@@ -336,8 +338,8 @@ def install(
     else:
         plan.copy_tree(repo / "roles", target / "roles")
 
-    # 5. Hooks merge with backup.
-    if hooks:
+    # 5. Hooks merge with backup (only when the plugin is installed here).
+    if hooks and plugin:
         source_hooks = repo / ".trae" / "hooks.json"
         target_hooks = target / ".trae" / "hooks.json"
         if target_hooks.is_file():

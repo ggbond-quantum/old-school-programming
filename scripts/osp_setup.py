@@ -30,7 +30,6 @@ PAYLOAD_ASSETS = (
     "roles",
     "templates",
     "scripts",
-    ".trae",
     "cli",
     PAYLOAD_DIRNAME,
 )
@@ -513,6 +512,7 @@ def wire_project(install_dir, target, python=None):
         host="trae",
         venv=False,
         hooks=True,
+        plugin=False,
         repo=install_root,
     )
     report = dict(report)

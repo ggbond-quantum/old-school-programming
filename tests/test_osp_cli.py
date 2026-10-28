@@ -158,3 +158,42 @@ def test_uninstall_spawns_the_cleanup_script_without_a_shell(osp, monkeypatch, c
 def test_unknown_verb_prints_usage(osp, capsys):
     assert osp.main(["nope"]) == 1
     assert "install" in capsys.readouterr().out
+
+
+def test_serve_data_registers_the_directory_and_sets_the_default(osp, monkeypatch, tmp_path):
+    install = tmp_path / "install"
+    install.mkdir()
+    data = tmp_path / "project"
+    data.mkdir()
+    venv_python = install / "python.exe"
+    venv_python.write_text("", encoding="utf-8")
+    seen = {}
+
+    monkeypatch.setattr(osp, "INSTALL_ROOT", install)
+    monkeypatch.setattr(osp, "_register_data", lambda path: "data-proj")
+    monkeypatch.setattr(osp, "_healthy", lambda port: False)
+    monkeypatch.setattr(osp, "_wait_for_health", lambda port, timeout=45.0: True)
+    monkeypatch.setattr(osp.osp_setup, "venv_python", lambda root: venv_python)
+
+    class FakeProcess:
+        pid = 1234
+
+    def fake_popen(args, **kwargs):
+        seen["args"] = args
+        seen["env"] = kwargs.get("env")
+        return FakeProcess()
+
+    monkeypatch.setattr(osp.subprocess, "Popen", fake_popen)
+
+    assert osp.main(["serve", "--data", str(data), "--port", "6688"]) == 0
+    assert seen["args"] == [str(venv_python), "-m", "server"]
+    assert seen["env"]["OSP_RUNTIME_DIR"] == str(install)
+    assert seen["env"]["OSP_PROJECT"] == "data-proj"
+    assert seen["env"]["OSP_ROLE_PORT"] == "6688"
+
+
+def test_serve_data_rejects_a_missing_directory(osp, capsys, tmp_path):
+    missing = tmp_path / "missing"
+
+    assert osp.main(["serve", "--data", str(missing)]) == 1
+    assert "does not exist" in capsys.readouterr().err

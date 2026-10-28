@@ -59,7 +59,7 @@ def make_sources(root):
     }
 
 
-def test_copy_assets_copies_the_listed_assets_and_filters_trae(tmp_path):
+def test_copy_assets_copies_the_listed_assets_and_skips_trae(tmp_path):
     repo = make_repo(tmp_path / "repo")
     payload = tmp_path / "build" / "payload"
 
@@ -67,11 +67,7 @@ def test_copy_assets_copies_the_listed_assets_and_filters_trae(tmp_path):
 
     for name in ASSETS:
         assert (payload / name / "marker.txt").is_file()
-    assert (payload / ".trae" / "hooks.json").is_file()
-    for name in ("commands", "rules", "skills", "templates"):
-        assert (payload / ".trae" / name / "marker.txt").is_file()
-
-    assert not (payload / ".trae" / "views").exists()
+    assert not (payload / ".trae").exists()
     assert not (payload / "server" / "__pycache__").exists()
     assert not (payload / "server" / "stale.pyc").exists()
     assert copied
@@ -99,7 +95,7 @@ def test_stage_payload_builds_the_nested_bundle(tmp_path):
 
     assert Path(report["payload"]) == build / "payload"
     assert "server" in report["assets"]
-    assert ".trae" in report["assets"]
+    assert ".trae" not in report["assets"]
     assert {"python", "uv.exe", "node.exe", "vendor", "licenses"} <= set(
         report["bundle"]
     )

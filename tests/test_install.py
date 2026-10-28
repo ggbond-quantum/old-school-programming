@@ -21,6 +21,7 @@ def run_install(target, runtime, **options):
         host="trae",
         venv=False,
         hooks=options.pop("hooks", True),
+        plugin=options.pop("plugin", True),
         force=options.pop("force", False),
         upgrade=options.pop("upgrade", False),
         dry_run=options.pop("dry_run", False),
@@ -115,6 +116,33 @@ def test_installer_wires_two_projects_into_one_runtime(tmp_path):
     assert gitignore.count(osp_install.GITIGNORE_START) == 1
     assert ".osp/roles.db" in gitignore
     assert ".osp/config.json" in gitignore
+
+
+def test_install_without_the_plugin_wires_data_config_and_scripts_only(tmp_path):
+    runtime = tmp_path / "runtime"
+    alpha = tmp_path / "alpha"
+    alpha.mkdir()
+
+    run_install(alpha, runtime, plugin=False)
+
+    # 1. the plugin is not copied and no hooks file or backup is written
+    assert not (alpha / ".trae").exists()
+    assert not (alpha / ".trae" / "hooks.json").exists()
+    assert not list(alpha.glob(".trae/hooks.json.bak-*"))
+
+    # 2. roles, thin scripts, and the project config are still wired
+    assert (alpha / "roles" / "engineer" / "role.toml").is_file()
+    assert (alpha / "scripts" / "osp_hook.py").is_file()
+    assert (alpha / "scripts" / "roleloader.mjs").is_file()
+    config = json.loads((alpha / ".osp" / "config.json").read_text(encoding="utf-8"))
+    assert config["project_id"] == "alpha"
+    assert Path(config["runtime_dir"]) == runtime.resolve()
+
+    # 3. the manifest lists scripts only, never anything under .trae/
+    manifest = json.loads((alpha / ".osp" / "install.json").read_text(encoding="utf-8"))
+    assert "scripts/osp_hook.py" in manifest["files"]
+    assert "scripts/roleloader.mjs" in manifest["files"]
+    assert not any(path.startswith(".trae/") for path in manifest["files"])
 
 
 def test_second_install_keeps_files_and_does_not_duplicate_the_block(tmp_path):

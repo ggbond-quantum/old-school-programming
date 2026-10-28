@@ -10,7 +10,7 @@ import pytest
 
 from scripts import osp_install, osp_setup
 
-ASSETS = ("server", "console/dist", "roles", "templates", "scripts", ".trae", "cli")
+ASSETS = ("server", "console/dist", "roles", "templates", "scripts", "cli")
 
 
 def make_payload(root):
@@ -288,6 +288,7 @@ def test_wire_project_reuses_osp_install(tmp_path, monkeypatch):
     assert calls["host"] == "trae"
     assert calls["venv"] is False
     assert calls["hooks"] is True
+    assert calls["plugin"] is False
     assert Path(calls["repo"]) == install.resolve()
     assert report["project_id"] == "my-app"
 
