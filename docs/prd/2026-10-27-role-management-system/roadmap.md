@@ -17,7 +17,8 @@
 | F11 Workflow dispatch | high | high | 11 |
 | F13 Kanban in the local server | high | medium | 12 |
 | F14 Machine runtime + multi-project installer | high | high | 13 |
-| F12 Docker packaging | medium | low | deferred |
+| F15 Windows installer + `osp` CLI | high | high | 14 |
+| F12 Docker packaging | medium | low | deferred (M7/future) |
 
 ## Milestones
 
@@ -80,11 +81,25 @@
 - `python scripts/osp_install.py` installs two temporary projects end to end (`--no-venv --python <repo venv>`): runtime copy, `.trae` copy, hooks merge with backup, roles seed, `.osp/config.json`, registry write, and a health read that lists both projects.
 - The console has a project selector; Roles, Work logs, Modules, and Board follow the selected project, and the choice persists in `localStorage`; `cd console && npm run build` stays green.
 - The new ADR, TRD architecture/conventions, PRD F14, roadmap M5, README, `docs/README.md`, and `commands/roleloader.md` (+ `.trae` copy) are synced; `python scripts/osp_init.py` runs; the Spec and `.osp/plan.md` are checked.
-- The Docker feasibility verdict and M6 plan are documented; no Dockerfile ships in this milestone.
+- The Docker feasibility verdict is documented and the spike is deferred to M7/future; no Dockerfile ships in this milestone.
+
+### M6 — Windows installer, offline payload, `osp` CLI
+
+**Includes:** F15 — a PyInstaller one-file `build/osp-setup.exe` with a tkinter wizard, per-user install, offline payload, `osp` CLI, PATH and uninstall. Docker moves to M7/future.
+
+**Definition of done:**
+- M6 C1 `python scripts/build_installer.py` produces `build/osp-setup.exe` (PyInstaller one-file) plus a staged payload; `build/` is gitignored; `--skip-download` and `--no-exe` work.
+- M6 C2 The installer runs per-user without admin, defaults to `%LOCALAPPDATA%\Programs\OSP`, and lets the user choose the install directory.
+- M6 C3 The payload is fully offline: bundled Python, `uv.exe`, portable `node.exe`, vendored fastapi/uvicorn; the installer creates `.venv` with uv and copies the vendored packages — no network at install time.
+- M6 C4 `bin\osp.cmd`, `bin\python.cmd`, and `bin\node.exe` are written; `<install>\bin` is appended to `HKCU\Environment\Path` exactly once; `osp status` works from any directory; `--no-path` skips the PATH edit.
+- M6 C5 `osp` exposes `install <project>`, `serve`, `status`, `stop`, `projects`, and delegates `roles|board|board-add|board-move|run-start|run-close|request|requests|approve|reject|log` to the bundled roleloader; `osp install` wires a project and the machine server serves it.
+- M6 C6 Uninstall removes the install tree, the PATH entry, and the HKCU uninstall key; it keeps `roles/`, `docs/`, `.osp/kanban.md`, and `.osp/roles/`.
+- M6 C7 ADR, TRD (build/CLI/PATH), PRD F15, roadmap M6, and README are synced; pytest and node tests stay green; a live silent install → `osp` from another cwd → project wiring → uninstall smoke is recorded.
+- Out of scope: macOS/Linux, code signing, auto-update, MSI/WiX, Docker (M7/future), other hosts, and rewriting roleloader in Python.
 
 ## Deferred
 
-- **Docker packaging (F12):** feasible with boundaries (server, console, board, and commit gate in the container; hooks and sub-agents on the host; host↔container path mapping for multiple projects; still `127.0.0.1`). M5 documents the verdict and M6 is the spike; the server keeps `OSP_ROLE_PORT` and `OSP_ROLE_DB` overridable so a container needs no code change.
+- **Docker packaging (F12):** feasible with boundaries (server, console, board, and commit gate in the container; hooks and sub-agents on the host; host↔container path mapping for multiple projects; still `127.0.0.1`). M5 documented the verdict; the spike is now M7/future, while M6 delivers the Windows installer. The server keeps `OSP_ROLE_PORT` and `OSP_ROLE_DB` overridable so a container needs no code change.
 - **Other host adapters (codex, claude, Hermes, deepseek harness, kimi code, pi):** M5 ships only the `--host` / `install.json.host` seam; adapters are future work.
 - **Editing roles in the console:** read-only in this scope; role authoring stays in `roleloader new` and TOML.
 - **Remote/multi-user access and auth:** localhost only.

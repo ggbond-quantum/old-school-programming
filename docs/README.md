@@ -122,7 +122,19 @@ M1–M4 assumed one project root and the current working directory. M5 separates
 - **Dev mode** is unchanged: no `.osp/config.json` → `cwd`, `create_app(root=...)`, single root; this repo and its tests need no configuration.
 - **Console** gains a project selector; the choice persists in `localStorage.osp_project` and every request carries `?project`.
 - **Hosts:** Trae only today; `--host` and `install.json.host` are the adapter seam for codex / claude / others.
-- **Docker:** feasible with boundaries (server, console, board, and commit gate in the container; hooks and sub-agents on the host; host↔container path mapping for multiple projects; still `127.0.0.1`), planned as an M6 spike, not implemented.
+- **Docker:** feasible with boundaries (server, console, board, and commit gate in the container; hooks and sub-agents on the host; host↔container path mapping for multiple projects; still `127.0.0.1`), deferred to M7/future and not implemented.
+
+## Windows installer + `osp` CLI (M6)
+
+M5 still needed Python, Node, uv, and a checkout. M6 packages the machine runtime as a per-user Windows installer and adds one `osp` command (ADR [2026-10-28-windows-installer-and-osp-cli](adr/2026-10-28-windows-installer-and-osp-cli.md)).
+
+- **Build:** `python scripts/build_installer.py` stages `build/payload/` and produces `build/osp-setup.exe` (PyInstaller one-file, tkinter wizard). `--skip-download` reuses cached downloads, `--no-exe` stages only, and `--silent --dir <tmp> --no-path` is the headless test mode. `build/` is gitignored and nothing under it is committed.
+- **Install:** per-user, no admin; default `%LOCALAPPDATA%\Programs\OSP`, user-chosen. The install directory is the machine runtime root (M5's `--runtime-dir`): `server/`, `console/dist/`, `roles/`, `templates/`, `scripts/`, `.trae/`, `.venv/`, `runtime.json`, and `projects.json`, plus `payload/`, `cli/osp.py`, `bin/`, and an uninstaller.
+- **Offline payload:** bundled Python 3.12, `uv.exe`, portable `node.exe` + licenses, and vendored fastapi/uvicorn. The installer runs `uv venv --python <bundled python>` and copies the vendored packages; no network at install time (build-time downloads happen once).
+- **PATH and shims:** `<install>\bin` is appended to `HKCU\Environment\Path` exactly once (`--no-path` skips it); `bin\osp.cmd` runs the install `.venv` Python on `cli/osp.py` and works from any cwd; `bin\python.cmd` shims the bundled Python for project hooks; `bin\node.exe` runs roleloader anywhere.
+- **CLI:** `osp install <project>` (wires `.trae`, thin scripts, roles seed, hooks merge + backup, `.osp/config.json`, registry), `osp serve`, `osp status`, `osp stop`, `osp projects`, plus `roles|board|board-add|board-move|run-start|run-close|request|requests|approve|reject|log` delegated to the bundled `roleloader.mjs`.
+- **Uninstall:** removes the install tree, the PATH entry, and the HKCU uninstall key; keeps `roles/`, `docs/`, `.osp/kanban.md`, and `.osp/roles/`.
+- **Boundaries:** Windows-only; no code signing, auto-update, MSI/WiX, install-time network, or other hosts. Docker remains M7/future.
 
 ## Write-back
 

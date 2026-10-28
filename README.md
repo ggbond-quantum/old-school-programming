@@ -12,13 +12,44 @@ For two audiences: **programming beginners** lost in vibe coding, and **newcomer
 
 OSP installs once per machine, then wires each project you want it in. Trae is the only supported host today (`--host trae`).
 
+### Windows installer (recommended, no prerequisites)
+
+1. **Build `osp-setup.exe`** (Windows; build-time network allowed once):
+
+   ```bash
+   python scripts/build_installer.py                  # -> build/osp-setup.exe
+   python scripts/build_installer.py --skip-download  # reuse cached downloads
+   python scripts/build_installer.py --no-exe         # stage build/payload/ only
+   ```
+
+   `build/` is gitignored — the exe, payload, caches, and PyInstaller work directories are never committed.
+
+2. **Double-click `build\osp-setup.exe`.** It runs per-user without admin, defaults to `%LOCALAPPDATA%\Programs\OSP`, and lets you choose the directory. The install directory *is* the machine runtime: `server/`, `console/dist/`, `roles/`, `templates/`, `scripts/`, `.trae/`, `.venv/`, `runtime.json`, `projects.json`, plus `payload/`, `cli/osp.py`, `bin/`, and an uninstaller. The payload is fully offline — bundled Python 3.12, `uv.exe`, portable `node.exe` with licenses, and vendored fastapi/uvicorn; the installer creates `.venv` with uv and copies the vendored packages, so it never uses the network.
+
+3. **Use `osp` from any directory.** The installer appends `<install>\bin` to your user `PATH` exactly once (`--no-path` skips it):
+
+   ```bash
+   osp install C:\work\my-app   # wire a project: .trae, thin scripts, roles seed, hooks merge + backup, .osp/config.json, registry
+   osp serve                    # one server instance serves every registered project
+   osp status                   # runtime directory, port, project count (works from any cwd)
+   osp projects                 # registry entries
+   osp roles list               # role package list (delegates to roleloader)
+   osp board                    # .osp/kanban.md rows + counts
+   osp approve 7                # commit gate
+   osp stop                     # POST /api/shutdown
+   ```
+
+   `osp` delegates `roles|board|board-add|board-move|run-start|run-close|request|requests|approve|reject|log` to the bundled `roleloader.mjs`. `bin\python.cmd` shims the bundled Python so project hooks (`python scripts/osp_hook.py`) work with no system Python, and `bin\node.exe` keeps roleloader usable anywhere. Uninstall removes the install tree, the PATH entry, and the HKCU uninstall key; project `roles/`, `docs/`, `.osp/kanban.md`, and `.osp/roles/` stay. Headless test install: `build\osp-setup.exe --silent --dir %TEMP%\osp-test --no-path`.
+
+### From a repo checkout (developers)
+
 1. **Install the machine runtime** (once, or to upgrade):
 
    ```bash
    python scripts/osp_install.py --runtime-dir "%LOCALAPPDATA%\osp"   # default; ~/.local/share/osp on POSIX
    ```
 
-   The runtime directory holds `server/`, `console/dist/`, the default `roles/`, `templates/`, runtime `scripts/`, `.venv/`, `runtime.json` (`version`, `port`, `python`), and `projects.json` (the registry). One server instance serves every registered project on one port.
+   The runtime directory holds `server/`, `console/dist/`, the default `roles/`, `templates/`, runtime `scripts/`, `.venv/`, `runtime.json` (`version`, `port`, `python`), and `projects.json` (the registry). One server instance serves every registered project on one port. The M6 installer produces this same layout at its chosen install directory.
 
 2. **Install OSP into a project** (run from this repo):
 
@@ -28,17 +59,17 @@ OSP installs once per machine, then wires each project you want it in. Trae is t
 
    It copies `.trae/` and the thin `scripts/` (`osp_hook.py`, `roleloader.mjs`), seeds `roles/`, writes `.osp/config.json`, merges `hooks.json` (an existing file is backed up first), appends a marked `.gitignore` block, writes `.osp/install.json`, starts or reuses the server, and registers the project — `GET /api/projects` lists it.
 
-3. **Enable hooks** in Trae: Settings > Hooks > Configuration > Project > Enable.
-
-4. **Run mode**: Settings > Hooks > Run mode = **Run locally automatically** (the hook writes `.osp/` state files; sandbox mode may block that).
-
-5. **Restart the session.** Project rules (`.trae/rules/osp-core.md`) and the skill (`.trae/skills/`) load automatically.
-
 Options: `--target`, `--runtime-dir`, `--port`, `--python`, `--host trae`, `--no-venv`, `--no-hooks`, `--force`, `--dry-run`, `--upgrade`, `--uninstall-project`, `--json`. `--upgrade` refuses to overwrite files you edited unless `--force`; `--uninstall-project` removes the installed files and keeps `roles/`, `docs/`, and `.osp/kanban.md`; `--no-venv` covers offline and test installs.
+
+### Then, in either case
+
+- **Enable hooks** in Trae: Settings > Hooks > Configuration > Project > Enable.
+- **Run mode**: Settings > Hooks > Run mode = **Run locally automatically** (the hook writes `.osp/` state files; sandbox mode may block that).
+- **Restart the session.** Project rules (`.trae/rules/osp-core.md`) and the skill (`.trae/skills/`) load automatically.
 
 **This repo needs no installer:** dev mode is unchanged — a repository without `.osp/config.json` runs `roleloader` and the server from the current directory, exactly as before.
 
-**Docker** is not shipped. A container is feasible with boundaries — it runs the server, console, board, and commit gate, while hooks and sub-agents stay on the host, and multiple projects need host↔container path mapping — planned as an M6 spike (ADR [2026-10-28-machine-runtime-multi-project](docs/adr/2026-10-28-machine-runtime-multi-project.md)).
+**Docker** is not shipped. A container is feasible with boundaries — it runs the server, console, board, and commit gate, while hooks and sub-agents stay on the host, and multiple projects need host↔container path mapping — tracked as M7/future; M6 delivers the Windows installer (ADR [2026-10-28-machine-runtime-multi-project](docs/adr/2026-10-28-machine-runtime-multi-project.md)).
 
 ## Usage
 
@@ -69,7 +100,7 @@ Options: `--target`, `--runtime-dir`, `--port`, `--python`, `--host trae`, `--no
 
 ## Architecture (MVP = report Phase 0 + init L0)
 
-The repo root holds the **canonical package source**; `.trae/` is the deployed instance for this repo's own dogfooding. `python scripts/osp_install.py` (M5, standard library only) installs a machine-level runtime at a custom `--runtime-dir` and wires each project from these root copies — `.trae/`, a thin `scripts/`, a seeded `roles/`, and `.osp/config.json`; one server instance then serves every registered project. `--host` and `install.json.host` are the adapter seam for other agents, and npm distribution (`npx osp install`) remains a later channel — the same single-source/multi-host model as [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD).
+The repo root holds the **canonical package source**; `.trae/` is the deployed instance for this repo's own dogfooding. `python scripts/osp_install.py` (M5, standard library only) installs a machine-level runtime at a custom `--runtime-dir` and wires each project from these root copies — `.trae/`, a thin `scripts/`, a seeded `roles/`, and `.osp/config.json`; one server instance then serves every registered project. M6 wraps the same runtime in a per-user `build/osp-setup.exe` installer with an offline payload and an `osp` CLI (ADR [2026-10-28-windows-installer-and-osp-cli](docs/adr/2026-10-28-windows-installer-and-osp-cli.md)); `build/` is regenerable and untracked. `--host` and `install.json.host` are the adapter seam for other agents, and npm distribution (`npx osp install`) remains a later channel — the same single-source/multi-host model as [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD).
 
 ```
 rules/osp-core.md                    # canonical: always-on standing orders (advisory, word-budgeted)
@@ -154,5 +185,6 @@ Passing counts only prove the rules are correctly encoded; the three-arm methodo
 - **Role system (M2 delivered 2026-10-27)**: read-only TypeScript console served at `/` — role profiles, work-log list, constellation (role/file/date links, deterministic layout, pan/zoom/hover), module graph (community hulls, hub purposes, directed imports, isolated list, refresh); `tsc` only, no framework or bundler
 - **Role system (M3 delivered 2026-10-27)**: `/osp-workflow` role dispatch — server start/reuse, 1–4 role cast, one sub-agent per role sequentially, commit-request gate, work log with the approved hash, run close (`completed|failed|blocked`), and server stop only when the workflow started it; orchestration verbs in `roleloader`
 - **Role system (M4 delivered 2026-10-28)**: kanban in the local server — `GET /api/board` + add/move endpoints reusing `scripts/osp_board.py`'s done-gate, `roleloader board|board-add|board-move`, and a console Board tab (four columns, move buttons, add form, inline refusal); `.osp/kanban.md` stays canonical and mutations are not auto-committed
-- **Role system (M5)**: machine runtime + multi-project installer — one runtime at a custom `--runtime-dir` (`runtime.json`, `projects.json`), per-project `.osp/roles.db` and `.osp/config.json`, one server instance serving many projects through `?project`, the stdlib `scripts/osp_install.py` (hooks merge with backup, roles seed, manifest, upgrade/uninstall), `roleloader --project`, and a console project selector; Trae is the only host and Docker is a documented M6 spike
+- **Role system (M5)**: machine runtime + multi-project installer — one runtime at a custom `--runtime-dir` (`runtime.json`, `projects.json`), per-project `.osp/roles.db` and `.osp/config.json`, one server instance serving many projects through `?project`, the stdlib `scripts/osp_install.py` (hooks merge with backup, roles seed, manifest, upgrade/uninstall), `roleloader --project`, and a console project selector; Trae is the only host and Docker is deferred to M7/future
+- **Role system (M6)**: Windows installer + `osp` CLI — per-user `build/osp-setup.exe` (PyInstaller one-file + tkinter wizard, offline payload with bundled Python/uv/Node/vendored packages), `osp install/serve/status/stop/projects` plus roleloader delegation, an idempotent HKCU PATH entry, and a clean uninstall that keeps project data; `build/` stays gitignored
 - **Distribution (when Phase 1 validates)**: npm package with an interactive installer (`npx osp install`) + the skills CLI channel (`npx skills add`) + Claude Code / Codex plugin marketplaces — four channels, one canonical source

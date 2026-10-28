@@ -3,6 +3,8 @@
 描述: Load or create OSP roles from the roles/ packages, drive the local role server (one instance, many projects; `--project` selects one), and run the workflow commit gate (run / request / approve / log). Use when a workflow needs one or more role bundles, a new role, a project selection, or the commit + work-log protocol.
 ---
 
+In an installed environment (M6), `osp` wraps these verbs: `osp roles ...` and the `board`, `board-add`, `board-move`, `run-start`, `run-close`, `request`, `requests`, `approve`, `reject`, and `log` subcommands forward to the bundled `roleloader.mjs`. In a repo checkout the commands below are the canonical contract; both paths share the same project and runtime resolution.
+
 Perform the following:
 
 1. **Resolve the project, then the server**: the project comes from `--project <id|path>`, then `OSP_PROJECT`, then `./.osp/config.json`, then dev-mode `cwd`; the runtime comes from the project's `runtime_dir`, then `OSP_RUNTIME_DIR`, then dev-mode `cwd`. Run `node scripts/roleloader.mjs status [--project <id>]`. If nothing is running, run `node scripts/roleloader.mjs serve [--project <id>]`: machine mode starts `<runtime>/.venv`'s `python -m server` (cwd = runtime, `OSP_RUNTIME_DIR`/`OSP_PROJECT` set) and reuses a healthy instance; dev mode keeps `.osp/role-server.pid` and waits for health on `http://127.0.0.1:6677`. In machine mode `runtime.json` owns the port (`OSP_ROLE_PORT` overrides only in dev mode); `OSP_ROLE_DB` still overrides the database path. `status` prints the runtime directory, port, and project count. Projects are inventoried through `GET /api/projects`; `POST` registers one and `DELETE` unregisters it without touching project data.

@@ -38,6 +38,21 @@
 | `.gitignore` | Append one marked block, idempotently; never rewrite the user's rules |
 | Uninstall | `--uninstall-project` removes installed plugin, scripts, and config; it keeps `roles/`, `docs/`, and `.osp/kanban.md` |
 
+### Installer and bundle (M6)
+
+| Rule | Detail |
+|---|---|
+| Artifact | `build/osp-setup.exe` only, built by `scripts/build_installer.py` (PyInstaller one-file, `--windowed`, tkinter wizard); no Inno Setup, NSIS, or MSI/WiX |
+| Build output | `build/` is gitignored; the exe, `build/payload/`, caches, and PyInstaller work directories are regenerable and never committed |
+| Payload paths | Stage `build/payload/` and install `<install>/payload/`: repo assets (`server/`, `console/dist/`, `roles/`, `templates/`, `scripts/`, `.trae/`, `cli/osp.py`), bundled Python 3.12, `uv.exe`, `node.exe` + licenses, vendored `fastapi`/`uvicorn` |
+| Install-time network | None. The installer creates `.venv` with the bundled `uv venv --python <bundled python>` and copies the vendored packages; downloads happen once at build time and are cached (`--skip-download`) |
+| Registry writes | `HKCU` only: `Environment\Path` and the `Uninstall\OSP` key. Never HKLM, never admin, never a machine-wide install |
+| PATH | Append `<install>\bin` to `HKCU\Environment\Path` exactly once (case-insensitive compare, after existing entries); `--no-path` skips it; uninstall removes exactly that entry |
+| Shims | `bin\osp.cmd` runs the install `.venv` Python on `cli/osp.py` and locates `<install>` from its own path; `bin\python.cmd` forwards to the bundled Python for project hooks; `bin\node.exe` runs the bundled `roleloader.mjs`; never edit a system Python/Node |
+| Licenses | Ship `payload/licenses/` for Python, Node, and uv; the build fails when a required license is missing |
+| Build flags | `--skip-download` reuses cached downloads, `--no-exe` stages `build/payload/` only, and `--silent --dir <tmp> --no-path` is the headless test install |
+| Uninstall | Remove the install tree, the PATH entry, and the HKCU uninstall key; never touch project `roles/`, `docs/`, `.osp/kanban.md`, or `.osp/roles/` |
+
 ### Examples
 
 ```python
@@ -74,6 +89,7 @@ skill = "osp-architecture"
 - **No secrets in logs or JSONL.** Reject `.env`, keys, and tokens at the commit gate.
 - **No remote access.** Bind `127.0.0.1`; never `0.0.0.0`.
 - **No second server per project.** One instance and one port serve every registered project; projects are addressed with `?project=<id>`.
+- **No install-time network, no HKLM writes, no committed build artifacts.** The installer is per-user and offline; `build/` stays untracked.
 - **No silent fallbacks.** Missing data returns an empty list and an honest receipt; it does not invent rows.
 
 ## Commands
@@ -99,6 +115,16 @@ python scripts/osp_install.py --target <project> --runtime-dir <dir> --no-venv
 python scripts/osp_install.py --upgrade --runtime-dir <dir>
 node scripts/roleloader.mjs status --project <id>
 node scripts/roleloader.mjs serve --project <id>
+
+# Windows installer + osp CLI (M6)
+python scripts/build_installer.py                  # -> build/osp-setup.exe (network allowed once)
+python scripts/build_installer.py --skip-download  # reuse cached downloads
+python scripts/build_installer.py --no-exe         # stage build/payload/ only
+build\osp-setup.exe --silent --dir <tmp> --no-path # headless install for tests
+osp install <project>
+osp serve
+osp status
+osp projects
 ```
 
 ## Review checklist
@@ -108,4 +134,5 @@ node scripts/roleloader.mjs serve --project <id>
 - [ ] Are git operations limited to the commit gate's allowed verbs?
 - [ ] Are role ids and JSON keys consistent across TOML, SQL, API, and TypeScript?
 - [ ] Does every business route resolve its project through the one `?project` rule (`OSP_PROJECT` → sole project → 400 `PROJECT_REQUIRED`)?
+- [ ] Does the installer stay per-user and offline, with `build/` untracked and no HKLM or install-time network?
 - [ ] Does the evidence match the claim (test output, not a promise)?
