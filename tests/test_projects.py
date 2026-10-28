@@ -1,0 +1,354 @@
+"""Machine runtime config, project registry, and multi-project API (M5 C1-C3)."""
+
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from server import config, projects
+from server.app import create_app
+
+ROLES = Path(__file__).resolve().parents[1] / "roles"
+
+ROLE_TOML = """[role]
+id = "{id}"
+name = "{name}"
+title = "Test Role"
+icon = "T"
+role = "Do {name} work."
+identity = "Test identity."
+communication_style = "Brief."
+principles = []
+
+[activation]
+prepend = []
+append = []
+persistent_facts = []
+"""
+
+
+def write_role(root: Path, role_id: str, name: str) -> Path:
+    """Write a minimal valid role package under ``root/roles/<id>``."""
+    package = root / "roles" / role_id
+    package.mkdir(parents=True, exist_ok=True)
+    (package / "role.toml").write_text(
+        ROLE_TOML.format(id=role_id, name=name), encoding="utf-8"
+    )
+    (package / "SKILL.md").write_text(f"# {name}\n", encoding="utf-8")
+    return package
+
+
+def make_registry(tmp_path: Path, names: list[str]) -> projects.ProjectRegistry:
+    registry = projects.ProjectRegistry(tmp_path / "runtime")
+    for name in names:
+        root = tmp_path / name
+        root.mkdir(exist_ok=True)
+        registry.register(root)
+    return registry
+
+
+def test_slugify_normalises_names():
+    assert projects.slugify("My Project!") == "my-project"
+    assert projects.slugify("  --weird--  ") == "weird"
+    assert projects.slugify("") == "project"
+    assert projects.slugify("Café 1") == "caf-1"
+
+
+def test_register_assigns_collision_suffixes(tmp_path):
+    registry = projects.ProjectRegistry(tmp_path / "runtime")
+    first = tmp_path / "one" / "demo"
+    second = tmp_path / "two" / "demo"
+    first.mkdir(parents=True)
+    second.mkdir(parents=True)
+
+    assert registry.register(first)["id"] == "demo"
+    assert registry.register(second)["id"] == "demo-2"
+    assert registry.register(first)["id"] == "demo"
+    assert [entry["id"] for entry in registry.list()] == ["demo", "demo-2"]
+
+
+def test_registry_round_trip_and_missing(tmp_path):
+    runtime = tmp_path / "runtime"
+    root = tmp_path / "alpha"
+    root.mkdir()
+    registry = projects.ProjectRegistry(runtime)
+
+    entry = registry.register(root)
+
+    assert set(entry) == {"id", "name", "root", "added_at"}
+    assert entry["id"] == "alpha"
+    assert entry["root"] == str(root.resolve())
+    assert [item["id"] for item in projects.ProjectRegistry(runtime).list()] == [
+        "alpha"
+    ]
+    assert registry.get("alpha")["name"] == "alpha"
+    assert registry.get("ghost") is None
+
+    root.rmdir()
+    assert registry.list()[0]["missing"] is True
+
+    assert registry.remove("alpha") is True
+    assert registry.list() == []
+    assert registry.remove("alpha") is False
+
+
+def test_resolve_prefers_the_requested_id(tmp_path, monkeypatch):
+    registry = make_registry(tmp_path, ["alpha", "beta"])
+    monkeypatch.setenv("OSP_PROJECT", "beta")
+
+    project = registry.resolve("alpha")
+
+    assert project.id == "alpha"
+    assert project.root == (tmp_path / "alpha").resolve()
+    assert project.roles_dir == project.root / "roles"
+    assert project.db_path == project.root / ".osp" / "roles.db"
+
+
+def test_resolve_uses_env_then_the_sole_project(tmp_path, monkeypatch):
+    single = make_registry(tmp_path, ["alpha"])
+    monkeypatch.delenv("OSP_PROJECT", raising=False)
+    assert single.resolve().id == "alpha"
+
+    two = make_registry(tmp_path, ["alpha", "beta"])
+    with pytest.raises(projects.ProjectError) as exc:
+        two.resolve()
+    assert exc.value.status_code == 400
+    assert "PROJECT_REQUIRED" in exc.value.detail
+
+    monkeypatch.setenv("OSP_PROJECT", "beta")
+    assert two.resolve().id == "beta"
+
+
+def test_resolve_unknown_id_is_404(tmp_path, monkeypatch):
+    registry = make_registry(tmp_path, ["alpha"])
+    monkeypatch.delenv("OSP_PROJECT", raising=False)
+
+    with pytest.raises(projects.ProjectError) as exc:
+        registry.resolve("ghost")
+
+    assert exc.value.status_code == 404
+
+
+def test_runtime_config_defaults_and_round_trip(tmp_path):
+    runtime = tmp_path / "runtime"
+
+    assert config.DEFAULT_PORT == 6677
+    assert config.load_runtime(runtime)["port"] == config.DEFAULT_PORT
+
+    config.save_runtime(runtime, {"version": "0.1.0", "port": 7001, "python": "py"})
+
+    assert config.load_runtime(runtime) == {
+        "version": "0.1.0",
+        "port": 7001,
+        "python": "py",
+    }
+
+
+def test_registry_file_defaults_invalid_json_and_atomic_write(tmp_path):
+    runtime = tmp_path / "runtime"
+
+    assert config.load_registry(runtime) == {"version": 1, "projects": []}
+
+    runtime.mkdir()
+    (runtime / config.REGISTRY_FILE).write_text("{not json", encoding="utf-8")
+    assert config.load_registry(runtime) == {"version": 1, "projects": []}
+
+    config.save_registry(runtime, {"version": 1, "projects": [{"id": "a"}]})
+
+    assert config.load_registry(runtime)["projects"] == [{"id": "a"}]
+    assert not (runtime / (config.REGISTRY_FILE + ".tmp")).exists()
+
+
+def test_runtime_dir_resolution_order(tmp_path, monkeypatch):
+    monkeypatch.delenv("OSP_RUNTIME_DIR", raising=False)
+    assert config.runtime_dir() is None
+    assert config.runtime_dir(tmp_path) == tmp_path
+
+    monkeypatch.setenv("OSP_RUNTIME_DIR", str(tmp_path / "env-runtime"))
+    assert config.runtime_dir() == tmp_path / "env-runtime"
+    assert config.runtime_dir(tmp_path / "explicit") == tmp_path / "explicit"
+
+
+def test_serve_port_prefers_env_then_runtime_then_default():
+    assert config.serve_port({"port": 7001}, "7002") == 7002
+    assert config.serve_port({"port": 7001}, None) == 7001
+    assert config.serve_port({"port": "7003"}, "") == 7003
+    assert config.serve_port({}, None) == config.DEFAULT_PORT
+    assert config.serve_port(None, None) == config.DEFAULT_PORT
+
+
+def test_legacy_health_reports_mode(tmp_path):
+    app = create_app(db_path=tmp_path / "roles.db", roles_dir=ROLES, root=tmp_path)
+
+    with TestClient(app) as client:
+        health = client.get("/api/health").json()
+        projects_listing = client.get("/api/projects").json()
+
+    assert health["status"] == "ok"
+    assert health["mode"] == "legacy"
+    assert health["runtime_dir"] is None
+    assert [entry["id"] for entry in projects_listing] == ["default"]
+
+
+def test_machine_health_and_project_listing(tmp_path):
+    runtime = tmp_path / "runtime"
+    root_a = tmp_path / "alpha"
+    root_b = tmp_path / "beta"
+    root_a.mkdir()
+    root_b.mkdir()
+    write_role(root_a, "dev", "Alpha Dev")
+    write_role(root_b, "dev", "Beta Dev")
+
+    app = create_app(runtime_dir=runtime)
+
+    with TestClient(app) as client:
+        health = client.get("/api/health").json()
+        assert health["mode"] == "machine"
+        assert health["runtime_dir"] == str(runtime)
+        assert health["db"] == str(runtime)
+        assert health["projects"] == 0
+
+        first = client.post("/api/projects", json={"root": str(root_a)})
+        second = client.post("/api/projects", json={"root": str(root_b)})
+
+        assert first.status_code == 201, first.text
+        assert second.status_code == 201, second.text
+        assert [entry["id"] for entry in client.get("/api/projects").json()] == [
+            "alpha",
+            "beta",
+        ]
+        assert client.get("/api/health").json()["projects"] == 2
+
+
+def test_machine_projects_are_isolated(tmp_path):
+    runtime = tmp_path / "runtime"
+    root_a = tmp_path / "alpha"
+    root_b = tmp_path / "beta"
+    root_a.mkdir()
+    root_b.mkdir()
+    write_role(root_a, "dev", "Alpha Dev")
+    write_role(root_b, "dev", "Beta Dev")
+    board = root_a / ".osp" / "kanban.md"
+    board.parent.mkdir(parents=True)
+    board.write_text(
+        "| id | task | status | spec | updated | note |\n"
+        "|---|---|---|---|---|---|\n"
+        "| K1 | Only alpha | doing | | 2026-10-28T10:00:00 | |\n",
+        encoding="utf-8",
+    )
+
+    app = create_app(runtime_dir=runtime)
+
+    with TestClient(app) as client:
+        alpha = client.post("/api/projects", json={"root": str(root_a)}).json()
+        beta = client.post("/api/projects", json={"root": str(root_b)}).json()
+
+        assert [role["name"] for role in client.get(
+            f"/api/roles?project={alpha['id']}"
+        ).json()] == ["Alpha Dev"]
+        assert [role["name"] for role in client.get(
+            f"/api/roles?project={beta['id']}"
+        ).json()] == ["Beta Dev"]
+
+        assert [
+            row["task"]
+            for row in client.get(f"/api/board?project={alpha['id']}").json()["rows"]
+        ] == ["Only alpha"]
+        assert client.get(f"/api/board?project={beta['id']}").json()["rows"] == []
+
+        created = client.post(
+            f"/api/worklogs?project={alpha['id']}",
+            json={"role_id": "dev", "summary": "alpha work"},
+        )
+        assert created.status_code == 201, created.text
+        assert len(client.get(f"/api/worklogs?project={alpha['id']}").json()) == 1
+        assert client.get(f"/api/worklogs?project={beta['id']}").json() == []
+        assert (root_a / ".osp" / "roles" / "dev" / "worklog.jsonl").is_file()
+        assert not (root_b / ".osp" / "roles" / "dev" / "worklog.jsonl").exists()
+
+
+def test_machine_missing_project_is_400_and_unknown_is_404(tmp_path):
+    runtime = tmp_path / "runtime"
+    root_a = tmp_path / "alpha"
+    root_b = tmp_path / "beta"
+    root_a.mkdir()
+    root_b.mkdir()
+
+    app = create_app(runtime_dir=runtime)
+
+    with TestClient(app) as client:
+        client.post("/api/projects", json={"root": str(root_a)})
+        client.post("/api/projects", json={"root": str(root_b)})
+
+        required = client.get("/api/roles")
+        assert required.status_code == 400
+        assert "PROJECT_REQUIRED" in required.json()["detail"]
+
+        unknown = client.get("/api/roles?project=ghost")
+        assert unknown.status_code == 404
+
+
+def test_machine_shutdown_needs_no_project(tmp_path):
+    runtime = tmp_path / "runtime"
+    root_a = tmp_path / "alpha"
+    root_b = tmp_path / "beta"
+    root_a.mkdir()
+    root_b.mkdir()
+
+    app = create_app(runtime_dir=runtime)
+
+    with TestClient(app) as client:
+        client.post("/api/projects", json={"root": str(root_a)})
+        client.post("/api/projects", json={"root": str(root_b)})
+
+        response = client.post("/api/shutdown")
+
+    assert response.status_code == 409
+    assert "SHUTDOWN_UNAVAILABLE" in response.json()["detail"]
+
+
+def test_deleting_the_project_db_and_sync_rebuilds_it(tmp_path):
+    runtime = tmp_path / "runtime"
+    root = tmp_path / "alpha"
+    root.mkdir()
+    write_role(root, "dev", "Alpha Dev")
+
+    app = create_app(runtime_dir=runtime)
+
+    with TestClient(app) as client:
+        project_id = client.post("/api/projects", json={"root": str(root)}).json()["id"]
+        db_path = root / ".osp" / "roles.db"
+        assert db_path.is_file()
+
+        app.state.connections[project_id].close()
+        del app.state.connections[project_id]
+        db_path.unlink()
+        assert not db_path.exists()
+
+        report = client.post(f"/api/roles/sync?project={project_id}")
+        assert report.status_code == 200, report.text
+        assert db_path.is_file()
+        assert [
+            role["id"]
+            for role in client.get(f"/api/roles?project={project_id}").json()
+        ] == ["dev"]
+
+
+def test_delete_unregisters_and_keeps_project_files(tmp_path):
+    runtime = tmp_path / "runtime"
+    root = tmp_path / "alpha"
+    root.mkdir()
+    write_role(root, "dev", "Alpha Dev")
+
+    app = create_app(runtime_dir=runtime)
+
+    with TestClient(app) as client:
+        entry = client.post("/api/projects", json={"root": str(root)}).json()
+
+        removed = client.delete(f"/api/projects/{entry['id']}")
+        assert removed.status_code == 200, removed.text
+        assert client.get("/api/projects").json() == []
+        assert client.delete("/api/projects/ghost").status_code == 404
+
+    assert (root / "roles" / "dev" / "role.toml").is_file()
+    assert (root / ".osp" / "roles.db").is_file()

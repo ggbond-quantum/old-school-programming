@@ -4,17 +4,112 @@
  *
  * Built-in Node modules only. All server calls go to 127.0.0.1.
  */
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { request as httpRequest } from "node:http";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const DEFAULT_PORT = "6677";
 const ICON_DEFAULT = "🤖";
+const RUNTIME_FILE = "runtime.json";
 
 export function apiBase(port = process.env.OSP_ROLE_PORT || DEFAULT_PORT) {
   return `http://127.0.0.1:${port}`;
+}
+
+export function withProject(path, projectId) {
+  if (!projectId) {
+    return path;
+  }
+  const separator = path.includes("?") ? "&" : "?";
+  return `${path}${separator}project=${encodeURIComponent(String(projectId))}`;
+}
+
+export function runtimePort(runtime, env = process.env) {
+  if (runtime && runtime.port !== undefined && runtime.port !== null && runtime.port !== "") {
+    return String(runtime.port);
+  }
+  return env.OSP_ROLE_PORT || DEFAULT_PORT;
+}
+
+function readProjectConfig(root) {
+  const path = resolve(root, ".osp", "config.json");
+  if (!existsSync(path)) {
+    return null;
+  }
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function readRuntimeJson(runtime) {
+  const path = join(runtime, RUNTIME_FILE);
+  if (!existsSync(path)) {
+    return {};
+  }
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Resolve a --project reference.
+ * Order: the flag (id or directory), OSP_PROJECT, ./.osp/config.json, dev mode.
+ */
+export function resolveProjectRef(ref, options = {}) {
+  const cwd = options.cwd || process.cwd();
+  const env = options.env || process.env;
+  const value = typeof ref === "string" && ref.trim() ? ref.trim() : null;
+
+  if (value) {
+    const candidate = resolve(cwd, value);
+    if (existsSync(candidate) && statSync(candidate).isDirectory()) {
+      const config = readProjectConfig(candidate) || {};
+      return {
+        id: config.project_id || null,
+        root: candidate,
+        runtimeDir: config.runtime_dir || null,
+      };
+    }
+    return { id: value, root: null, runtimeDir: null };
+  }
+
+  if (env.OSP_PROJECT) {
+    return { id: String(env.OSP_PROJECT), root: null, runtimeDir: null };
+  }
+
+  const config = readProjectConfig(cwd);
+  if (config && config.project_id) {
+    return {
+      id: config.project_id,
+      root: cwd,
+      runtimeDir: config.runtime_dir || null,
+    };
+  }
+
+  return null;
+}
+
+/** Build the CLI context: project id/root, runtime directory, and port. */
+function buildContext(ref, env = process.env) {
+  let runtimeDir = null;
+  if (ref && ref.runtimeDir) {
+    runtimeDir = resolve(ref.runtimeDir);
+  } else if (env.OSP_RUNTIME_DIR) {
+    runtimeDir = resolve(env.OSP_RUNTIME_DIR);
+  }
+  const runtime = runtimeDir ? readRuntimeJson(runtimeDir) : null;
+  return {
+    projectId: (ref && ref.id) || null,
+    projectRoot: (ref && ref.root) || null,
+    runtimeDir,
+    port: runtimePort(runtime, env),
+  };
 }
 
 export function validateRoleId(id) {
@@ -144,8 +239,24 @@ export function renderPrompt(bundle) {
   return lines.join("\n");
 }
 
+let activeContext = {
+  projectId: null,
+  projectRoot: null,
+  runtimeDir: null,
+  port: process.env.OSP_ROLE_PORT || DEFAULT_PORT,
+};
+
+function applyProjectOptions(options) {
+  const ref = resolveProjectRef(
+    typeof options.project === "string" ? options.project : undefined
+  );
+  activeContext = buildContext(ref);
+  return activeContext;
+}
+
 function requestJson(path, options = {}) {
-  const url = new URL(apiBase() + path);
+  const target = withProject(path, activeContext.projectId);
+  const url = new URL(apiBase(activeContext.port) + target);
   const method = options.method || "GET";
   const payload = options.body ? JSON.stringify(options.body) : null;
   const headers = payload
@@ -191,7 +302,7 @@ function requestJson(path, options = {}) {
     request.on("error", () => {
       rejectPromise(
         new Error(
-          `cannot reach the role server at ${apiBase()}; start it with 'node scripts/roleloader.mjs serve'`
+          `cannot reach the role server at ${apiBase(activeContext.port)}; start it with 'node scripts/roleloader.mjs serve'`
         )
       );
     });
@@ -202,8 +313,21 @@ function requestJson(path, options = {}) {
   });
 }
 
-function rolesDir() {
-  return process.env.OSP_ROLES_DIR || resolve(process.cwd(), "roles");
+async function rolesDir(context) {
+  if (process.env.OSP_ROLES_DIR) {
+    return process.env.OSP_ROLES_DIR;
+  }
+  if (context.projectRoot) {
+    return join(context.projectRoot, "roles");
+  }
+  if (context.projectId) {
+    const projects = await requestJson("/api/projects");
+    const entry = projects.find((item) => item.id === context.projectId);
+    if (entry) {
+      return join(entry.root, "roles");
+    }
+  }
+  return resolve(process.cwd(), "roles");
 }
 
 function pidFile() {
@@ -212,6 +336,14 @@ function pidFile() {
 
 function logFile() {
   return resolve(process.cwd(), ".osp", "role-server.log");
+}
+
+function machinePidFile(runtimeDir) {
+  return join(runtimeDir, ".osp", "role-server.pid");
+}
+
+function machineLogFile(runtimeDir) {
+  return join(runtimeDir, ".osp", "role-server.log");
 }
 
 function pythonPath() {
@@ -228,6 +360,23 @@ function pythonPath() {
     }
   }
   return "python";
+}
+
+function machinePython(runtimeDir) {
+  const candidates = [
+    join(runtimeDir, ".venv", "Scripts", "python.exe"),
+    join(runtimeDir, ".venv", "bin", "python"),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  const runtime = readRuntimeJson(runtimeDir);
+  if (typeof runtime.python === "string" && runtime.python.trim()) {
+    return runtime.python;
+  }
+  return process.env.OSP_PYTHON || "python";
 }
 
 function sleep(milliseconds) {
@@ -266,10 +415,44 @@ async function waitUntilDown(timeoutMs) {
   return false;
 }
 
-async function serve() {
+async function serve(context) {
   const running = await waitForHealth(300);
   if (running) {
-    console.log(`already running on ${apiBase()} (db ${running.db})`);
+    console.log(`already running on ${apiBase(context.port)} (db ${running.db})`);
+    return;
+  }
+
+  if (context.runtimeDir) {
+    const runtimeDir = context.runtimeDir;
+    const pidPath = machinePidFile(runtimeDir);
+    const logPath = machineLogFile(runtimeDir);
+    mkdirSync(dirname(pidPath), { recursive: true });
+    const env = {
+      ...process.env,
+      OSP_RUNTIME_DIR: runtimeDir,
+      OSP_ROLE_PORT: String(context.port),
+    };
+    if (context.projectId) {
+      env.OSP_PROJECT = context.projectId;
+    }
+    const log = openSync(logPath, "a");
+    const child = spawn(machinePython(runtimeDir), ["-m", "server"], {
+      cwd: runtimeDir,
+      env,
+      detached: true,
+      stdio: ["ignore", log, log],
+    });
+    child.unref();
+    writeFileSync(pidPath, `${child.pid}\n`, "utf8");
+    closeSync(log);
+
+    const ready = await waitForHealth(45000);
+    if (!ready) {
+      throw new Error(`server did not become healthy; see ${logPath}`);
+    }
+    console.log(
+      `role server ready at ${runtimeDir} on ${apiBase(context.port)} (pid ${child.pid})`
+    );
     return;
   }
 
@@ -289,10 +472,13 @@ async function serve() {
   if (!ready) {
     throw new Error(`server did not become healthy; see ${logFile()}`);
   }
-  console.log(`role server ready on ${apiBase()} (pid ${child.pid})`);
+  console.log(`role server ready on ${apiBase(context.port)} (pid ${child.pid})`);
 }
 
-async function stop() {
+async function stop(context) {
+  const pidPath = context.runtimeDir
+    ? machinePidFile(context.runtimeDir)
+    : pidFile();
   let asked = false;
   try {
     await requestJson("/api/shutdown", { method: "POST" });
@@ -301,8 +487,8 @@ async function stop() {
     // fall back to the recorded pid below
   }
 
-  if (!asked && existsSync(pidFile())) {
-    const pid = Number.parseInt(readFileSync(pidFile(), "utf8").trim(), 10);
+  if (!asked && existsSync(pidPath)) {
+    const pid = Number.parseInt(readFileSync(pidPath, "utf8").trim(), 10);
     if (Number.isInteger(pid) && pid > 0) {
       try {
         process.kill(pid);
@@ -313,8 +499,8 @@ async function stop() {
   }
 
   const down = await waitUntilDown(5000);
-  if (existsSync(pidFile())) {
-    unlinkSync(pidFile());
+  if (existsSync(pidPath)) {
+    unlinkSync(pidPath);
   }
   console.log(down ? "role server stopped" : "role server did not stop");
   if (!down) {
@@ -322,19 +508,36 @@ async function stop() {
   }
 }
 
-async function status() {
+async function status(context) {
   const health = await waitForHealth(1000);
   if (!health) {
-    console.log("role server is not running");
+    if (context.runtimeDir) {
+      console.log(
+        `role server is not running (runtime ${context.runtimeDir}, port ${context.port})`
+      );
+    } else {
+      console.log("role server is not running");
+    }
+    return;
+  }
+  if (context.runtimeDir) {
+    const projects = await requestJson("/api/projects");
+    const pidPath = machinePidFile(context.runtimeDir);
+    const pid = existsSync(pidPath)
+      ? readFileSync(pidPath, "utf8").trim()
+      : "unknown";
+    console.log(
+      `runtime ${context.runtimeDir} port ${context.port} projects ${projects.length} (pid ${pid})`
+    );
     return;
   }
   const pid = existsSync(pidFile())
     ? readFileSync(pidFile(), "utf8").trim()
     : "unknown";
-  console.log(`running on ${apiBase()} (pid ${pid}), db ${health.db}`);
+  console.log(`running on ${apiBase(context.port)} (pid ${pid}), db ${health.db}`);
 }
 
-function newRole(args, options) {
+async function newRole(args, options) {
   const id = args[0];
   if (!id) {
     throw new Error("usage: roleloader new <role-id> [--name N] [--title T] [--icon I]");
@@ -344,7 +547,7 @@ function newRole(args, options) {
     throw new Error(problem);
   }
 
-  const target = join(rolesDir(), id);
+  const target = join(await rolesDir(activeContext), id);
   if (existsSync(target)) {
     throw new Error(`role package already exists at ${target}`);
   }
@@ -426,6 +629,8 @@ function parseArgs(argv) {
 
 function usage() {
   console.log(`roleloader — local role index and workflow control
+
+  --project <id|path>      select a project (flag, OSP_PROJECT, ./.osp/config.json)
 
   list                     list roles from the server
   sync                     index roles/*/role.toml into the server
@@ -650,6 +855,7 @@ async function main() {
     return;
   }
   const { positionals, options } = parseArgs(rest);
+  const context = applyProjectOptions(options);
 
   switch (command) {
     case "list":
@@ -662,16 +868,16 @@ async function main() {
       await loadRole(positionals, options);
       break;
     case "new":
-      newRole(positionals, options);
+      await newRole(positionals, options);
       break;
     case "serve":
-      await serve();
+      await serve(context);
       break;
     case "stop":
-      await stop();
+      await stop(context);
       break;
     case "status":
-      await status();
+      await status(context);
       break;
     case "board":
       await showBoard(options);

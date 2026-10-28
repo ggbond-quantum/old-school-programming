@@ -1,13 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 
-import { packageFiles, parseId, renderPrompt, splitList, validateRoleId } from "../scripts/roleloader.mjs";
+import {
+  packageFiles,
+  parseId,
+  renderPrompt,
+  resolveProjectRef,
+  runtimePort,
+  splitList,
+  validateRoleId,
+  withProject,
+} from "../scripts/roleloader.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CLI = join(HERE, "..", "scripts", "roleloader.mjs");
@@ -176,4 +185,89 @@ test("new refuses an invalid role id", () => {
 
   assert.equal(result.status, 1);
   assert.match(result.stderr, /lowercase/);
+});
+
+test("help mentions the --project selector", () => {
+  const result = runCli(["--help"]);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /--project/);
+});
+
+test("withProject encodes the project id and keeps other query params", () => {
+  assert.equal(withProject("/api/roles", null), "/api/roles");
+  assert.equal(withProject("/api/roles", undefined), "/api/roles");
+  assert.equal(withProject("/api/roles", "alpha"), "/api/roles?project=alpha");
+  assert.equal(
+    withProject("/api/runs?limit=2", "alpha beta"),
+    "/api/runs?limit=2&project=alpha%20beta"
+  );
+});
+
+test("runtimePort prefers runtime.json, then OSP_ROLE_PORT, then 6677", () => {
+  assert.equal(runtimePort({ port: 7001 }, {}), "7001");
+  assert.equal(runtimePort({ port: "7003" }, {}), "7003");
+  assert.equal(runtimePort({}, { OSP_ROLE_PORT: "7002" }), "7002");
+  assert.equal(runtimePort(null, {}), "6677");
+  assert.equal(runtimePort(undefined, {}), "6677");
+});
+
+test("resolveProjectRef reads an explicit directory config", () => {
+  const root = mkdtempSync(join(tmpdir(), "osp-project-"));
+  mkdirSync(join(root, ".osp"), { recursive: true });
+  writeFileSync(
+    join(root, ".osp", "config.json"),
+    JSON.stringify({ project_id: "alpha", runtime_dir: join(root, "runtime") })
+  );
+
+  const ref = resolveProjectRef(root, { cwd: tmpdir(), env: {} });
+
+  assert.equal(ref.id, "alpha");
+  assert.equal(ref.root, root);
+  assert.equal(ref.runtimeDir, join(root, "runtime"));
+});
+
+test("resolveProjectRef treats a bare value as a project id", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "osp-cwd-"));
+
+  const ref = resolveProjectRef("delta", { cwd, env: {} });
+
+  assert.deepEqual(ref, { id: "delta", root: null, runtimeDir: null });
+});
+
+test("resolveProjectRef falls back to OSP_PROJECT then a local config", () => {
+  const empty = mkdtempSync(join(tmpdir(), "osp-empty-"));
+
+  assert.equal(resolveProjectRef(undefined, { cwd: empty, env: {} }), null);
+  assert.deepEqual(
+    resolveProjectRef(undefined, { cwd: empty, env: { OSP_PROJECT: "beta" } }),
+    { id: "beta", root: null, runtimeDir: null }
+  );
+
+  const root = mkdtempSync(join(tmpdir(), "osp-project-"));
+  mkdirSync(join(root, ".osp"), { recursive: true });
+  writeFileSync(
+    join(root, ".osp", "config.json"),
+    JSON.stringify({ project_id: "gamma", runtime_dir: root })
+  );
+
+  const local = resolveProjectRef(undefined, { cwd: root, env: {} });
+
+  assert.equal(local.id, "gamma");
+  assert.equal(local.root, root);
+  assert.equal(local.runtimeDir, root);
+});
+
+test("new --project <directory> writes into that project's roles", () => {
+  const root = mkdtempSync(join(tmpdir(), "osp-project-"));
+  mkdirSync(join(root, ".osp"), { recursive: true });
+  writeFileSync(
+    join(root, ".osp", "config.json"),
+    JSON.stringify({ project_id: "epsilon", runtime_dir: join(root, "runtime") })
+  );
+
+  const result = runCli(["new", "test-role", "--project", root]);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(existsSync(join(root, "roles", "test-role", "role.toml")));
 });
