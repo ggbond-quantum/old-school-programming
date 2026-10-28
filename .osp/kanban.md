@@ -12,3 +12,4 @@
 | K4 | Role system M2 — TypeScript console (profiles, work logs, constellation, modules) | done | docs/specs/2026-10-27-role-system-m2.md | 2026-10-27T23:40:17 |  |
 | K5 | Role system M3 — workflow role dispatch + commit gate | done | docs/specs/2026-10-27-role-system-m3.md | 2026-10-27T23:53:49 |  |
 | K6 | Role system M4 — kanban in the local server | done | docs/specs/2026-10-28-role-system-m4.md | 2026-10-28T00:55:22 |  |
+| K7 | Role system M5 — machine runtime, multi-project, installer | done | docs/specs/2026-10-28-role-system-m5.md | 2026-10-28T08:43:22 |  |

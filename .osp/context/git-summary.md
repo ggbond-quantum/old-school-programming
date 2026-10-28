@@ -1,5 +1,9 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `c419d6c` (2026-10-28) feat(install): add the machine runtime installer and console project selector
+- `bfc4920` (2026-10-28) feat(server): add the machine runtime registry and multi-project addressing
+- `969dc4e` (2026-10-28) docs(m5): specify the machine runtime, multi-project registry, and installer
+- `9fe689a` (2026-10-28) docs(m4): close the kanban server milestone write-back
 - `25eefc1` (2026-10-28) feat(console): add the kanban Board tab
 - `eeb5839` (2026-10-28) feat(server): expose the kanban board API and roleloader verbs
 - `11893e1` (2026-10-28) docs(m4): record the board API, console tab, and roleloader verbs
@@ -16,9 +20,5 @@
 - `47d540a` (2026-10-27) feat(roles): add ten role packages without BMAD prefixes
 - `5ca20c8` (2026-10-23) chore: kanban K2 done row + digest refresh (ARMED round close)
 - `db3993e` (2026-10-23) feat: ARMED-round - script-relative regen hint + Layer 3 host-integration findin
-- `ad62c33` (2026-10-23) chore: refresh .osp context digest (kanban board)
-- `df94f88` (2026-10-23) feat: add /osp-board lightweight kanban (Phase 4, gated done moves)
-- `82bcac3` (2026-10-23) chore: refresh .osp context digest (osp-eval review fixes)
-- `a83a324` (2026-10-23) fix(osp-eval): address code-review findings and clarify report interpretation
 
-> Total commits: 35. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 39. This file is a pointer-style digest; it does not replace git itself.
