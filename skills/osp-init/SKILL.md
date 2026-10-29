@@ -1,7 +1,9 @@
 ---
-名称: osp-init
-描述: Initialize OSP — build the .osp/ state directory, a distilled git summary, a directory-level module graph (mermaid), and an honest receipt. Use on first entry to a project or to refresh the architecture view.
+name: osp-init
+description: 'Initialize OSP — build the .osp/ state directory, a distilled git summary, a directory-level module graph (mermaid), and an honest receipt. Use on first entry to a project or to refresh the architecture view.'
 ---
+
+# OSP Init
 
 Perform the following:
 

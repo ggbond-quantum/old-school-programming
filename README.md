@@ -74,23 +74,25 @@ Options: `--target`, `--runtime-dir`, `--port`, `--python`, `--host trae`, `--no
 
 **Docker** is not shipped. A container is feasible with boundaries — it runs the server, console, board, and commit gate, while hooks and sub-agents stay on the host, and multiple projects need host↔container path mapping — tracked as M7/future; M6 delivers the Windows installer (ADR [2026-10-28-machine-runtime-multi-project](docs/adr/2026-10-28-machine-runtime-multi-project.md)).
 
-## Usage
+## Skills
+
+The 11 former slash commands now ship as skills under `skills/`; invoke them by name. Trae reads the plugin shape, and Claude Code and Codex read the same `SKILL.md` files.
 
 ```
-/osp-init     Initialize: .osp/ state directory + distilled git summary + directory-level module graph (mermaid) + honest receipt
-/osp-status   Inspect anytime: three-line status (doing / just did / next) + mode + recent block previews
-/osp-why      Explanation channel: ask for a restatement; explains reason codes and how to resolve blocks
-/osp-arm      Switch enforcement: OBSERVING (default, record-only) ⇄ ARMED (machine-enforced)
-/osp-doc      Scaffold durable project docs (Plan / ADR / Spec / PRD / TRD) from canonical templates, date-named
-/osp-workflow Run a requirement or bug end-to-end: intent mining → docs → build → write-back; bootstraps .osp/plan.md (activates the evidence gate)
-/osp-bootstrap Distill setup into .osp/bootstrap/contract.md — install/verify steps from README/manifests/CI; verifies really executed; failures → repair loop (budget 5 → BLOCKED)
-/osp-graph    Import-graph decomposition (L0.5): AST imports → Louvain communities → PageRank hubs → mermaid + .dot with module purposes; agent/CI config dirs excluded (regenerable, gitignored)
-/osp-board    Cross-session task pool (.osp/kanban.md, committed): add/move/list; a done move is hard-gated on the row's Spec criteria all checked
-/osp-eval     Module evaluation (L0.5): MQ/TurboMQ on the recovered and reference partitions + MoJoFM distance; JSON reference preferred, directory fallback
-/roleloader   Load or create roles from `roles/` and drive the local role server (one instance, many projects; `--project` selects one): status/sync/list/load/new/serve/stop
+osp-init      Initialize: .osp/ state directory + distilled git summary + directory-level module graph (mermaid) + honest receipt
+osp-status    Inspect anytime: three-line status (doing / just did / next) + mode + recent block previews
+osp-why       Explanation channel: ask for a restatement; explains reason codes and how to resolve blocks
+osp-arm       Switch enforcement: OBSERVING (default, record-only) ⇄ ARMED (machine-enforced)
+osp-doc       Scaffold durable project docs (Plan / ADR / Spec / PRD / TRD) from canonical templates, date-named
+osp-workflow  Run a requirement or bug end-to-end: intent mining → docs → build → write-back; bootstraps .osp/plan.md (activates the evidence gate)
+osp-bootstrap Distill setup into .osp/bootstrap/contract.md — install/verify steps from README/manifests/CI; verifies really executed; failures → repair loop (budget 5 → BLOCKED)
+osp-graph     Import-graph decomposition (L0.5): AST imports → Louvain communities → PageRank hubs → mermaid + .dot with module purposes; agent/CI config dirs excluded (regenerable, gitignored)
+osp-board     Cross-session task pool (.osp/kanban.md, committed): add/move/list; a done move is hard-gated on the row's Spec criteria all checked
+osp-eval      Module evaluation (L0.5): MQ/TurboMQ on the recovered and reference partitions + MoJoFM distance; JSON reference preferred, directory fallback
+roleloader    Load or create roles from `roles/` and drive the local role server (one instance, many projects; `--project` selects one): status/sync/list/load/new/serve/stop
 ```
 
-**Recommended rhythm**: work in OBSERVING for a few rounds, check that the would_block previews in `/osp-status` match expectations, then switch to ARMED via `/osp-arm`.
+**Recommended rhythm**: work in OBSERVING for a few rounds, check that the would_block previews in `osp-status` match expectations, then switch to ARMED via `osp-arm`.
 
 ## Block reason codes
 
@@ -109,8 +111,9 @@ The repo root holds the **canonical package source**; `.trae/` is the deployed i
 rules/osp-core.md                    # canonical: always-on standing orders (advisory, word-budgeted)
 skills/old-school-programming/       # canonical: the full old-school skill (When / How / What)
 roles/<id>/                          # canonical: role packages — role.toml (persona + menu) + SKILL.md + worklog.jsonl
-skills/osp-*/                        # canonical: 19 ported workflow skills (research, PRD, architecture, build, review, UX, shared tools)
-commands/                            # canonical: /osp-init /osp-status /osp-why /osp-arm /osp-doc /osp-workflow /osp-bootstrap /osp-graph /osp-eval /osp-board /roleloader
+skills/osp-*/                        # canonical: 29 osp-* skills (19 ported workflow + arm, board, bootstrap, doc, eval, graph, init, status, why, workflow)
+skills/roleloader/                   # canonical: the roleloader skill (role server + commit gate; formerly a command)
+plugin/                              # generated package (never committed): .trae-plugin + .claude-plugin manifests, skills/, roles/, templates/, rules/, scripts/, hooks/, assets/osp.svg, AGENTS.md, README.md
 templates/                           # canonical: doc templates (Plan / ADR / Spec / PRD / TRD), word-budgeted
 scripts/
 ├── osp_hook.py                      # hook single-entry dispatcher (OBSERVING→ARMED, reason codes, honest degradation)
@@ -119,6 +122,7 @@ scripts/
 ├── osp_graph.py                     # graph L0.5: extract → Louvain → PageRank → mermaid/DOT (.osp/context/graphs/)
 ├── osp_eval.py                      # eval L0.5: MQ/TurboMQ + MoJoFM report (.osp/context/metrics/)
 ├── osp_install.py                   # install M5: machine runtime + project wiring (stdlib only)
+├── osp_package.py                   # package: build plugin/ (Trae + Claude Code manifests, full payload) + install to the local registry
 └── roleloader.mjs                   # role CLI (Node, built-in modules only): status/sync/list/load/new/serve/stop; --project + machine mode
 server/                              # role server (FastAPI + stdlib sqlite3): db / roles / worklogs / commits / modules
 console/                             # TypeScript console (M2): profiles, work-log list + constellation, module graph
@@ -132,7 +136,7 @@ evals/                               # executable policy cases + three-arm metho
 
 ## Role server + roleloader (M1)
 
-Roles are packages under `roles/<id>/`: `role.toml` (persona, communication style, principles, menu), `SKILL.md` (activation and menu behavior), and an append-only `worklog.jsonl`. Ten packages ship today — six BMAD-derived personas (`analyst`, `architect`, `builder`, `dev`, `pm`, `ux-designer`) plus four OSP stage roles (`osp-analyst`, `osp-architect`, `engineer`, `reviewer`). Every menu action points at a local skill under `skills/osp-*/` (19 ported skills).
+Roles are packages under `roles/<id>/`: `role.toml` (persona, communication style, principles, menu), `SKILL.md` (activation and menu behavior), and an append-only `worklog.jsonl`. Ten packages ship today — six BMAD-derived personas (`analyst`, `architect`, `builder`, `dev`, `pm`, `ux-designer`) plus four OSP stage roles (`osp-analyst`, `osp-architect`, `engineer`, `reviewer`). Every menu action points at a local skill under `skills/osp-*/` (29 `osp-*` skills).
 
 ```bash
 node scripts/roleloader.mjs serve                 # start the local server on 127.0.0.1:6677
@@ -184,7 +188,7 @@ Passing counts only prove the rules are correctly encoded; the three-arm methodo
 - **Phase 2**: user-to-development workflow, single-agent serial with role cards (analyst / architect / engineer / reviewer, read per stage; requirement line: intent mining → PRD → Spec; bug line: tests → red-green → write-back to ADR/Spec)
 - **Phase 3 (bootstrap delivered 2026-10-22)**: Bootstrap contract under `.osp/bootstrap/` via `/osp-bootstrap`; L0.5 import-graph decomposition delivered 2026-10-23 via `/osp-graph` (TDD); L0.5 module evaluation (MQ/TurboMQ/MoJoFM) delivered 2026-10-23 via `/osp-eval` (TDD); init L1 (archex dependency-graph seam; WSL on Windows) still open
 - **Phase 4 (kanban delivered 2026-10-23)**: file-based kanban via `/osp-board` — durable `.osp/kanban.md`, done moves gated on Spec criteria; Phase 5+: controlled multi-agent (workflow upgrades to parallel doc-line roles, kanban gains claiming/custody) → self-evolution flywheel → standalone panel
-- **Role system (M1 delivered 2026-10-27)**: 10 role packages + 19 local `osp-*` workflow skills, SQLite store + FastAPI server on 6677, `roleloader` CLI (sync/load/new/serve/stop), activation bundle, dual work log (DB + JSONL), content-snapshot commit gate, module snapshots; M2 TypeScript console (profiles, work-log list + constellation, module graph) and M3 workflow role dispatch + Docker packaging follow
+- **Role system (M1 delivered 2026-10-27)**: 10 role packages + 29 local `osp-*` skills, SQLite store + FastAPI server on 6677, `roleloader` CLI (sync/load/new/serve/stop), activation bundle, dual work log (DB + JSONL), content-snapshot commit gate, module snapshots; M2 TypeScript console (profiles, work-log list + constellation, module graph) and M3 workflow role dispatch + Docker packaging follow
 - **Role system (M2 delivered 2026-10-27)**: read-only TypeScript console served at `/` — role profiles, work-log list, constellation (role/file/date links, deterministic layout, pan/zoom/hover), module graph (community hulls, hub purposes, directed imports, isolated list, refresh); `tsc` only, no framework or bundler
 - **Role system (M3 delivered 2026-10-27)**: `/osp-workflow` role dispatch — server start/reuse, 1–4 role cast, one sub-agent per role sequentially, commit-request gate, work log with the approved hash, run close (`completed|failed|blocked`), and server stop only when the workflow started it; orchestration verbs in `roleloader`
 - **Role system (M4 delivered 2026-10-28)**: kanban in the local server — `GET /api/board` + add/move endpoints reusing `scripts/osp_board.py`'s done-gate, `roleloader board|board-add|board-move`, and a console Board tab (four columns, move buttons, add form, inline refusal); `.osp/kanban.md` stays canonical and mutations are not auto-committed

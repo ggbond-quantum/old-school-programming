@@ -1,7 +1,9 @@
 ---
-名称: roleloader
-描述: Load or create OSP roles from the roles/ packages, drive the local role server (one instance, many projects; `--project` selects one), and run the workflow commit gate (run / request / approve / log). Use when a workflow needs one or more role bundles, a new role, a project selection, or the commit + work-log protocol.
+name: roleloader
+description: 'Load or create OSP roles from the roles/ packages, drive the local role server (one instance, many projects; `--project` selects one), and run the workflow commit gate (run / request / approve / log). Use when a workflow needs one or more role bundles, a new role, a project selection, or the commit + work-log protocol.'
 ---
+
+# Roleloader
 
 In an installed environment (M6), `osp` wraps these verbs: `osp roles ...` and the `board`, `board-add`, `board-move`, `run-start`, `run-close`, `request`, `requests`, `approve`, `reject`, and `log` subcommands forward to the bundled `roleloader.mjs`. In a repo checkout the commands below are the canonical contract; both paths share the same project and runtime resolution.
 

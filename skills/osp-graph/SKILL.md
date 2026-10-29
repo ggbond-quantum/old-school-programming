@@ -1,7 +1,9 @@
 ---
-名称: osp-graph
-描述: Build the import-level graph decomposition (L0.5) — AST imports → Louvain communities → PageRank hubs → mermaid + DOT under .osp/context/graphs/. Zero-dependency; import-level only; the archex L1 seam replaces it when connected.
+name: osp-graph
+description: 'Build the import-level graph decomposition (L0.5) — AST imports → Louvain communities → PageRank hubs → mermaid + DOT under .osp/context/graphs/. Zero-dependency; import-level only; the archex L1 seam replaces it when connected.'
 ---
+
+# OSP Graph
 
 Perform the following:
 

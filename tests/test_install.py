@@ -83,11 +83,11 @@ def test_installer_wires_two_projects_into_one_runtime(tmp_path):
     assert manifest["installed_at"]
     assert "scripts/osp_hook.py" in manifest["files"]
     assert "scripts/roleloader.mjs" in manifest["files"]
-    assert any(path.startswith(".trae/commands/") for path in manifest["files"])
+    assert any(path.startswith(".trae/skills/") for path in manifest["files"])
     assert ".trae/hooks.json" in manifest["files"]
 
     # 4. plugin copy, without the user-owned directories
-    assert (alpha / ".trae" / "commands" / "osp-board.md").is_file()
+    assert (alpha / ".trae" / "skills" / "osp-board" / "SKILL.md").is_file()
     assert (alpha / ".trae" / "rules" / "osp-core.md").is_file()
     assert (alpha / ".trae" / "skills" / "osp-build" / "SKILL.md").is_file()
     assert (alpha / ".trae" / "templates" / "spec.md").is_file()
@@ -154,7 +154,7 @@ def test_second_install_keeps_files_and_does_not_duplicate_the_block(tmp_path):
     result = run_install(alpha, runtime)
 
     assert "scripts/osp_hook.py" in result["kept"]
-    assert ".trae/commands/osp-board.md" in result["kept"]
+    assert ".trae/skills/osp-board/SKILL.md" in result["kept"]
     assert (alpha / ".gitignore").read_text(encoding="utf-8").count(
         osp_install.GITIGNORE_START
     ) == 1
@@ -213,7 +213,7 @@ def test_uninstall_removes_installed_files_and_keeps_project_data(tmp_path):
     assert not (alpha / "scripts" / "osp_hook.py").exists()
     assert not (alpha / "scripts" / "roleloader.mjs").exists()
     assert not (alpha / ".trae" / "hooks.json").exists()
-    assert not (alpha / ".trae" / "commands" / "osp-board.md").exists()
+    assert not (alpha / ".trae" / "skills" / "osp-board" / "SKILL.md").exists()
     assert not (alpha / ".osp" / "config.json").exists()
     assert (alpha / "roles" / "engineer" / "role.toml").is_file()
     assert (docs / "keep.md").is_file()

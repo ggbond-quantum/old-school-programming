@@ -24,7 +24,7 @@ def make_repo(root):
     (repo / "server" / "stale.pyc").write_text("", encoding="utf-8")
 
     trae = repo / ".trae"
-    for name in ("commands", "rules", "skills", "templates"):
+    for name in ("rules", "skills", "templates"):
         folder = trae / name
         folder.mkdir(parents=True)
         (folder / "marker.txt").write_text(name, encoding="utf-8")

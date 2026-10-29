@@ -20,7 +20,7 @@ from pathlib import Path
 HOSTS = ("trae",)
 DEFAULT_HOST = "trae"
 DEFAULT_PORT = 6677
-PLUGIN_DIRS = ("commands", "rules", "skills", "templates")
+PLUGIN_DIRS = ("rules", "skills", "templates")
 PROJECT_SCRIPTS = ("osp_hook.py", "roleloader.mjs")
 RUNTIME_DIRS = ("server", "console/dist", "roles", "templates", "scripts")
 GITIGNORE_START = "# >>> OSP machine runtime (managed by scripts/osp_install.py)"

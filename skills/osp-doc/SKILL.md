@@ -1,7 +1,9 @@
 ---
-名称: osp-doc
-描述: Scaffold a durable project document (Plan / ADR / Spec / PRD / TRD) from the canonical templates with date-based naming. Use when a task is large enough to deserve durable docs (T-medium and above).
+name: osp-doc
+description: 'Scaffold a durable project document (Plan / ADR / Spec / PRD / TRD) from the canonical templates with date-based naming. Use when a task is large enough to deserve durable docs (T-medium and above).'
 ---
+
+# OSP Doc
 
 Perform the following:
 

@@ -1,7 +1,9 @@
 ---
-名称: osp-eval
-描述: Evaluate module partitions (MQ / TurboMQ / MoJoFM) on top of the L0.5 import graph — recovered Louvain vs JSON/directory reference under .osp/context/metrics/. Zero-dependency; import-level only; the archex L1 seam replaces it when connected.
+name: osp-eval
+description: 'Evaluate module partitions (MQ / TurboMQ / MoJoFM) on top of the L0.5 import graph — recovered Louvain vs JSON/directory reference under .osp/context/metrics/. Zero-dependency; import-level only; the archex L1 seam replaces it when connected.'
 ---
+
+# OSP Eval
 
 Perform the following:
 

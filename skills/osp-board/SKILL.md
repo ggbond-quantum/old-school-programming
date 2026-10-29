@@ -1,7 +1,9 @@
 ---
-名称: osp-board
-描述: The cross-session task pool (.osp/kanban.md) — add/move/list task rows through a hard gate: a done move requires the row's Spec criteria all checked. backlog/doing/blocked/done lifecycle; plan.md keeps the session role; state.md's Current task mirrors the doing row.
+name: osp-board
+description: 'The cross-session task pool (.osp/kanban.md) — add/move/list task rows through a hard gate: a done move requires the row''s Spec criteria all checked. backlog/doing/blocked/done lifecycle; plan.md keeps the session role; state.md''s Current task mirrors the doing row.'
 ---
+
+# OSP Board
 
 Perform the following:
 

@@ -1,7 +1,9 @@
 ---
-名称: osp-arm
-描述: Switch the OSP enforcement mode and boundary configuration (OBSERVING ⇄ ARMED, files scope, deps/hash policies). Every change must be confirmed item by item with the user first.
+name: osp-arm
+description: 'Switch the OSP enforcement mode and boundary configuration (OBSERVING ⇄ ARMED, files scope, deps/hash policies). Every change must be confirmed item by item with the user first.'
 ---
+
+# OSP Arm
 
 Perform the following:
 

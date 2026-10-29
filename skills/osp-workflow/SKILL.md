@@ -1,7 +1,9 @@
 ---
-名称: osp-workflow
-描述: The user-to-development workflow entry point. Walks a requirement or bug through intent mining → docs → role dispatch → commit gate → work log → write-back. Starts the local role server when needed, loads or creates roles, dispatches one sub-agent per role, and stops the server only if this workflow started it. Use when starting any structured task.
+name: osp-workflow
+description: 'The user-to-development workflow entry point. Walks a requirement or bug through intent mining → docs → role dispatch → commit gate → work log → write-back. Starts the local role server when needed, loads or creates roles, dispatches one sub-agent per role, and stops the server only if this workflow started it. Use when starting any structured task.'
 ---
+
+# OSP Workflow
 
 Perform the following **in English**:
 

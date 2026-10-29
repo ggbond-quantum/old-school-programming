@@ -1,7 +1,9 @@
 ---
-名称: osp-status
-描述: Show OSP status — the three-line status (current task / last action / next step), enforcement mode (OBSERVING/ARMED), and recent block previews. Use at any time.
+name: osp-status
+description: 'Show OSP status — the three-line status (current task / last action / next step), enforcement mode (OBSERVING/ARMED), and recent block previews. Use at any time.'
 ---
+
+# OSP Status
 
 Perform the following:
 

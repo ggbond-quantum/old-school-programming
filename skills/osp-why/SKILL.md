@@ -1,7 +1,9 @@
 ---
-名称: osp-why
-描述: The OSP explanation channel — restate what the AI just did or is doing in beginner-friendly language, and explain block reason codes and how to resolve them. Use when confused or blocked.
+name: osp-why
+description: 'The OSP explanation channel — restate what the AI just did or is doing in beginner-friendly language, and explain block reason codes and how to resolve them. Use when confused or blocked.'
 ---
+
+# OSP Why
 
 Perform the following, per the user's question:
 
