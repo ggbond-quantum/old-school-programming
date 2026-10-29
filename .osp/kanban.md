@@ -16,3 +16,4 @@
 | K8 | Role system M6 — Windows installer, offline payload, osp CLI | done | docs/specs/2026-10-28-role-system-m6.md | 2026-10-28T12:15:28 |  |
 | K9 | Installer — data-dir startup and no .trae payload | done |  | 2026-10-28T13:10:24 |  |
 | K10 | Plugin architecture refactor — commands to skills + multi-agent package | done | docs/specs/2026-10-29-plugin-architecture-refactor.md | 2026-10-29T17:54:53 |  |
+| K11 | OSP necessity vs Trae native capabilities | done | docs/specs/2026-10-29-osp-necessity-vs-trae.md | 2026-10-29T21:05:11 |  |

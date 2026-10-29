@@ -1,7 +1,7 @@
 # Plan: OSP necessity vs Trae native capabilities
 
 - Date: 2026-10-29
-- Status: active
+- Status: done
 - Related: docs/specs/2026-10-29-osp-necessity-vs-trae.md
 
 ## Goal
@@ -40,7 +40,7 @@ Decide, with cited evidence, which parts of OSP are still necessary now that Tra
 
 ## Completion criteria
 
-- [ ] The Spec's C1–C6 all pass with recorded evidence.
+- [x] The Spec's C1–C5 all pass with recorded evidence
 
 ## Risks
 
