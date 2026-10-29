@@ -34,7 +34,8 @@
 | Project ids | Directory-name slug; collisions append `-2`, `-3`; no hashing or checksum |
 | Project isolation | One database and one connection per project, closed in lifespan shutdown; no path may cross from one project root into another |
 | Installer | `scripts/osp_install.py` is standard library only (`argparse`, `json`, `shutil`, `subprocess`, `sys`); pass argument arrays, never a shell string; add no dependency |
-| Hooks merge | Back up an existing `hooks.json` to `hooks.json.bak-<timestamp>`, append only missing `osp_hook.py` entries, never delete user entries; `--force` overwrites |
+| Hooks merge | Back up an existing `hooks.json`; rewrite every `osp_hook.py` command to the quoted absolute `<project>/scripts/osp_hook.py`, update a stale osp command in place, and append the repo groups only when absent; never delete user entries; `--force` overwrites |
+| Hook failures | `osp_hook.py` appends exceptions to `<project>/.osp/hook-errors.log` and still exits 0 (the host flow stays safe); a missing contract is a normal pass-through, not an error |
 | `.gitignore` | Append one marked block, idempotently; never rewrite the user's rules |
 | Uninstall | `--uninstall-project` removes installed plugin, scripts, and config; it keeps `roles/`, `docs/`, and `.osp/kanban.md` |
 
