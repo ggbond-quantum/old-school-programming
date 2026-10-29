@@ -24,6 +24,17 @@ Trae now ships Plan/Spec/Goal workflows, Skills, Rules, Memories, Hooks (includi
 - [x] Structure changed? → no `osp_init`
 - [x] Close-out? → commit the Plan and Spec through the gate; move K11 to `done`; check `.osp/plan.md`
 
+## Revision 1 — author feedback (2026-10-29)
+
+The author rejected three Merge/Drop calls. This revision changes the matrix and the verdict; the report is `docs/research/2026-10-29-osp-necessity-vs-trae.md` (gitignored).
+
+- [x] R1 Document pipeline is Keep (the `docs/` location and PRD/TRD/ADR governance) with only the checklist mechanics merged; the fixed `.trae/` location and `.gitignore:33` are cited.
+- [x] R2 Orchestration is Keep (the forced per-role dispatch controller) + Merge (Trae Subagent transport); the independent-context rationale is cited.
+- [x] R3 Role worklogs, module visualization, and module evaluation are Keep (optional); only the server shell is Merge.
+- [x] R4 The verdict is two-audience: necessary for the author/team; conditionally necessary for the general beginner market.
+- [x] R5 The matrix counts match the revised labels: Keep 7 / Merge 4 / Keep-optional 2 / Drop 1, with rows 3, 4, 5 marked as Keep+Merge hybrids.
+- [x] R6 The scope decision is recorded in `docs/adr/2026-10-29-osp-scope-after-trae-review.md`.
+
 ## Out of scope
 
 - Implementing any recommendation from the report.

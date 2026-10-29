@@ -42,6 +42,18 @@ Decide, with cited evidence, which parts of OSP are still necessary now that Tra
 
 - [x] The Spec's C1–C5 all pass with recorded evidence
 
+## Revision 1 — author feedback (2026-10-29)
+
+Steps:
+
+7. Re-read the report against the author's three objections (docs location, forced dispatch, role ledger/module views) — evidence: the revised sections 1–9.
+8. Adjust the matrix and verdict to two audiences — evidence: 13 rows, Keep 7 / Merge 4 / optional 2 / Drop 1.
+9. Record the scope decision as an ADR — evidence: `docs/adr/2026-10-29-osp-scope-after-trae-review.md`.
+
+Completion criteria:
+
+- [x] The Spec's R1–R6 all pass with recorded evidence.
+
 ## Risks
 
 - Trae docs can change → cite the fetched page and date, not memory.
@@ -74,3 +86,8 @@ Decide, with cited evidence, which parts of OSP are still necessary now that Tra
   - https://docs.trae.cn/cli_basic-usage?lang=zh — CLI fallback (verified)
   - https://docs.trae.cn/ide_model-context-protocol?lang=zh
 - Repo paths read: `README.md`, `docs/README.md`, `rules/osp-core.md`, `.trae/hooks.json`, `.osp/contract.json`, `docs/specs/2026-10-29-osp-necessity-vs-trae.md`, `skills/old-school-programming|osp-workflow|osp-doc|osp-build|osp-code-review`, `roles/analyst/role.toml`, `scripts/osp_hook.py|osp_board.py|osp_bootstrap.py|osp_graph.py|osp_eval.py|osp_install.py`, `server/commits.py`, `plugin/.trae-plugin/plugin.json`, `plugin/.claude-plugin/plugin.json`, `plugin/AGENTS.md`, `docs/adr/2026-10-29-plugin-package-multi-agent.md`, plus directory inventories of `skills/`, `roles/`, `server/`, `console/`, `cli/`, `tests/`, `evals/`.
+- Revision 1 verification (reviewer, 2026-10-29):
+  - Re-fetched `https://docs.trae.cn/ide_built-in-workflows?lang=zh` (Plan → `.trae/documents/`; Spec → `.trae/specs/<task>/` with `spec.md`, `tasks.md`, `checklist.md`) and `https://docs.trae.cn/ide_subagents?lang=zh` (Markdown subagents, independent context, does not pollute the main Agent history).
+  - Paths confirmed: `.gitignore:33` = `.trae/`; `docs/README.md` doc map; `server/worklogs.py:23-25` writes `.osp/roles/<id>/worklog.jsonl`; `console/src/views/modules.ts` module view; `scripts/osp_eval.py:3-9` MQ/TurboMQ/MoJoFM; `skills/osp-workflow/SKILL.md:46-60` one sub-agent per role.
+  - Matrix: 13 rows; Keep 7 (1, 3, 4, 5, 6, 7, 12) / Merge 4 (2, 8, 11, 13) / Keep-optional 2 (9, 10) / Drop 1 (10 remainder); rows 3, 4, 5 hybrids. Counts 31 skills dirs (29 `osp-*`), 20 tests, 5 evals match.
+  - Citation fix: `server/worklogs.py:20-23` → `:23-25` (three occurrences), plus explicit paths added to the author-feedback block.
