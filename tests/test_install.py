@@ -29,6 +29,16 @@ def run_install(target, runtime, **options):
     )
 
 
+def hook_commands(hooks):
+    """Every command string inside a hooks.json structure."""
+    return [
+        hook.get("command", "")
+        for groups in hooks.get("hooks", {}).values()
+        for group in groups
+        for hook in group.get("hooks", [])
+    ]
+
+
 def test_installer_wires_two_projects_into_one_runtime(tmp_path):
     runtime = tmp_path / "runtime"
     alpha = tmp_path / "alpha"
@@ -98,18 +108,21 @@ def test_installer_wires_two_projects_into_one_runtime(tmp_path):
     # 5. roles seed
     assert (alpha / "roles" / "engineer" / "role.toml").is_file()
 
-    # 6. hooks merge: user entry kept, osp_hook.py added, original backed up
+    # 6. hooks merge: user entry kept, osp_hook.py anchored, original backed up
     merged = json.loads((alpha / ".trae" / "hooks.json").read_text(encoding="utf-8"))
-    merged_text = json.dumps(merged)
-    assert "echo user" in merged_text
-    assert "osp_hook.py" in merged_text
+    merged_commands = hook_commands(merged)
+    assert "echo user" in merged_commands
+    assert osp_install.hook_command(alpha) in merged_commands
+    assert not any(
+        command == "python scripts/osp_hook.py" for command in merged_commands
+    )
     backups = list((alpha / ".trae").glob("hooks.json.bak-*"))
     assert len(backups) == 1
 
     beta_hooks = json.loads((beta / ".trae" / "hooks.json").read_text(encoding="utf-8"))
-    beta_text = json.dumps(beta_hooks)
-    assert "osp_hook.py" in beta_text
-    assert "echo user" not in beta_text
+    beta_commands = hook_commands(beta_hooks)
+    assert osp_install.hook_command(beta) in beta_commands
+    assert "echo user" not in beta_commands
 
     # 7. marked .gitignore block
     gitignore = (alpha / ".gitignore").read_text(encoding="utf-8")
@@ -222,6 +235,44 @@ def test_uninstall_removes_installed_files_and_keeps_project_data(tmp_path):
     from server.projects import ProjectRegistry
 
     assert ProjectRegistry(runtime).list() == []
+
+
+def test_install_replaces_a_stale_osp_command_and_keeps_user_hooks(tmp_path):
+    runtime = tmp_path / "runtime"
+    alpha = tmp_path / "alpha"
+    alpha.mkdir()
+    (alpha / ".trae").mkdir(parents=True)
+    stale = {
+        "version": 1,
+        "hooks": {
+            "SessionStart": [
+                {
+                    "hooks": [
+                        {
+                            "type": "command",
+                            "command": 'python "C:\\old\\osp_hook.py"',
+                            "timeout": 10,
+                        }
+                    ]
+                }
+            ],
+            "UserPromptSubmit": [
+                {"hooks": [{"type": "command", "command": "echo keep me"}]}
+            ],
+        },
+    }
+    (alpha / ".trae" / "hooks.json").write_text(json.dumps(stale), encoding="utf-8")
+
+    run_install(alpha, runtime)
+
+    merged = json.loads((alpha / ".trae" / "hooks.json").read_text(encoding="utf-8"))
+    commands = hook_commands(merged)
+    assert 'python "C:\\old\\osp_hook.py"' not in commands
+    assert "echo keep me" in commands
+    assert osp_install.hook_command(alpha) in commands
+    assert len([c for c in commands if "osp_hook.py" in c]) == 1
+    backups = list((alpha / ".trae").glob("hooks.json.bak-*"))
+    assert len(backups) == 1
 
 
 def test_install_rejects_a_target_that_is_not_a_directory(tmp_path):

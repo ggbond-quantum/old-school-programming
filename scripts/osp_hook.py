@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import traceback
 from datetime import datetime
 
 # Force UTF-8 I/O on Windows
@@ -250,7 +251,24 @@ HANDLERS = {
 }
 
 
+def log_error(root, payload, error):
+    """Record a hook failure in .osp/hook-errors.log; never raises."""
+    try:
+        os.makedirs(osp_path(root), exist_ok=True)
+        record = {
+            "ts": datetime.now().isoformat(timespec="seconds"),
+            "event": payload.get("hook_event_name", ""),
+            "error": f"{type(error).__name__}: {error}",
+            "traceback": traceback.format_exc(),
+        }
+        with open(osp_path(root, "hook-errors.log"), "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+
 def main():
+    payload = {}
     try:
         payload = json.loads(sys.stdin.read() or "{}")
         event = payload.get("hook_event_name", "")
@@ -262,8 +280,13 @@ def main():
         if out:
             print(json.dumps(out, ensure_ascii=False))
         sys.exit(0)
-    except Exception:
-        # Honest degradation: nothing the hook does may break the agent flow
+    except Exception as error:
+        # Honest degradation: record the failure, keep the agent flow unbroken
+        try:
+            root = project_dir(payload if isinstance(payload, dict) else {})
+        except Exception:
+            root = os.getcwd()
+        log_error(root, payload if isinstance(payload, dict) else {}, error)
         sys.exit(0)
 
 

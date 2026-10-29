@@ -200,18 +200,53 @@ def _commands(node) -> list:
     return found
 
 
-def merge_hooks(source: dict, existing) -> dict:
-    """Keep user entries; add the repo hooks only when osp_hook.py is absent."""
+def hook_command(target) -> str:
+    """The deployed hook invocation: a quoted absolute script path."""
+    script = Path(target).resolve() / "scripts" / "osp_hook.py"
+    return f'python "{script}"'
+
+
+def _rewrite_hook_commands(node, command):
+    """Rewrite every command hook that points at osp_hook.py, in place."""
+    if isinstance(node, dict):
+        if (
+            node.get("type") == "command"
+            and isinstance(node.get("command"), str)
+            and "osp_hook.py" in node["command"]
+        ):
+            node["command"] = command
+        for value in node.values():
+            _rewrite_hook_commands(value, command)
+    elif isinstance(node, list):
+        for item in node:
+            _rewrite_hook_commands(item, command)
+    return node
+
+
+def merge_hooks(source: dict, existing, command=None) -> dict:
+    """Keep user entries; rewrite stale osp commands and add the repo hooks once.
+
+    With ``command`` every ``osp_hook.py`` command is anchored to it; an existing
+    osp command is updated in place, otherwise the repo groups are appended.
+    """
     if not isinstance(existing, dict):
-        return source
+        merged = json.loads(json.dumps(source))
+        if command:
+            _rewrite_hook_commands(merged, command)
+        return merged
     merged = json.loads(json.dumps(existing))
     merged.setdefault("version", source.get("version", 1))
     hooks = merged.setdefault("hooks", {})
-    if any("osp_hook.py" in command for command in _commands(merged)):
+    if command:
+        _rewrite_hook_commands(merged, command)
+    if any("osp_hook.py" in item for item in _commands(merged)):
         return merged
     for event, groups in source.get("hooks", {}).items():
+        fresh = json.loads(json.dumps(groups))
+        if command:
+            _rewrite_hook_commands(fresh, command)
         hooks.setdefault(event, [])
-        hooks[event].extend(json.loads(json.dumps(groups)))
+        hooks[event].extend(fresh)
     return merged
 
 
@@ -317,7 +352,7 @@ def install(
     # 3. Project plugin copy (skipped when the host installs the plugin itself).
     if plugin:
         for name in PLUGIN_DIRS:
-            source = repo / ".trae" / name
+            source = repo / name
             if not source.is_dir():
                 plan.note(f"warning: missing {source}")
                 continue
@@ -342,19 +377,24 @@ def install(
     if hooks and plugin:
         source_hooks = repo / ".trae" / "hooks.json"
         target_hooks = target / ".trae" / "hooks.json"
-        if target_hooks.is_file():
-            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-            backup = target_hooks.with_name(f"hooks.json.bak-{stamp}")
-            plan.note(f"back up {target_hooks} -> {backup}")
-            if not dry_run:
-                shutil.copy2(target_hooks, backup)
+        deployed_hook = target / "scripts" / "osp_hook.py"
+        if source_hooks.is_file() and (dry_run or deployed_hook.is_file()):
+            command = hook_command(target)
+            if target_hooks.is_file():
+                stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+                backup = target_hooks.with_name(f"hooks.json.bak-{stamp}")
+                plan.note(f"back up {target_hooks} -> {backup}")
+                if not dry_run:
+                    shutil.copy2(target_hooks, backup)
             merged = merge_hooks(
-                _read_json(source_hooks) or {}, _read_json(target_hooks)
+                _read_json(source_hooks) or {},
+                _read_json(target_hooks),
+                command=command,
             )
             plan.write_json(target_hooks, merged)
             plan.record(target_hooks)
         elif source_hooks.is_file():
-            plan.copy_file(source_hooks, target_hooks, force=force, record=True)
+            raise InstallError(f"missing deployed hook script: {deployed_hook}")
         else:
             plan.note(f"warning: missing {source_hooks}")
 
