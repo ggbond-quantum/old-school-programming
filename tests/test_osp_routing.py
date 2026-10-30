@@ -127,7 +127,24 @@ def fixture(tmp_path):
     (mcp / "tools").mkdir(exist_ok=True)
     (mcp / "tools" / "one.json").write_text("{}", encoding="utf-8")
 
-    return root, home
+    appdata = tmp_path / "appdata"
+    user_mcp = appdata / "Trae CN" / "User" / "mcp.json"
+    user_mcp.parent.mkdir(parents=True, exist_ok=True)
+    user_mcp.write_text(
+        json.dumps(
+            {
+                "mcpServers": {
+                    "unreal-mcp": {"url": "http://127.0.0.1:9999"},
+                    "WolframLanguage": {"command": "wolfram"},
+                    "hermes-agent": {"command": "hermes"},
+                    "blender": {"command": "blender"},
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    return root, home, appdata
 
 
 def _frontmatter(text):
@@ -143,8 +160,8 @@ def _frontmatter(text):
 
 
 def test_write_renders_domains_counts_and_tables(tmp_path):
-    root, home = fixture(tmp_path)
-    path = osp_capabilities.write(root, home)
+    root, home, appdata = fixture(tmp_path)
+    path = osp_capabilities.write(root, home, appdata=appdata)
 
     assert path == root / ".osp" / "capabilities.md"
     text = path.read_text(encoding="utf-8")
@@ -174,10 +191,11 @@ def test_write_renders_domains_counts_and_tables(tmp_path):
     assert "- builtin skill files (nested included): 1" in text
     assert "- plugin skill files (nested included): 2" in text
     assert "- plugins: 2 (enabled: 2" in text
-    assert "- MCP servers: 2" in text
+    assert "- MCP servers: 6" in text
 
     assert "| `local:demo` | 1.0.0 | enabled | 1 |" in text
     assert "| `mcp_demo` | 1 |" in text
+    assert "| `unreal-mcp` | 0 | trae user config |" in text
 
     covered = sum(1 for d in osp_capabilities.DOMAINS if f"| `{d}` |" in text)
     print(f"routing coverage: {covered}/{len(osp_capabilities.DOMAINS)} domains")
@@ -220,12 +238,15 @@ def test_init_and_evals_document_the_routing_layer():
 
 
 def test_init_writes_capability_table(tmp_path, monkeypatch):
-    root, home = fixture(tmp_path)
+    root, home, appdata = fixture(tmp_path)
     monkeypatch.setenv("TRAE_PROJECT_DIR", str(root))
+    monkeypatch.setenv("APPDATA", str(appdata))
     monkeypatch.setattr(Path, "home", lambda: home)
 
     osp_init.main()
 
     table = root / ".osp" / "capabilities.md"
     assert table.is_file()
-    assert "| `references` |" in table.read_text(encoding="utf-8")
+    text = table.read_text(encoding="utf-8")
+    assert "| `references` |" in text
+    assert "| `unreal-mcp` |" in text

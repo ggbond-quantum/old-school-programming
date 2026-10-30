@@ -281,15 +281,27 @@ def _scan_plugins(home, warnings):
     return plugins
 
 
-def _scan_mcp(home, root, plugins, warnings):
+def _scan_mcp(home, root, plugins, warnings, appdata=None):
     servers = {}
+
+    def key_for(name):
+        return name.strip().lower().removeprefix("mcp_")
 
     def add(name, tools, source, description=""):
         if not name:
             return
-        entry = servers.setdefault(
-            name, {"name": name, "tools": 0, "sources": [], "description": ""}
-        )
+        name = str(name)
+        key = key_for(name)
+        entry = servers.get(key)
+        if entry is None:
+            entry = {"name": name, "tools": 0, "sources": [], "description": ""}
+            servers[key] = entry
+        elif (
+            name
+            and not name.lower().startswith("mcp_")
+            and entry["name"].lower().startswith("mcp_")
+        ):
+            entry["name"] = name
         entry["tools"] = max(entry["tools"], tools)
         if description:
             entry["description"] = description
@@ -318,11 +330,31 @@ def _scan_mcp(home, root, plugins, warnings):
             for name in spec:
                 add(str(name), 0, ".trae/mcp.json")
 
+    appdata = (
+        Path(appdata)
+        if appdata is not None
+        else Path(os.environ.get("APPDATA") or (Path(home) / "AppData" / "Roaming"))
+    )
+    user_mcp = appdata / "Trae CN" / "User" / "mcp.json"
+    if not user_mcp.is_file():
+        posix_mcp = Path(home) / ".config" / "Trae CN" / "User" / "mcp.json"
+        if posix_mcp.is_file():
+            user_mcp = posix_mcp
+    if user_mcp.is_file():
+        data = _load_json(user_mcp, warnings, "Trae user mcp.json")
+        if isinstance(data, dict):
+            spec = data.get("mcpServers")
+            if not isinstance(spec, dict):
+                spec = data.get("servers")
+            if isinstance(spec, dict):
+                for name in spec:
+                    add(str(name), 0, "trae user config")
+
     for plugin in plugins:
         for name in plugin["mcp"]:
             add(name, 0, f"plugin:{plugin['id']}")
 
-    return [servers[name] for name in sorted(servers)]
+    return [servers[key] for key in sorted(servers)]
 
 
 def _scan_clis():
@@ -377,7 +409,7 @@ def _scope(root, home, data, warnings):
     ]
 
 
-def scan(root, home):
+def scan(root, home, appdata=None):
     """Scan project + home for skills, plugins, MCP servers, and CLIs."""
     root = Path(root)
     home = Path(home)
@@ -391,7 +423,7 @@ def scan(root, home):
         home / ".trae-cn" / "plugins", "plugin", warnings, only_skills=True
     )
     plugins = _scan_plugins(home, warnings)
-    mcp_servers = _scan_mcp(home, root, plugins, warnings)
+    mcp_servers = _scan_mcp(home, root, plugins, warnings, appdata)
     clis = _scan_clis()
 
     # Domain handoff sources are native capabilities only. Project skills are
@@ -556,11 +588,11 @@ def render(data, root, home):
     return "\n".join(lines) + "\n"
 
 
-def write(root, home=None, result=None):
+def write(root, home=None, result=None, appdata=None):
     """Write `.osp/capabilities.md` and return its path."""
     root = Path(root)
     home = Path(home) if home is not None else Path.home()
-    data = result if result is not None else scan(root, home)
+    data = result if result is not None else scan(root, home, appdata)
     path = root / ".osp" / "capabilities.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(render(data, root, home), encoding="utf-8")
@@ -570,9 +602,10 @@ def write(root, home=None, result=None):
 def main(argv=None):
     root = Path(os.environ.get("TRAE_PROJECT_DIR") or os.getcwd())
     home = Path.home()
+    appdata = os.environ.get("APPDATA")
     try:
-        data = scan(root, home)
-        path = write(root, home, result=data)
+        data = scan(root, home, appdata)
+        path = write(root, home, result=data, appdata=appdata)
         enabled = sum(1 for p in data["plugins"] if p["enabled"] == "enabled")
         print(f"Capability handoff written: {path}")
         print(
