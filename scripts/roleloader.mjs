@@ -7,7 +7,7 @@
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { request as httpRequest } from "node:http";
-import { dirname, join, resolve } from "node:path";
+import { dirname, delimiter, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const DEFAULT_PORT = "6677";
@@ -55,6 +55,66 @@ function readRuntimeJson(runtime) {
   } catch {
     return {};
   }
+}
+
+const SERVER_ENTRY = join("server", "__main__.py");
+
+/** The runtime's venv interpreter, or null when it is not a real runtime. */
+export function venvPython(root) {
+  const candidates = [
+    join(root, ".venv", "Scripts", "python.exe"),
+    join(root, ".venv", "bin", "python"),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+/** A runtime directory is usable only with the server entry and a venv python. */
+export function hasRuntime(root) {
+  return Boolean(root) && existsSync(join(root, SERVER_ENTRY)) && Boolean(venvPython(root));
+}
+
+function shimRuntimeRoot(shimPath, dir) {
+  let text = "";
+  try {
+    text = readFileSync(shimPath, "utf8");
+  } catch {
+    return null;
+  }
+  const match = text.match(/["']([^"']+?cli[\\/]osp\.py)["']/i);
+  if (match) {
+    return resolve(dirname(match[1]), "..");
+  }
+  return resolve(dir, "..");
+}
+
+/**
+ * Find an installed OSP runtime through the `osp` shim on PATH.
+ * Returns the install root, or null when PATH has no usable runtime.
+ */
+export function discoverOspRuntime(env = process.env) {
+  const search = env.PATH || env.Path || "";
+  for (const entry of search.split(delimiter)) {
+    const dir = entry.trim().replace(/^"+|"+$/g, "");
+    if (!dir) {
+      continue;
+    }
+    for (const name of ["osp.cmd", "osp.bat", "osp"]) {
+      const shim = join(dir, name);
+      if (!existsSync(shim)) {
+        continue;
+      }
+      const root = shimRuntimeRoot(shim, dir);
+      if (hasRuntime(root)) {
+        return root;
+      }
+    }
+  }
+  return null;
 }
 
 /**
@@ -383,9 +443,12 @@ function sleep(milliseconds) {
   return new Promise((done) => setTimeout(done, milliseconds));
 }
 
-async function waitForHealth(timeoutMs) {
+async function waitForHealth(timeoutMs, shouldStop = null) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
+    if (shouldStop && shouldStop()) {
+      return null;
+    }
     try {
       const health = await requestJson("/api/health");
       if (health.status === "ok") {
@@ -415,64 +478,149 @@ async function waitUntilDown(timeoutMs) {
   return false;
 }
 
+function samePath(left, right) {
+  const a = resolve(left);
+  const b = resolve(right);
+  return process.platform === "win32"
+    ? a.toLowerCase() === b.toLowerCase()
+    : a === b;
+}
+
+function logTail(path, count = 10) {
+  if (!existsSync(path)) {
+    return "";
+  }
+  try {
+    const lines = readFileSync(path, "utf8").trimEnd().split(/\r?\n/);
+    return lines.slice(-count).join("\n");
+  } catch {
+    return "";
+  }
+}
+
+/** Start `python -m server`, wait for health, and clean up when it fails. */
+async function startServer(python, cwd, env, pidPath, logPath) {
+  mkdirSync(dirname(pidPath), { recursive: true });
+  const log = openSync(logPath, "a");
+  let spawnError = null;
+  const child = spawn(python, ["-m", "server"], {
+    cwd,
+    env,
+    detached: true,
+    stdio: ["ignore", log, log],
+  });
+  closeSync(log);
+  child.on("error", (error) => {
+    spawnError = error;
+  });
+  if (child.pid) {
+    writeFileSync(pidPath, `${child.pid}\n`, "utf8");
+  }
+  child.unref();
+
+  const ready = await waitForHealth(45000, () => spawnError !== null);
+  if (!ready) {
+    if (existsSync(pidPath)) {
+      unlinkSync(pidPath);
+    }
+    const reason = spawnError
+      ? `cannot start the role server: ${spawnError.message}`
+      : "role server did not become healthy";
+    const tail = logTail(logPath);
+    throw new Error(
+      `${reason}; see ${logPath}${tail ? `\nlast log lines:\n${tail}` : ""}`
+    );
+  }
+  return child;
+}
+
+async function noteUnregisteredProject(context, runtimeDir, cwd) {
+  if (context.projectId) {
+    return;
+  }
+  let projects;
+  try {
+    projects = await requestJson("/api/projects");
+  } catch {
+    return;
+  }
+  const registered = Array.isArray(projects)
+    ? projects.some(
+        (project) => project && project.root && samePath(project.root, cwd)
+      )
+    : false;
+  if (!registered) {
+    console.log(
+      `note: ${cwd} is not registered with runtime ${runtimeDir}; run 'osp install ${cwd}' to register this project.`
+    );
+  }
+}
+
 async function serve(context) {
+  const cwd = resolve(process.cwd());
+  let runtimeDir = null;
+  if (context.runtimeDir && hasRuntime(context.runtimeDir)) {
+    runtimeDir = context.runtimeDir;
+  }
+  if (!runtimeDir && process.env.OSP_RUNTIME_DIR) {
+    const candidate = resolve(process.env.OSP_RUNTIME_DIR);
+    if (hasRuntime(candidate)) {
+      runtimeDir = candidate;
+    }
+  }
+  if (!runtimeDir) {
+    runtimeDir = discoverOspRuntime();
+  }
+
+  const port = runtimeDir
+    ? runtimePort(readRuntimeJson(runtimeDir), process.env)
+    : context.port;
+  activeContext.port = port;
+
   const running = await waitForHealth(300);
   if (running) {
-    console.log(`already running on ${apiBase(context.port)} (db ${running.db})`);
+    console.log(`already running on ${apiBase(port)} (db ${running.db})`);
     return;
   }
 
-  if (context.runtimeDir) {
-    const runtimeDir = context.runtimeDir;
-    const pidPath = machinePidFile(runtimeDir);
-    const logPath = machineLogFile(runtimeDir);
-    mkdirSync(dirname(pidPath), { recursive: true });
+  if (runtimeDir) {
     const env = {
       ...process.env,
       OSP_RUNTIME_DIR: runtimeDir,
-      OSP_ROLE_PORT: String(context.port),
+      OSP_ROLE_PORT: String(port),
     };
     if (context.projectId) {
       env.OSP_PROJECT = context.projectId;
     }
-    const log = openSync(logPath, "a");
-    const child = spawn(machinePython(runtimeDir), ["-m", "server"], {
-      cwd: runtimeDir,
+    const child = await startServer(
+      machinePython(runtimeDir),
+      runtimeDir,
       env,
-      detached: true,
-      stdio: ["ignore", log, log],
-    });
-    child.unref();
-    writeFileSync(pidPath, `${child.pid}\n`, "utf8");
-    closeSync(log);
-
-    const ready = await waitForHealth(45000);
-    if (!ready) {
-      throw new Error(`server did not become healthy; see ${logPath}`);
-    }
-    console.log(
-      `role server ready at ${runtimeDir} on ${apiBase(context.port)} (pid ${child.pid})`
+      machinePidFile(runtimeDir),
+      machineLogFile(runtimeDir)
     );
+    console.log(
+      `role server ready at ${runtimeDir} on ${apiBase(port)} (pid ${child.pid})`
+    );
+    await noteUnregisteredProject(context, runtimeDir, cwd);
     return;
   }
 
-  mkdirSync(resolve(process.cwd(), ".osp"), { recursive: true });
-  const log = openSync(logFile(), "a");
-  const child = spawn(pythonPath(), ["-m", "server"], {
-    cwd: process.cwd(),
-    env: process.env,
-    detached: true,
-    stdio: ["ignore", log, log],
-  });
-  child.unref();
-  writeFileSync(pidFile(), `${child.pid}\n`, "utf8");
-  closeSync(log);
-
-  const ready = await waitForHealth(45000);
-  if (!ready) {
-    throw new Error(`server did not become healthy; see ${logFile()}`);
+  if (existsSync(join(cwd, SERVER_ENTRY))) {
+    const child = await startServer(
+      pythonPath(),
+      cwd,
+      process.env,
+      pidFile(),
+      logFile()
+    );
+    console.log(`role server ready on ${apiBase(port)} (pid ${child.pid})`);
+    return;
   }
-  console.log(`role server ready on ${apiBase(context.port)} (pid ${child.pid})`);
+
+  throw new Error(
+    `no OSP runtime found: no runtime_dir, no OSP_RUNTIME_DIR, no 'osp' on PATH, and no server/__main__.py in ${cwd}. Register this project with 'osp install ${cwd}', or serve it from an installed runtime with 'osp serve --data ${cwd}'.`
+  );
 }
 
 async function stop(context) {

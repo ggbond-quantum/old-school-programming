@@ -26,12 +26,13 @@ Perform the following **in English**:
    - Completion criteria mirrored from the active Spec as `- [ ]` checkboxes
    - Write-back items from the Spec's Write-back check
    Also set the `Current task` line in `.osp/state.md` (it mirrors the kanban doing row). Update the `Stage:` line as you progress.
-   Also ensure the task has a kanban row: `python scripts/osp_board.py add "<task>" --spec <spec path>` if it is not on the board yet, then `move <id> doing`.
+   Also ensure the task has a kanban row: `osp board-add "<task>" --spec <spec path>` in an installed environment (repo checkout: `python scripts/osp_board.py add "<task>" --spec <spec path>`) if it is not on the board yet, then `osp board-move <id> doing` (repo checkout: `python scripts/osp_board.py move <id> doing`).
 
-4. **Start the role server (only if it is down)**:
-   - Run `node scripts/roleloader.mjs status`.
-   - If it is not running, run `node scripts/roleloader.mjs serve` and remember `startedByWorkflow = true`; otherwise `startedByWorkflow = false` and reuse the running server.
-   - Run `node scripts/roleloader.mjs sync`; require `0 errors` and report the role count to the user.
+4. **Runtime preflight, then start the role server (only if it is down)**:
+   - Preflight: `osp status` in an installed environment (repo checkout: `node scripts/roleloader.mjs status`). If no runtime resolves — no `runtime_dir`, no `OSP_RUNTIME_DIR`, no `osp` shim on `PATH`, and no `server/__main__.py` in the checkout — dispatch is offline: report `BLOCKED: role server runtime missing`, record the deviation in `.osp/state.md`, and continue only with board, init, docs, and reviews. Never dispatch a sub-agent and never approve or commit without the server.
+   - If it is not running, run `osp serve --data <project>` (repo checkout: `node scripts/roleloader.mjs serve`) and remember `startedByWorkflow = true`; otherwise `startedByWorkflow = false` and reuse the running server.
+   - Run `osp sync` (repo checkout: `node scripts/roleloader.mjs sync`); require `0 errors` and report the role count to the user.
+   - For steps 5–10, in an installed environment use the `osp` equivalents of every `node scripts/roleloader.mjs <verb>` shown below (`osp roles` for `list`; the other verbs keep their names); a repo checkout keeps the script form.
 
 5. **Select the role cast from the user's prompt** (1–4 roles):
    - Run `node scripts/roleloader.mjs list` and `load <id> --json` only for the roles you are considering.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, existsSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 
 import {
+  discoverOspRuntime,
   packageFiles,
   parseId,
   renderPrompt,
@@ -256,6 +257,65 @@ test("resolveProjectRef falls back to OSP_PROJECT then a local config", () => {
   assert.equal(local.id, "gamma");
   assert.equal(local.root, root);
   assert.equal(local.runtimeDir, root);
+});
+
+function fakeRuntime(prefix = "osp-runtime-") {
+  const root = mkdtempSync(join(tmpdir(), prefix));
+  mkdirSync(join(root, "server"), { recursive: true });
+  writeFileSync(join(root, "server", "__main__.py"), "# fake server entry\n");
+  mkdirSync(join(root, ".venv", "Scripts"), { recursive: true });
+  writeFileSync(join(root, ".venv", "Scripts", "python.exe"), "");
+  mkdirSync(join(root, "cli"), { recursive: true });
+  writeFileSync(join(root, "cli", "osp.py"), "# fake cli\n");
+  mkdirSync(join(root, "bin"), { recursive: true });
+  writeFileSync(
+    join(root, "bin", "osp.cmd"),
+    `@echo off\r\n"${join(root, "cli", "osp.py")}" %*\r\n`
+  );
+  writeFileSync(join(root, "runtime.json"), JSON.stringify({ port: 7123 }));
+  return root;
+}
+
+test("discoverOspRuntime reads a PATH shim that points at cli/osp.py", () => {
+  const root = fakeRuntime();
+
+  assert.equal(discoverOspRuntime({ PATH: join(root, "bin") }), root);
+});
+
+test("discoverOspRuntime skips a shim whose install has no server", () => {
+  const root = fakeRuntime("osp-no-server-");
+  rmSync(join(root, "server"), { recursive: true });
+  const empty = mkdtempSync(join(tmpdir(), "osp-empty-path-"));
+
+  assert.equal(discoverOspRuntime({ PATH: join(root, "bin") }), null);
+  assert.equal(discoverOspRuntime({ PATH: empty }), null);
+});
+
+test("serve exits 1 fast with install guidance when no runtime exists", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "osp-no-runtime-"));
+  const empty = mkdtempSync(join(tmpdir(), "osp-empty-path-"));
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (/^path$/i.test(key) || /^OSP_(RUNTIME_DIR|ROLE_PORT|PROJECT|PYTHON|ROLES_DIR)$/.test(key)) {
+      delete env[key];
+    }
+  }
+  env.PATH = empty;
+  env.OSP_ROLE_PORT = "1";
+
+  const result = spawnSync(process.execPath, [CLI, "serve"], {
+    cwd,
+    env,
+    encoding: "utf8",
+    timeout: 5000,
+  });
+
+  assert.equal(result.error, undefined, "serve must not hang until the spawn timeout");
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /no OSP runtime/i);
+  assert.match(result.stderr, /osp install/i);
+  assert.match(result.stderr, /osp serve --data/i);
+  assert.ok(!existsSync(join(cwd, ".osp", "role-server.pid")));
 });
 
 test("new --project <directory> writes into that project's roles", () => {
