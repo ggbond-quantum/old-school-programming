@@ -10,6 +10,8 @@ Outputs (written under .osp/):
 - contract.json             enforcement contract (defaults to OBSERVING)
 - state.md                  three-line status, initial values
 - ledger.jsonl             event ledger (empty file)
+- kanban.md                 cross-session task pool (created only when missing;
+                            an existing board is never overwritten)
 
 The L1 enhancement layer (archex: AST dependency graph / blast radius /
 context bundles) is a separate, optional integration; when absent we degrade
@@ -170,7 +172,22 @@ def main():
     if not os.path.exists(ledger):
         open(ledger, "a", encoding="utf-8").close()
 
-    # 5. Capability handoff table (native skills / plugins / MCP / CLIs)
+    # 5. Kanban board (write the canonical empty board only when missing;
+    #    an existing board is never overwritten or re-rendered)
+    board_note = "existing (rows preserved)"
+    try:
+        try:
+            from scripts import osp_board
+        except ImportError:
+            import osp_board
+        if not os.path.exists(osp_board.board_path(root)):
+            osp_board.save(root, [])
+            board_note = "created (canonical empty board)"
+    except Exception as exc:
+        board_note = "skipped (warning above)"
+        print(f"- board warning: {exc}")
+
+    # 6. Capability handoff table (native skills / plugins / MCP / CLIs)
     capability_data = None
     try:
         try:
@@ -193,6 +210,7 @@ def main():
     print("- Receipt: .osp/context/receipt.json (dependency analysis = not performed, L0 honest boundary)")
     print("- Enforcement mode: OBSERVING (record-only; switch via /osp-arm)")
     print("- Three-line status: .osp/state.md | ledger: .osp/ledger.jsonl")
+    print(f"- Kanban: .osp/kanban.md — {board_note}; created only when missing, existing rows preserved")
     if capability_data is not None and capability_path is not None:
         print(f"- Capability handoff: {capability_path}")
         print(
