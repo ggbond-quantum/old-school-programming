@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from server import board, commits, config, modules, projects, roles, runs, worklogs
 from server.db import init_db, resolve_db_path
 
-VERSION = "0.1.0"
+VERSION = "0.1.3"
 DEFAULT_ROLES_DIR = Path(__file__).resolve().parents[1] / "roles"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -111,11 +111,26 @@ def create_app(
             return request.app.state.root
         return request.state.project.root
 
-    def project_roles_dir(request: Request) -> Path:
-        """The selected project's ``roles/`` directory."""
-        if not machine:
-            return request.app.state.roles_dir
-        return request.state.project.roles_dir
+    def role_dirs(root: Path) -> list[Path]:
+        """Runtime roles always; the project roles when present (project wins)."""
+        directories = [runtime_path / "roles"] if machine else [roles_path]
+        project_roles = Path(root) / "roles"
+        if machine and project_roles.is_dir() and project_roles != directories[0]:
+            directories.append(project_roles)
+        return directories
+
+    def sync_project(conn: sqlite3.Connection, root: Path) -> dict:
+        """Sync every role source in order and aggregate the reports."""
+        aggregate = {"added": 0, "updated": 0, "errors": [], "warnings": []}
+        for directory in role_dirs(root):
+            if not directory.is_dir():
+                continue
+            report = roles.sync_roles(conn, directory)
+            aggregate["added"] += report.get("added", 0)
+            aggregate["updated"] += report.get("updated", 0)
+            aggregate["errors"].extend(report.get("errors", []))
+            aggregate["warnings"].extend(report.get("warnings", []))
+        return aggregate
 
     def project_conn(request: Request) -> sqlite3.Connection:
         """The selected project's connection, initialised on first use."""
@@ -125,8 +140,7 @@ def create_app(
         conn = request.app.state.connections.get(project.id)
         if conn is None:
             conn = init_db(project.db_path)
-            if project.roles_dir.is_dir():
-                roles.sync_roles(conn, project.roles_dir)
+            sync_project(conn, project.root)
             request.app.state.connections[project.id] = conn
         return conn
 
@@ -200,8 +214,7 @@ def create_app(
         if conn is None:
             conn = init_db(project.db_path)
             request.app.state.connections[project.id] = conn
-        if project.roles_dir.is_dir():
-            roles.sync_roles(conn, project.roles_dir)
+        sync_project(conn, project.root)
         return entry
 
     @app.delete("/api/projects/{project_id}")
@@ -413,7 +426,7 @@ def create_app(
 
     @app.post("/api/roles/sync")
     def sync(request: Request) -> dict:
-        report = roles.sync_roles(project_conn(request), project_roles_dir(request))
+        report = sync_project(project_conn(request), project_root(request))
         request.app.state.sync_report = report
         return report
 

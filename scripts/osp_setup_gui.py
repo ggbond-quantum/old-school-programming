@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import osp_setup  # noqa: E402
+from scripts.version import VERSION  # noqa: E402
 
 
 def parse_args(argv=None):
@@ -62,7 +63,7 @@ def app_version() -> str:
             return str(data["project"]["version"])
         except (KeyError, OSError, ValueError):
             pass
-    return "0.1.0"
+    return VERSION
 
 
 def run_silent(args) -> int:

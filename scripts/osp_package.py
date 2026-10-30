@@ -16,8 +16,13 @@ import sys
 import time
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.version import VERSION  # noqa: E402
+
 PLUGIN_NAME = "old-school-programming"
-VERSION = "1.0.0"
 PAYLOAD_DIRS = ("skills", "roles", "templates", "rules", "scripts")
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 SKIP_SUFFIXES = (".pyc", ".tmp")
@@ -161,11 +166,10 @@ def build(out, version=VERSION, repo=None) -> dict:
             raise PackageError(f"missing payload directory: {source}")
         _copy_tree(source, out / name)
 
-    hooks = repo / ".trae" / "hooks.json"
-    if not hooks.is_file():
-        raise PackageError(f"missing hooks file: {hooks}")
+    from scripts import osp_install
+
     (out / "hooks").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(hooks, out / "hooks" / "trae-hooks.json")
+    _write_json(out / "hooks" / "trae-hooks.json", osp_install.HOOK_TEMPLATE)
 
     manifests = _manifests(version)
     _write_json(out / ".trae-plugin" / "plugin.json", manifests["trae"])
@@ -182,15 +186,23 @@ def build(out, version=VERSION, repo=None) -> dict:
 
 
 def install(package_dir, install_root, version=VERSION) -> Path:
-    """Copy the built tree to ``<root>/<name>/<version>`` and mark it installed."""
+    """Copy the built tree to ``<root>/<name>/<version>`` and mark it installed.
+
+    Sibling version directories under the same plugin name are pruned so only
+    the newly installed version survives.
+    """
     package_dir = Path(package_dir).expanduser().resolve()
-    target = Path(install_root).expanduser().resolve() / PLUGIN_NAME / version
+    plugin_dir = Path(install_root).expanduser().resolve() / PLUGIN_NAME
+    target = plugin_dir / version
     if not package_dir.is_dir():
         raise PackageError(f"package directory does not exist: {package_dir}")
     if target.exists():
         shutil.rmtree(target)
-    target.parent.mkdir(parents=True, exist_ok=True)
+    plugin_dir.mkdir(parents=True, exist_ok=True)
     shutil.copytree(package_dir, target)
+    for sibling in plugin_dir.iterdir():
+        if sibling.is_dir() and sibling.name != version:
+            shutil.rmtree(sibling)
     _write_json(
         target / ".success",
         {
@@ -210,7 +222,7 @@ def default_install_root() -> Path:
 
 
 def repo_root() -> Path:
-    return Path(__file__).resolve().parents[1]
+    return ROOT
 
 
 def parse_args(argv=None):

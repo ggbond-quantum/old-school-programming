@@ -1,9 +1,12 @@
-"""A failing hook is recorded in .osp/hook-errors.log and still exits 0."""
+"""A failing hook is recorded and exits 0; the runtime dispatches every event."""
 
+import json
 import os
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 HOOK = REPO / "scripts" / "osp_hook.py"
@@ -28,3 +31,82 @@ def test_invalid_payload_is_logged_and_exits_zero(tmp_path):
     assert "JSONDecodeError" in text
 
 
+def test_handle_dispatches_session_start(tmp_path):
+    from server import hooks
+
+    out = hooks.handle({"hook_event_name": "SessionStart", "cwd": str(tmp_path)})
+
+    context = out["hookSpecificOutput"]["additionalContext"]
+    assert context.startswith("[OSP]")
+    assert "not initialized" in context
+
+
+def test_handle_dispatches_pre_tool_use_deny(tmp_path):
+    from server import hooks
+
+    (tmp_path / ".osp").mkdir()
+    (tmp_path / ".osp" / "contract.json").write_text(
+        json.dumps(
+            {"mode": "ARMED", "files_scope": [str(tmp_path / "allowed")], "hash": "allow"}
+        ),
+        encoding="utf-8",
+    )
+    out = hooks.handle(
+        {
+            "hook_event_name": "PreToolUse",
+            "cwd": str(tmp_path),
+            "tool_name": "Write",
+            "tool_input": {"file_path": str(tmp_path / "outside.txt")},
+        }
+    )
+
+    decision = out["hookSpecificOutput"]
+    assert decision["permissionDecision"] == "deny"
+    assert "OSP_OUT_OF_SCOPE" in decision["permissionDecisionReason"]
+
+
+def test_handle_dispatches_post_tool_use(tmp_path):
+    from server import hooks
+
+    (tmp_path / ".osp").mkdir()
+    (tmp_path / ".osp" / "contract.json").write_text(
+        json.dumps({"mode": "OBSERVING"}), encoding="utf-8"
+    )
+    out = hooks.handle(
+        {
+            "hook_event_name": "PostToolUse",
+            "cwd": str(tmp_path),
+            "tool_name": "Write",
+            "tool_input": {"file_path": str(tmp_path / "note.txt")},
+        }
+    )
+
+    assert out == {}
+    assert (tmp_path / ".osp" / "state.md").is_file()
+    assert '"event": "PostToolUse"' in (
+        tmp_path / ".osp" / "ledger.jsonl"
+    ).read_text(encoding="utf-8")
+
+
+def test_handle_dispatches_stop_block(tmp_path):
+    from server import hooks
+
+    (tmp_path / ".osp").mkdir()
+    (tmp_path / ".osp" / "contract.json").write_text(
+        json.dumps({"mode": "ARMED"}), encoding="utf-8"
+    )
+    (tmp_path / ".osp" / "plan.md").write_text(
+        "- [ ] unfinished criterion\n", encoding="utf-8"
+    )
+
+    out = hooks.handle({"hook_event_name": "Stop", "cwd": str(tmp_path)})
+
+    assert out["decision"] == "block"
+    assert "OSP_EVIDENCE_GATE" in out["reason"]
+
+
+@pytest.mark.parametrize("event", ("UserPromptSubmit", "Notification", "Unknown"))
+def test_handle_ignores_unhandled_events(tmp_path, event):
+    from server import hooks
+
+    assert hooks.handle({"hook_event_name": event, "cwd": str(tmp_path)}) == {}

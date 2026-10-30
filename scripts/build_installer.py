@@ -20,7 +20,16 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-ASSET_DIRS = ("server", "console/dist", "roles", "templates", "scripts", "cli")
+ASSET_DIRS = (
+    "server",
+    "console/dist",
+    "skills",
+    "roles",
+    "rules",
+    "templates",
+    "scripts",
+    "cli",
+)
 BUNDLE_DIRNAME = "payload"
 PYTHON_VERSION = "3.12"
 PYTHON_EMBED_NAME = "python-3.12.13-embed-amd64.zip"

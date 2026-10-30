@@ -7,7 +7,16 @@ import pytest
 
 from scripts import build_installer
 
-ASSETS = ("server", "console/dist", "roles", "templates", "scripts", "cli")
+ASSETS = (
+    "server",
+    "console/dist",
+    "skills",
+    "roles",
+    "rules",
+    "templates",
+    "scripts",
+    "cli",
+)
 
 
 def make_repo(root):
@@ -95,6 +104,8 @@ def test_stage_payload_builds_the_nested_bundle(tmp_path):
 
     assert Path(report["payload"]) == build / "payload"
     assert "server" in report["assets"]
+    assert "skills" in report["assets"]
+    assert "rules" in report["assets"]
     assert ".trae" not in report["assets"]
     assert {"python", "uv.exe", "node.exe", "vendor", "licenses"} <= set(
         report["bundle"]

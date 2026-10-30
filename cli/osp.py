@@ -21,7 +21,7 @@ INSTALL_ROOT = Path(__file__).resolve().parents[1]
 if str(INSTALL_ROOT) not in sys.path:
     sys.path.insert(0, str(INSTALL_ROOT))
 
-from scripts import osp_setup  # noqa: E402
+from scripts import osp_install, osp_setup  # noqa: E402
 
 DEFAULT_PORT = 6677
 DELEGATED = {
@@ -46,7 +46,10 @@ def usage() -> None:
     print(
         """osp — OSP umbrella CLI
 
-  osp install <project> [--name N]  wire a project into the machine runtime
+  osp install <project> [--name N] [--agent trae] [--agent-home DIR]
+                      [--no-agent-plugin] [--no-hooks] [--dry-run]
+                                    wire a project into the machine runtime
+  osp hook                          run the hook dispatcher (JSON on stdin)
   osp serve [--data <dir>] [--port N]
                                     start the server; --data makes that project
                                     directory the default data root
@@ -134,10 +137,35 @@ def cmd_install(argv) -> int:
     parser = argparse.ArgumentParser(prog="osp install")
     parser.add_argument("project")
     parser.add_argument("--name", default=None)
+    parser.add_argument("--agent", default=osp_install.DEFAULT_AGENT)
+    parser.add_argument("--agent-home", default=None)
+    parser.add_argument("--no-agent-plugin", action="store_true")
+    parser.add_argument("--no-hooks", action="store_true")
+    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
+    if args.agent not in osp_install.AGENTS:
+        print(
+            f"agent not implemented: {args.agent} "
+            f"(available: {', '.join(osp_install.AGENTS)})",
+            file=sys.stderr,
+        )
+        return 2
+
     target = str(Path(args.project).expanduser().resolve())
-    report = osp_setup.wire_project(str(INSTALL_ROOT), target)
+    try:
+        report = osp_setup.wire_project(
+            str(INSTALL_ROOT),
+            target,
+            agent=args.agent,
+            agent_home=args.agent_home,
+            agent_plugin=not args.no_agent_plugin,
+            hooks=not args.no_hooks,
+            dry_run=args.dry_run,
+        )
+    except osp_install.InstallError as error:
+        print(f"install failed: {error}", file=sys.stderr)
+        return 1
     project_id = report.get("project_id") or (report.get("project") or {}).get("id")
 
     if args.name and project_id:
@@ -145,6 +173,13 @@ def cmd_install(argv) -> int:
 
     print(f"project {project_id} -> {target}")
     return 0
+
+
+def cmd_hook(argv) -> int:
+    """Run the runtime hook dispatcher; it always exits 0."""
+    from server import hooks
+
+    return hooks.main()
 
 
 def _rename_project(project_id, name) -> None:
@@ -340,6 +375,7 @@ def main(argv=None) -> int:
     verb, rest = args[0], args[1:]
     handlers = {
         "install": cmd_install,
+        "hook": cmd_hook,
         "serve": cmd_serve,
         "status": cmd_status,
         "stop": cmd_stop,

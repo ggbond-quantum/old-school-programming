@@ -27,7 +27,9 @@ BIN_DIRNAME = "bin"
 PAYLOAD_ASSETS = (
     "server",
     "console/dist",
+    "skills",
     "roles",
+    "rules",
     "templates",
     "scripts",
     "cli",
@@ -495,7 +497,18 @@ def uninstall(install_dir, remove_path_entry=True, defer_tree=False):
     }
 
 
-def wire_project(install_dir, target, python=None):
+def wire_project(
+    install_dir,
+    target,
+    python=None,
+    agent="trae",
+    agent_home=None,
+    agent_plugin=True,
+    hooks=True,
+    force=False,
+    upgrade=False,
+    dry_run=False,
+):
     """Wire a project through the M5 installer, using the installed runtime."""
     install_root = Path(install_dir).expanduser().resolve()
     interpreter = python
@@ -509,10 +522,14 @@ def wire_project(install_dir, target, python=None):
         target=target,
         runtime_dir=install_root,
         python=interpreter,
-        host="trae",
+        agent=agent,
+        agent_home=agent_home,
+        agent_plugin=agent_plugin,
         venv=False,
-        hooks=True,
-        plugin=False,
+        hooks=hooks,
+        force=force,
+        upgrade=upgrade,
+        dry_run=dry_run,
         repo=install_root,
     )
     report = dict(report)

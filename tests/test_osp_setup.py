@@ -10,7 +10,16 @@ import pytest
 
 from scripts import osp_install, osp_setup
 
-ASSETS = ("server", "console/dist", "roles", "templates", "scripts", "cli")
+ASSETS = (
+    "server",
+    "console/dist",
+    "skills",
+    "roles",
+    "rules",
+    "templates",
+    "scripts",
+    "cli",
+)
 
 
 def make_payload(root):
@@ -280,15 +289,20 @@ def test_wire_project_reuses_osp_install(tmp_path, monkeypatch):
 
     monkeypatch.setattr(osp_install, "install", fake_install)
 
-    report = osp_setup.wire_project(install, target)
+    report = osp_setup.wire_project(
+        install, target, agent="trae", agent_plugin=False
+    )
 
     assert Path(calls["target"]) == target
     assert Path(calls["runtime_dir"]) == install.resolve()
     assert calls["python"] == sys.executable
-    assert calls["host"] == "trae"
+    assert calls["agent"] == "trae"
+    assert calls["agent_home"] is None
+    assert calls["agent_plugin"] is False
     assert calls["venv"] is False
     assert calls["hooks"] is True
-    assert calls["plugin"] is False
+    assert "host" not in calls
+    assert "plugin" not in calls
     assert Path(calls["repo"]) == install.resolve()
     assert report["project_id"] == "my-app"
 

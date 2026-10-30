@@ -3,9 +3,10 @@
 import json
 from pathlib import Path
 
-from scripts import osp_package
+from scripts import osp_install, osp_package
 
 REPO = Path(__file__).resolve().parents[1]
+VERSION = "0.1.3"
 
 CONVERTED = (
     "osp-arm",
@@ -50,7 +51,7 @@ def test_package_builds_both_manifests_and_the_full_payload(tmp_path):
 
     for manifest in (trae, claude):
         assert manifest["name"] == "old-school-programming"
-        assert manifest["version"] == "1.0.0"
+        assert manifest["version"] == VERSION
         assert manifest["description"]
         assert manifest["author"] == {"name": "OSP"}
         assert manifest["keywords"]
@@ -72,7 +73,14 @@ def test_package_builds_both_manifests_and_the_full_payload(tmp_path):
     assert (out / "assets" / "osp.svg").is_file()
     for name in ("skills", "roles", "templates", "rules", "scripts"):
         assert (out / name).is_dir(), name
-    assert (out / "hooks" / "trae-hooks.json").is_file()
+    hooks = json.loads((out / "hooks" / "trae-hooks.json").read_text(encoding="utf-8"))
+    assert hooks == osp_install.HOOK_TEMPLATE
+    assert all(
+        hook.get("command") == "osp hook"
+        for groups in hooks["hooks"].values()
+        for group in groups
+        for hook in group.get("hooks", [])
+    )
 
     source = sum(
         1 for item in (REPO / "skills").iterdir() if (item / "SKILL.md").is_file()
@@ -106,12 +114,28 @@ def test_install_copies_the_package_and_writes_success(tmp_path):
         == 0
     )
 
-    target = root / "old-school-programming" / "1.0.0"
+    target = root / "old-school-programming" / VERSION
     success = json.loads((target / ".success").read_text(encoding="utf-8"))
     assert success["plugin_name"] == "old-school-programming"
     assert success["registry"] == "local"
-    assert success["version"] == "1.0.0"
+    assert success["version"] == VERSION
     assert success["name"] == "local:old-school-programming"
     assert isinstance(success["installed_at"], int)
     assert (target / ".trae-plugin" / "plugin.json").is_file()
     assert (target / "skills" / "osp-workflow" / "SKILL.md").is_file()
+
+
+def test_install_prunes_sibling_versions(tmp_path):
+    out = tmp_path / "plugin"
+    assert build(out) == 0
+    root = tmp_path / "local"
+    plugin_dir = root / "old-school-programming"
+    (plugin_dir / "0.1.2").mkdir(parents=True)
+    (plugin_dir / "0.1.2" / "stale.txt").write_text("old\n", encoding="utf-8")
+    (plugin_dir / "1.0.0").mkdir()
+    (plugin_dir / "1.0.0" / "stale.txt").write_text("older\n", encoding="utf-8")
+
+    target = osp_package.install(out, root, version=VERSION)
+
+    assert target == plugin_dir / VERSION
+    assert sorted(path.name for path in plugin_dir.iterdir()) == [VERSION]

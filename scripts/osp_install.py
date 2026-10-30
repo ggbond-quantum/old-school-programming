@@ -2,9 +2,11 @@
 # -*- coding: utf-8 -*-
 """Install the OSP machine runtime and wire a project to it.
 
-The runtime holds the code and the Python environment; the project holds
-roles, board, docs, and the installer manifest. Standard library only:
-argument arrays, no shell strings, no git.
+The runtime holds the code and the Python environment; the project holds only
+the hook wiring, the config, the installer manifest, and the marked
+``.gitignore`` block. The agent plugin is installed at user level. Standard
+library only: argument arrays, no shell strings except the one literal hook
+verification, no git.
 """
 
 import argparse
@@ -13,16 +15,30 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
-HOSTS = ("trae",)
-DEFAULT_HOST = "trae"
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.version import VERSION as SHIPPED_VERSION  # noqa: E402
+
+AGENTS = ("trae",)
+DEFAULT_AGENT = "trae"
 DEFAULT_PORT = 6677
-PLUGIN_DIRS = ("rules", "skills", "templates")
-PROJECT_SCRIPTS = ("osp_hook.py", "roleloader.mjs")
-RUNTIME_DIRS = ("server", "console/dist", "roles", "templates", "scripts")
+RUNTIME_DIRS = (
+    "server",
+    "console/dist",
+    "skills",
+    "roles",
+    "rules",
+    "templates",
+    "scripts",
+    "cli",
+)
 GITIGNORE_START = "# >>> OSP machine runtime (managed by scripts/osp_install.py)"
 GITIGNORE_END = "# <<< OSP machine runtime"
 GITIGNORE_LINES = [
@@ -34,6 +50,41 @@ GITIGNORE_LINES = [
     ".osp/config.json",
     ".osp/install.json",
 ]
+HOOK_COMMAND = "osp hook"
+HOOK_MATCHER = "Write|Edit|Replace|Apply|FileEdit|FileWrite|Save"
+HOOK_TEMPLATE = {
+    "version": 1,
+    "hooks": {
+        "SessionStart": [
+            {"hooks": [{"type": "command", "command": HOOK_COMMAND, "timeout": 10}]}
+        ],
+        "PreToolUse": [
+            {
+                "matcher": HOOK_MATCHER,
+                "hooks": [
+                    {"type": "command", "command": HOOK_COMMAND, "timeout": 10}
+                ],
+            }
+        ],
+        "PostToolUse": [
+            {
+                "matcher": HOOK_MATCHER,
+                "hooks": [
+                    {"type": "command", "command": HOOK_COMMAND, "timeout": 10}
+                ],
+            }
+        ],
+        "Stop": [
+            {
+                "loop_limit": 3,
+                "hooks": [
+                    {"type": "command", "command": HOOK_COMMAND, "timeout": 10}
+                ],
+            }
+        ],
+    },
+}
+VERIFY_TIMEOUT = 15
 
 
 class InstallError(Exception):
@@ -149,12 +200,22 @@ def resolve_python(value) -> str:
 
 
 def read_version(repo: Path) -> str:
-    """Read ``project.version`` from the repo ``pyproject.toml``."""
+    """Resolve the version: pyproject.toml, then the shipped constant, then runtime.json."""
     path = Path(repo) / "pyproject.toml"
-    if not path.is_file():
-        return "0.0.0"
-    data = tomllib.loads(path.read_text(encoding="utf-8"))
-    return str(data.get("project", {}).get("version", "0.0.0"))
+    if path.is_file():
+        try:
+            data = tomllib.loads(path.read_text(encoding="utf-8"))
+            version = data.get("project", {}).get("version")
+            if version:
+                return str(version)
+        except (OSError, ValueError):
+            pass
+    if SHIPPED_VERSION:
+        return str(SHIPPED_VERSION)
+    runtime = _read_json(Path(repo) / "runtime.json")
+    if runtime and runtime.get("version"):
+        return str(runtime["version"])
+    return "0.0.0"
 
 
 def _skip(path: Path) -> bool:
@@ -200,20 +261,22 @@ def _commands(node) -> list:
     return found
 
 
-def hook_command(target) -> str:
-    """The deployed hook invocation: a quoted absolute script path."""
-    script = Path(target).resolve() / "scripts" / "osp_hook.py"
-    return f'python "{script}"'
+def hook_command(target=None) -> str:
+    """The deployed hook invocation: the runtime verb resolved from PATH."""
+    return HOOK_COMMAND
+
+
+def _is_osp_command(command) -> bool:
+    if not isinstance(command, str):
+        return False
+    text = command.strip()
+    return text == HOOK_COMMAND or "osp_hook.py" in text
 
 
 def _rewrite_hook_commands(node, command):
-    """Rewrite every command hook that points at osp_hook.py, in place."""
+    """Rewrite every OSP command hook (legacy script or verb) in place."""
     if isinstance(node, dict):
-        if (
-            node.get("type") == "command"
-            and isinstance(node.get("command"), str)
-            and "osp_hook.py" in node["command"]
-        ):
+        if node.get("type") == "command" and _is_osp_command(node.get("command")):
             node["command"] = command
         for value in node.values():
             _rewrite_hook_commands(value, command)
@@ -224,30 +287,65 @@ def _rewrite_hook_commands(node, command):
 
 
 def merge_hooks(source: dict, existing, command=None) -> dict:
-    """Keep user entries; rewrite stale osp commands and add the repo hooks once.
+    """Keep user entries; rewrite stale OSP commands and add missing events.
 
-    With ``command`` every ``osp_hook.py`` command is anchored to it; an existing
-    osp command is updated in place, otherwise the repo groups are appended.
+    An existing OSP command is rewritten to ``command`` in place; the template
+    group is appended only for an event that has no OSP command yet.
     """
+    command = command or HOOK_COMMAND
     if not isinstance(existing, dict):
         merged = json.loads(json.dumps(source))
-        if command:
-            _rewrite_hook_commands(merged, command)
+        _rewrite_hook_commands(merged, command)
         return merged
     merged = json.loads(json.dumps(existing))
     merged.setdefault("version", source.get("version", 1))
     hooks = merged.setdefault("hooks", {})
-    if command:
-        _rewrite_hook_commands(merged, command)
-    if any("osp_hook.py" in item for item in _commands(merged)):
-        return merged
+    _rewrite_hook_commands(merged, command)
     for event, groups in source.get("hooks", {}).items():
-        fresh = json.loads(json.dumps(groups))
-        if command:
-            _rewrite_hook_commands(fresh, command)
-        hooks.setdefault(event, [])
-        hooks[event].extend(fresh)
+        event_hooks = hooks.setdefault(event, [])
+        if any(_is_osp_command(item) for item in _commands(event_hooks)):
+            continue
+        event_hooks.extend(json.loads(json.dumps(groups)))
     return merged
+
+
+def _cleanup_legacy(plan: Plan, target: Path) -> list:
+    """Remove project files the previous manifest managed; never touch roles/."""
+    old = _read_json(Path(target) / ".osp" / "install.json")
+    removed = []
+    if not isinstance(old, dict):
+        return removed
+    for name in old.get("files", []) or []:
+        relative = Path(str(name))
+        if relative.is_absolute() or ".." in relative.parts:
+            continue
+        if not relative.parts:
+            continue
+        if relative.parts[0] not in (".trae", "scripts"):
+            continue
+        if relative.as_posix() == ".trae/hooks.json":
+            continue
+        path = Path(target) / relative
+        if not path.is_file():
+            continue
+        plan.note(f"remove legacy {path}")
+        if not plan.dry_run:
+            path.unlink()
+            _prune_empty(path.parent, Path(target))
+        removed.append(relative.as_posix())
+    return sorted(set(removed))
+
+
+def _prune_empty(directory: Path, stop: Path) -> None:
+    """Remove empty parent directories up to (but not including) the root."""
+    current = Path(directory)
+    stop = Path(stop)
+    while current != stop and current != current.parent:
+        try:
+            current.rmdir()
+        except OSError:
+            return
+        current = current.parent
 
 
 def _registry_module(repo: Path):
@@ -277,26 +375,89 @@ def register_project(repo: Path, runtime: Path, target: Path, dry_run: bool) -> 
     return projects.ProjectRegistry(runtime).register(target)
 
 
+def verify_hook(target) -> dict:
+    """Run the literal ``osp hook`` from a temp cwd with a SessionStart payload."""
+    command = hook_command()
+    if not shutil.which("osp"):
+        return {
+            "ok": False,
+            "command": command,
+            "message": (
+                "osp is not resolvable on PATH; reopen the terminal/Trae and "
+                "rerun 'osp install', or pass --no-hooks"
+            ),
+        }
+    checked_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    with tempfile.TemporaryDirectory() as temp:
+        payload = json.dumps(
+            {
+                "hook_event_name": "SessionStart",
+                "session_id": "osp-install-verify",
+                "cwd": temp,
+            }
+        )
+        env = os.environ.copy()
+        env["TRAE_PROJECT_DIR"] = str(target)
+        try:
+            completed = subprocess.run(
+                command,
+                shell=True,
+                text=True,
+                input=payload,
+                capture_output=True,
+                cwd=temp,
+                env=env,
+                timeout=VERIFY_TIMEOUT,
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            return {
+                "ok": False,
+                "command": command,
+                "checked_at": checked_at,
+                "returncode": None,
+                "message": f"`{command}` did not run: {error}",
+            }
+    ok = completed.returncode == 0 and "[OSP]" in completed.stdout
+    result = {
+        "command": command,
+        "ok": ok,
+        "checked_at": checked_at,
+        "returncode": completed.returncode,
+    }
+    if not ok:
+        excerpt = (completed.stdout or "").strip() + (completed.stderr or "").strip()
+        result["message"] = (
+            f"`{command}` failed from a temp cwd (exit {completed.returncode}); "
+            f"{excerpt[:300]}"
+        )
+    return result
+
+
 def install(
     target,
     runtime_dir,
     port=None,
     python=None,
-    host=DEFAULT_HOST,
+    agent=DEFAULT_AGENT,
+    agent_home=None,
+    agent_plugin=True,
     venv=True,
     hooks=True,
-    plugin=True,
     force=False,
     upgrade=False,
     dry_run=False,
     repo=None,
 ):
-    """Copy the runtime, wire the project, and write the manifests."""
+    """Copy the runtime, wire the project, install the plugin, verify the hook."""
     repo = Path(repo or repo_root()).resolve()
     target = Path(target).expanduser().resolve()
     runtime = Path(runtime_dir).expanduser().resolve()
     python = resolve_python(python)
 
+    if agent not in AGENTS:
+        raise InstallError(
+            f"agent not implemented: {agent} (available: {', '.join(AGENTS)})"
+        )
     if not target.is_dir():
         raise InstallError(f"target is not a directory: {target}")
     if runtime.exists() and not _writable(runtime):
@@ -349,86 +510,103 @@ def install(
         {"version": version, "port": int(chosen_port), "python": python},
     )
 
-    # 3. Project plugin copy (skipped when the host installs the plugin itself).
-    if plugin:
-        for name in PLUGIN_DIRS:
-            source = repo / name
-            if not source.is_dir():
-                plan.note(f"warning: missing {source}")
-                continue
-            plan.copy_tree(
-                source, target / ".trae" / name, force=force, record=True
-            )
-    for name in PROJECT_SCRIPTS:
-        plan.copy_file(
-            repo / "scripts" / name,
-            target / "scripts" / name,
-            force=force,
-            record=True,
-        )
+    # 3. Remove project files the previous installer managed (roles/ is user data).
+    removed = _cleanup_legacy(plan, target)
 
-    # 4. Roles seed, never overwriting user roles.
-    if (target / "roles").is_dir():
-        plan.note(f"keep roles directory {target / 'roles'}")
-    else:
-        plan.copy_tree(repo / "roles", target / "roles")
-
-    # 5. Hooks merge with backup (only when the plugin is installed here).
-    if hooks and plugin:
-        source_hooks = repo / ".trae" / "hooks.json"
+    # 4. Hooks: literal `osp hook`, user entries kept, existing file backed up.
+    hook_verify = {"skipped": True}
+    if hooks:
         target_hooks = target / ".trae" / "hooks.json"
-        deployed_hook = target / "scripts" / "osp_hook.py"
-        if source_hooks.is_file() and (dry_run or deployed_hook.is_file()):
-            command = hook_command(target)
-            if target_hooks.is_file():
-                stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-                backup = target_hooks.with_name(f"hooks.json.bak-{stamp}")
-                plan.note(f"back up {target_hooks} -> {backup}")
-                if not dry_run:
-                    shutil.copy2(target_hooks, backup)
-            merged = merge_hooks(
-                _read_json(source_hooks) or {},
-                _read_json(target_hooks),
-                command=command,
-            )
-            plan.write_json(target_hooks, merged)
-            plan.record(target_hooks)
-        elif source_hooks.is_file():
-            raise InstallError(f"missing deployed hook script: {deployed_hook}")
-        else:
-            plan.note(f"warning: missing {source_hooks}")
+        if target_hooks.is_file() and not dry_run:
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            backup = target_hooks.with_name(f"hooks.json.bak-{stamp}")
+            plan.note(f"back up {target_hooks} -> {backup}")
+            shutil.copy2(target_hooks, backup)
+        merged = merge_hooks(
+            HOOK_TEMPLATE, _read_json(target_hooks), command=HOOK_COMMAND
+        )
+        plan.write_json(target_hooks, merged)
+        plan.record(target_hooks)
 
-    # 6. Marked .gitignore block.
+    # 5. Marked .gitignore block.
     plan.append_gitignore(target / ".gitignore")
 
-    # 7. Config, registry, and manifest.
+    # 6. Config and registry.
     entry = register_project(repo, runtime, target, dry_run)
     plan.write_json(
         target / ".osp" / "config.json",
         {"project_id": entry["id"], "runtime_dir": str(runtime)},
     )
+
+    # 7. User-level agent plugin at <agent-home>/<name>/<version>.
+    agent_plugin_report = False
+    if agent_plugin:
+        if dry_run:
+            plan.note(f"would build and install agent plugin {agent} {version}")
+            agent_plugin_report = {"agent": agent, "version": version, "path": None}
+        else:
+            installed_path = _install_agent_plugin(repo, version, agent, agent_home)
+            plan.note(f"install agent plugin {agent} {version} -> {installed_path}")
+            agent_plugin_report = {
+                "agent": agent,
+                "version": version,
+                "path": str(installed_path),
+            }
+
+    # 8. Post-deploy hook verification (never a silent pass).
+    if hooks and not dry_run:
+        hook_verify = verify_hook(target)
+    elif hooks and dry_run:
+        plan.note(f"would verify '{HOOK_COMMAND}'")
+
+    # 9. Manifest first, then fail loudly when the hook cannot run.
     manifest = {
-        "host": host,
+        "agent": agent,
         "version": version,
         "runtime_dir": str(runtime),
         "installed_at": datetime.now(timezone.utc)
         .replace(microsecond=0)
         .isoformat(),
         "files": sorted(set(plan.files)),
+        "agent_plugin": agent_plugin_report,
+        "hook_verify": hook_verify,
     }
     plan.write_json(target / ".osp" / "install.json", manifest)
+
+    if hooks and not dry_run and not hook_verify.get("ok"):
+        raise InstallError(hook_verify.get("message") or "hook verification failed")
 
     return {
         "actions": plan.actions,
         "files": manifest["files"],
         "kept": sorted(set(plan.kept)),
+        "removed": removed,
         "project": entry,
         "runtime": str(runtime),
         "version": version,
         "port": int(chosen_port),
         "python": python,
+        "agent": agent,
+        "agent_plugin": agent_plugin_report,
+        "hook_verify": hook_verify,
         "dry_run": dry_run,
     }
+
+
+def _install_agent_plugin(repo: Path, version: str, agent: str, agent_home) -> Path:
+    """Build the portable package and install it into the agent plugin registry."""
+    from scripts import osp_package
+
+    with tempfile.TemporaryDirectory() as temp:
+        summary = osp_package.build(
+            Path(temp) / "package", version=version, repo=repo
+        )
+        root = (
+            Path(agent_home).expanduser().resolve()
+            if agent_home
+            else osp_package.default_install_root()
+        )
+        return osp_package.install(summary["out"], root, version=version)
 
 
 def uninstall(target, repo=None, dry_run=False):
@@ -473,7 +651,9 @@ def parse_args(argv=None):
     parser.add_argument("--runtime-dir", default=str(default_runtime_dir()))
     parser.add_argument("--port", type=int, default=None)
     parser.add_argument("--python", default=sys.executable)
-    parser.add_argument("--host", default=DEFAULT_HOST)
+    parser.add_argument("--agent", default=DEFAULT_AGENT)
+    parser.add_argument("--agent-home", default=None)
+    parser.add_argument("--no-agent-plugin", action="store_true")
     parser.add_argument("--no-venv", action="store_true")
     parser.add_argument("--no-hooks", action="store_true")
     parser.add_argument("--force", action="store_true")
@@ -486,10 +666,10 @@ def parse_args(argv=None):
 
 def main(argv=None) -> int:
     args = parse_args(argv)
-    if args.host not in HOSTS:
+    if args.agent not in AGENTS:
         message = (
-            f"host not implemented: {args.host} "
-            f"(available: {', '.join(HOSTS)})"
+            f"agent not implemented: {args.agent} "
+            f"(available: {', '.join(AGENTS)})"
         )
         print(message, file=sys.stderr)
         if args.json:
@@ -505,7 +685,9 @@ def main(argv=None) -> int:
                 runtime_dir=args.runtime_dir,
                 port=args.port,
                 python=args.python,
-                host=args.host,
+                agent=args.agent,
+                agent_home=args.agent_home,
+                agent_plugin=not args.no_agent_plugin,
                 venv=not args.no_venv,
                 hooks=not args.no_hooks,
                 force=args.force,

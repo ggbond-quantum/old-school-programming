@@ -30,6 +30,7 @@ def test_help_lists_the_verbs(osp, capsys, argv):
     output = capsys.readouterr().out
     for verb in (
         "install",
+        "hook",
         "serve",
         "status",
         "stop",
@@ -46,10 +47,11 @@ def test_help_lists_the_verbs(osp, capsys, argv):
 def test_install_delegates_to_wire_project(osp, monkeypatch, capsys, tmp_path):
     calls = {}
 
-    def fake_wire_project(install, target, python=None):
+    def fake_wire_project(install, target, python=None, **kwargs):
         calls["install"] = install
         calls["target"] = target
         calls["python"] = python
+        calls.update(kwargs)
         return {"project": {"id": "my-app", "root": str(Path(target).resolve())}}
 
     monkeypatch.setattr(osp.osp_setup, "wire_project", fake_wire_project)
@@ -59,7 +61,51 @@ def test_install_delegates_to_wire_project(osp, monkeypatch, capsys, tmp_path):
 
     assert Path(calls["install"]) == osp.INSTALL_ROOT
     assert Path(calls["target"]).resolve() == target.resolve()
+    assert calls["agent"] == "trae"
+    assert calls["agent_plugin"] is True
+    assert calls["hooks"] is True
+    assert calls["dry_run"] is False
     assert "project my-app ->" in capsys.readouterr().out
+
+
+def test_install_rejects_an_unknown_agent_and_lists_available(osp, capsys, tmp_path):
+    assert osp.main(["install", str(tmp_path / "app"), "--agent", "codex"]) == 2
+
+    err = capsys.readouterr().err
+    assert "available: trae" in err
+
+
+def test_install_forwards_plugin_and_hook_flags(osp, monkeypatch, tmp_path):
+    seen = {}
+
+    def fake_wire_project(install, target, python=None, **kwargs):
+        seen.update(kwargs)
+        return {"project": {"id": "app", "root": str(target)}}
+
+    monkeypatch.setattr(osp.osp_setup, "wire_project", fake_wire_project)
+
+    assert osp.main(
+        [
+            "install",
+            str(tmp_path / "app"),
+            "--no-agent-plugin",
+            "--no-hooks",
+            "--agent-home",
+            str(tmp_path / "agent-home"),
+        ]
+    ) == 0
+
+    assert seen["agent_plugin"] is False
+    assert seen["hooks"] is False
+    assert seen["agent_home"] == str(tmp_path / "agent-home")
+
+
+def test_hook_verb_runs_the_runtime_dispatcher(osp, monkeypatch):
+    from server import hooks
+
+    monkeypatch.setattr(hooks, "main", lambda: 0)
+
+    assert osp.main(["hook"]) == 0
 
 
 def test_roles_maps_to_list_and_forwards_to_node(osp, monkeypatch):
