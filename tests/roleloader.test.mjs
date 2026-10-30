@@ -17,6 +17,7 @@ import {
   splitList,
   validateRoleId,
   withProject,
+  writePidFile,
 } from "../scripts/roleloader.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -316,6 +317,18 @@ test("serve exits 1 fast with install guidance when no runtime exists", () => {
   assert.match(result.stderr, /osp install/i);
   assert.match(result.stderr, /osp serve --data/i);
   assert.ok(!existsSync(join(cwd, ".osp", "role-server.pid")));
+});
+
+test("writePidFile writes the pid or returns false without throwing", () => {
+  const dir = mkdtempSync(join(tmpdir(), "osp-pid-"));
+  const path = join(dir, "role-server.pid");
+
+  assert.equal(writePidFile(path, 4321), true);
+  assert.equal(readFileSync(path, "utf8").trim(), "4321");
+
+  const blocked = join(dir, "blocked");
+  mkdirSync(blocked);
+  assert.equal(writePidFile(blocked, 99), false);
 });
 
 test("new --project <directory> writes into that project's roles", () => {

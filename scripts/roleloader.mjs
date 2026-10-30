@@ -498,6 +498,16 @@ function logTail(path, count = 10) {
   }
 }
 
+/** Write the pid file if possible; a missing or blocked path is not fatal. */
+export function writePidFile(path, pid) {
+  try {
+    writeFileSync(path, `${pid}\n`, "utf8");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Start `python -m server`, wait for health, and clean up when it fails. */
 async function startServer(python, cwd, env, pidPath, logPath) {
   mkdirSync(dirname(pidPath), { recursive: true });
@@ -509,19 +519,26 @@ async function startServer(python, cwd, env, pidPath, logPath) {
     detached: true,
     stdio: ["ignore", log, log],
   });
+  child.unref();
   closeSync(log);
   child.on("error", (error) => {
     spawnError = error;
   });
-  if (child.pid) {
-    writeFileSync(pidPath, `${child.pid}\n`, "utf8");
+  const pidWritten = child.pid ? writePidFile(pidPath, child.pid) : false;
+  if (child.pid && !pidWritten) {
+    console.error(
+      `warning: cannot write ${pidPath}; the server still runs, but 'stop' must use /api/shutdown`
+    );
   }
-  child.unref();
 
   const ready = await waitForHealth(45000, () => spawnError !== null);
   if (!ready) {
-    if (existsSync(pidPath)) {
-      unlinkSync(pidPath);
+    if (pidWritten && existsSync(pidPath)) {
+      try {
+        unlinkSync(pidPath);
+      } catch {
+        // the pid file is optional
+      }
     }
     const reason = spawnError
       ? `cannot start the role server: ${spawnError.message}`
