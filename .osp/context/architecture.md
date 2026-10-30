@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-10-30T13:42:52)
+# Project architecture (L0 structural analysis · 2026-10-30T18:31:31)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.
 
@@ -14,11 +14,11 @@ graph TD
   ROOT --> plugin["plugin (11 items)"]
   ROOT --> roles["roles (10 items)"]
   ROOT --> rules["rules (1 items)"]
-  ROOT --> scripts["scripts (14 items)"]
-  ROOT --> server["server (12 items)"]
+  ROOT --> scripts["scripts (15 items)"]
+  ROOT --> server["server (13 items)"]
   ROOT --> skills["skills (31 items)"]
   ROOT --> templates["templates (5 items)"]
-  ROOT --> tests["tests (24 items)"]
+  ROOT --> tests["tests (26 items)"]
 ```
 
 ## Directory details (evidence inventory)
@@ -33,8 +33,8 @@ graph TD
 - `plugin/` (11 entries): .claude-plugin/, .trae-plugin/, AGENTS.md, README.md, assets/, hooks/, roles/, rules/, scripts/, skills/, templates/
 - `roles/` (10 entries): analyst/, architect/, builder/, dev/, engineer/, osp-analyst/, osp-architect/, pm/, reviewer/, ux-designer/
 - `rules/` (1 entries): osp-core.md
-- `scripts/` (14 entries): __init__.py, build_installer.py, osp_board.py, osp_bootstrap.py, osp_capabilities.py, osp_eval.py, osp_graph.py, osp_hook.py, osp_init.py, osp_install.py, osp_package.py, osp_setup.py…
-- `server/` (12 entries): __init__.py, __main__.py, app.py, board.py, commits.py, config.py, db.py, modules.py, projects.py, roles.py, runs.py, worklogs.py
+- `scripts/` (15 entries): __init__.py, build_installer.py, osp_board.py, osp_bootstrap.py, osp_capabilities.py, osp_eval.py, osp_graph.py, osp_hook.py, osp_init.py, osp_install.py, osp_package.py, osp_setup.py…
+- `server/` (13 entries): __init__.py, __main__.py, app.py, board.py, commits.py, config.py, db.py, hooks.py, modules.py, projects.py, roles.py, runs.py…
 - `skills/` (31 entries): old-school-programming/, osp-advanced-elicitation/, osp-architecture/, osp-arm/, osp-board/, osp-bootstrap/, osp-brainstorming/, osp-build/, osp-code-review/, osp-correct-course/, osp-create-epics-and-stories/, osp-customize/…
 - `templates/` (5 entries): adr.md, plan.md, prd/, spec.md, trd/
-- `tests/` (24 entries): console.test.mjs, roleloader.test.mjs, test_activation.py, test_api_roles.py, test_board.py, test_build_installer.py, test_commit_requests_api.py, test_commits.py, test_console.py, test_db.py, test_hook_deploy.py, test_hook_errors.py…
+- `tests/` (26 entries): console.test.mjs, roleloader.test.mjs, test_activation.py, test_api_roles.py, test_board.py, test_build_installer.py, test_commit_requests_api.py, test_commits.py, test_console.py, test_db.py, test_hook_deploy.py, test_hook_errors.py…

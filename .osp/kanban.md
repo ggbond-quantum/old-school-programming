@@ -21,3 +21,6 @@
 | K13 | Fix silent hook failure — anchor command, log errors, post-deploy verify | backlog |  | 2026-10-30T10:51:15 |  |
 | K14 | Native capability routing — preserve Trae skills, plugins, and MCP | done | docs/specs/2026-10-30-native-capability-routing.md | 2026-10-30T11:34:24 |  |
 | K15 | osp-init — bootstrap kanban when missing, lock capability rescan (T-small) | done | .osp/plan.md | 2026-10-30T13:44:00 |  |
+| K16 | Fix roleloader serve runtime discovery + OSP-first skill commands (bug line, T-small) | done | .osp/plan.md | 2026-10-30T15:29:02 |  |
+| K17 | roleloader serve tolerates an unwritable pid file and never hangs on error (follow-up of K16) | done | .osp/plan.md | 2026-10-30T15:39:12 |  |
+| K18 | Install surface slimming + runtime osp hook + user-level agent plugin 0.1.3 | done | docs/specs/2026-10-30-install-surface-and-agent-plugin.md | 2026-10-30T18:32:13 |  |
