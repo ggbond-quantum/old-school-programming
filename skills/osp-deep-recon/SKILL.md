@@ -1,6 +1,6 @@
 ---
 name: osp-deep-recon
-description: 'Research a decision three ways: draft a deep-research prompt for an external tool, process a finished report into a cited summary, or run parallel web research here. Use when the user says deep recon, research this, market research, competitor research, or help me choose between candidates.'
+description: 'Research a decision three ways: draft a deep-research prompt for an external tool, process a finished report into a cited summary, or run parallel web research here. Use when the user says deep recon, research this, market research, competitor research, or help me choose between candidates. Not for bibliographic/Zotero work or NVIDIA-specific execution — hand those to their installed skills.'
 ---
 
 # OSP Deep Recon
@@ -130,5 +130,13 @@ Evidence to show the user: the note path, claims by status (verified, single-sou
 - No Run without web access; degrade to Draft or Process.
 - Do not write PRD sections here; hand the evidence to `osp-product-brief`.
 - If a source is paywalled or unreachable, record that; do not guess its contents.
+
+## Handoff
+
+- Zotero (library search, BibTeX, citations) owns bibliography lookups; hand them over and consume the returned citations.
+- NVIDIA skills/plugins own NVIDIA-specific execution (CUDA, Omniverse, NIM); hand those tasks over.
+- Web-research skills and MCP servers own external evidence retrieval; consume the returned report.
+- Browser MCP/skills own live page interaction; hand scraping and navigation to them.
+- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.
 
 If the analyst persona is active, load it with `node scripts/roleloader.mjs load analyst --json` before greeting.

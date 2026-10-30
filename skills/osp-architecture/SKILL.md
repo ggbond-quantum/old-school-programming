@@ -1,6 +1,6 @@
 ---
 name: osp-architecture
-description: 'Work out and record the invariants that keep separately built parts of a system consistent, as a short architecture document plus code conventions. Use when the user says "create the architecture", "write the TRD", "architecture spine", or "create a solution design".'
+description: 'Work out and record the invariants that keep separately built parts of a system consistent, as a short architecture document plus code conventions. Use when the user says "create the architecture", "write the TRD", "architecture spine", or "create a solution design". Not for codebase indexing or module-improvement runs.'
 ---
 
 # OSP Architecture
@@ -178,3 +178,9 @@ Show the file paths, the ADR list, and the reviewer findings with their resoluti
 - No product requirements or code changes here.
 - Do not invent versions, benchmarks, or rationale; verify or mark unknown.
 - No extra decks or explainers the user did not ask for.
+
+## Handoff
+
+- Trae's native codebase index owns repo-wide code understanding; query it instead of re-deriving the structure.
+- improve-codebase-architecture owns structural refactor proposals; consume its output rather than duplicating the analysis.
+- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.

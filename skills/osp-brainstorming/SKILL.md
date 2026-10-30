@@ -1,6 +1,6 @@
 ---
 name: osp-brainstorming
-description: 'Facilitate a divergent brainstorming session with rotating techniques, then converge to a shortlist. Use when the user says help me brainstorm or help me ideate, or is stuck on options before a PRD or spec.'
+description: 'Facilitate a divergent brainstorming session with rotating techniques, then converge to a shortlist. Use when the user says help me brainstorm or help me ideate, or is stuck on options before a PRD or spec. Not for demand research or evidence gathering.'
 ---
 
 # OSP Brainstorming
@@ -142,5 +142,11 @@ Evidence to show the user: the note path, the count of `idea:` lines, the number
 - Do not write the PRD or the product brief here; that is `osp-product-brief`.
 - Do not fabricate ideas in Facilitator stance, and do not decide for the user.
 - Do not edit or reorder the session log to make the story cleaner.
+
+## Handoff
+
+- gstack office-hours owns demand-reality interviews; hand customer-demand validation there.
+- Research skills/MCP own evidence gathering; hand factual gaps to `osp-deep-recon` or a web-research MCP.
+- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.
 
 If the analyst persona is active, load it with `node scripts/roleloader.mjs load analyst --json` before greeting.

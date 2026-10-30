@@ -1,6 +1,6 @@
 # OSP Project Documentation
 
-Durable project documents live here (committed). Session runtime state lives in `.osp/` (state/ledger gitignored). Personal research and design inputs live in `docs/intent/` and `docs/research/` (gitignored).
+Durable project documents live here (committed). Session runtime state lives in `.osp/` (state/ledger gitignored): `.osp/capabilities.md` is the generated native capability handoff table (skills/plugins/MCP/CLIs — filesystem/config scan only), beside `.osp/state.md`, `.osp/plan.md`, and the regenerable `.osp/context/` digests. Personal research and design inputs live in `docs/intent/` and `docs/research/` (gitignored).
 
 ## Document types
 

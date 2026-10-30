@@ -23,8 +23,7 @@ import re
 import subprocess
 import sys
 from datetime import datetime
-
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+from pathlib import Path
 
 SKIP_DIRS = {".git", ".osp", "node_modules", "__pycache__", ".venv", "venv",
              "dist", "build", ".idea", ".vscode", "target", ".pytest_cache"}
@@ -171,6 +170,21 @@ def main():
     if not os.path.exists(ledger):
         open(ledger, "a", encoding="utf-8").close()
 
+    # 5. Capability handoff table (native skills / plugins / MCP / CLIs)
+    capability_data = None
+    try:
+        try:
+            from scripts import osp_capabilities
+        except ImportError:
+            import osp_capabilities
+        capability_data = osp_capabilities.scan(root, Path.home())
+        capability_path = osp_capabilities.write(
+            root, Path.home(), result=capability_data
+        )
+    except Exception as exc:
+        capability_path = None
+        print(f"- capability scan warning: {exc}")
+
     # stdout digest (relayed by the /osp-init command)
     print(f"OSP L0 initialization complete: {repo_name}")
     print(f"- Scanned {scanned} files across {len(entries)} directories (skipped: {', '.join(sorted(SKIP_DIRS)[:6])}…)")
@@ -179,7 +193,26 @@ def main():
     print("- Receipt: .osp/context/receipt.json (dependency analysis = not performed, L0 honest boundary)")
     print("- Enforcement mode: OBSERVING (record-only; switch via /osp-arm)")
     print("- Three-line status: .osp/state.md | ledger: .osp/ledger.jsonl")
+    if capability_data is not None and capability_path is not None:
+        print(f"- Capability handoff: {capability_path}")
+        print(
+            f"  skills: project {len(capability_data['project_skills'])}, "
+            f"user {len(capability_data['user_skills'])}, "
+            f"builtin {len(capability_data['builtin_skills'])}, "
+            f"plugin {len(capability_data['plugin_skills'])}; "
+            f"plugins: {len(capability_data['plugins'])}; "
+            f"MCP servers: {len(capability_data['mcp_servers'])}; "
+            f"CLIs: {len(capability_data['clis'])}"
+        )
+        missing = capability_data["missing"] or ["none"]
+        print("  missing domains: " + ", ".join(missing))
 
 
 if __name__ == "__main__":
+    try:
+        sys.stdout = io.TextIOWrapper(
+            sys.stdout.buffer, encoding="utf-8", errors="replace"
+        )
+    except Exception:
+        pass
     main()

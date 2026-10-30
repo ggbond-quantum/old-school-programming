@@ -1,6 +1,6 @@
 ---
 name: osp-product-brief
-description: 'Create, update, or validate a product brief through guided or fast-path discovery, then fill the PRD index and business sections. Use when the user wants help producing, editing, refining, or pressure-testing a product brief.'
+description: 'Create, update, or validate a product brief through guided or fast-path discovery, then fill the PRD index and business sections. Use when the user wants help producing, editing, refining, or pressure-testing a product brief. Not for full PRD authoring or office document conversion.'
 ---
 
 # OSP Product Brief
@@ -118,5 +118,11 @@ Evidence to show the user: both file paths, the status value, the list of `[ASSU
 - Do not fill `features.md` or `user-flows.md` as decoration; they are filled when the work reaches them.
 - Do not merge the PRD sections into one file or rename the directory scheme.
 - Do not call a brief validated when the user has not confirmed its load-bearing assumptions.
+
+## Handoff
+
+- Office/doc skills own DOCX/PDF/XLSX/PPTX rendering and conversion; hand exports to them.
+- PRD tooling (the prd-authoring plugin) owns structured PRD production; consume its artifact instead of re-writing it here.
+- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.
 
 If the analyst persona is active, load it with `node scripts/roleloader.mjs load analyst --json` before greeting.

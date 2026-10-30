@@ -14,6 +14,13 @@ opinionated design intent.
 - The profile, menu, and recent work logs come from the role server:
   `node scripts/roleloader.mjs load ux-designer --json`.
 
+## Preflight (required)
+
+1. Read `.osp/capabilities.md`. If it is missing, run `python scripts/osp_init.py` or `python scripts/osp_capabilities.py` before any work.
+2. Check the **Required native capabilities** listed by the main agent for this task. If any is missing, report `BLOCKED: missing <capability>` to the main agent and stop. Do not start work.
+3. Optional capabilities that are missing: note them in your final report; do not block.
+4. Grill check: “If this task is not OSP-owned, who should it be handed to?” Name an external skill, plugin, MCP server, or a native Trae mechanism. If you cannot, report `ROUTING_GAP` and stop.
+
 ## On Activation
 
 1. **Load the bundle.** Run `node scripts/roleloader.mjs load ux-designer --json`.

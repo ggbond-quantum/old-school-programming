@@ -1,6 +1,6 @@
 ---
 name: osp-code-review
-description: 'Review code changes with independent review layers, verify every finding against the real code, triage it, and write the outcome back to the Spec. Use when the user says "run code review" or "review this code".'
+description: 'Review code changes with independent review layers, verify every finding against the real code, triage it, and write the outcome back to the Spec. Use when the user says "run code review" or "review this code". Not for codebase-wide architecture review or security audits.'
 ---
 
 # OSP Code Review
@@ -178,3 +178,10 @@ output.
 - Read-only until the user approves a patch; no `git add`, commit, or push.
 - Do not fix findings by editing the Spec's criteria.
 - Do not invent a severity scale, rank by a layer's severity, or bypass the done gate.
+
+## Handoff
+
+- Trae's native review UI owns the inline diff review experience; this skill records the evidence, it does not replace the UI.
+- The security skill owns security and secret audits; hand it that dimension.
+- frontend-code-review owns frontend-specific review; hand it UI diffs.
+- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.

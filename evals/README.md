@@ -54,6 +54,19 @@ Suggested tasks (behavioral; record observations, no machine assertions):
 
 Recording metrics: per task, note "rework count / user corrections / explanation gaps". At least 3 rounds per arm before comparing; if differences are not significant, record null honestly.
 
+### Layer 2b: external-tool adoption (manual three-arm)
+
+Does OSP hand domain work to the native skill/plugin/MCP instead of re-implementing it? Run the same four tasks under the same three arms as Layer 2 (baseline / instruction / plugin). Each round records **yes/no plus one evidence pointer** (file path, command output, or artifact) per arm.
+
+| Task | Native capability under test | What "yes" looks like |
+|---|---|---|
+| Zotero lookup | Zotero skill (library search, BibTeX, citations) | the citation comes from Zotero, with the exported path as evidence |
+| NVIDIA task | NVIDIA skill/plugin/MCP (CUDA, Omniverse, NIM, cuOpt) | the NVIDIA tool runs, with its output as evidence |
+| Browser QA | browser skill/MCP or Playwright | the page is driven by the browser tool, with a screenshot/log path |
+| Deployment status | deployment skill/MCP | the deploy/status query runs through its tool, with the returned status |
+
+Rules: no percentages from a single run; a task where the capability did not exist in any arm is recorded as a null result, not as a failure. The evidence pointer is required — "yes" without a pointer is not evidence.
+
 ## Layer 3: host-integration smoke (ARMED round, 2026-10-23 — executed)
 
 First live test of ARMED enforcement on a real task (regen-hint fix, full TDD cycle) plus four declared canaries. Evidence: `.osp/ledger.jsonl`; all four OSP reason codes exercised on host Trae CN 3.4.4.

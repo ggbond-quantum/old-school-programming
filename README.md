@@ -94,6 +94,14 @@ roleloader    Load or create roles from `roles/` and drive the local role server
 
 **Recommended rhythm**: work in OBSERVING for a few rounds, check that the would_block previews in `osp-status` match expectations, then switch to ARMED via `osp-arm`.
 
+## Native capability routing
+
+OSP governs process, not domain knowledge. `python scripts/osp_init.py` (or `python scripts/osp_capabilities.py`) scans the project and Trae home for skills, plugins, MCP servers, and common CLIs, then writes `.osp/capabilities.md` — a filesystem/config scan only, no network. The table maps 12 capability domains (references, NVIDIA, browser, deployment, design, office docs, security, web research, issue trackers, media, code intelligence, other MCP) to the available source and the handoff trigger.
+
+- The `osp-workflow` skill routes before dispatch: it reads the table, builds the required/optional capability lists, and blocks with `BLOCKED: missing <capability>` when a required domain is unavailable.
+- Every role card starts with a `## Preflight (required)` that re-checks the required list and runs the grill check; an unanswerable check returns `ROUTING_GAP`.
+- The domain-overlapping skills (`osp-deep-recon`, `osp-code-review`, `osp-ux`, `osp-qa-generate-e2e-tests`, `osp-architecture`, `osp-prd`, `osp-product-brief`, `osp-brainstorming`) carry a `## Handoff` section naming the native tool they hand off to.
+
 ## Block reason codes
 
 | Code | Meaning |

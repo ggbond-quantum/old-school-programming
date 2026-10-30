@@ -1,6 +1,6 @@
 ---
 name: osp-qa-generate-e2e-tests
-description: 'Generate automated API and end-to-end tests for implemented behavior, using the test framework and suite the project already has. Use when the user says "create qa automated tests for [feature]", "add e2e tests", or "cover this feature with tests".'
+description: 'Generate automated API and end-to-end tests for implemented behavior, using the test framework and suite the project already has. Use when the user says "create qa automated tests for [feature]", "add e2e tests", or "cover this feature with tests". Not for live page automation outside the project test suite.'
 ---
 
 # OSP QA Generate E2E Tests
@@ -150,3 +150,9 @@ criterion coverage numbers. A claim that "tests pass" without output is not evid
 - No new framework or dependency without the user's approval.
 - Do not change production code to make a test easier; report the conflict instead.
 - Do not bypass the suite by skipping, filtering, or marking tests.
+
+## Handoff
+
+- webapp-testing / browser MCP own live browser automation; hand page-driving and scraping to them.
+- Playwright owns end-to-end browser execution; reuse the existing harness instead of inventing one.
+- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.

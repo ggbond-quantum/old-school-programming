@@ -1,6 +1,6 @@
 ---
 name: osp-prd
-description: 'Create, update, or validate a PRD by eliciting the user product decisions and filling the six-file PRD scaffold at docs/prd. Use when the user asks to write, revise, or critique a PRD, or to turn a product idea into requirements.'
+description: 'Create, update, or validate a PRD by eliciting the user product decisions and filling the six-file PRD scaffold at docs/prd. Use when the user asks to write, revise, or critique a PRD, or to turn a product idea into requirements. Not for document rendering or office-file editing.'
 ---
 
 # PRD (OSP)
@@ -83,3 +83,9 @@ If the request is really a one-page concept, use `osp-product-brief`; if it is i
 - No edits during Validate.
 - No invented market facts, personas, or evidence.
 - No silent assumptions and no success metric without evidence.
+
+## Handoff
+
+- The prd-authoring plugin owns PRD authoring workflows and templates; hand it the authoring run and consume its draft.
+- Office/doc skills own DOCX/PDF/XLSX/PPTX rendering and conversion; hand exports to them.
+- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.

@@ -1,6 +1,6 @@
 ---
 name: osp-ux
-description: 'Elicit and capture the user experience as concrete flows, states, interaction contracts, and accessibility notes in the PRD user-flows.md and features.md. Use when the user says "create UX design", "spec the flows", or "help me plan the UX".'
+description: 'Elicit and capture the user experience as concrete flows, states, interaction contracts, and accessibility notes in the PRD user-flows.md and features.md. Use when the user says "create UX design", "spec the flows", or "help me plan the UX". Not for visual asset generation or Figma file edits.'
 ---
 
 # UX (OSP)
@@ -81,3 +81,9 @@ OSP has no separate design-token document. The durable UX surface is the PRD: `u
 - No new files outside the existing PRD and TRD directories.
 - No invented research, personas, or visual authority.
 - No silent assumptions; every inference is tagged and owned.
+
+## Handoff
+
+- The design plugin / Figma MCP owns design files, tokens, and visual assets; hand screenshot and Figma work over, then consume the returned artifacts.
+- frontend-design owns production UI implementation direction; hand visual build decisions over.
+- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.

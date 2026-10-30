@@ -18,6 +18,10 @@
 - [advisory] Fewer files is not the goal — the minimal correct result is.
 - [hook-driven] Declaring a task done requires every completion criterion in `.osp/plan.md` checked (in ARMED mode the Stop hook bounces unfinished work back).
 
+## Native capability handoff
+
+- [advisory] OSP governs process, not domain knowledge. For domain work (references, NVIDIA, browser, deployment, design, docs, security), hand off to the available skill/plugin/MCP and record the result as evidence.
+
 ## Boundaries (machine-enforced by hooks in ARMED mode)
 
 - [hook-driven] Unrequested hash/checksum operations get challenged (OSP_UNREQUESTED_HASH).

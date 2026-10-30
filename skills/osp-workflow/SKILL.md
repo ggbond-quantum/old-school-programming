@@ -7,6 +7,8 @@ description: 'The user-to-development workflow entry point. Walks a requirement 
 
 Perform the following **in English**:
 
+> **Rule:** OSP governs process, not domain knowledge. Domain work belongs to the domain skill/plugin/MCP; OSP records the handoff and the evidence.
+
 0. **Line selection**: ask the user — or infer and confirm in one sentence — whether this is a NEW REQUIREMENT or a BUG.
 
 1. **Requirement line** (new requirements; analyst hat — read `roles/osp-analyst/SKILL.md` first):
@@ -37,6 +39,12 @@ Perform the following **in English**:
    - If no existing role fits, create one: `node scripts/roleloader.mjs new <id> --name "<Name>" --title "<Title>" --icon "<icon>"`, fill `roles/<id>/role.toml` and `SKILL.md`, then `sync` again.
    - State the cast in one line (ids + why) and ask the user to confirm. Do not dispatch before the confirmation.
 
+5a. **Capability routing (mandatory)** — before opening a run and before dispatching:
+   - Read `.osp/capabilities.md`. If it is missing, run `python scripts/osp_init.py` (or `python scripts/osp_capabilities.py`) first.
+   - Map the task to the capability domains in the table and build two lists: `Required native capabilities` and `Optional`.
+   - If a required capability is missing (its domain row is not `Available`), report `BLOCKED: missing <capability>` and stop before dispatching. Never substitute an OSP re-implementation.
+   - Record both lists in `.osp/plan.md`. T-small tasks may execute directly, but they still run this routing and record the required capabilities.
+
 6. **Open a workflow run**:
    ```bash
    node scripts/roleloader.mjs run-start --task "<one-line task>" --roles <id,id> --server-started
@@ -48,6 +56,7 @@ Perform the following **in English**:
    - Launch exactly ONE sub-agent per role (Agent tool, general-purpose). The sub-agent prompt must contain:
      - the role bundle and the role id;
      - the task slice and the exact files in scope (nothing else);
+     - the `Required native capabilities` and `Optional` lists from step 5a, and the instruction to execute the role's `## Preflight (required)` before any work;
      - the requirement to follow `skills/old-school-programming/SKILL.md` (TDD, small runnable steps, evidence);
      - the prohibition: never run `git add`, `git commit`, `git push`, `reset`, `checkout`, or `--no-verify`;
      - the completion protocol:
@@ -57,6 +66,7 @@ Perform the following **in English**:
          --files "<a,b>" --evidence "<test command and result>"
        ```
        It must return the request id, the changed files, and the evidence, then stop.
+   - If a role's preflight returns `BLOCKED: missing <capability>`, close the run as blocked: `node scripts/roleloader.mjs run-close <run_id> --status blocked` and report the blocker.
    - Wait for the sub-agent to finish before starting the next one. Roles run sequentially; never in parallel.
 
 8. **Gate every commit** (main agent):
