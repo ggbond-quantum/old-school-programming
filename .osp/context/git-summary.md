@@ -1,5 +1,8 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `ca7f97d` (2026-10-30) Add osp-init kanban bootstrapping and init contract tests
+- `504ec5b` (2026-10-30) fix(osp): scan the Trae user MCP config so remote servers appear
+- `1b57b87` (2026-10-30) docs(osp): record native capability routing and close the write-back
 - `2e7730e` (2026-10-30) fix(osp): curate capability handoff sources and availability
 - `935d80f` (2026-10-29) docs(trd): record hook anchoring and failure logging
 - `7de8e49` (2026-10-29) fix(hooks): anchor the deployed command and surface hook failures
@@ -17,8 +20,5 @@
 - `1625d4f` (2026-10-28) docs(m6): specify the Windows installer, offline payload, and osp CLI
 - `84f2a2a` (2026-10-28) docs(m5): close the machine runtime and installer write-back
 - `c419d6c` (2026-10-28) feat(install): add the machine runtime installer and console project selector
-- `bfc4920` (2026-10-28) feat(server): add the machine runtime registry and multi-project addressing
-- `969dc4e` (2026-10-28) docs(m5): specify the machine runtime, multi-project registry, and installer
-- `9fe689a` (2026-10-28) docs(m4): close the kanban server milestone write-back
 
-> Total commits: 55. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 58. This file is a pointer-style digest; it does not replace git itself.

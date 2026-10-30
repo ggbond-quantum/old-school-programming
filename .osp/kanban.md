@@ -20,3 +20,4 @@
 | K12 | Necessity report revision — author feedback | done | docs/specs/2026-10-29-osp-necessity-vs-trae.md | 2026-10-29T21:39:31 |  |
 | K13 | Fix silent hook failure — anchor command, log errors, post-deploy verify | backlog |  | 2026-10-30T10:51:15 |  |
 | K14 | Native capability routing — preserve Trae skills, plugins, and MCP | done | docs/specs/2026-10-30-native-capability-routing.md | 2026-10-30T11:34:24 |  |
+| K15 | osp-init — bootstrap kanban when missing, lock capability rescan (T-small) | done | .osp/plan.md | 2026-10-30T13:44:00 |  |
