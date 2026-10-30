@@ -18,10 +18,11 @@
 
 ## Key flows
 
-1. **Package build → install**: `python scripts/osp_package.py --install` deletes `plugin/`, copies `PAYLOAD_DIRS = skills, roles, templates, rules, scripts`, copies `.trae/hooks.json`, writes the two manifests and entry docs, then copies the tree to the local registry and writes `.success`. Observed: 31 skills, 83 files.
+1. **Package build → install**: `python scripts/osp_package.py --install` deletes `plugin/`, copies `PAYLOAD_DIRS = skills, roles, templates, rules, scripts`, copies `.trae/hooks.json`, writes the two manifests and entry docs, then copies the tree to the local registry and writes `.success`. Observed: 31 skills, 84 files.
 2. **Project wiring**: `python scripts/osp_install.py --target <project>` copies `PLUGIN_DIRS = rules, skills, templates` plus `PROJECT_SCRIPTS = osp_hook.py, roleloader.mjs`, installs the runtime dirs (`server`, `console/dist`, `roles`, `templates`, `scripts`), and appends the managed `.gitignore` block.
 3. **Host loads skills**: the host reads the manifest's `"skills": "./skills/"`, enumerates `skills/*/SKILL.md`, and exposes one skill per directory name; both manifests carry the same payload, so the host is an adapter only.
 4. **Workflow run → commit gate**: `node scripts/roleloader.mjs request --role <id> ...` records a commit request through the server; the board row moves with `python scripts/osp_board.py move <id> done`, which refuses unless the Spec has every criterion checked.
+5. **Capability routing**: `scripts/osp_capabilities.py` scans project/user/builtin/plugin skill files, installed plugins, MCP metadata and config, and PATH CLIs, then writes `.osp/capabilities.md` (12-domain handoff table, source counts, missing domains, scan scope, honest boundary). `scripts/osp_init.py` runs the same scan during project initialization. The `osp-workflow` routing step reads the table, records required/optional native capabilities in `.osp/plan.md`, blocks on a missing required capability, and passes both lists plus the preflight instruction into each dispatch prompt. Each role's `## Preflight (required)` checks the required capabilities before work and returns `BLOCKED: missing <capability>` or `ROUTING_GAP`; domain work is delegated to the named native skill/plugin/MCP and the result is recorded as evidence. The scan is filesystem/config only (no network) and degrades to a partial table instead of crashing.
 
 ```mermaid
 graph LR
@@ -30,6 +31,11 @@ graph LR
   REG --> HOST[Trae / Claude Code / Codex]
   SRC --> WIRE[osp_install.py project wiring]
   WIRE --> PROJ[<project>/.trae + <project>/.osp]
+  SRC --> CAP[osp_capabilities.py scan]
+  CAP --> TABLE[.osp/capabilities.md generated, gitignored]
+  TABLE --> ROUTE[osp-workflow routing step]
+  ROUTE --> PRE[role Preflight / ROUTING_GAP]
+  PRE --> NATIVE[native skill / plugin / MCP handoff]
 ```
 
 ## Boundaries
@@ -37,3 +43,4 @@ graph LR
 - Host adapters stop at the two manifests and `AGENTS.md`; no Claude Code/Codex runtime adapter exists.
 - No marketplace publishing, signing, or remote registry; `screenshots` stays empty.
 - `plugin/` is never committed or hand-edited; local `.trae/` wiring is not the distributable.
+- `.osp/capabilities.md` is a generated, gitignored, machine-specific snapshot (filesystem and config only, no network); session caches may make plugin/MCP availability stale, so the table never claims a server is guaranteed.

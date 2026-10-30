@@ -18,4 +18,5 @@
 | K10 | Plugin architecture refactor — commands to skills + multi-agent package | done | docs/specs/2026-10-29-plugin-architecture-refactor.md | 2026-10-29T17:54:53 |  |
 | K11 | OSP necessity vs Trae native capabilities | done | docs/specs/2026-10-29-osp-necessity-vs-trae.md | 2026-10-29T21:05:11 |  |
 | K12 | Necessity report revision — author feedback | done | docs/specs/2026-10-29-osp-necessity-vs-trae.md | 2026-10-29T21:39:31 |  |
-| K13 | Fix silent hook failure — anchor command, log errors, post-deploy verify | done |  | 2026-10-29T22:13:36 |  |
+| K13 | Fix silent hook failure — anchor command, log errors, post-deploy verify | backlog |  | 2026-10-30T10:51:15 |  |
+| K14 | Native capability routing — preserve Trae skills, plugins, and MCP | done | docs/specs/2026-10-30-native-capability-routing.md | 2026-10-30T11:34:24 |  |

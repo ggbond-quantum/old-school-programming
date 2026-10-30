@@ -1,5 +1,12 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `2e7730e` (2026-10-30) fix(osp): curate capability handoff sources and availability
+- `935d80f` (2026-10-29) docs(trd): record hook anchoring and failure logging
+- `7de8e49` (2026-10-29) fix(hooks): anchor the deployed command and surface hook failures
+- `3088c0f` (2026-10-29) docs(research): revise the OSP necessity verdict after author feedback
+- `3c2cf2c` (2026-10-29) docs(research): verify the OSP necessity report and close the write-back
+- `61c6b17` (2026-10-29) docs(research): evaluate OSP necessity against Trae native capabilities
+- `096a99a` (2026-10-29) docs(plugin): record the multi-agent package decision and close the refactor wri
 - `a6a4c6e` (2026-10-29) refactor(plugin): convert commands to skills and add a multi-agent plugin packag
 - `d0d9245` (2026-10-28) feat(install): drop the plugin from the installer payload
 - `8edd18b` (2026-10-28) docs(install): drop the plugin from the installer payload
@@ -13,12 +20,5 @@
 - `bfc4920` (2026-10-28) feat(server): add the machine runtime registry and multi-project addressing
 - `969dc4e` (2026-10-28) docs(m5): specify the machine runtime, multi-project registry, and installer
 - `9fe689a` (2026-10-28) docs(m4): close the kanban server milestone write-back
-- `25eefc1` (2026-10-28) feat(console): add the kanban Board tab
-- `eeb5839` (2026-10-28) feat(server): expose the kanban board API and roleloader verbs
-- `11893e1` (2026-10-28) docs(m4): record the board API, console tab, and roleloader verbs
-- `e482ee7` (2026-10-27) docs: record role system M3 workflow dispatch
-- `8463584` (2026-10-27) feat(cli): add orchestration verbs to roleloader
-- `d5591c8` (2026-10-27) feat(server): add workflow runs and commit request queries
-- `d0721b7` (2026-10-27) docs: record role system M2 and the console workflow
 
-> Total commits: 48. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 55. This file is a pointer-style digest; it does not replace git itself.
