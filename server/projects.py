@@ -7,11 +7,18 @@ is hashed. A project keeps its own database and roles under its root.
 
 import os
 import re
+import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
 from server import config
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 
 class ProjectError(Exception):
@@ -47,6 +54,35 @@ class Project:
         return self.root / ".osp" / "roles.db"
 
 
+@contextmanager
+def _registry_lock(runtime_dir: Path):
+    """Serialize registry mutations across threads and processes."""
+    runtime_dir.mkdir(parents=True, exist_ok=True)
+    with (runtime_dir / "projects.lock").open("a+b") as lock:
+        lock.seek(0, os.SEEK_END)
+        if lock.tell() == 0:
+            lock.write(b"\0")
+            lock.flush()
+        lock.seek(0)
+        if os.name == "nt":
+            while True:
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.05)
+        else:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            lock.seek(0)
+            if os.name == "nt":
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+
 class ProjectRegistry:
     """Read and write the machine registry and resolve a request's project."""
 
@@ -73,38 +109,40 @@ class ProjectRegistry:
     def register(self, root: Path | str, name: str | None = None) -> dict:
         """Add a project root; a duplicate root returns its existing entry."""
         root_path = Path(root).expanduser().resolve()
-        data = config.load_registry(self.runtime_dir)
-        for entry in data["projects"]:
-            if Path(entry["root"]).resolve() == root_path:
-                return dict(entry)
+        with _registry_lock(self.runtime_dir):
+            data = config.load_registry(self.runtime_dir)
+            for entry in data["projects"]:
+                if Path(entry["root"]).resolve() == root_path:
+                    return dict(entry)
 
-        base = slugify(root_path.name)
-        taken = {entry["id"] for entry in data["projects"]}
-        project_id = base
-        suffix = 2
-        while project_id in taken:
-            project_id = f"{base}-{suffix}"
-            suffix += 1
+            base = slugify(root_path.name)
+            taken = {entry["id"] for entry in data["projects"]}
+            project_id = base
+            suffix = 2
+            while project_id in taken:
+                project_id = f"{base}-{suffix}"
+                suffix += 1
 
-        entry = {
-            "id": project_id,
-            "name": name or root_path.name,
-            "root": str(root_path),
-            "added_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-        }
-        data["projects"].append(entry)
-        config.save_registry(self.runtime_dir, data)
-        return dict(entry)
+            entry = {
+                "id": project_id,
+                "name": name or root_path.name,
+                "root": str(root_path),
+                "added_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+            }
+            data["projects"].append(entry)
+            config.save_registry(self.runtime_dir, data)
+            return dict(entry)
 
     def remove(self, project_id: str) -> bool:
         """Unregister a project. Project files are never touched."""
-        data = config.load_registry(self.runtime_dir)
-        kept = [entry for entry in data["projects"] if entry["id"] != project_id]
-        if len(kept) == len(data["projects"]):
-            return False
-        data["projects"] = kept
-        config.save_registry(self.runtime_dir, data)
-        return True
+        with _registry_lock(self.runtime_dir):
+            data = config.load_registry(self.runtime_dir)
+            kept = [entry for entry in data["projects"] if entry["id"] != project_id]
+            if len(kept) == len(data["projects"]):
+                return False
+            data["projects"] = kept
+            config.save_registry(self.runtime_dir, data)
+            return True
 
     def resolve(self, requested: str | None = None) -> Project:
         """Resolve the project a request addresses.

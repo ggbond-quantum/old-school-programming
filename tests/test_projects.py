@@ -1,6 +1,9 @@
 """Machine runtime config, project registry, and multi-project API (M5 C1-C3)."""
 
+import os
 import sqlite3
+import subprocess
+import sys
 import threading
 from pathlib import Path
 
@@ -160,6 +163,119 @@ def test_registry_file_defaults_invalid_json_and_atomic_write(tmp_path):
 
     assert config.load_registry(runtime)["projects"] == [{"id": "a"}]
     assert not (runtime / (config.REGISTRY_FILE + ".tmp")).exists()
+
+
+def test_registry_write_failure_preserves_original_and_cleans_unique_temp(
+    tmp_path, monkeypatch
+):
+    runtime = tmp_path / "runtime"
+    config.save_registry(runtime, {"version": 1, "projects": [{"id": "original"}]})
+    path = runtime / config.REGISTRY_FILE
+    original = path.read_bytes()
+    replacements = []
+
+    def fail_replace(source, target):
+        source = Path(source)
+        assert source.parent == runtime
+        assert source != path
+        assert Path(target) == path
+        replacements.append(source)
+        raise OSError("simulated registry replace failure")
+
+    monkeypatch.setattr(config.os, "replace", fail_replace)
+    with pytest.raises(OSError, match="simulated registry replace failure"):
+        config.save_registry(runtime, {"version": 1, "projects": [{"id": "replacement"}]})
+
+    assert len(replacements) == 1
+    assert path.read_bytes() == original
+    assert not replacements[0].exists()
+    assert list(runtime.glob(f"{config.REGISTRY_FILE}.tmp-*")) == []
+
+
+def test_concurrent_process_registers_preserve_projects_and_unique_ids(tmp_path):
+    runtime = tmp_path / "runtime"
+    roots = tmp_path / "roots"
+    count = 6
+    for number in range(count):
+        (roots / str(number) / "demo").mkdir(parents=True)
+    gate = tmp_path / "gate"
+    gate.mkdir()
+    worker = """
+import os
+import sys
+import time
+from server import config
+from server.projects import ProjectRegistry
+
+runtime, root, gate, count = sys.argv[1:]
+real_load = config.load_registry
+
+def rendezvous_load(directory):
+    with open(os.path.join(gate, os.path.basename(os.path.dirname(root))), "x"):
+        pass
+    deadline = time.monotonic() + 3
+    while len(os.listdir(gate)) < int(count) and time.monotonic() < deadline:
+        time.sleep(0.01)
+    return real_load(directory)
+
+config.load_registry = rendezvous_load
+ProjectRegistry(runtime).register(root)
+"""
+    processes = [
+        subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                worker,
+                str(runtime),
+                str(roots / str(number) / "demo"),
+                str(gate),
+                str(count),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        for number in range(count)
+    ]
+    results = [process.communicate(timeout=15) for process in processes]
+
+    assert [process.returncode for process in processes] == [0] * count, results
+    entries = projects.ProjectRegistry(runtime).list()
+    assert {entry["root"] for entry in entries} == {
+        str((roots / str(number) / "demo").resolve()) for number in range(count)
+    }
+    assert [entry["id"] for entry in entries] == [
+        "demo", "demo-2", "demo-3", "demo-4", "demo-5", "demo-6"
+    ]
+
+
+def test_register_and_remove_do_not_lose_each_others_updates(tmp_path, monkeypatch):
+    registry = make_registry(tmp_path, ["alpha"])
+    beta = tmp_path / "beta"
+    beta.mkdir()
+    real_load = config.load_registry
+    rendezvous = threading.Barrier(2)
+
+    def rendezvous_load(directory):
+        try:
+            rendezvous.wait(timeout=1)
+        except threading.BrokenBarrierError:
+            pass
+        return real_load(directory)
+
+    monkeypatch.setattr(config, "load_registry", rendezvous_load)
+    remover = threading.Thread(target=registry.remove, args=("alpha",))
+    registerer = threading.Thread(target=registry.register, args=(beta,))
+    remover.start()
+    registerer.start()
+    remover.join(5)
+    registerer.join(5)
+
+    assert not remover.is_alive()
+    assert not registerer.is_alive()
+    entries = registry.list()
+    assert [entry["id"] for entry in entries] == ["beta"]
+    assert Path(entries[0]["root"]) == beta.resolve()
 
 
 def test_runtime_dir_resolution_order(tmp_path, monkeypatch):

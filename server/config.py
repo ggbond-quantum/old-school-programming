@@ -8,6 +8,7 @@ written atomically: serialise to a temporary file, then replace.
 import json
 import logging
 import os
+import tempfile
 from pathlib import Path
 
 RUNTIME_FILE = "runtime.json"
@@ -81,8 +82,15 @@ def _read_json(path: Path):
 
 def _write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(
-        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f"{path.name}.tmp-", dir=path.parent
     )
-    os.replace(temp, path)
+    temp = Path(temp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(data, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+        os.replace(temp, path)
+    finally:
+        if temp.exists():
+            temp.unlink()
