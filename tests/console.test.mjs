@@ -175,6 +175,7 @@ class FakeElement {
     this.capturedPointers = new Set();
     this.releasedPointers = [];
     this.translateCalls = [];
+    this.textCalls = [];
     this.drawCalls = 0;
     this.context = null;
     this.value = "";
@@ -266,8 +267,14 @@ class FakeElement {
           if (property === "translate") {
             return (x, y) => this.translateCalls.push([x, y]);
           }
+          if (property === "fillText") {
+            return (text) => this.textCalls.push(String(text));
+          }
           if (property === "clearRect") {
-            return () => { this.drawCalls += 1; };
+            return () => {
+              this.drawCalls += 1;
+              this.textCalls.length = 0;
+            };
           }
           if (property in object) return object[property];
           return () => {};
@@ -545,10 +552,11 @@ function findAll(root, predicate, found = []) {
   return found;
 }
 
-async function mountCanvas(t, view) {
+async function mountCanvas(t, view, moduleData = null) {
   const container = new FakeElement("div");
   const tooltip = new FakeElement("div");
   const savedGlobals = new Map();
+  let resizeObserverCallback;
   const globals = {
     document: {
       getElementById: (id) => id === "tooltip" ? tooltip : null,
@@ -571,12 +579,16 @@ async function mountCanvas(t, view) {
       clearTimeout: () => {},
     },
     ResizeObserver: class {
+      constructor(callback) {
+        resizeObserverCallback = callback;
+      }
+
       observe() {}
       disconnect() {}
     },
     fetch: async () => ({
       ok: true,
-      json: async () => ({
+      json: async () => moduleData ?? ({
         snapshot: {
           node_count: 1,
           edge_count: 0,
@@ -614,6 +626,7 @@ async function mountCanvas(t, view) {
   else await renderModules(container);
   const canvas = findAll(container, (node) => node.tagName === "CANVAS")[0];
   assert.ok(canvas, `${view} canvas did not mount`);
+  canvas.triggerResize = () => resizeObserverCallback();
   return canvas;
 }
 
@@ -684,6 +697,53 @@ for (const view of ["constellation", "modules"]) {
     );
   });
 }
+
+test("F47: module focus survives resize and unpins on the first click", async (t) => {
+  const modules = [
+    { module: "app/a.py", purpose: "a", community: 0, rank: 0.4, degree: 1, isolated: 0, path: "app/a.py" },
+    { module: "app/b.py", purpose: "b", community: 0, rank: 0.3, degree: 1, isolated: 0, path: "app/b.py" },
+    { module: "app/c.py", purpose: "c", community: 1, rank: 0.1, degree: 0, isolated: 0, path: "app/c.py" },
+  ];
+  const canvas = await mountCanvas(t, "modules", {
+    snapshot: {
+      id: 1,
+      generated_at: "",
+      source: "test",
+      node_count: 3,
+      edge_count: 1,
+      isolated_count: 0,
+      receipt: "test snapshot",
+    },
+    modules,
+    edges: [{ source: "app/a.py", target: "app/b.py" }],
+  });
+  const target = buildModuleLayout(modules, 900, 600).nodes.find(
+    (point) => point.module.module === "app/a.py",
+  );
+  assert.ok(target);
+  const point = (pointerId) => ({
+    pointerId,
+    clientX: target.x,
+    clientY: target.y,
+  });
+  const click = (pointerId) => {
+    canvas.listeners.get("pointerdown")(point(pointerId));
+    canvas.listeners.get("pointerup")(point(pointerId));
+  };
+
+  assert.ok(canvas.textCalls.includes("c.py"), "the unfocused graph draws every module");
+  click(21);
+  assert.ok(!canvas.textCalls.includes("c.py"), "the first click pins the module focus");
+
+  canvas.triggerResize();
+  assert.ok(!canvas.textCalls.includes("c.py"), "resize preserves the module focus");
+
+  click(22);
+  assert.ok(
+    canvas.textCalls.includes("c.py"),
+    "the first click on the focused module after resize unpins it",
+  );
+});
 
 function boardData(rows) {
   const counts = { backlog: 0, doing: 0, blocked: 0, done: 0 };

@@ -215,6 +215,8 @@ function mountModuleGraph(container, data) {
         layoutData = buildModuleLayout(data.modules, width, height);
         nodeByModule.clear();
         layoutData.nodes.forEach((point) => nodeByModule.set(point.module.module, point));
+        if (focused)
+            focused = nodeByModule.get(focused.module.module) ?? null;
         draw();
     };
     const pick = (clientX, clientY) => {
@@ -287,7 +289,7 @@ function mountModuleGraph(container, data) {
         dragging = false;
         if (!moved) {
             const point = pick(event.clientX, event.clientY);
-            focused = point && point === focused ? null : point;
+            focused = point && point.module.module === focused?.module.module ? null : point;
             draw();
         }
     };
