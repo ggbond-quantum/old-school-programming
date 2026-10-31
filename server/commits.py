@@ -8,7 +8,10 @@ Safety rules, enforced here rather than remembered by an agent:
 
 import hashlib
 import json
+import os
 import subprocess
+import tempfile
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -24,6 +27,9 @@ REQUEST_COLUMNS = (
 
 BLOCKED_SUFFIXES = (".pem", ".key")
 
+_REPOSITORY_LOCKS: dict[str, threading.Lock] = {}
+_REPOSITORY_LOCKS_GUARD = threading.Lock()
+
 
 class CommitGateError(Exception):
     """A refusal the caller must show, with the HTTP status it maps to."""
@@ -34,20 +40,36 @@ class CommitGateError(Exception):
         self.status_code = status_code
 
 
-def _run_git(root: Path, *args: str) -> str:
+def _repository_lock(root: Path) -> threading.Lock:
+    key = os.path.normcase(str(Path(root).resolve()))
+    with _REPOSITORY_LOCKS_GUARD:
+        return _REPOSITORY_LOCKS.setdefault(key, threading.Lock())
+
+
+def _run_git(
+    root: Path,
+    *args: str,
+    input_data: bytes | None = None,
+    index_file: Path | None = None,
+) -> str:
+    env = None
+    if index_file is not None:
+        env = os.environ.copy()
+        env["GIT_INDEX_FILE"] = str(index_file)
     result = subprocess.run(
         ["git", *args],
         cwd=str(root),
+        input=input_data,
         capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
+        env=env,
     )
+    stdout = result.stdout.decode("utf-8", errors="replace")
     if result.returncode != 0:
+        stderr = result.stderr.decode("utf-8", errors="replace")
         raise CommitGateError(
-            f"git {args[0]} failed: {result.stderr.strip()}", status_code=500
+            f"git {args[0]} failed: {stderr.strip()}", status_code=500
         )
-    return result.stdout
+    return stdout
 
 
 def _content_entry(path: Path) -> dict:
@@ -60,20 +82,91 @@ def _content_entry(path: Path) -> dict:
     return {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
-def snapshot(root: Path, files: list[str]) -> tuple[str, str]:
-    """Return the git status and a content snapshot for exactly these paths.
-
-    Diff-stat cannot tell two edits of the same size apart, and untracked files
-    do not appear in a diff at all, so the content snapshot is what makes a
-    stale request detectable.
-    """
-    status = _run_git(root, "status", "--porcelain", "--", *files).strip()
-    content = json.dumps(
-        {name: _content_entry(Path(root) / name) for name in files},
-        ensure_ascii=False,
-        sort_keys=True,
+def _staged_entry(root: Path, name: str, index_file: Path | None = None) -> dict:
+    output = _run_git(
+        root, "ls-files", "--stage", "-z", "--", name, index_file=index_file
     )
+    records = [record for record in output.split("\0") if record]
+    if not records:
+        return {"missing": True}
+    if len(records) != 1:
+        raise CommitGateError(f"TREE_CHANGED: '{name}' has unresolved index entries")
+    metadata, _ = records[0].split("\t", 1)
+    mode, blob, stage = metadata.split(" ")
+    if stage != "0":
+        raise CommitGateError(f"TREE_CHANGED: '{name}' has unresolved index entries")
+    return {"mode": mode, "blob": blob}
+
+
+def snapshot(root: Path, files: list[str]) -> tuple[str, str]:
+    """Return the git status and exact worktree/index snapshots for these paths."""
+    status = _run_git(root, "status", "--porcelain", "--", *files).strip()
+    entries = {}
+    for name in files:
+        entry = _content_entry(Path(root) / name)
+        entry["staged"] = _staged_entry(root, name)
+        entries[name] = entry
+    content = json.dumps(entries, ensure_ascii=False, sort_keys=True)
     return status, content
+
+
+def _expected_staged_entry(root: Path, name: str, approved: dict) -> dict:
+    if approved.get("missing"):
+        return {"missing": True}
+    data = (Path(root) / name).read_bytes()
+    actual = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    if actual != {key: approved[key] for key in actual}:
+        raise CommitGateError(
+            "TREE_CHANGED: files changed after the request was created; "
+            "create a new request",
+            409,
+        )
+    blob = _run_git(
+        root,
+        "hash-object",
+        "--stdin",
+        f"--path={name}",
+        input_data=data,
+    ).strip()
+    return {"blob": blob}
+
+
+def _update_real_index(root: Path, name: str, entry: dict) -> None:
+    if entry.get("missing"):
+        _run_git(root, "update-index", "--force-remove", "--", name)
+    else:
+        _run_git(
+            root,
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            f"{entry['mode']},{entry['blob']},{name}",
+        )
+
+
+def _commit_approved_blobs(
+    root: Path, files: list[str], content_snapshot: str, message: str
+) -> None:
+    approved = json.loads(content_snapshot)
+    expected = {
+        name: _expected_staged_entry(root, name, approved[name]) for name in files
+    }
+    with tempfile.TemporaryDirectory(prefix="osp-commit-") as directory:
+        index_file = Path(directory) / "index"
+        _run_git(root, "read-tree", "HEAD", index_file=index_file)
+        _run_git(root, "add", "--", *files, index_file=index_file)
+        for name in files:
+            staged = _staged_entry(root, name, index_file)
+            wanted = expected[name]
+            if staged.get("missing", False) != wanted.get("missing", False) or (
+                not staged.get("missing") and staged["blob"] != wanted["blob"]
+            ):
+                raise CommitGateError(
+                    "TREE_CHANGED: staged blobs differ from the approved content",
+                    409,
+                )
+            _update_real_index(root, name, staged)
+        _run_git(root, "commit", "-m", message, index_file=index_file)
 
 
 def validate_files(root: Path, files: list[str]) -> list[str]:
@@ -186,42 +279,44 @@ def list_requests(
 
 
 def approve_request(conn, root: Path, request_id: int, note: str = "") -> dict:
-    """Re-check the tree, then commit exactly the listed files."""
-    request = get_request(conn, request_id)
-    if request is None:
-        raise CommitGateError(f"unknown request '{request_id}'", 404)
-    if request["status"] != PENDING:
-        raise CommitGateError(
-            f"REQUEST_NOT_PENDING: status is '{request['status']}'", 409
-        )
+    """Commit only the verified staged blobs while holding the repository lock."""
+    with _repository_lock(root):
+        request = get_request(conn, request_id)
+        if request is None:
+            raise CommitGateError(f"unknown request '{request_id}'", 404)
+        if request["status"] != PENDING:
+            raise CommitGateError(
+                f"REQUEST_NOT_PENDING: status is '{request['status']}'", 409
+            )
 
-    files = request["files"]
-    status_now, content_now = snapshot(root, files)
-    if (status_now, content_now) != (
-        request["status_snapshot"],
-        request["content_snapshot"],
-    ):
-        raise CommitGateError(
-            "TREE_CHANGED: files changed after the request was created; "
-            "create a new request",
-            409,
-        )
+        files = request["files"]
+        status_now, content_now = snapshot(root, files)
+        if (status_now, content_now) != (
+            request["status_snapshot"],
+            request["content_snapshot"],
+        ):
+            raise CommitGateError(
+                "TREE_CHANGED: files changed after the request was created; "
+                "create a new request",
+                409,
+            )
 
-    _run_git(root, "add", "--", *files)
-    _run_git(root, "commit", "-m", request["message"], "--", *files)
-    commit_hash = _run_git(root, "rev-parse", "HEAD").strip()
-    decided_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-
-    with conn:
-        conn.execute(
-            """
-            UPDATE commit_requests
-            SET status = ?, commit_hash = ?, decision_note = ?, decided_at = ?
-            WHERE id = ?
-            """,
-            (COMMITTED, commit_hash, note, decided_at, request_id),
+        _commit_approved_blobs(
+            root, files, request["content_snapshot"], request["message"]
         )
-    return get_request(conn, request_id)
+        commit_hash = _run_git(root, "rev-parse", "HEAD").strip()
+        decided_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+        with conn:
+            conn.execute(
+                """
+                UPDATE commit_requests
+                SET status = ?, commit_hash = ?, decision_note = ?, decided_at = ?
+                WHERE id = ?
+                """,
+                (COMMITTED, commit_hash, note, decided_at, request_id),
+            )
+        return get_request(conn, request_id)
 
 
 def reject_request(conn, request_id: int, note: str = "") -> dict:

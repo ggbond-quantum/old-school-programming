@@ -1,6 +1,7 @@
 """Commit gate tests against a throwaway git repository (Slice F)."""
 
 import subprocess
+import threading
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from server.app import create_app
 from server import commits
+from server.db import connect
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = ROOT / "roles"
@@ -163,3 +165,94 @@ def test_never_runs_a_push(client, monkeypatch):
 
     assert calls
     assert not any("push" in call for call in calls)
+
+
+def test_staged_blob_change_after_request_returns_409(client, repo):
+    approved = "approved worktree\n"
+    (repo / "a.txt").write_text("staged at request\n", encoding="utf-8")
+    git(repo, "add", "--", "a.txt")
+    (repo / "a.txt").write_text(approved, encoding="utf-8")
+    request_id = create_request(client).json()["id"]
+    before = git(repo, "rev-parse", "HEAD")
+
+    (repo / "a.txt").write_text("unapproved staged\n", encoding="utf-8")
+    git(repo, "add", "--", "a.txt")
+    (repo / "a.txt").write_text(approved, encoding="utf-8")
+    response = client.post(f"/api/commits/requests/{request_id}/approve")
+
+    assert response.status_code == 409
+    assert "TREE_CHANGED" in response.json()["detail"]
+    assert git(repo, "rev-parse", "HEAD") == before
+
+
+def test_edit_between_check_and_commit_cannot_commit_unapproved_blob(
+    client, repo, monkeypatch
+):
+    request_id = create_request(client).json()["id"]
+    approved = (repo / "a.txt").read_text(encoding="utf-8")
+    real_run_git = commits._run_git
+
+    def edit_before_commit(root, *args, **kwargs):
+        if args[0] == "commit":
+            (repo / "a.txt").write_text("unapproved at commit\n", encoding="utf-8")
+            git(repo, "add", "--", "a.txt")
+        return real_run_git(root, *args, **kwargs)
+
+    monkeypatch.setattr(commits, "_run_git", edit_before_commit)
+    response = client.post(f"/api/commits/requests/{request_id}/approve")
+
+    assert response.status_code == 200
+    assert git(repo, "show", "HEAD:a.txt") == approved.strip()
+
+
+def test_repository_approvals_are_serialized(client, repo, tmp_path, monkeypatch):
+    first_id = create_request(client).json()["id"]
+    second_id = create_request(client, files=["b.txt"], message="Update b").json()["id"]
+    real_run_git = commits._run_git
+    first_entered = threading.Event()
+    second_entered = threading.Event()
+    release_first = threading.Event()
+    call_lock = threading.Lock()
+    add_calls = 0
+    results = []
+    errors = []
+
+    def controlled_git(root, *args, **kwargs):
+        nonlocal add_calls
+        if args[0] == "add":
+            with call_lock:
+                add_calls += 1
+                call_number = add_calls
+            if call_number == 1:
+                first_entered.set()
+                if not release_first.wait(5):
+                    raise RuntimeError("timed out waiting to release first approval")
+            else:
+                second_entered.set()
+        return real_run_git(root, *args, **kwargs)
+
+    def approve(request_id):
+        conn = connect(tmp_path / "roles.db")
+        try:
+            results.append(commits.approve_request(conn, repo, request_id))
+        except Exception as exc:
+            errors.append(exc)
+        finally:
+            conn.close()
+
+    monkeypatch.setattr(commits, "_run_git", controlled_git)
+    first = threading.Thread(target=approve, args=(first_id,))
+    second = threading.Thread(target=approve, args=(second_id,))
+    first.start()
+    assert first_entered.wait(2)
+    second.start()
+    overlapped = second_entered.wait(0.2)
+    release_first.set()
+    first.join(5)
+    second.join(5)
+
+    assert not overlapped
+    assert not first.is_alive()
+    assert not second.is_alive()
+    assert errors == []
+    assert [result["status"] for result in results] == ["committed", "committed"]
