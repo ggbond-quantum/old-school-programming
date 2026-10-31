@@ -94,6 +94,32 @@ class ExtractImportsTest(unittest.TestCase):
             fx.close()
 
 
+    def test_nested_static_imports_exclude_dynamic_imports(self):
+        fx = ProjectFixture({
+            "pkg/__init__.py": "",
+            "pkg/a.py": (
+                "def load():\n"
+                "    import pkg.b\n"
+                "    from pkg import c\n"
+                "    import importlib\n"
+                "    importlib.import_module('pkg.d')\n"
+                "    return __import__('pkg.e')\n"
+            ),
+            "pkg/b.py": "",
+            "pkg/c.py": "",
+            "pkg/d.py": "",
+            "pkg/e.py": "",
+        })
+        try:
+            result = osp_graph.extract_imports(fx.root)
+            self.assertEqual(result["edges"], [
+                ["pkg/a", "pkg/b"],
+                ["pkg/a", "pkg/c"],
+            ])
+        finally:
+            fx.close()
+
+
     def test_module_purpose_from_docstring(self):
         """The user's dsh note: outputs must say what each module IS."""
         fx = ProjectFixture({

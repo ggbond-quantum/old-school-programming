@@ -137,7 +137,7 @@ def extract_imports(root):
             elif target != node:
                 edges.add((node, target))
 
-        for t in tree.body:
+        for t in ast.walk(tree):
             if isinstance(t, ast.Import):
                 for alias in t.names:
                     record_target(alias.name)
