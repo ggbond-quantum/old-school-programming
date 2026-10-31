@@ -83,6 +83,7 @@ def validate_package(
         errors.append(f"{package_dir.name}: [[menu]] must be an array of tables")
         menu = []
 
+    menu_codes = set()
     for index, item in enumerate(menu, start=1):
         if not isinstance(item, dict):
             errors.append(f"{package_dir.name}: menu item {index} is not a table")
@@ -90,13 +91,31 @@ def validate_package(
         for field in ("code", "description"):
             if not isinstance(item.get(field), str) or not item[field].strip():
                 errors.append(f"{package_dir.name}: menu item {index} needs {field}")
+        code = item.get("code")
+        if isinstance(code, str) and code.strip():
+            if code in menu_codes:
+                errors.append(
+                    f"{package_dir.name}: menu item {index} has duplicate "
+                    f"menu code '{code}'"
+                )
+            menu_codes.add(code)
         actions = [name for name in MENU_ACTIONS if name in item]
         if len(actions) != 1:
             errors.append(
                 f"{package_dir.name}: menu item {index} needs exactly one of "
                 f"{', '.join(MENU_ACTIONS)}"
             )
-        if "capability" in item and item["capability"] not in capabilities:
+        for action in actions:
+            value = item[action]
+            if not isinstance(value, str) or not value.strip():
+                errors.append(
+                    f"{package_dir.name}: menu item {index} {action} must be "
+                    "a non-empty string"
+                )
+        if (
+            isinstance(item.get("capability"), str)
+            and item["capability"] not in capabilities
+        ):
             warnings.append(
                 f"{package_dir.name}: menu item {index} references unknown "
                 f"capability '{item['capability']}'"

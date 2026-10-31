@@ -1,9 +1,13 @@
 """Role package validation tests (Slice A)."""
 
+import sqlite3
 import textwrap
 from pathlib import Path
 
-from server.roles import scan_roles, validate_package
+import pytest
+
+from server.db import init_db
+from server.roles import scan_roles, sync_roles, validate_package
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = ROOT / "roles"
@@ -83,6 +87,81 @@ def test_menu_item_needs_exactly_one_action(tmp_path):
 
     assert data == {}
     assert any("exactly one" in error for error in errors)
+
+
+def test_duplicate_menu_code_is_rejected(tmp_path):
+    duplicate = VALID_PACKAGE + """
+[[menu]]
+code = "TS"
+description = "Test again"
+prompt = "Run it again."
+"""
+    package = write_package(tmp_path, "test-role", duplicate)
+
+    data, errors, warnings = validate_package(package, set())
+
+    assert data == {}
+    assert any("duplicate menu code 'TS'" in error for error in errors)
+
+
+@pytest.mark.parametrize(
+    ("action", "value"),
+    [("skill", "123"), ("prompt", "false"), ("capability", "['help']")],
+)
+def test_menu_action_values_must_be_nonempty_strings(tmp_path, action, value):
+    invalid = VALID_PACKAGE.replace(
+        'prompt = "Run the test."', f"{action} = {value}"
+    )
+    package = write_package(tmp_path, "test-role", invalid)
+
+    data, errors, warnings = validate_package(package, {"help"})
+
+    assert data == {}
+    assert any(f"{action} must be a non-empty string" in error for error in errors)
+
+
+def test_sync_rolls_back_role_and_menu_when_menu_write_fails(tmp_path):
+    package = write_package(tmp_path, "test-role", VALID_PACKAGE)
+    conn = init_db(tmp_path / "roles.db")
+    conn.row_factory = None
+    sync_roles(conn, tmp_path)
+    before_role = conn.execute(
+        "SELECT name, title FROM roles WHERE id = 'test-role'"
+    ).fetchone()
+    before_menu = conn.execute(
+        "SELECT code, description, prompt FROM role_menu WHERE role_id = 'test-role'"
+    ).fetchall()
+    conn.close()
+    package.joinpath("role.toml").write_text(
+        package.joinpath("role.toml")
+        .read_text(encoding="utf-8")
+        .replace('name = "Test"', 'name = "Changed"'),
+        encoding="utf-8",
+    )
+
+    class FailingConnection(sqlite3.Connection):
+        def executemany(self, statement, parameters):
+            raise sqlite3.IntegrityError("simulated menu write failure")
+
+    failing = sqlite3.connect(tmp_path / "roles.db", factory=FailingConnection)
+    try:
+        with pytest.raises(sqlite3.IntegrityError, match="simulated menu write"):
+            sync_roles(failing, tmp_path)
+    finally:
+        failing.close()
+
+    conn = sqlite3.connect(tmp_path / "roles.db")
+    try:
+        after_role = conn.execute(
+            "SELECT name, title FROM roles WHERE id = 'test-role'"
+        ).fetchone()
+        after_menu = conn.execute(
+            "SELECT code, description, prompt FROM role_menu WHERE role_id = 'test-role'"
+        ).fetchall()
+    finally:
+        conn.close()
+    assert after_role == before_role
+    assert after_menu == before_menu
 
 
 def test_unknown_capability_is_a_warning(tmp_path):

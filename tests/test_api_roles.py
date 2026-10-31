@@ -87,3 +87,27 @@ def test_sync_isolates_an_invalid_package(tmp_path):
         roles = client.get("/api/roles").json()
         assert len(roles) == 10
         assert client.get("/api/roles/pm").json()["title"] == "Product Manager"
+
+
+def test_sync_rejects_duplicate_menu_codes_without_changing_role(tmp_path):
+    roles_copy = tmp_path / "roles"
+    shutil.copytree(ROLES, roles_copy)
+    app = create_app(db_path=tmp_path / "roles.db", roles_dir=roles_copy)
+
+    with TestClient(app) as client:
+        before = client.get("/api/roles/architect").json()
+        package = roles_copy / "architect" / "role.toml"
+        package.write_text(
+            package.read_text(encoding="utf-8")
+            + '\n[[menu]]\ncode = "CA"\ndescription = "Duplicate"\nprompt = "Again"\n',
+            encoding="utf-8",
+        )
+
+        response = client.post("/api/roles/sync")
+
+        assert response.status_code == 200, response.text
+        assert any(
+            "duplicate menu code 'CA'" in error
+            for error in response.json()["errors"]
+        )
+        assert client.get("/api/roles/architect").json() == before
