@@ -17,6 +17,7 @@ import ast
 import io
 import os
 import re
+import shlex
 import sys
 from datetime import datetime
 
@@ -381,7 +382,7 @@ def regen_hint(root):
     deployments run from .trae/scripts, so the hint must name itself."""
     try:
         rel = os.path.relpath(os.path.abspath(__file__), os.path.abspath(root))
-        return "python " + rel.replace(os.sep, "/")
+        return "python " + shlex.quote(rel.replace(os.sep, "/"))
     except Exception:
         return "python scripts/osp_graph.py"
 

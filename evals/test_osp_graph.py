@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(HERE, "..", "scripts")
@@ -360,6 +361,13 @@ class RegenHintTest(unittest.TestCase):
         # a foreign root (the parent dir) yields the deeper relative path
         self.assertEqual(osp_graph.regen_hint(os.path.dirname(root)),
                          "python old-school-programming/scripts/osp_graph.py")
+
+    def test_hint_shell_quotes_script_paths_containing_spaces(self):
+        root = os.path.join(tempfile.gettempdir(), "repo with spaces")
+        script = os.path.join(root, "script dir", "osp_graph.py")
+        with mock.patch.object(osp_graph, "__file__", script):
+            self.assertEqual(osp_graph.regen_hint(root),
+                             "python 'script dir/osp_graph.py'")
 
 
 if __name__ == "__main__":
