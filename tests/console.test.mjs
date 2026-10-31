@@ -287,8 +287,10 @@ class FakeElement {
 
 function deferredResponse() {
   let resolve;
-  const promise = new Promise((resolvePromise) => {
+  let reject;
+  const promise = new Promise((resolvePromise, rejectPromise) => {
     resolve = resolvePromise;
+    reject = rejectPromise;
   });
   return {
     promise,
@@ -299,6 +301,9 @@ function deferredResponse() {
         json: async () => body,
         text: async () => JSON.stringify(body),
       });
+    },
+    reject(error) {
+      reject(error);
     },
   };
 }
@@ -311,7 +316,7 @@ async function waitFor(condition, message) {
   assert.fail(message);
 }
 
-async function startConsole(t, hash) {
+async function startConsole(t, hash, { deferredHealth = false } = {}) {
   const elements = new Map(
     ["view", "tabs", "project", "status-dot", "status-text", "banner", "tooltip"].map(
       (id) => [id, new FakeElement("div")],
@@ -319,6 +324,8 @@ async function startConsole(t, hash) {
   );
   const windowListeners = new Map();
   const requests = [];
+  const healthRequests = [];
+  let healthInterval;
   const savedGlobals = new Map();
   const globals = {
     document: {
@@ -328,7 +335,10 @@ async function startConsole(t, hash) {
     window: {
       location: { hash },
       addEventListener: (type, listener) => windowListeners.set(type, listener),
-      setInterval: () => 1,
+      setInterval: (callback) => {
+        healthInterval = callback;
+        return 1;
+      },
       setTimeout: () => 1,
       clearTimeout: () => {},
     },
@@ -338,6 +348,11 @@ async function startConsole(t, hash) {
     },
     fetch: (path) => {
       if (path.startsWith("/api/health")) {
+        if (deferredHealth) {
+          const request = deferredResponse();
+          healthRequests.push(request);
+          return request.promise;
+        }
         return Promise.resolve({
           ok: true,
           json: async () => ({ version: "test", db: "test-db" }),
@@ -369,7 +384,14 @@ async function startConsole(t, hash) {
   });
 
   await import(`../console/dist/main.js?f39=${Date.now()}-${Math.random()}`);
-  return { elements, requests, windowListeners, consoleWindow: globals.window };
+  return {
+    elements,
+    requests,
+    healthRequests,
+    pollHealth: () => healthInterval(),
+    windowListeners,
+    consoleWindow: globals.window,
+  };
 }
 
 function requestNamed(requests, path) {
@@ -743,6 +765,47 @@ test("F47: module focus survives resize and unpins on the first click", async (t
     canvas.textCalls.includes("c.py"),
     "the first click on the focused module after resize unpins it",
   );
+});
+
+test("F48: health polling applies only the latest result and recovers after failure", async (t) => {
+  const { elements, healthRequests, pollHealth } = await startConsole(
+    t,
+    "#logs",
+    { deferredHealth: true },
+  );
+  const statusDot = elements.get("status-dot");
+  const statusText = elements.get("status-text");
+  assert.equal(healthRequests.length, 1);
+  healthRequests[0].resolve({ version: "initial", db: "initial-db" });
+  await waitFor(
+    () => statusText.textContent === "ok · vinitial",
+    "the initial health response did not render",
+  );
+
+  pollHealth();
+  pollHealth();
+  assert.equal(healthRequests.length, 3, "the timer did not start both overlapping polls");
+  healthRequests[2].reject(new Error("latest poll failed"));
+  await waitFor(
+    () => statusText.textContent === "server offline",
+    "the latest failed poll did not render",
+  );
+
+  healthRequests[1].resolve({ version: "stale", db: "stale-db" });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(statusText.textContent, "server offline");
+  assert.equal(statusText.title, "Start it with: node scripts/roleloader.mjs serve");
+  assert.equal(statusDot.className, "status-dot bad");
+
+  pollHealth();
+  assert.equal(healthRequests.length, 4, "polling did not continue after a failure");
+  healthRequests[3].resolve({ version: "recovered", db: "recovered-db" });
+  await waitFor(
+    () => statusText.textContent === "ok · vrecovered",
+    "the poll after a failure did not render",
+  );
+  assert.equal(statusText.title, "recovered-db");
+  assert.equal(statusDot.className, "status-dot ok");
 });
 
 function boardData(rows) {

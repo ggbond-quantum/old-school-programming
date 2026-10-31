@@ -85,14 +85,20 @@ async function loadProjects() {
         showBanner(`Could not load projects: ${errorMessage(error)}`);
     }
 }
+let healthRequestId = 0;
 async function refreshHealth() {
+    const requestId = ++healthRequestId;
     try {
         const health = await api.health();
+        if (requestId !== healthRequestId)
+            return;
         statusDot.className = "status-dot ok";
         statusText.textContent = `ok · v${health.version}`;
         statusText.title = health.db;
     }
     catch {
+        if (requestId !== healthRequestId)
+            return;
         statusDot.className = "status-dot bad";
         statusText.textContent = "server offline";
         statusText.title = "Start it with: node scripts/roleloader.mjs serve";

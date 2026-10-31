@@ -103,13 +103,18 @@ async function loadProjects(): Promise<void> {
   }
 }
 
+let healthRequestId = 0;
+
 async function refreshHealth(): Promise<void> {
+  const requestId = ++healthRequestId;
   try {
     const health = await api.health();
+    if (requestId !== healthRequestId) return;
     statusDot.className = "status-dot ok";
     statusText.textContent = `ok · v${health.version}`;
     statusText.title = health.db;
   } catch {
+    if (requestId !== healthRequestId) return;
     statusDot.className = "status-dot bad";
     statusText.textContent = "server offline";
     statusText.title = "Start it with: node scripts/roleloader.mjs serve";
