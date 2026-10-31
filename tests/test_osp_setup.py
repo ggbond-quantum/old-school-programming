@@ -197,6 +197,19 @@ def test_reinstall_overwrites_payload_and_keeps_project_registry(
     assert json.loads((install / "projects.json").read_text(encoding="utf-8")) == registry
 
 
+def test_reinstall_replaces_managed_fallback_executables(tmp_path, memory_registry):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
+
+    (payload / "payload" / "node.exe").write_text("node-v2", encoding="utf-8")
+    (payload / "payload" / "uv.exe").write_text("uv-v2", encoding="utf-8")
+    osp_setup.install(install, payload, "2.0.0", add_path=False, skip_venv=True)
+
+    assert (install / "bin" / "node.exe").read_text(encoding="utf-8") == "node-v2"
+    assert (install / "bin" / "uv.exe").read_text(encoding="utf-8") == "uv-v2"
+
+
 def test_reinstall_recreates_venv_and_refreshes_vendor_packages(
     tmp_path, memory_registry
 ):

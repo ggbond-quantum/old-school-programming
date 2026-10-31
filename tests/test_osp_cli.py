@@ -121,7 +121,7 @@ def test_roles_maps_to_list_and_forwards_to_node(osp, monkeypatch):
     assert osp.main(["roles", "sync", "--json"]) == 0
 
     assert seen["args"][2:] == ["list", "sync", "--json"]
-    assert Path(seen["args"][0]).name == "node.exe"
+    assert Path(seen["args"][0]) == osp.INSTALL_ROOT / "bin" / "node.exe"
     assert Path(seen["args"][1]) == osp.INSTALL_ROOT / "scripts" / "roleloader.mjs"
     assert seen["env"]["OSP_RUNTIME_DIR"] == str(osp.INSTALL_ROOT)
 

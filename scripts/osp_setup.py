@@ -361,8 +361,6 @@ def _copy_fallbacks(install):
         if not source.is_file():
             continue
         target = bin_dir / name
-        if target.exists():
-            continue
         bin_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
         written.append(_relative(target, install))
