@@ -177,6 +177,25 @@ def test_install_without_venv_writes_runtime_files(tmp_path, memory_registry):
     assert osp_setup.read_uninstall_key()["DisplayVersion"] == "9.9.9"
 
 
+def test_reinstall_overwrites_payload_and_keeps_project_registry(
+    tmp_path, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
+    registry = {
+        "version": 1,
+        "projects": [{"id": "my-app", "name": "My App", "root": "C:/my-app"}],
+    }
+    (install / "projects.json").write_text(json.dumps(registry), encoding="utf-8")
+    (payload / "server" / "marker.txt").write_text("updated", encoding="utf-8")
+
+    osp_setup.install(install, payload, "2.0.0", add_path=False, skip_venv=True)
+
+    assert (install / "server" / "marker.txt").read_text(encoding="utf-8") == "updated"
+    assert json.loads((install / "projects.json").read_text(encoding="utf-8")) == registry
+
+
 def test_install_uses_the_nested_bundle_for_uv_and_python(
     tmp_path, monkeypatch, memory_registry
 ):

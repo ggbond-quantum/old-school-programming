@@ -385,7 +385,7 @@ def install(
     payload = Path(payload_dir).expanduser().resolve()
     install_root.mkdir(parents=True, exist_ok=True)
 
-    files = copy_payload(payload, install_root)
+    files = copy_payload(payload, install_root, force=True)
     bin_dir = install_root / BIN_DIRNAME
     bin_dir.mkdir(parents=True, exist_ok=True)
 
