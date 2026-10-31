@@ -365,15 +365,31 @@ def cmd_uninstall(argv) -> int:
             print("cancelled")
             return 1
 
-    report = osp_setup.uninstall(str(INSTALL_ROOT), defer_tree=True)
+    if cmd_stop([]) != 0:
+        print("role server did not stop; uninstall cancelled", file=sys.stderr)
+        return 1
+
+    try:
+        report = osp_setup.uninstall(str(INSTALL_ROOT), defer_tree=True)
+    except osp_setup.SetupError as error:
+        print(str(error), file=sys.stderr)
+        return 1
+    except OSError as error:
+        print(f"cleanup failed: {error}", file=sys.stderr)
+        return 1
+
     cleanup = report.get("cleanup")
     if cleanup:
         flags = getattr(subprocess, "DETACHED_PROCESS", 0)
-        subprocess.Popen(
-            ["cmd", "/c", cleanup],
-            creationflags=flags,
-            close_fds=True,
-        )
+        try:
+            subprocess.Popen(
+                ["cmd", "/c", cleanup],
+                creationflags=flags,
+                close_fds=True,
+            )
+        except OSError as error:
+            print(f"cleanup failed: {error}", file=sys.stderr)
+            return 1
 
     print(f"removed PATH entry: {report['path_removed']}")
     print(f"cleanup scheduled for {report['install']}")

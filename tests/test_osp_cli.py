@@ -171,6 +171,7 @@ def test_uninstall_spawns_the_cleanup_script_without_a_shell(osp, monkeypatch, c
     calls = {}
     cleanup = r"C:\Temp\osp-cleanup-1.cmd"
 
+    monkeypatch.setattr(osp, "cmd_stop", lambda argv: 0)
     monkeypatch.setattr(
         osp.osp_setup,
         "uninstall",
@@ -199,6 +200,86 @@ def test_uninstall_spawns_the_cleanup_script_without_a_shell(osp, monkeypatch, c
     assert calls["kwargs"].get("shell") in (None, False)
     assert calls["kwargs"]["close_fds"] is True
     assert "cleanup scheduled for" in capsys.readouterr().out
+
+
+def test_uninstall_stops_and_waits_for_server_before_cleanup(
+    osp, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(osp, "INSTALL_ROOT", tmp_path)
+    events = []
+
+    def fake_http_json(path, method="GET", port=None):
+        events.append("stop")
+        return {}
+
+    def fake_wait_for_down(port):
+        events.append("wait")
+        return True
+
+    def fake_uninstall(install, defer_tree=True):
+        events.append("uninstall")
+        return {
+            "install": install,
+            "removed": False,
+            "path_removed": True,
+            "cleanup": None,
+        }
+
+    monkeypatch.setattr(osp, "http_json", fake_http_json)
+    monkeypatch.setattr(osp, "_wait_for_down", fake_wait_for_down)
+    monkeypatch.setattr(osp.osp_setup, "uninstall", fake_uninstall)
+
+    assert osp.main(["uninstall", "--yes"]) == 0
+
+    assert events == ["stop", "wait", "uninstall"]
+
+
+def test_uninstall_aborts_when_the_server_does_not_stop(
+    osp, monkeypatch, capsys
+):
+    calls = []
+    monkeypatch.setattr(osp, "cmd_stop", lambda argv: 1)
+
+    def fake_uninstall(install, defer_tree=True):
+        calls.append(install)
+        return {
+            "install": install,
+            "removed": False,
+            "path_removed": False,
+            "cleanup": None,
+        }
+
+    monkeypatch.setattr(osp.osp_setup, "uninstall", fake_uninstall)
+
+    assert osp.main(["uninstall", "--yes"]) == 1
+
+    assert calls == []
+    assert "role server did not stop" in capsys.readouterr().err
+
+
+def test_uninstall_reports_a_cleanup_start_failure(osp, monkeypatch, capsys):
+    monkeypatch.setattr(osp, "cmd_stop", lambda argv: 0)
+    monkeypatch.setattr(
+        osp.osp_setup,
+        "uninstall",
+        lambda install, defer_tree=True: {
+            "install": install,
+            "removed": False,
+            "path_removed": True,
+            "cleanup": r"C:\Temp\osp-cleanup-1.cmd",
+        },
+    )
+
+    def fail_popen(args, **kwargs):
+        raise OSError("cleanup unavailable")
+
+    monkeypatch.setattr(osp.subprocess, "Popen", fail_popen)
+
+    assert osp.main(["uninstall", "--yes"]) == 1
+
+    captured = capsys.readouterr()
+    assert "cleanup failed: cleanup unavailable" in captured.err
+    assert "cleanup scheduled" not in captured.out
 
 
 def test_unknown_verb_prints_usage(osp, capsys):

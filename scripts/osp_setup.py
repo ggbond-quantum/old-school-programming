@@ -15,6 +15,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -502,14 +504,52 @@ def _write_cleanup_script(install_root: Path) -> Path:
     )
 
 
+def _role_server_request(port, path, method="GET"):
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}{path}",
+        data=b"" if method == "POST" else None,
+        method=method,
+    )
+    with urllib.request.urlopen(request, timeout=1) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def _stop_role_server(install_root: Path) -> None:
+    try:
+        runtime = json.loads(
+            (install_root / "runtime.json").read_text(encoding="utf-8-sig")
+        )
+    except (OSError, json.JSONDecodeError):
+        runtime = {}
+    port = int(runtime.get("port") or 6677)
+
+    try:
+        _role_server_request(port, "/api/shutdown", method="POST")
+    except Exception:
+        pass
+
+    deadline = time.monotonic() + 5.0
+    while True:
+        try:
+            health = _role_server_request(port, "/api/health")
+        except Exception:
+            return
+        if health.get("status") != "ok":
+            return
+        if time.monotonic() >= deadline:
+            raise SetupError("role server did not stop; uninstall cancelled")
+        time.sleep(0.1)
+
+
 def uninstall(install_dir, remove_path_entry=True, defer_tree=False):
-    """Remove the PATH entry and uninstall key, then the install tree.
+    """Stop the role server, then remove registration and the install tree.
 
     ``defer_tree`` is for a live ``osp uninstall`` that runs from inside the
     install: it returns the path of a retrying cleanup ``.cmd`` the CLI spawns
     detached so the directory can disappear after this process exits.
     """
     install_root = Path(install_dir).expanduser().resolve()
+    _stop_role_server(install_root)
     path_removed = False
     if remove_path_entry:
         entry = str(install_root / BIN_DIRNAME)
@@ -533,7 +573,10 @@ def uninstall(install_dir, remove_path_entry=True, defer_tree=False):
     removed = False
     if install_root.exists():
         _assert_deletable(install_root)
-        shutil.rmtree(install_root)
+        try:
+            shutil.rmtree(install_root)
+        except OSError as error:
+            raise SetupError(f"cleanup failed for {install_root}: {error}") from error
         removed = True
     return {
         "install": str(install_root),

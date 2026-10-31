@@ -5,6 +5,9 @@ import os
 import shutil
 import sys
 import tempfile
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -21,6 +24,20 @@ ASSETS = (
     "scripts",
     "cli",
 )
+
+
+class FakeResponse:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return False
+
+    def read(self):
+        return json.dumps(self.payload).encode("utf-8")
 
 
 def make_payload(root):
@@ -48,6 +65,14 @@ def memory_registry(monkeypatch):
     monkeypatch.setenv("OSP_SETUP_SKIP_REGISTRY", "1")
     osp_setup._MEMORY.update(path="", uninstall=None)
     return osp_setup._MEMORY
+
+
+@pytest.fixture
+def no_role_server(monkeypatch):
+    def connection_refused(*args, **kwargs):
+        raise urllib.error.URLError("connection refused")
+
+    monkeypatch.setattr(urllib.request, "urlopen", connection_refused)
 
 
 def test_merge_path_appends_once_and_ignores_case():
@@ -401,7 +426,7 @@ def test_registry_backend_round_trips_in_memory(tmp_path, memory_registry):
 
 
 def test_uninstall_removes_tree_and_path_entry_keeps_project(
-    tmp_path, memory_registry
+    tmp_path, memory_registry, no_role_server
 ):
     payload = make_payload(tmp_path / "payload")
     install = tmp_path / "OSP"
@@ -424,7 +449,9 @@ def test_uninstall_removes_tree_and_path_entry_keeps_project(
     assert osp_setup.read_uninstall_key() is None
 
 
-def test_uninstall_can_defer_the_tree_to_a_cleanup_script(tmp_path, memory_registry):
+def test_uninstall_can_defer_the_tree_to_a_cleanup_script(
+    tmp_path, memory_registry, no_role_server
+):
     payload = make_payload(tmp_path / "payload")
     install = tmp_path / "OSP"
     osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
@@ -447,6 +474,118 @@ def test_uninstall_can_defer_the_tree_to_a_cleanup_script(tmp_path, memory_regis
     assert "exit /b 1" in text
 
     cleanup.unlink()
+
+
+def test_uninstall_waits_for_role_server_before_deregistration_and_deletion(
+    tmp_path, monkeypatch, memory_registry
+):
+    install = tmp_path / "OSP"
+    install.mkdir()
+    (install / "marker.txt").write_text("keep until stopped", encoding="utf-8")
+    (install / "runtime.json").write_text(
+        json.dumps({"port": 6123}), encoding="utf-8"
+    )
+    osp_setup.write_uninstall_key(install, "1.0.0")
+    events = []
+    health_checks = 0
+
+    def fake_urlopen(request, timeout):
+        nonlocal health_checks
+        if request.full_url.endswith("/api/shutdown"):
+            assert request.get_method() == "POST"
+            events.append("shutdown")
+            return FakeResponse({})
+
+        assert request.full_url.endswith("/api/health")
+        health_checks += 1
+        if health_checks == 1:
+            events.append("healthy")
+            return FakeResponse({"status": "ok"})
+        events.append("down")
+        raise urllib.error.URLError("connection refused")
+
+    def record_delete_key():
+        events.append("deregistered")
+        real_delete_key()
+
+    def record_rmtree(path):
+        events.append("deleted")
+        return real_rmtree(path)
+
+    real_delete_key = osp_setup.delete_uninstall_key
+    real_rmtree = osp_setup.shutil.rmtree
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(time, "sleep", lambda seconds: events.append("wait"))
+    monkeypatch.setattr(osp_setup, "delete_uninstall_key", record_delete_key)
+    monkeypatch.setattr(osp_setup.shutil, "rmtree", record_rmtree)
+
+    report = osp_setup.uninstall(install, remove_path_entry=False)
+
+    assert report["removed"] is True
+    assert events == [
+        "shutdown",
+        "healthy",
+        "wait",
+        "down",
+        "deregistered",
+        "deleted",
+    ]
+
+
+def test_uninstall_stop_failure_preserves_path_registry_and_tree(
+    tmp_path, monkeypatch, memory_registry
+):
+    install = tmp_path / "OSP"
+    install.mkdir()
+    marker = install / "marker.txt"
+    marker.write_text("preserve", encoding="utf-8")
+    (install / "runtime.json").write_text(
+        json.dumps({"port": 6123}), encoding="utf-8"
+    )
+    path_entry = str(install.resolve() / "bin")
+    osp_setup.write_user_path(path_entry)
+    osp_setup.write_uninstall_key(install, "1.0.0")
+    now = [0.0]
+
+    def fake_urlopen(request, timeout):
+        if request.full_url.endswith("/api/shutdown"):
+            return FakeResponse({})
+        return FakeResponse({"status": "ok"})
+
+    def advance_clock(seconds):
+        now[0] += 6.0
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(time, "sleep", advance_clock)
+
+    with pytest.raises(osp_setup.SetupError, match="role server did not stop"):
+        osp_setup.uninstall(install)
+
+    assert marker.read_text(encoding="utf-8") == "preserve"
+    assert osp_setup.read_user_path() == path_entry
+    assert osp_setup.read_uninstall_key()["DisplayVersion"] == "1.0.0"
+
+
+def test_uninstall_reports_tree_cleanup_failure(
+    tmp_path, monkeypatch, memory_registry, no_role_server
+):
+    install = tmp_path / "OSP"
+    install.mkdir()
+    marker = install / "marker.txt"
+    marker.write_text("still here", encoding="utf-8")
+
+    def fail_cleanup(path):
+        raise OSError("simulated cleanup failure")
+
+    monkeypatch.setattr(osp_setup.shutil, "rmtree", fail_cleanup)
+
+    with pytest.raises(
+        osp_setup.SetupError, match="cleanup failed.*simulated cleanup failure"
+    ):
+        osp_setup.uninstall(install, remove_path_entry=False)
+
+    assert marker.read_text(encoding="utf-8") == "still here"
 
 
 def test_wire_project_reuses_osp_install(tmp_path, monkeypatch):
