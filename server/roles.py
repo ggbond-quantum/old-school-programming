@@ -191,7 +191,7 @@ def sync_roles(conn, roles_dir: Path) -> dict:
         )
 
         existing = conn.execute(
-            f"SELECT {', '.join(profile_columns)} FROM roles WHERE id = ?",
+            f"SELECT {', '.join(profile_columns)}, active FROM roles WHERE id = ?",
             (role_id,),
         ).fetchone()
         if existing is not None:
@@ -205,7 +205,11 @@ def sync_roles(conn, roles_dir: Path) -> dict:
                     (role_id,),
                 ).fetchall()
             )
-            if tuple(existing) == new_profile and old_menu == new_menu:
+            if (
+                tuple(existing)[:-1] == new_profile
+                and old_menu == new_menu
+                and existing[-1]
+            ):
                 continue
 
         with conn:
@@ -228,7 +232,8 @@ def sync_roles(conn, roles_dir: Path) -> dict:
                     activation_append = excluded.activation_append,
                     persistent_facts = excluded.persistent_facts,
                     source_path = excluded.source_path,
-                    updated_at = excluded.updated_at
+                    updated_at = excluded.updated_at,
+                    active = 1
                 """,
                 (role_id, *new_profile, now),
             )
@@ -248,6 +253,17 @@ def sync_roles(conn, roles_dir: Path) -> dict:
             added += 1
         else:
             updated += 1
+
+    stored_roles = conn.execute(
+        "SELECT id, source_path FROM roles WHERE active = 1"
+    ).fetchall()
+    for role_id, source_path in stored_roles:
+        package_dir = Path(source_path)
+        if package_dir.parent == roles_dir and not package_dir.is_dir():
+            with conn:
+                conn.execute(
+                    "UPDATE roles SET active = 0 WHERE id = ?", (role_id,)
+                )
 
     return {
         "added": added,
@@ -282,6 +298,7 @@ def list_roles(conn) -> list[dict]:
             SELECT COUNT(*) FROM role_menu m WHERE m.role_id = r.id
         ) AS menu_count
         FROM roles r
+        WHERE r.active = 1
         ORDER BY r.id
         """
     ).fetchall()
@@ -296,7 +313,7 @@ def get_role(conn, role_id: str) -> dict | None:
             SELECT COUNT(*) FROM role_menu m WHERE m.role_id = r.id
         ) AS menu_count
         FROM roles r
-        WHERE r.id = ?
+        WHERE r.id = ? AND r.active = 1
         """,
         (role_id,),
     ).fetchone()

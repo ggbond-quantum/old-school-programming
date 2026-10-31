@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS roles (
     activation_append TEXT NOT NULL DEFAULT '[]',
     persistent_facts TEXT NOT NULL DEFAULT '[]',
     source_path TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS role_menu (
@@ -142,5 +143,10 @@ def init_db(path: Path | str | None = None) -> sqlite3.Connection:
     """Create the schema if it is missing and return an open connection."""
     conn = connect(path)
     conn.executescript(DDL)
+    role_columns = {
+        row["name"] for row in conn.execute("PRAGMA table_info(roles)")
+    }
+    if "active" not in role_columns:
+        conn.execute("ALTER TABLE roles ADD COLUMN active INTEGER NOT NULL DEFAULT 1")
     conn.commit()
     return conn

@@ -164,6 +164,45 @@ def test_sync_rolls_back_role_and_menu_when_menu_write_fails(tmp_path):
     assert after_menu == before_menu
 
 
+def test_init_db_adds_active_to_an_existing_roles_table(tmp_path):
+    db_path = tmp_path / "roles.db"
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        """CREATE TABLE roles (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            title TEXT NOT NULL,
+            icon TEXT NOT NULL,
+            role TEXT NOT NULL,
+            identity TEXT NOT NULL,
+            communication_style TEXT NOT NULL,
+            principles TEXT NOT NULL DEFAULT '[]',
+            activation_prepend TEXT NOT NULL DEFAULT '[]',
+            activation_append TEXT NOT NULL DEFAULT '[]',
+            persistent_facts TEXT NOT NULL DEFAULT '[]',
+            source_path TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )"""
+    )
+    conn.execute(
+        "INSERT INTO roles (id, name, title, icon, role, identity, "
+        "communication_style, source_path, updated_at) "
+        "VALUES ('legacy', 'Legacy', 'Role', 'L', 'r', 'i', 'c', 'p', 'now')"
+    )
+    conn.commit()
+    conn.close()
+
+    conn = init_db(db_path)
+    try:
+        row = conn.execute(
+            "SELECT id, active FROM roles WHERE id = 'legacy'"
+        ).fetchone()
+    finally:
+        conn.close()
+
+    assert tuple(row) == ("legacy", 1)
+
+
 def test_unknown_capability_is_a_warning(tmp_path):
     with_capability = VALID_PACKAGE.replace(
         'prompt = "Run the test."',

@@ -45,7 +45,12 @@ def create_run(
     if not roles:
         raise RunError("RUN_ROLES_EMPTY: at least one role id is required")
     for role_id in roles:
-        if conn.execute("SELECT 1 FROM roles WHERE id = ?", (role_id,)).fetchone() is None:
+        if (
+            conn.execute(
+                "SELECT 1 FROM roles WHERE id = ? AND active = 1", (role_id,)
+            ).fetchone()
+            is None
+        ):
             raise RunError(f"unknown role '{role_id}'", 404)
 
     with conn:

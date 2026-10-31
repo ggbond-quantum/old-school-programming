@@ -111,3 +111,42 @@ def test_sync_rejects_duplicate_menu_codes_without_changing_role(tmp_path):
             for error in response.json()["errors"]
         )
         assert client.get("/api/roles/architect").json() == before
+
+
+def test_machine_sync_reconciles_only_the_changed_role_source(tmp_path):
+    runtime = tmp_path / "runtime"
+    project_root = tmp_path / "alpha"
+    project_root.mkdir()
+    for role_id in ("dev", "pm"):
+        shutil.copytree(ROLES / role_id, runtime / "roles" / role_id)
+    shutil.copytree(ROLES / "dev", project_root / "roles" / "dev")
+    project_package = project_root / "roles" / "dev" / "role.toml"
+    project_package.write_text(
+        project_package.read_text(encoding="utf-8").replace(
+            'name = "Amelia"', 'name = "Project Dev"'
+        ),
+        encoding="utf-8",
+    )
+    app = create_app(runtime_dir=runtime)
+
+    with TestClient(app) as client:
+        entry = client.post("/api/projects", json={"root": str(project_root)}).json()
+        roles_url = f"/api/roles?project={entry['id']}"
+        sync_url = f"/api/roles/sync?project={entry['id']}"
+
+        def indexed_roles():
+            return {
+                role["id"]: role["name"] for role in client.get(roles_url).json()
+            }
+
+        assert indexed_roles() == {"dev": "Project Dev", "pm": "John"}
+        assert client.post(sync_url).status_code == 200
+        assert indexed_roles() == {"dev": "Project Dev", "pm": "John"}
+
+        shutil.rmtree(project_root / "roles" / "dev")
+        assert client.post(sync_url).status_code == 200
+        assert indexed_roles() == {"dev": "Amelia", "pm": "John"}
+
+        shutil.rmtree(runtime / "roles" / "pm")
+        assert client.post(sync_url).status_code == 200
+        assert indexed_roles() == {"dev": "Amelia"}
