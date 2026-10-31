@@ -206,7 +206,7 @@ def write_outputs(root, repo, now, install_rows, verify_rows, truncated):
         lines.append(f"{i}. `{r['cmd']}` — {r['status']} ({r['duration_s']}s)")
         if r["output_tail"]:
             lines.append(f"   output: {r['output_tail'][:200]}")
-    failed = [r for r in verify_rows if r["exit_code"] != 0]
+    failed = [r for r in install_rows + verify_rows if r["exit_code"] not in (0, None)]
     lines.append("")
     lines.append("## Blocked / failed")
     if not failed:

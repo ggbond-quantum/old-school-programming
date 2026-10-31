@@ -82,7 +82,8 @@ BOOT_CASES = [
             "README.md": "# t\n\n```\npip install -r requirements.txt\npython -c \"print('ok')\"\n```\n",
         },
         "expect": {"contract_contains": [
-            "pip install -r requirements.txt", "not_run", "PASS"]},
+            "pip install -r requirements.txt", "not_run", "PASS"],
+            "stdout_not_contains": ["BLOCKED candidates"]},
     },
     {
         "id": "BSP-002-A",
@@ -98,6 +99,20 @@ BOOT_CASES = [
         "files": {},
         "expect": {"contract_contains": ["None found"]},
     },
+    {
+        "id": "BSP-004-B",
+        "description": "Executed install failure counts in final failures; not_run rows do not",
+        "files": {
+            "README.md": "# t\n\n```\npip install --no-index osp-bootstrap-missing-package\n```\n",
+        },
+        "args": ["--run-installs"],
+        "expect": {
+            "contract_contains": [
+                "- `pip install --no-index osp-bootstrap-missing-package` FAIL (exit",
+            ],
+            "stdout_contains": ["- BLOCKED candidates: 1"],
+        },
+    },
 ]
 
 
@@ -111,8 +126,8 @@ def run_boot_case(case):
         env = dict(os.environ)
         env["TRAE_PROJECT_DIR"] = tmp
         proc = subprocess.run(
-            [sys.executable, BOOT], cwd=tmp, capture_output=True,
-            env=env, timeout=120,
+            [sys.executable, BOOT] + case.get("args", []),
+            cwd=tmp, capture_output=True, env=env, timeout=120,
         )
         problems = []
         if proc.returncode != 0:
@@ -127,6 +142,13 @@ def run_boot_case(case):
         for needle in case["expect"].get("contract_contains", []):
             if needle not in text:
                 problems.append(f"contract missing {needle!r}")
+        stdout = proc.stdout.decode("utf-8", "replace")
+        for needle in case["expect"].get("stdout_contains", []):
+            if needle not in stdout:
+                problems.append(f"stdout missing {needle!r}")
+        for needle in case["expect"].get("stdout_not_contains", []):
+            if needle in stdout:
+                problems.append(f"stdout unexpectedly contains {needle!r}")
         return problems
 
 
