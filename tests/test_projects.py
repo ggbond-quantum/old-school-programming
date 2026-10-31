@@ -192,6 +192,30 @@ def test_registry_write_failure_preserves_original_and_cleans_unique_temp(
     assert list(runtime.glob(f"{config.REGISTRY_FILE}.tmp-*")) == []
 
 
+def test_registry_writes_use_distinct_temp_paths(tmp_path, monkeypatch):
+    runtime = tmp_path / "runtime"
+    path = runtime / config.REGISTRY_FILE
+    replacements = []
+    real_replace = config.os.replace
+
+    def track_replace(source, target):
+        replacements.append((Path(source), Path(target)))
+        return real_replace(source, target)
+
+    monkeypatch.setattr(config.os, "replace", track_replace)
+    config.save_registry(runtime, {"version": 1, "projects": [{"id": "first"}]})
+    config.save_registry(runtime, {"version": 1, "projects": [{"id": "second"}]})
+
+    assert len(replacements) == 2
+    sources = [source for source, _ in replacements]
+    assert sources[0] != sources[1]
+    assert all(source.parent == runtime for source in sources)
+    assert all(target == path for _, target in replacements)
+    assert not any(source.exists() for source in sources)
+    assert list(runtime.glob(f"{config.REGISTRY_FILE}.tmp-*")) == []
+    assert config.load_registry(runtime)["projects"] == [{"id": "second"}]
+
+
 def test_concurrent_process_registers_preserve_projects_and_unique_ids(tmp_path):
     runtime = tmp_path / "runtime"
     roots = tmp_path / "roots"
@@ -247,6 +271,83 @@ ProjectRegistry(runtime).register(root)
     assert [entry["id"] for entry in entries] == [
         "demo", "demo-2", "demo-3", "demo-4", "demo-5", "demo-6"
     ]
+
+
+def test_concurrent_process_register_and_remove_preserve_surviving_projects(tmp_path):
+    registry = make_registry(tmp_path, ["alpha", "beta", "keep"])
+    runtime = tmp_path / "runtime"
+    for name in ("delta", "epsilon"):
+        (tmp_path / name).mkdir()
+    operations = [
+        ("register", str(tmp_path / "delta")),
+        ("remove", "alpha"),
+        ("register", str(tmp_path / "epsilon")),
+        ("remove", "beta"),
+    ]
+    gate = tmp_path / "gate"
+    gate.mkdir()
+    worker = """
+import os
+import sys
+import time
+from server import config
+from server.projects import ProjectRegistry
+
+runtime, action, value, gate, count, marker = sys.argv[1:]
+real_load = config.load_registry
+
+def rendezvous_load(directory):
+    with open(os.path.join(gate, marker), "x"):
+        pass
+    deadline = time.monotonic() + 3
+    while len(os.listdir(gate)) < int(count) and time.monotonic() < deadline:
+        time.sleep(0.01)
+    return real_load(directory)
+
+config.load_registry = rendezvous_load
+registry = ProjectRegistry(runtime)
+if action == "register":
+    registry.register(value)
+else:
+    assert registry.remove(value)
+"""
+    processes = [
+        subprocess.Popen(
+            [
+                sys.executable,
+                "-c",
+                worker,
+                str(runtime),
+                action,
+                value,
+                str(gate),
+                str(len(operations)),
+                str(number),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        for number, (action, value) in enumerate(operations)
+    ]
+    try:
+        results = [process.communicate(timeout=15) for process in processes]
+    finally:
+        for process in processes:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
+
+    assert [process.returncode for process in processes] == [0] * len(
+        operations
+    ), results
+    entries = registry.list()
+    assert {(entry["id"], entry["root"]) for entry in entries} == {
+        ("keep", str((tmp_path / "keep").resolve())),
+        ("delta", str((tmp_path / "delta").resolve())),
+        ("epsilon", str((tmp_path / "epsilon").resolve())),
+    }
+    assert len(entries) == 3
+    assert len({entry["id"] for entry in entries}) == len(entries)
 
 
 def test_register_and_remove_do_not_lose_each_others_updates(tmp_path, monkeypatch):
