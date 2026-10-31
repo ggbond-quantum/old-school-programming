@@ -195,6 +195,16 @@ def install(package_dir, install_root, version=VERSION) -> Path:
     Sibling version directories under the same plugin name are pruned so only
     the newly installed version survives.
     """
+    version_path = Path(version)
+    if (
+        version in ("", ".", "..")
+        or "/" in version
+        or "\\" in version
+        or version_path.drive
+        or version_path.is_absolute()
+        or len(version_path.parts) != 1
+    ):
+        raise PackageError("plugin version must be a safe single path component")
     package_dir = Path(package_dir).expanduser().resolve()
     plugin_dir = Path(install_root).expanduser().resolve() / PLUGIN_NAME
     target = plugin_dir / version

@@ -129,6 +129,37 @@ def test_build_rejects_unsafe_output_before_recursive_delete(
     assert deleted == []
 
 
+@pytest.mark.parametrize(
+    "version",
+    [
+        ".",
+        "..",
+        "",
+        "../escape",
+        "nested/1.0.0",
+        r"nested\1.0.0",
+        r"C:\escape",
+        r"\\server\share\escape",
+        str(Path("/absolute")),
+    ],
+)
+def test_install_rejects_unsafe_versions_before_delete_or_copy(
+    tmp_path, monkeypatch, version
+):
+    package_dir = tmp_path / "package"
+    package_dir.mkdir()
+    deleted = []
+    copied = []
+    monkeypatch.setattr(osp_package.shutil, "rmtree", deleted.append)
+    monkeypatch.setattr(osp_package.shutil, "copytree", copied.append)
+
+    with pytest.raises(osp_package.PackageError, match="single path component"):
+        osp_package.install(package_dir, tmp_path / "registry", version=version)
+
+    assert deleted == []
+    assert copied == []
+
+
 def test_install_copies_the_package_and_writes_success(tmp_path):
     out = tmp_path / "plugin"
     assert build(out) == 0
