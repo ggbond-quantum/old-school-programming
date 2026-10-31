@@ -357,6 +357,9 @@ def cmd_uninstall(argv) -> int:
     args = parser.parse_args(argv)
 
     if not args.yes:
+        if not sys.stdin.isatty():
+            print("uninstall requires --yes in noninteractive mode", file=sys.stderr)
+            return 1
         try:
             answer = input(f"Remove OSP from {INSTALL_ROOT}? [y/N] ")
         except EOFError:

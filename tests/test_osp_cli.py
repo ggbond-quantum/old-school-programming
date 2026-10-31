@@ -198,6 +198,46 @@ def test_http_json_parses_the_body(osp, monkeypatch, tmp_path):
     assert seen["timeout"] == 5
 
 
+def test_noninteractive_uninstall_requires_yes(osp, monkeypatch, capsys):
+    calls = []
+    monkeypatch.setattr(osp.sys.stdin, "isatty", lambda: False)
+    monkeypatch.setattr("builtins.input", lambda prompt: "yes")
+    monkeypatch.setattr(osp, "cmd_stop", lambda argv: calls.append("stop") or 0)
+    monkeypatch.setattr(
+        osp.osp_setup,
+        "uninstall",
+        lambda install, defer_tree=True: calls.append("uninstall") or {
+            "install": install,
+            "removed": False,
+            "path_removed": True,
+            "cleanup": None,
+        },
+    )
+
+    assert osp.main(["uninstall"]) == 1
+
+    assert calls == []
+    assert "--yes" in capsys.readouterr().err
+
+
+def test_interactive_uninstall_accepts_confirmation(osp, monkeypatch):
+    monkeypatch.setattr(osp.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda prompt: "yes")
+    monkeypatch.setattr(osp, "cmd_stop", lambda argv: 0)
+    monkeypatch.setattr(
+        osp.osp_setup,
+        "uninstall",
+        lambda install, defer_tree=True: {
+            "install": install,
+            "removed": False,
+            "path_removed": True,
+            "cleanup": None,
+        },
+    )
+
+    assert osp.main(["uninstall"]) == 0
+
+
 def test_uninstall_spawns_the_cleanup_script_without_a_shell(osp, monkeypatch, capsys):
     calls = {}
     cleanup = r"C:\Temp\osp-cleanup-1.cmd"
