@@ -100,6 +100,37 @@ def test_install_forwards_plugin_and_hook_flags(osp, monkeypatch, tmp_path):
     assert seen["agent_home"] == str(tmp_path / "agent-home")
 
 
+def test_install_dry_run_name_does_not_write_registry(osp, monkeypatch, tmp_path):
+    from server import config
+
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    registry = {
+        "version": 1,
+        "projects": [{"id": "app", "name": "app", "root": str(tmp_path / "app")}],
+    }
+    (runtime / "projects.json").write_text(json.dumps(registry), encoding="utf-8")
+    writes = []
+
+    def fake_wire_project(install, target, python=None, **kwargs):
+        assert kwargs["dry_run"] is True
+        return {"project": dict(registry["projects"][0]), "dry_run": True}
+
+    monkeypatch.setattr(osp, "INSTALL_ROOT", runtime)
+    monkeypatch.setattr(osp.osp_setup, "wire_project", fake_wire_project)
+    monkeypatch.setattr(
+        config,
+        "save_registry",
+        lambda install, data: writes.append((install, data)),
+    )
+
+    assert osp.main(
+        ["install", str(tmp_path / "app"), "--dry-run", "--name", "renamed"]
+    ) == 0
+
+    assert writes == []
+
+
 def test_hook_verb_runs_the_runtime_dispatcher(osp, monkeypatch):
     from server import hooks
 

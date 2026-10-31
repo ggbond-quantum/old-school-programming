@@ -169,7 +169,7 @@ def cmd_install(argv) -> int:
         return 1
     project_id = report.get("project_id") or (report.get("project") or {}).get("id")
 
-    if args.name and project_id:
+    if args.name and project_id and not args.dry_run:
         _rename_project(project_id, args.name)
 
     print(f"project {project_id} -> {target}")
