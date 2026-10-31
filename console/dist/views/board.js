@@ -96,15 +96,21 @@ export async function renderBoard(container) {
         }
         column.append(el("div", "board-error", message));
     }
-    async function move(id, target) {
-        try {
-            await api.moveBoardTask(id, target);
-            await load();
-        }
-        catch (error) {
-            await load();
-            showMoveError(target, refusalText(error));
-        }
+    const moveChains = new Map();
+    function move(id, target) {
+        const previous = moveChains.get(id) ?? Promise.resolve();
+        const next = previous.then(async () => {
+            try {
+                await api.moveBoardTask(id, target);
+                await load();
+            }
+            catch (error) {
+                await load();
+                showMoveError(target, refusalText(error));
+            }
+        });
+        moveChains.set(id, next);
+        return next;
     }
     function renderGrid(rows) {
         clear(grid);
@@ -123,12 +129,16 @@ export async function renderBoard(container) {
             grid.append(section);
         }
     }
+    let loadToken = 0;
     async function load() {
+        const token = ++loadToken;
         let data;
         try {
             data = await api.board();
         }
         catch (error) {
+            if (token !== loadToken)
+                return;
             clear(grid);
             showBanner(`Could not load the board: ${errorMessage(error)}`);
             counts.textContent = "unavailable";
@@ -137,6 +147,8 @@ export async function renderBoard(container) {
             grid.append(empty);
             return;
         }
+        if (token !== loadToken)
+            return;
         counts.textContent = BOARD_STATUSES.map((status) => `${STATUS_LABELS[status]} ${data.counts[status] ?? 0}`).join(" · ");
         renderGrid(data.rows);
     }
