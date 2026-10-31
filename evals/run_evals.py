@@ -49,10 +49,16 @@ def run_case(case):
             capture_output=True, env=env, timeout=20,
         )
         out_text = proc.stdout.decode("utf-8", "replace").strip()
-        out = json.loads(out_text) if out_text else {}
+        problems = []
+        if proc.returncode != 0:
+            problems.append(f"hook exit {proc.returncode} (expected 0)")
+        try:
+            out = json.loads(out_text) if out_text else {}
+        except json.JSONDecodeError as error:
+            problems.append(f"malformed JSON stdout: {error}")
+            return problems, out_text
         # Assertions
         exp = case["expect"]
-        problems = []
         if "permissionDecision" in exp:
             got = (out.get("hookSpecificOutput") or {}).get("permissionDecision", "")
             if got != exp["permissionDecision"]:
