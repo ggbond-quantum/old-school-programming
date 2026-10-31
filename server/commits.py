@@ -52,7 +52,8 @@ def _run_git(
     *args: str,
     input_data: bytes | None = None,
     index_file: Path | None = None,
-) -> str:
+    binary: bool = False,
+) -> str | bytes:
     env = None
     if index_file is not None:
         env = os.environ.copy()
@@ -64,7 +65,7 @@ def _run_git(
         capture_output=True,
         env=env,
     )
-    stdout = result.stdout.decode("utf-8", errors="replace")
+    stdout = result.stdout if binary else result.stdout.decode("utf-8", errors="replace")
     if result.returncode != 0:
         stderr = result.stderr.decode("utf-8", errors="replace")
         raise CommitGateError(
@@ -145,8 +146,12 @@ def _update_real_index(root: Path, name: str, entry: dict) -> None:
         )
 
 
+def _commit_message(request_id: int, message: str) -> str:
+    return f"{message}\n\nOSP-Request: {request_id}"
+
+
 def _commit_approved_blobs(
-    root: Path, files: list[str], content_snapshot: str, message: str
+    root: Path, files: list[str], content_snapshot: str, message: str, request_id: int
 ) -> None:
     approved = json.loads(content_snapshot)
     expected = {
@@ -167,7 +172,13 @@ def _commit_approved_blobs(
                     409,
                 )
             _update_real_index(root, name, staged)
-        _run_git(root, "commit", "-m", message, index_file=index_file)
+        _run_git(
+            root,
+            "commit",
+            "-m",
+            _commit_message(request_id, message),
+            index_file=index_file,
+        )
 
 
 def validate_files(root: Path, files: list[str]) -> list[str]:
@@ -297,12 +308,77 @@ def list_requests(
     return [_row_to_dict(row) for row in rows]
 
 
+def _finalize_approval(conn, request_id: int, commit_hash: str) -> None:
+    with conn:
+        cursor = conn.execute(
+            """
+            UPDATE commit_requests SET status = ?, commit_hash = ?
+            WHERE id = ? AND status = ?
+            """,
+            (COMMITTED, commit_hash, request_id, APPROVING),
+        )
+    if cursor.rowcount != 1:
+        request = get_request(conn, request_id)
+        raise CommitGateError(
+            f"REQUEST_NOT_PENDING: status is '{request['status']}'", 409
+        )
+
+
+def _recovery_mismatch() -> None:
+    raise CommitGateError(
+        "COMMIT_RECOVERY_MISMATCH: HEAD does not match this request", 409
+    )
+
+
+def _recover_approval(conn, root: Path, request: dict) -> dict:
+    request_id = request["id"]
+    message = _run_git(root, "log", "-1", "--format=%B", "HEAD")
+    if message.strip() != _commit_message(request_id, request["message"]).strip():
+        _recovery_mismatch()
+    parents = _run_git(root, "rev-list", "--parents", "-n", "1", "HEAD").split()
+    if len(parents) != 2:
+        _recovery_mismatch()
+    changed = _run_git(
+        root, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "-z", "HEAD"
+    )
+    changed_files = [name for name in changed.split("\0") if name]
+    if set(changed_files) != set(request["files"]) or len(changed_files) != len(request["files"]):
+        _recovery_mismatch()
+
+    approved = json.loads(request["content_snapshot"])
+    for name in request["files"]:
+        entry = approved[name]
+        tree_entry = _run_git(root, "ls-tree", "-z", "HEAD", "--", name)
+        if entry.get("missing"):
+            if tree_entry:
+                _recovery_mismatch()
+            continue
+        if not tree_entry:
+            _recovery_mismatch()
+        data = _run_git(
+            root,
+            "cat-file",
+            "--filters",
+            f"--path={name}",
+            f"HEAD:{name}",
+            binary=True,
+        )
+        if len(data) != entry["size"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            _recovery_mismatch()
+
+    commit_hash = parents[0]
+    _finalize_approval(conn, request_id, commit_hash)
+    return get_request(conn, request_id)
+
+
 def approve_request(conn, root: Path, request_id: int, note: str = "") -> dict:
     """Commit only the verified staged blobs while holding the repository lock."""
     with _repository_lock(root):
         request = get_request(conn, request_id)
         if request is None:
             raise CommitGateError(f"unknown request '{request_id}'", 404)
+        if request["status"] == APPROVING:
+            return _recover_approval(conn, root, request)
         if request["status"] != PENDING:
             raise CommitGateError(
                 f"REQUEST_NOT_PENDING: status is '{request['status']}'", 409
@@ -323,7 +399,7 @@ def approve_request(conn, root: Path, request_id: int, note: str = "") -> dict:
         _claim_request(conn, request_id, APPROVING, note)
         try:
             _commit_approved_blobs(
-                root, files, request["content_snapshot"], request["message"]
+                root, files, request["content_snapshot"], request["message"], request_id
             )
         except Exception:
             with conn:
@@ -337,20 +413,7 @@ def approve_request(conn, root: Path, request_id: int, note: str = "") -> dict:
                 )
             raise
         commit_hash = _run_git(root, "rev-parse", "HEAD").strip()
-
-        with conn:
-            cursor = conn.execute(
-                """
-                UPDATE commit_requests SET status = ?, commit_hash = ?
-                WHERE id = ? AND status = ?
-                """,
-                (COMMITTED, commit_hash, request_id, APPROVING),
-            )
-        if cursor.rowcount != 1:
-            request = get_request(conn, request_id)
-            raise CommitGateError(
-                f"REQUEST_NOT_PENDING: status is '{request['status']}'", 409
-            )
+        _finalize_approval(conn, request_id, commit_hash)
         return get_request(conn, request_id)
 
 

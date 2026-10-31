@@ -1,5 +1,6 @@
 """Commit gate tests against a throwaway git repository (Slice F)."""
 
+import sqlite3
 import subprocess
 import threading
 from pathlib import Path
@@ -332,3 +333,91 @@ def test_git_failure_does_not_leave_committed_request(
     assert request["status"] == "pending"
     assert request["commit_hash"] is None
     assert int(git(repo, "rev-list", "--count", "HEAD")) == before
+
+
+def test_post_commit_database_failure_recovers_on_approval_retry(
+    client, repo, tmp_path, monkeypatch
+):
+    request_id = create_request(client).json()["id"]
+    before = int(git(repo, "rev-list", "--count", "HEAD"))
+    conn = connect(tmp_path / "roles.db")
+    real_run_git = commits._run_git
+    commit_completed = False
+    failed_once = False
+
+    def observe_commit(*args, **kwargs):
+        nonlocal commit_completed
+        result = real_run_git(*args, **kwargs)
+        if args[1] == "commit":
+            commit_completed = True
+        return result
+
+    class FailFinalUpdateOnce:
+        def execute(self, sql, parameters=()):
+            nonlocal failed_once
+            if (
+                commit_completed
+                and not failed_once
+                and "UPDATE commit_requests SET status = ?, commit_hash = ?" in sql
+            ):
+                failed_once = True
+                raise sqlite3.OperationalError("simulated post-commit database failure")
+            return conn.execute(sql, parameters)
+
+        def __enter__(self):
+            conn.__enter__()
+            return self
+
+        def __exit__(self, *args):
+            return conn.__exit__(*args)
+
+    monkeypatch.setattr(commits, "_run_git", observe_commit)
+    try:
+        with pytest.raises(sqlite3.OperationalError, match="post-commit"):
+            commits.approve_request(FailFinalUpdateOnce(), repo, request_id)
+    finally:
+        conn.close()
+
+    commit_hash = git(repo, "rev-parse", "HEAD")
+    interrupted = client.get(f"/api/commits/requests/{request_id}").json()
+    assert failed_once
+    assert interrupted["status"] == "approving"
+    assert interrupted["commit_hash"] is None
+    assert int(git(repo, "rev-list", "--count", "HEAD")) == before + 1
+
+    response = client.post(f"/api/commits/requests/{request_id}/approve")
+
+    assert response.status_code == 200, response.text
+    recovered = response.json()
+    assert recovered["status"] == "committed"
+    assert recovered["commit_hash"] == commit_hash
+    assert int(git(repo, "rev-list", "--count", "HEAD")) == before + 1
+    assert git(repo, "show", "--name-only", "--format=", "HEAD") == "a.txt"
+    assert "b.txt" in git(repo, "status", "--porcelain")
+
+
+def test_approval_retry_rejects_head_not_created_by_request(
+    client, repo, tmp_path
+):
+    request_id = create_request(client).json()["id"]
+    other_id = create_request(client, files=["b.txt"], message="Other request").json()["id"]
+    before = int(git(repo, "rev-list", "--count", "HEAD"))
+    conn = connect(tmp_path / "roles.db")
+    try:
+        commits._claim_request(conn, request_id, commits.APPROVING, "")
+    finally:
+        conn.close()
+    git(repo, "add", "--", "b.txt")
+    git(repo, "commit", "-q", "-m", "Update a")
+    foreign_head = git(repo, "rev-parse", "HEAD")
+
+    response = client.post(f"/api/commits/requests/{request_id}/approve")
+
+    assert response.status_code == 409
+    assert "COMMIT_RECOVERY_MISMATCH" in response.json()["detail"]
+    interrupted = client.get(f"/api/commits/requests/{request_id}").json()
+    assert interrupted["status"] == "approving"
+    assert interrupted["commit_hash"] is None
+    assert client.get(f"/api/commits/requests/{other_id}").json()["status"] == "pending"
+    assert git(repo, "rev-parse", "HEAD") == foreign_head
+    assert int(git(repo, "rev-list", "--count", "HEAD")) == before + 1
