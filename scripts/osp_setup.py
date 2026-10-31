@@ -275,11 +275,9 @@ def copy_payload(payload_dir, install, force=False):
 
 
 def create_venv(install, uv_exe, base_python) -> Path:
-    """Create ``<install>/.venv`` with the bundled uv; skip when it exists."""
+    """Create a fresh ``<install>/.venv`` with the bundled uv."""
     install = Path(install)
     interpreter = venv_python(install)
-    if interpreter.exists():
-        return interpreter
     uv_exe = Path(uv_exe)
     base_python = Path(base_python)
     if not uv_exe.is_file():
@@ -292,6 +290,7 @@ def create_venv(install, uv_exe, base_python) -> Path:
         [
             str(uv_exe),
             "venv",
+            "--clear",
             "--python",
             str(base_python),
             str(install / ".venv"),
@@ -314,10 +313,10 @@ def site_packages_dir(install) -> Path:
     return venv / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
 
 
-def vendor_packages(install):
+def vendor_packages(install, vendor_dir=None):
     """Copy ``payload/vendor/*`` into the environment's site-packages."""
     install = Path(install)
-    vendor = install / PAYLOAD_DIRNAME / "vendor"
+    vendor = Path(vendor_dir) if vendor_dir else install / PAYLOAD_DIRNAME / "vendor"
     if not vendor.is_dir():
         raise SetupError(f"vendored packages are missing: {vendor}")
 
@@ -410,7 +409,7 @@ def install(
             create_venv(staged, uv, base)
             interpreter = venv_python(install_root)
 
-        files.extend(vendor_packages(staged))
+        files.extend(vendor_packages(staged, payload / PAYLOAD_DIRNAME / "vendor"))
         files.extend(
             _relative(path, staged)
             for path in write_shims(bin_dir, install_root)

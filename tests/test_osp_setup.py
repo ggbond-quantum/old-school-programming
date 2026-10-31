@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -194,6 +195,59 @@ def test_reinstall_overwrites_payload_and_keeps_project_registry(
 
     assert (install / "server" / "marker.txt").read_text(encoding="utf-8") == "updated"
     assert json.loads((install / "projects.json").read_text(encoding="utf-8")) == registry
+
+
+def test_reinstall_recreates_venv_and_refreshes_vendor_packages(
+    tmp_path, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    vendor = payload / "payload" / "vendor"
+    (vendor / "fastapi" / "__init__.py").write_text("old", encoding="utf-8")
+    legacy = vendor / "legacy_package"
+    legacy.mkdir()
+    (legacy / "__init__.py").write_text("legacy", encoding="utf-8")
+    uv = shutil.which("uv")
+    assert uv is not None
+
+    osp_setup.install(
+        install,
+        payload,
+        "1.0.0",
+        add_path=False,
+        uv_exe=uv,
+        base_python=sys.executable,
+    )
+    site_packages = osp_setup.site_packages_dir(install)
+    assert (site_packages / "legacy_package" / "__init__.py").is_file()
+    registry = {
+        "version": 1,
+        "projects": [{"id": "my-app", "name": "My App", "root": "C:/my-app"}],
+    }
+    (install / "projects.json").write_text(json.dumps(registry), encoding="utf-8")
+    (install / "user-data.txt").write_text("keep me", encoding="utf-8")
+
+    shutil.rmtree(legacy)
+    (vendor / "fastapi" / "__init__.py").write_text("new", encoding="utf-8")
+    (vendor / "fastapi" / "new_module.py").write_text("new module", encoding="utf-8")
+    osp_setup.install(
+        install,
+        payload,
+        "2.0.0",
+        add_path=False,
+        uv_exe=uv,
+        base_python=sys.executable,
+    )
+
+    assert not (site_packages / "legacy_package").exists()
+    assert (site_packages / "fastapi" / "__init__.py").read_text(
+        encoding="utf-8"
+    ) == "new"
+    assert (site_packages / "fastapi" / "new_module.py").read_text(
+        encoding="utf-8"
+    ) == "new module"
+    assert json.loads((install / "projects.json").read_text(encoding="utf-8")) == registry
+    assert (install / "user-data.txt").read_text(encoding="utf-8") == "keep me"
 
 
 def test_failed_reinstall_leaves_the_previous_install_unchanged(
