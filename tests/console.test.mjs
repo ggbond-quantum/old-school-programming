@@ -126,7 +126,7 @@ class FakeElement {
     this.tagName = tagName.toUpperCase();
     this.children = [];
     this.dataset = {};
-    this.style = {};
+    this.style = { setProperty: () => {} };
     this.classList = {
       add: () => {},
       remove: () => {},
@@ -162,6 +162,17 @@ class FakeElement {
 
   querySelectorAll() {
     return [];
+  }
+
+  querySelector(selector) {
+    const match = selector.match(/^\[data-role="(.+)"\]$/);
+    if (!match) return null;
+    if (this.dataset.role === match[1]) return this;
+    for (const child of this.children) {
+      const found = child.querySelector(selector);
+      if (found) return found;
+    }
+    return null;
   }
 
   addEventListener(type, listener) {
@@ -326,4 +337,62 @@ test("F39: stale worklogs cannot overwrite a newer tab", async (t) => {
   await new Promise((resolve) => setImmediate(resolve));
   assert.match(view.textContent, /new board tab/);
   assert.doesNotMatch(view.textContent, /stale tab log/);
+});
+
+function activationBundle(role, title) {
+  return {
+    profile: {
+      ...role,
+      title,
+      role: "Role",
+      identity: "Identity",
+      communication_style: "Direct",
+      principles: [],
+      activation: { prepend: [], append: [], persistent_facts: [] },
+      menu: [],
+    },
+    worklogs: [],
+    adrs: [],
+    skill_md: "",
+    context_excerpt: "",
+  };
+}
+
+test("F40: stale role activation cannot overwrite the latest selection", async (t) => {
+  const { elements, requests } = await startConsole(t, "#roles");
+  const view = elements.get("view");
+  await waitFor(
+    () => requests.some((request) => request.path === "/api/roles?project=alpha"),
+    "roles were not requested",
+  );
+  requestNamed(requests, "/api/roles?project=alpha").resolve(
+    ROLES.map((role) => ({
+      ...role,
+      role: "Role",
+      menu_count: 0,
+      updated_at: "2026-10-31T00:00:00Z",
+    })),
+  );
+  await waitFor(
+    () => requests.some((request) => request.path === "/api/roles/analyst/activation?project=alpha"),
+    "the initial role activation was not requested",
+  );
+
+  const devCard = view.querySelector('[data-role="dev"]');
+  assert.ok(devCard, "the second role card did not render");
+  devCard.listeners.get("click")();
+  requestNamed(requests, "/api/roles/dev/activation?project=alpha").resolve(
+    activationBundle(ROLES[1], "latest selection"),
+  );
+  await waitFor(
+    () => view.textContent.includes("latest selection"),
+    "the latest role activation did not render",
+  );
+
+  requestNamed(requests, "/api/roles/analyst/activation?project=alpha").resolve(
+    activationBundle(ROLES[0], "stale activation"),
+  );
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(view.textContent, /latest selection/);
+  assert.doesNotMatch(view.textContent, /stale activation/);
 });

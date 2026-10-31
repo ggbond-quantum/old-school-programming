@@ -148,8 +148,10 @@ export async function renderRoles(container: HTMLElement): Promise<void> {
   }
 
   const colors = roleColorMap(roles.map((role) => role.id));
+  let activationToken = 0;
 
   const selectRole = async (role: Role): Promise<void> => {
+    const token = ++activationToken;
     grid.querySelectorAll(".role-card").forEach((card) => card.classList.remove("active"));
     const active = grid.querySelector<HTMLElement>(`[data-role="${role.id}"]`);
     if (active) active.classList.add("active");
@@ -158,8 +160,10 @@ export async function renderRoles(container: HTMLElement): Promise<void> {
     detail.textContent = `Loading ${role.name}…`;
     try {
       const bundle = await api.activation(role.id);
+      if (token !== activationToken) return;
       renderDetail(detail, bundle, colors.get(role.id) ?? "#7aa2f7");
     } catch (error) {
+      if (token !== activationToken) return;
       detail.className = "role-detail empty";
       detail.textContent = `Activation bundle unavailable: ${errorMessage(error)}`;
     }
