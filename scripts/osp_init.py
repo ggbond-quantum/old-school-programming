@@ -163,6 +163,8 @@ def main():
     if not os.path.exists(contract_path):
         with open(contract_path, "w", encoding="utf-8") as f:
             json.dump(DEFAULT_CONTRACT, f, ensure_ascii=False, indent=2)
+    with open(contract_path, encoding="utf-8") as f:
+        effective_mode = json.load(f).get("mode", DEFAULT_CONTRACT["mode"])
     state_path = os.path.join(osp, "state.md")
     if not os.path.exists(state_path):
         with open(state_path, "w", encoding="utf-8") as f:
@@ -208,7 +210,7 @@ def main():
     print(f"- git history: {total_commits} commits; latest 20 distilled into .osp/context/git-summary.md")
     print("- Module graph (directory-level): .osp/context/architecture.md (mermaid previewable)")
     print("- Receipt: .osp/context/receipt.json (dependency analysis = not performed, L0 honest boundary)")
-    print("- Enforcement mode: OBSERVING (record-only; switch via /osp-arm)")
+    print(f"- Enforcement mode: {effective_mode} (switch via /osp-arm)")
     print("- Three-line status: .osp/state.md | ledger: .osp/ledger.jsonl")
     print(f"- Kanban: .osp/kanban.md — {board_note}; created only when missing, existing rows preserved")
     if capability_data is not None and capability_path is not None:

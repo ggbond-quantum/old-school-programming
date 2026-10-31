@@ -2,7 +2,10 @@
 
 import contextlib
 import io
+import json
 from pathlib import Path
+
+import pytest
 
 from scripts import osp_board, osp_init
 
@@ -29,12 +32,14 @@ def _skill(home, name):
 
 
 def _run_init(monkeypatch, project, home, appdata):
-    """Run init against the fixture with its stdout silenced."""
+    """Run init against the fixture and return its stdout."""
     monkeypatch.setenv("TRAE_PROJECT_DIR", str(project))
     monkeypatch.setenv("APPDATA", str(appdata))
     monkeypatch.setattr(Path, "home", lambda: home)
-    with contextlib.redirect_stdout(io.StringIO()):
+    stdout = io.StringIO()
+    with contextlib.redirect_stdout(stdout):
         osp_init.main()
+    return stdout.getvalue()
 
 
 def test_missing_board_is_bootstrapped_as_the_canonical_empty_board(tmp_path, monkeypatch):
@@ -77,6 +82,30 @@ def test_capability_table_is_rescanned_on_every_run(tmp_path, monkeypatch):
 
     assert second != first
     assert "skill:zotero (user)" in second
+
+
+@pytest.mark.parametrize("mode", ["ARMED", "OBSERVING"])
+def test_reinitialization_prints_the_preserved_effective_mode(
+    tmp_path, monkeypatch, mode
+):
+    project, home, appdata = _tree(tmp_path)
+    contract = project / ".osp" / "contract.json"
+    contract.parent.mkdir()
+    contract.write_text(json.dumps({"mode": mode}), encoding="utf-8")
+    before = contract.read_bytes()
+
+    output = _run_init(monkeypatch, project, home, appdata)
+
+    assert f"- Enforcement mode: {mode}" in output
+    assert contract.read_bytes() == before
+
+
+def test_first_initialization_prints_the_default_observing_mode(tmp_path, monkeypatch):
+    project, home, appdata = _tree(tmp_path)
+
+    output = _run_init(monkeypatch, project, home, appdata)
+
+    assert "- Enforcement mode: OBSERVING" in output
 
 
 def test_lazy_directories_are_not_precreated(tmp_path, monkeypatch):
