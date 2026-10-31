@@ -66,13 +66,17 @@ test("splitList trims comma-separated values and drops blanks", () => {
   assert.deepEqual(splitList(42), []);
 });
 
-test("parseId accepts positive integers only", () => {
+test("parseId accepts only complete positive safe-integer IDs", () => {
   assert.equal(parseId("7"), 7);
   assert.equal(parseId(12), 12);
-  assert.equal(parseId("0"), null);
-  assert.equal(parseId("-2"), null);
-  assert.equal(parseId("abc"), null);
-  assert.equal(parseId(undefined), null);
+  assert.equal(parseId("9007199254740991"), Number.MAX_SAFE_INTEGER);
+  for (const value of [
+    "12x", "1.5", "1e3", "+7", " 7", "7 ", "007", "", "0", "-2",
+    "9007199254740992", Number.MAX_SAFE_INTEGER + 1, 1.5, Infinity, NaN,
+    null, undefined, true, [], {},
+  ]) {
+    assert.equal(parseId(value), null, String(value));
+  }
 });
 
 test("help lists the orchestration verbs", () => {

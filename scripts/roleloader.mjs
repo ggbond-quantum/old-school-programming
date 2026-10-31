@@ -190,8 +190,14 @@ export function splitList(value) {
 }
 
 export function parseId(value) {
-  const parsed = Number.parseInt(String(value ?? ""), 10);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+  if (
+    (typeof value !== "string" && typeof value !== "number")
+    || !/^[1-9][0-9]*$/.test(String(value))
+  ) {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : null;
 }
 
 function tomlString(value) {
