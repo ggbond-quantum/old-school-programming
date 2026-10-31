@@ -393,6 +393,12 @@ def install(
     try:
         if install_root.exists():
             shutil.copytree(install_root, staged, dirs_exist_ok=True)
+            for name in PAYLOAD_ASSETS:
+                managed = staged / name
+                if managed.is_dir():
+                    shutil.rmtree(managed)
+                elif managed.exists():
+                    managed.unlink()
 
         files = copy_payload(payload, staged, force=True)
         bin_dir = staged / BIN_DIRNAME

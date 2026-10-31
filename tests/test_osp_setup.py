@@ -197,6 +197,29 @@ def test_reinstall_overwrites_payload_and_keeps_project_registry(
     assert json.loads((install / "projects.json").read_text(encoding="utf-8")) == registry
 
 
+def test_reinstall_removes_obsolete_managed_files_and_preserves_user_data(
+    tmp_path, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    legacy = payload / "server" / "legacy.py"
+    legacy.write_text("legacy", encoding="utf-8")
+    install = tmp_path / "OSP"
+    osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
+    registry = {
+        "version": 1,
+        "projects": [{"id": "my-app", "name": "My App", "root": "C:/my-app"}],
+    }
+    (install / "projects.json").write_text(json.dumps(registry), encoding="utf-8")
+    (install / "user-data.txt").write_text("keep me", encoding="utf-8")
+
+    legacy.unlink()
+    osp_setup.install(install, payload, "2.0.0", add_path=False, skip_venv=True)
+
+    assert not (install / "server" / "legacy.py").exists()
+    assert json.loads((install / "projects.json").read_text(encoding="utf-8")) == registry
+    assert (install / "user-data.txt").read_text(encoding="utf-8") == "keep me"
+
+
 def test_reinstall_replaces_managed_fallback_executables(tmp_path, memory_registry):
     payload = make_payload(tmp_path / "payload")
     install = tmp_path / "OSP"
