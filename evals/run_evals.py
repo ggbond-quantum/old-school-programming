@@ -139,6 +139,44 @@ BOOT_CASES = [
             ],
         },
     },
+    {
+        "id": "BSP-006-B",
+        "description": "Thirteen candidates share one 12-step budget and report original count",
+        "files": {
+            "requirements.txt": "demo\n",
+            "pyproject.toml": "[project]\nname='demo'\nversion='0'\n",
+            "README.md": "# t\n\n```\n" + "\n".join(
+                f"python -c \"print({i})\"" for i in range(11)
+            ) + "\n```\n",
+        },
+        "expect": {
+            "contract_contains": [
+                "Plan capped at 12 of 13 candidate steps",
+                "status: not_run",
+            ],
+            "stdout_contains": [
+                "- verify steps: 10 (10 PASS)",
+                "- plan: 12 of 13 candidate steps (truncated)",
+            ],
+            "row_counts": {"total": 12, "not_run": 2, "passed": 10},
+        },
+    },
+    {
+        "id": "BSP-006-G",
+        "description": "Exactly twelve original candidates are not reported as truncated",
+        "files": {
+            "requirements.txt": "demo\n",
+            "pyproject.toml": "[project]\nname='demo'\nversion='0'\n",
+            "README.md": "# t\n\n```\n" + "\n".join(
+                f"python -c \"print({i})\"" for i in range(10)
+            ) + "\n```\n",
+        },
+        "expect": {
+            "contract_not_contains": ["Plan capped"],
+            "stdout_not_contains": ["candidate steps (truncated)"],
+            "row_counts": {"total": 12, "not_run": 2, "passed": 10},
+        },
+    },
 ]
 
 
@@ -168,6 +206,9 @@ def run_boot_case(case):
         for needle in case["expect"].get("contract_contains", []):
             if needle not in text:
                 problems.append(f"contract missing {needle!r}")
+        for needle in case["expect"].get("contract_not_contains", []):
+            if needle in text:
+                problems.append(f"contract unexpectedly contains {needle!r}")
         stdout = proc.stdout.decode("utf-8", "replace")
         for needle in case["expect"].get("stdout_contains", []):
             if needle not in stdout:
@@ -183,6 +224,20 @@ def run_boot_case(case):
             if actual_tails != expected_tails:
                 problems.append(
                     f"output_tail expected {expected_tails!r}, got {actual_tails!r}"
+                )
+        expected_counts = case["expect"].get("row_counts")
+        if expected_counts is not None:
+            trajectory = os.path.join(tmp, ".osp", "bootstrap", "trajectory.jsonl")
+            with open(trajectory, encoding="utf-8") as f:
+                rows = [json.loads(line) for line in f]
+            actual_counts = {
+                "total": len(rows),
+                "not_run": sum(row["status"] == "not_run" for row in rows),
+                "passed": sum(row["exit_code"] == 0 for row in rows),
+            }
+            if actual_counts != expected_counts:
+                problems.append(
+                    f"row counts expected {expected_counts}, got {actual_counts}"
                 )
         return problems
 

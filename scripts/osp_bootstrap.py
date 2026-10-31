@@ -145,7 +145,10 @@ def plan_steps(root):
     for t in makefile_targets(root):
         add_verify(f"make {t}")
 
-    return installs[:MAX_STEPS], verifies[:MAX_STEPS]
+    original_total = len(installs) + len(verifies)
+    installs = installs[:MAX_STEPS]
+    verifies = verifies[:max(0, MAX_STEPS - len(installs))]
+    return installs, verifies, original_total
 
 
 def run_step(root, cmd):
@@ -168,7 +171,7 @@ def run_step(root, cmd):
             "output_tail": tail[-400:]}
 
 
-def write_outputs(root, repo, now, install_rows, verify_rows, truncated):
+def write_outputs(root, repo, now, install_rows, verify_rows, original_total):
     """Write .osp/bootstrap/contract.md + trajectory.jsonl (files are truth)."""
     bdir = os.path.join(root, ".osp", "bootstrap")
     os.makedirs(bdir, exist_ok=True)
@@ -222,9 +225,9 @@ def write_outputs(root, repo, now, install_rows, verify_rows, truncated):
     lines.append("targets; multi-line CI steps and unknown files are not parsed. No AST, no")
     lines.append("container isolation. Install commands are not auto-run by default. Evidence")
     lines.append("for every status above is the recorded exit code in trajectory.jsonl.")
-    if truncated:
+    if original_total > MAX_STEPS:
         lines.append("")
-        lines.append(f"(Plan capped at {MAX_STEPS} steps total; re-run after trimming.)")
+        lines.append(f"(Plan capped at {MAX_STEPS} of {original_total} candidate steps; re-run after trimming.)")
     with open(os.path.join(bdir, "contract.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -242,7 +245,7 @@ def main():
         root = os.environ.get("TRAE_PROJECT_DIR") or os.getcwd()
         now = datetime.now().isoformat(timespec="seconds")
         run_installs = "--run-installs" in sys.argv
-        installs, verifies = plan_steps(root)
+        installs, verifies, original_total = plan_steps(root)
         repo = os.path.basename(os.path.normpath(root))
 
         install_rows = []
@@ -257,7 +260,7 @@ def main():
         verify_rows = [run_step(root, s["cmd"]) for s in verifies]
 
         failed = write_outputs(root, repo, now, install_rows, verify_rows,
-                               len(installs) + len(verifies) >= MAX_STEPS)
+                               original_total)
 
         executed = sum(1 for r in install_rows if r["run"])
         print(f"Bootstrap contract written: .osp/bootstrap/contract.md ({repo})")
@@ -265,6 +268,8 @@ def main():
               f"({executed} executed; recorded-only unless --run-installs)")
         passed = sum(1 for r in verify_rows if r["exit_code"] == 0)
         print(f"- verify steps: {len(verify_rows)} ({passed} PASS)")
+        if original_total > MAX_STEPS:
+            print(f"- plan: {len(install_rows) + len(verify_rows)} of {original_total} candidate steps (truncated)")
         if failed:
             print(f"- BLOCKED candidates: {len(failed)} — see contract.md;"
                   " repair via /osp-bootstrap (budget 5)")
