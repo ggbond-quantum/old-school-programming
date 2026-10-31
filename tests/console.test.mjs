@@ -120,3 +120,210 @@ test("projectQuery adds or extends the project parameter and encodes the id", ()
   assert.equal(projectQuery("/api/roles", null), "/api/roles");
   assert.equal(projectQuery("/api/roles", ""), "/api/roles");
 });
+
+class FakeElement {
+  constructor(tagName) {
+    this.tagName = tagName.toUpperCase();
+    this.children = [];
+    this.dataset = {};
+    this.style = {};
+    this.classList = {
+      add: () => {},
+      remove: () => {},
+      toggle: () => {},
+    };
+    this.listeners = new Map();
+    this.value = "";
+    this._text = "";
+  }
+
+  append(...nodes) {
+    this.children.push(...nodes);
+  }
+
+  get childNodes() {
+    return this.children;
+  }
+
+  replaceChildren(...nodes) {
+    this._text = "";
+    this.children = [];
+    this.append(...nodes);
+  }
+
+  set textContent(value) {
+    this._text = String(value);
+    this.children = [];
+  }
+
+  get textContent() {
+    return this._text + this.children.map((node) => node.textContent).join("");
+  }
+
+  querySelectorAll() {
+    return [];
+  }
+
+  addEventListener(type, listener) {
+    this.listeners.set(type, listener);
+  }
+}
+
+function deferredResponse() {
+  let resolve;
+  const promise = new Promise((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  return {
+    promise,
+    resolve(body) {
+      resolve({
+        ok: true,
+        status: 200,
+        json: async () => body,
+        text: async () => JSON.stringify(body),
+      });
+    },
+  };
+}
+
+async function waitFor(condition, message) {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    if (condition()) return;
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  assert.fail(message);
+}
+
+async function startConsole(t, hash) {
+  const elements = new Map(
+    ["view", "tabs", "project", "status-dot", "status-text", "banner", "tooltip"].map(
+      (id) => [id, new FakeElement("div")],
+    ),
+  );
+  const windowListeners = new Map();
+  const requests = [];
+  const savedGlobals = new Map();
+  const globals = {
+    document: {
+      getElementById: (id) => elements.get(id) ?? null,
+      createElement: (tagName) => new FakeElement(tagName),
+    },
+    window: {
+      location: { hash },
+      addEventListener: (type, listener) => windowListeners.set(type, listener),
+      setInterval: () => 1,
+      setTimeout: () => 1,
+      clearTimeout: () => {},
+    },
+    localStorage: {
+      getItem: () => null,
+      setItem: () => {},
+    },
+    fetch: (path) => {
+      if (path.startsWith("/api/health")) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ version: "test", db: "test-db" }),
+        });
+      }
+      if (path === "/api/projects") {
+        return Promise.resolve({
+          ok: true,
+          json: async () => [
+            { id: "alpha", name: "Alpha", root: "/alpha", missing: false },
+            { id: "beta", name: "Beta", root: "/beta", missing: false },
+          ],
+        });
+      }
+      const request = deferredResponse();
+      requests.push({ path, ...request });
+      return request.promise;
+    },
+  };
+  for (const [key, value] of Object.entries(globals)) {
+    savedGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
+    Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
+  }
+  t.after(() => {
+    for (const [key, descriptor] of savedGlobals) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  });
+
+  await import(`../console/dist/main.js?f39=${Date.now()}-${Math.random()}`);
+  return { elements, requests, windowListeners, consoleWindow: globals.window };
+}
+
+function requestNamed(requests, path) {
+  const request = requests.find((candidate) => candidate.path === path);
+  assert.ok(request, `missing request ${path}; got ${requests.map((item) => item.path).join(", ")}`);
+  return request;
+}
+
+function resolveWorklogs(requests, project, summary) {
+  requestNamed(requests, `/api/roles?project=${project}`).resolve([
+    { id: "dev", name: "Developer", icon: "D", title: "Engineer" },
+  ]);
+  requestNamed(
+    requests,
+    `/api/worklogs?limit=200&offset=0&project=${project}`,
+  ).resolve([
+    { id: 1, role_id: "dev", date: "2026-10-31", summary, files: [], commit_hash: null },
+  ]);
+}
+
+test("F39: stale worklogs cannot overwrite a newer project", async (t) => {
+  const { elements, requests } = await startConsole(t, "#logs");
+  const view = elements.get("view");
+  await waitFor(
+    () => requests.some((request) => request.path.includes("project=alpha")),
+    "initial project worklogs were not requested",
+  );
+
+  elements.get("project").value = "beta";
+  elements.get("project").listeners.get("change")();
+  await waitFor(
+    () => requests.some((request) => request.path.includes("project=beta")),
+    "new project worklogs were not requested",
+  );
+  resolveWorklogs(requests, "beta", "new project log");
+  await waitFor(
+    () => view.textContent.includes("new project log"),
+    "new project worklogs did not render",
+  );
+
+  resolveWorklogs(requests, "alpha", "stale project log");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(view.textContent, /new project log/);
+  assert.doesNotMatch(view.textContent, /stale project log/);
+});
+
+test("F39: stale worklogs cannot overwrite a newer tab", async (t) => {
+  const { elements, requests, windowListeners, consoleWindow } = await startConsole(t, "#logs");
+  const view = elements.get("view");
+  await waitFor(
+    () => requests.some((request) => request.path.includes("project=alpha")),
+    "initial tab worklogs were not requested",
+  );
+
+  consoleWindow.location.hash = "#board";
+  windowListeners.get("hashchange")();
+  const boardRequest = requestNamed(requests, "/api/board?project=alpha");
+  boardRequest.resolve({
+    rows: [
+      { id: "K1", task: "new board tab", status: "doing", spec: "", updated: "", note: "" },
+    ],
+    counts: { backlog: 0, doing: 1, blocked: 0, done: 0 },
+  });
+  await waitFor(
+    () => view.textContent.includes("new board tab"),
+    "new board tab did not render",
+  );
+
+  resolveWorklogs(requests, "alpha", "stale tab log");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(view.textContent, /new board tab/);
+  assert.doesNotMatch(view.textContent, /stale tab log/);
+});

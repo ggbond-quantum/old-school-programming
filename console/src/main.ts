@@ -56,18 +56,20 @@ async function show(name: ViewName): Promise<void> {
     emptyRegistry(view);
     return;
   }
+  const nextView = document.createElement("div");
   try {
-    await VIEWS[name](view);
+    await VIEWS[name](nextView);
   } catch (error) {
-    view.replaceChildren();
+    if (token !== renderToken) return;
     const empty = el("div", "empty");
     empty.append(
       el("h3", "", "View failed to load"),
       el("p", "", errorMessage(error)),
     );
-    view.append(empty);
+    nextView.replaceChildren(empty);
   }
   if (token !== renderToken) return;
+  view.replaceChildren(...Array.from(nextView.childNodes));
 }
 
 function populateProjects(list: ProjectEntry[]): void {
