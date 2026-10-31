@@ -119,6 +119,26 @@ BOOT_CASES = [
             "stdout_contains": ["- BLOCKED candidates: 1"],
         },
     },
+    {
+        "id": "BSP-005-B",
+        "description": "output_tail keeps the final 400 characters, including multibyte text",
+        "files": {
+            "README.md": (
+                "# t\n\n```\n"
+                "python -c \"print('x' * 401 + 'END')\"\n"
+                "python -c \"print('\\u77ed\\u8f93\\u51fa\\U0001f642')\"\n"
+                "python -c \"print('\\u524d' * 450 + '\\u5c3e\\U0001f642')\"\n"
+                "```\n"
+            ),
+        },
+        "expect": {
+            "output_tail_equals": [
+                "x" * 397 + "END",
+                "短输出🙂",
+                "前" * 398 + "尾🙂",
+            ],
+        },
+    },
 ]
 
 
@@ -155,6 +175,15 @@ def run_boot_case(case):
         for needle in case["expect"].get("stdout_not_contains", []):
             if needle in stdout:
                 problems.append(f"stdout unexpectedly contains {needle!r}")
+        expected_tails = case["expect"].get("output_tail_equals")
+        if expected_tails is not None:
+            trajectory = os.path.join(tmp, ".osp", "bootstrap", "trajectory.jsonl")
+            with open(trajectory, encoding="utf-8") as f:
+                actual_tails = [json.loads(line)["output_tail"] for line in f]
+            if actual_tails != expected_tails:
+                problems.append(
+                    f"output_tail expected {expected_tails!r}, got {actual_tails!r}"
+                )
         return problems
 
 

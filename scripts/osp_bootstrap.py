@@ -165,7 +165,7 @@ def run_step(root, cmd):
     return {"cmd": cmd, "exit_code": exit_code,
             "duration_s": round(time.time() - started, 1),
             "status": "PASS" if exit_code == 0 else f"FAIL (exit {exit_code})",
-            "output_tail": tail[:400]}
+            "output_tail": tail[-400:]}
 
 
 def write_outputs(root, repo, now, install_rows, verify_rows, truncated):
