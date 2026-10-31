@@ -91,7 +91,7 @@ export async function renderWorklogs(container: HTMLElement): Promise<void> {
   let roles: Role[];
   let logs: Worklog[];
   try {
-    [roles, logs] = await Promise.all([api.roles(), api.worklogs({ limit: 200 })]);
+    [roles, logs] = await Promise.all([api.roles(), api.allWorklogs()]);
   } catch (error) {
     showBanner(`Could not load work logs: ${errorMessage(error)}`);
     const empty = el("div", "empty");

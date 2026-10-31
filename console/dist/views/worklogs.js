@@ -68,7 +68,7 @@ export async function renderWorklogs(container) {
     let roles;
     let logs;
     try {
-        [roles, logs] = await Promise.all([api.roles(), api.worklogs({ limit: 200 })]);
+        [roles, logs] = await Promise.all([api.roles(), api.allWorklogs()]);
     }
     catch (error) {
         showBanner(`Could not load work logs: ${errorMessage(error)}`);

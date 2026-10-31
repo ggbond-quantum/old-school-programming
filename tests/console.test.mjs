@@ -572,3 +572,70 @@ test("F42: stale board reload cannot replace newer board state", async (t) => {
   assert.match(view.textContent, /newer board state/);
   assert.doesNotMatch(view.textContent, /stale board state/);
 });
+
+test("F43: worklog history and search include records beyond 200", async (t) => {
+  const { elements, requests } = await startConsole(t, "#logs");
+  const view = elements.get("view");
+  const firstPagePath = "/api/worklogs?limit=200&offset=0&project=alpha";
+  const secondPagePath = "/api/worklogs?limit=200&offset=200&project=alpha";
+  await waitFor(
+    () => requests.some((request) => request.path === firstPagePath),
+    "the first worklog page was not requested",
+  );
+  requestNamed(requests, "/api/roles?project=alpha").resolve([
+    { id: "dev", name: "Developer", icon: "D", title: "Engineer" },
+  ]);
+  requestNamed(requests, firstPagePath).resolve(
+    Array.from({ length: 200 }, (_, index) => ({
+      id: index + 1,
+      role_id: "dev",
+      date: "2026-10-31",
+      summary: `first page log ${index + 1}`,
+      files: [],
+      commit_hash: null,
+    })),
+  );
+  await waitFor(
+    () => requests.some((request) => request.path === secondPagePath),
+    "the second worklog page was not requested",
+  );
+  requestNamed(requests, secondPagePath).resolve([
+    {
+      id: 201,
+      role_id: "dev",
+      date: "2026-10-30",
+      summary: "record beyond two hundred",
+      files: [],
+      commit_hash: null,
+    },
+  ]);
+  await waitFor(
+    () => view.textContent.includes("201 of 201 logs"),
+    "the complete worklog history did not render",
+  );
+  assert.match(view.textContent, /record beyond two hundred/);
+
+  const search = findAll(view, (node) => node.tagName === "INPUT").find(
+    (input) => input.type === "search",
+  );
+  assert.ok(search, "the worklog search input did not render");
+  search.value = "beyond two hundred";
+  search.listeners.get("input")();
+  assert.match(view.textContent, /1 of 201 logs/);
+  assert.match(view.textContent, /record beyond two hundred/);
+  assert.equal(
+    requests.filter((request) => request.path === firstPagePath).length,
+    1,
+    "the first worklog page was requested repeatedly",
+  );
+  assert.equal(
+    requests.filter((request) => request.path === secondPagePath).length,
+    1,
+    "the second worklog page was requested repeatedly",
+  );
+  assert.equal(
+    requests.filter((request) => request.path.startsWith("/api/worklogs?")).length,
+    2,
+    "pagination did not stop at the short page",
+  );
+});

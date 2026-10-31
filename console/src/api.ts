@@ -73,6 +73,16 @@ export const api = {
     );
   },
 
+  async allWorklogs(): Promise<Worklog[]> {
+    const pageSize = 200;
+    const logs: Worklog[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const page = await api.worklogs({ limit: pageSize, offset });
+      logs.push(...page);
+      if (page.length < pageSize) return logs;
+    }
+  },
+
   modules(): Promise<ModuleData> {
     return request<ModuleData>(projectQuery("/api/modules", activeProjectId));
   },

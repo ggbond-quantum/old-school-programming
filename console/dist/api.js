@@ -43,6 +43,16 @@ export const api = {
         query.set("offset", String(params.offset ?? 0));
         return request(projectQuery(`/api/worklogs?${query.toString()}`, activeProjectId));
     },
+    async allWorklogs() {
+        const pageSize = 200;
+        const logs = [];
+        for (let offset = 0;; offset += pageSize) {
+            const page = await api.worklogs({ limit: pageSize, offset });
+            logs.push(...page);
+            if (page.length < pageSize)
+                return logs;
+        }
+    },
     modules() {
         return request(projectQuery("/api/modules", activeProjectId));
     },
