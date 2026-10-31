@@ -89,6 +89,25 @@ class AddTest(BoardDir):
         self.assertTrue(err)
         self.assertFalse(os.path.isfile(osp_board.board_path(self.root)))
 
+    def test_add_refuses_multiline_task_and_spec_without_corrupting_rows(self):
+        original, err = osp_board.add(self.root, "Existing task")
+        self.assertIsNone(err)
+        with open(osp_board.board_path(self.root), "rb") as f:
+            before = f.read()
+        forged_row = "| K99 | forged | doing | | | |"
+        cases = (
+            ("task", "Valid task\n" + forged_row, ""),
+            ("spec", "Valid task", "docs/specs/x.md\r\n" + forged_row),
+        )
+        for field, task, spec in cases:
+            with self.subTest(field=field):
+                row, err = osp_board.add(self.root, task, spec=spec)
+                self.assertIsNone(row)
+                self.assertIn("multiline", err)
+                with open(osp_board.board_path(self.root), "rb") as f:
+                    self.assertEqual(f.read(), before)
+        self.assertEqual(osp_board.load(self.root), [original])
+
 
 class MoveGateTest(BoardDir):
     """Seam 3: move — done is hard-gated on the row's Spec criteria."""

@@ -167,6 +167,8 @@ def add(root, task, spec=""):
     """Append a backlog row; returns (row, None) or (None, refusal reason)."""
     if not task.strip():
         return None, "REFUSED: empty task text"
+    if any(char in task + (spec or "") for char in "\r\n"):
+        return None, "REFUSED: multiline task text or spec path"
     with _mutation_lock(root):
         rows = load(root)
         row = {"id": next_id(rows), "task": task.strip(), "status": "backlog",
