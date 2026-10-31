@@ -601,11 +601,13 @@ def _install_agent_plugin(repo: Path, version: str, agent: str, agent_home) -> P
         summary = osp_package.build(
             Path(temp) / "package", version=version, repo=repo
         )
-        root = (
-            Path(agent_home).expanduser().resolve()
-            if agent_home
-            else osp_package.default_install_root()
-        )
+        if agent_home:
+            root = Path(agent_home).expanduser().resolve()
+        else:
+            try:
+                root = osp_package.default_install_root()
+            except osp_package.PackageError as error:
+                raise InstallError(str(error)) from error
         return osp_package.install(summary["out"], root, version=version)
 
 

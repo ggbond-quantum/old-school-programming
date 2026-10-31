@@ -443,6 +443,22 @@ def test_agent_plugin_installs_at_user_level(tmp_path, monkeypatch):
     }
 
 
+def test_agent_plugin_home_failure_is_an_install_error(tmp_path, monkeypatch):
+    fake_osp(tmp_path, monkeypatch)
+    runtime = tmp_path / "runtime"
+    alpha = tmp_path / "alpha"
+    alpha.mkdir()
+
+    def fail_home(cls):
+        raise RuntimeError("home unavailable")
+
+    monkeypatch.delenv("USERPROFILE", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(fail_home))
+
+    with pytest.raises(osp_install.InstallError, match="resolve home directory"):
+        run_install(alpha, runtime, agent_plugin=True)
+
+
 def test_no_agent_plugin_skips_the_install(tmp_path, monkeypatch):
     fake_osp(tmp_path, monkeypatch)
     alpha = tmp_path / "alpha"

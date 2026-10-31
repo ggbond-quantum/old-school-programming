@@ -10,7 +10,6 @@ local Trae plugin registry. Standard library only; no hashes.
 
 import argparse
 import json
-import os
 import shutil
 import sys
 import time
@@ -232,7 +231,11 @@ def install(package_dir, install_root, version=VERSION) -> Path:
 
 def default_install_root() -> Path:
     """The local Trae plugin registry on this machine."""
-    return Path(os.environ["USERPROFILE"]).expanduser() / ".trae-cn" / "plugins" / "local"
+    try:
+        home = Path.home()
+    except (OSError, RuntimeError) as error:
+        raise PackageError(f"could not resolve home directory: {error}") from error
+    return home / ".trae-cn" / "plugins" / "local"
 
 
 def repo_root() -> Path:

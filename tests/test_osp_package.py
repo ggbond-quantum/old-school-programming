@@ -160,6 +160,26 @@ def test_install_rejects_unsafe_versions_before_delete_or_copy(
     assert copied == []
 
 
+def test_default_install_root_uses_home_without_userprofile(tmp_path, monkeypatch):
+    monkeypatch.delenv("USERPROFILE", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+
+    assert osp_package.default_install_root() == (
+        tmp_path / ".trae-cn" / "plugins" / "local"
+    )
+
+
+def test_default_install_root_reports_home_resolution_failure(monkeypatch):
+    def fail_home(cls):
+        raise RuntimeError("home unavailable")
+
+    monkeypatch.delenv("USERPROFILE", raising=False)
+    monkeypatch.setattr(Path, "home", classmethod(fail_home))
+
+    with pytest.raises(osp_package.PackageError, match="resolve home directory"):
+        osp_package.default_install_root()
+
+
 def test_install_copies_the_package_and_writes_success(tmp_path):
     out = tmp_path / "plugin"
     assert build(out) == 0
