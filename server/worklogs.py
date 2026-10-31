@@ -7,6 +7,8 @@ from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+from fastapi import HTTPException
+
 if os.name == "nt":
     import msvcrt
 else:
@@ -80,6 +82,12 @@ def add_worklog(
     role = conn.execute("SELECT 1 FROM roles WHERE id = ?", (role_id,)).fetchone()
     if role is None:
         return None
+    if run_id is not None:
+        run = conn.execute(
+            "SELECT 1 FROM workflow_runs WHERE id = ?", (run_id,)
+        ).fetchone()
+        if run is None:
+            raise HTTPException(status_code=404, detail=f"unknown run '{run_id}'")
 
     files = files or []
     log_date = log_date or date.today().isoformat()

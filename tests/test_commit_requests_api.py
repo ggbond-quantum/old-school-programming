@@ -26,6 +26,27 @@ def init_repo(repo: Path) -> None:
     )
 
 
+def test_create_with_unknown_run_is_rejected(tmp_path):
+    repo = tmp_path / "repo"
+    init_repo(repo)
+    app = create_app(db_path=tmp_path / "roles.db", roles_dir=ROLES, root=repo)
+
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.post(
+            "/api/commits/requests",
+            json={
+                "role_id": "dev",
+                "task": "update a",
+                "message": "Update a",
+                "files": ["a.txt"],
+                "run_id": 999999,
+            },
+        )
+
+    assert response.status_code == 404, response.text
+    assert response.json() == {"detail": "unknown run '999999'"}
+
+
 def test_list_filter_and_detail(tmp_path):
     repo = tmp_path / "repo"
     init_repo(repo)

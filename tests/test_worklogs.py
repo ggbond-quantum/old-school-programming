@@ -81,6 +81,15 @@ def test_unknown_role_is_rejected(client):
     assert response.status_code == 404
 
 
+def test_unknown_run_is_rejected(tmp_path):
+    app = create_app(db_path=tmp_path / "roles.db", roles_dir=ROLES, root=tmp_path)
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = post_log(client, run_id=999999)
+
+    assert response.status_code == 404, response.text
+    assert response.json() == {"detail": "unknown run '999999'"}
+
+
 def test_missing_summary_is_rejected(client):
     response = client.post("/api/worklogs", json={"role_id": "architect"})
 

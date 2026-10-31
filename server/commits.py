@@ -224,6 +224,12 @@ def create_request(
     role = conn.execute("SELECT 1 FROM roles WHERE id = ?", (role_id,)).fetchone()
     if role is None:
         raise CommitGateError(f"unknown role '{role_id}'", 404)
+    if run_id is not None:
+        run = conn.execute(
+            "SELECT 1 FROM workflow_runs WHERE id = ?", (run_id,)
+        ).fetchone()
+        if run is None:
+            raise CommitGateError(f"unknown run '{run_id}'", 404)
     if not message.strip():
         raise CommitGateError("COMMIT_MESSAGE_EMPTY: a message is required", 400)
 
