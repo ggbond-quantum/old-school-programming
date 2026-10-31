@@ -50,8 +50,9 @@ def usage() -> None:
                       [--no-agent-plugin] [--no-hooks] [--dry-run]
                                     wire a project into the machine runtime
   osp hook                          run the hook dispatcher (JSON on stdin)
-  osp serve [--data <dir>] [--port N]
-                                    start the server; --data makes that project
+  osp serve [--foreground] [--data <dir>] [--port N]
+                                    start the server; --foreground keeps it in
+                                    this terminal; --data makes that project
                                     directory the default data root
   osp status                        print mode, port, and project count
   osp stop                          shut the role server down
@@ -211,6 +212,11 @@ def cmd_serve(argv) -> int:
         default=None,
         help="project/data directory served as the default project",
     )
+    parser.add_argument(
+        "--foreground",
+        action="store_true",
+        help="run the server in this terminal instead of detaching",
+    )
     args = parser.parse_args(argv)
     port = args.port or _port()
 
@@ -237,6 +243,24 @@ def cmd_serve(argv) -> int:
     env["OSP_ROLE_PORT"] = str(port)
     if project_id:
         env["OSP_PROJECT"] = project_id
+
+    if args.foreground:
+        print(
+            f"role server starting in the foreground at {_base(port)}; "
+            "press Ctrl+C to stop, or run 'osp stop' from another terminal"
+        )
+        try:
+            completed = subprocess.run(
+                [str(interpreter), "-m", "server"],
+                cwd=str(INSTALL_ROOT),
+                env=env,
+                stdin=subprocess.DEVNULL,
+                close_fds=True,
+            )
+        except KeyboardInterrupt:
+            return 0
+        return completed.returncode
+
     log_path = INSTALL_ROOT / ".osp" / "role-server.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(

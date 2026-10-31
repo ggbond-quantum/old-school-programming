@@ -509,18 +509,30 @@ export function writePidFile(path, pid) {
 }
 
 /** Start `python -m server`, wait for health, and clean up when it fails. */
-async function startServer(python, cwd, env, pidPath, logPath) {
+async function startServer(python, cwd, env, pidPath, logPath, foreground = false) {
   mkdirSync(dirname(pidPath), { recursive: true });
-  const log = openSync(logPath, "a");
   let spawnError = null;
-  const child = spawn(python, ["-m", "server"], {
-    cwd,
-    env,
-    detached: true,
-    stdio: ["ignore", log, log],
-  });
-  child.unref();
-  closeSync(log);
+  let child;
+  if (foreground) {
+    child = spawn(python, ["-m", "server"], {
+      cwd,
+      env,
+      stdio: "inherit",
+    });
+    child.exitPromise = new Promise((done) => {
+      child.on("exit", () => done());
+    });
+  } else {
+    const log = openSync(logPath, "a");
+    child = spawn(python, ["-m", "server"], {
+      cwd,
+      env,
+      detached: true,
+      stdio: ["ignore", log, log],
+    });
+    child.unref();
+    closeSync(log);
+  }
   child.on("error", (error) => {
     spawnError = error;
   });
@@ -540,10 +552,17 @@ async function startServer(python, cwd, env, pidPath, logPath) {
         // the pid file is optional
       }
     }
+    if (foreground) {
+      try {
+        child.kill();
+      } catch {
+        // already gone
+      }
+    }
     const reason = spawnError
       ? `cannot start the role server: ${spawnError.message}`
       : "role server did not become healthy";
-    const tail = logTail(logPath);
+    const tail = foreground ? "" : logTail(logPath);
     throw new Error(
       `${reason}; see ${logPath}${tail ? `\nlast log lines:\n${tail}` : ""}`
     );
@@ -573,7 +592,8 @@ async function noteUnregisteredProject(context, runtimeDir, cwd) {
   }
 }
 
-async function serve(context) {
+async function serve(context, options = {}) {
+  const foreground = Boolean(options.foreground);
   const cwd = resolve(process.cwd());
   let runtimeDir = null;
   if (context.runtimeDir && hasRuntime(context.runtimeDir)) {
@@ -614,12 +634,19 @@ async function serve(context) {
       runtimeDir,
       env,
       machinePidFile(runtimeDir),
-      machineLogFile(runtimeDir)
+      machineLogFile(runtimeDir),
+      foreground
     );
     console.log(
       `role server ready at ${runtimeDir} on ${apiBase(port)} (pid ${child.pid})`
     );
+    if (foreground) {
+      console.log("foreground — run 'osp stop' or press Ctrl+C to stop");
+    }
     await noteUnregisteredProject(context, runtimeDir, cwd);
+    if (foreground) {
+      await child.exitPromise;
+    }
     return;
   }
 
@@ -629,9 +656,14 @@ async function serve(context) {
       cwd,
       process.env,
       pidFile(),
-      logFile()
+      logFile(),
+      foreground
     );
     console.log(`role server ready on ${apiBase(port)} (pid ${child.pid})`);
+    if (foreground) {
+      console.log("foreground — run 'osp stop' or press Ctrl+C to stop");
+      await child.exitPromise;
+    }
     return;
   }
 
@@ -803,7 +835,8 @@ function usage() {
   load <id> --prompt       print the bundle as a ready-to-use prompt
   new <id> [--name --title --icon]
                            create roles/<id>/ with role.toml and SKILL.md
-  serve                    start the server if it is not running
+  serve [--foreground]      start the server if it is not running; --foreground
+                           keeps it in this terminal instead of detaching
   stop                     ask the server to shut down
   status                   report whether the server is running
 
@@ -1036,7 +1069,7 @@ async function main() {
       await newRole(positionals, options);
       break;
     case "serve":
-      await serve(context);
+      await serve(context, options);
       break;
     case "stop":
       await stop(context);

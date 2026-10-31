@@ -1,6 +1,6 @@
 ---
 name: osp-workflow
-description: 'The user-to-development workflow entry point. Walks a requirement or bug through intent mining → docs → role dispatch → commit gate → work log → write-back. Starts the local role server when needed, loads or creates roles, dispatches one sub-agent per role, and stops the server only if this workflow started it. Use when starting any structured task.'
+description: 'The user-to-development workflow entry point. Walks a requirement or bug through intent mining → docs → role dispatch → commit gate → work log → write-back. Starts the local role server when needed, loads or creates roles, dispatches one sub-agent per role, and asks the user before stopping the server. Use when starting any structured task.'
 ---
 
 # OSP Workflow
@@ -30,7 +30,7 @@ Perform the following **in English**:
 
 4. **Runtime preflight, then start the role server (only if it is down)**:
    - Preflight: `osp status` in an installed environment (repo checkout: `node scripts/roleloader.mjs status`). If no runtime resolves — no `runtime_dir`, no `OSP_RUNTIME_DIR`, no `osp` shim on `PATH`, and no `server/__main__.py` in the checkout — dispatch is offline: report `BLOCKED: role server runtime missing`, record the deviation in `.osp/state.md`, and continue only with board, init, docs, and reviews. Never dispatch a sub-agent and never approve or commit without the server.
-   - If it is not running, run `osp serve --data <project>` (repo checkout: `node scripts/roleloader.mjs serve`) and remember `startedByWorkflow = true`; otherwise `startedByWorkflow = false` and reuse the running server.
+   - If it is not running, start it in the foreground in a persistent terminal: `osp serve --foreground --data <project>` in an installed environment (repo checkout: `node scripts/roleloader.mjs serve --foreground`) and remember `startedByWorkflow = true`; otherwise `startedByWorkflow = false` and reuse the running server. Foreground does not detach: it blocks that terminal until the server stops, so keep the terminal open and run the remaining steps in another terminal. Sandboxed hosts reclaim a detached server child as soon as the launching command exits, so a non-foreground serve can report ready and be gone by the next call: if `osp status` immediately says the server is not running after a successful serve, switch to `--foreground`.
    - Run `osp sync` (repo checkout: `node scripts/roleloader.mjs sync`); require `0 errors` and report the role count to the user.
    - For steps 5–10, in an installed environment use the `osp` equivalents of every `node scripts/roleloader.mjs <verb>` shown below (`osp roles` for `list`; the other verbs keep their names); a repo checkout keeps the script form.
 
@@ -96,7 +96,7 @@ Perform the following **in English**:
 
 11. **Write-back close-out** (reviewer hat — read `roles/reviewer/SKILL.md`): execute the Spec's Write-back check — new decision → ADR; conventions/architecture changed → TRD; structure changed → `python scripts/osp_init.py`; then check off every criterion in BOTH the Spec and `.osp/plan.md` before declaring done. Then move the kanban row to done via `python scripts/osp_board.py move <id> done` — if it REFUSES, finish the listed criteria first; never hand-edit the board.
 
-12. **Stop the server only if this workflow started it**: when `startedByWorkflow = true`, run `node scripts/roleloader.mjs stop`; otherwise leave it running and say so. Report the run id, each approved commit hash, each work log, and the final run status, then end the conversation.
+12. **Ask before stopping the server**: at the end, ask the user whether to stop the role server. On consent run `osp stop` in an installed environment (repo checkout: `node scripts/roleloader.mjs stop`); if the user declines, leave it running and tell them how to stop it later. Never stop a running server on your own: one machine server is shared by every registered project, so stopping it ends their sessions too. Report the run id, each approved commit hash, each work log, and the final run status, then end the conversation.
 
 13. **Never argue with the evidence gate**: if the Stop hook bounces the wrap-up, either finish the unchecked criteria or mark stale ones as updated — never bypass. Never `git push`, `reset`, `checkout`, or `--no-verify` outside the server's commit gate.
 

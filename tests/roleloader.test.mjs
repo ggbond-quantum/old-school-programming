@@ -196,6 +196,40 @@ test("help mentions the --project selector", () => {
   assert.match(result.stdout, /--project/);
 });
 
+test("help lists the serve --foreground flag", () => {
+  const result = runCli(["--help"]);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /--foreground/);
+});
+
+test("serve --foreground exits 1 fast with install guidance when no runtime exists", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "osp-no-runtime-"));
+  const empty = mkdtempSync(join(tmpdir(), "osp-empty-path-"));
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (/^path$/i.test(key) || /^OSP_(RUNTIME_DIR|ROLE_PORT|PROJECT|PYTHON|ROLES_DIR)$/.test(key)) {
+      delete env[key];
+    }
+  }
+  env.PATH = empty;
+  env.OSP_ROLE_PORT = "1";
+
+  const result = spawnSync(process.execPath, [CLI, "serve", "--foreground"], {
+    cwd,
+    env,
+    encoding: "utf8",
+    timeout: 5000,
+  });
+
+  assert.equal(result.error, undefined, "foreground serve must not hang");
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /no OSP runtime/i);
+  assert.match(result.stderr, /osp install/i);
+  assert.match(result.stderr, /osp serve --data/i);
+  assert.ok(!existsSync(join(cwd, ".osp", "role-server.pid")));
+});
+
 test("withProject encodes the project id and keeps other query params", () => {
   assert.equal(withProject("/api/roles", null), "/api/roles");
   assert.equal(withProject("/api/roles", undefined), "/api/roles");

@@ -243,3 +243,71 @@ def test_serve_data_rejects_a_missing_directory(osp, capsys, tmp_path):
 
     assert osp.main(["serve", "--data", str(missing)]) == 1
     assert "does not exist" in capsys.readouterr().err
+
+
+def test_help_lists_the_serve_foreground_flag(osp, capsys):
+    assert osp.main(["help"]) == 0
+
+    assert "--foreground" in capsys.readouterr().out
+
+
+def test_serve_foreground_runs_the_server_in_this_terminal(
+    osp, monkeypatch, tmp_path, capsys
+):
+    install = tmp_path / "install"
+    install.mkdir()
+    data = tmp_path / "project"
+    data.mkdir()
+    venv_python = install / "python.exe"
+    venv_python.write_text("", encoding="utf-8")
+    seen = {}
+
+    monkeypatch.setattr(osp, "INSTALL_ROOT", install)
+    monkeypatch.setattr(osp, "_register_data", lambda path: "data-proj")
+    monkeypatch.setattr(osp, "_healthy", lambda port: False)
+    monkeypatch.setattr(osp.osp_setup, "venv_python", lambda root: venv_python)
+
+    def fake_run(args, **kwargs):
+        seen["args"] = args
+        seen["kwargs"] = kwargs
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(osp.subprocess, "run", fake_run)
+
+    assert (
+        osp.main(
+            ["serve", "--foreground", "--data", str(data), "--port", "6688"]
+        )
+        == 0
+    )
+
+    assert seen["args"] == [str(venv_python), "-m", "server"]
+    assert Path(seen["kwargs"]["cwd"]) == install
+    assert seen["kwargs"]["stdin"] == subprocess.DEVNULL
+    assert seen["kwargs"]["close_fds"] is True
+    assert "creationflags" not in seen["kwargs"]
+    assert seen["kwargs"]["env"]["OSP_RUNTIME_DIR"] == str(install)
+    assert seen["kwargs"]["env"]["OSP_PROJECT"] == "data-proj"
+    assert seen["kwargs"]["env"]["OSP_ROLE_PORT"] == "6688"
+    out = capsys.readouterr().out
+    assert "foreground" in out
+    assert "osp stop" in out
+
+
+def test_serve_foreground_treats_ctrl_c_as_a_clean_exit(
+    osp, monkeypatch, tmp_path
+):
+    install = tmp_path / "install"
+    install.mkdir()
+    venv_python = install / "python.exe"
+    venv_python.write_text("", encoding="utf-8")
+    monkeypatch.setattr(osp, "INSTALL_ROOT", install)
+    monkeypatch.setattr(osp, "_healthy", lambda port: False)
+    monkeypatch.setattr(osp.osp_setup, "venv_python", lambda root: venv_python)
+
+    def fake_run(args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(osp.subprocess, "run", fake_run)
+
+    assert osp.main(["serve", "--foreground"]) == 0
