@@ -508,6 +508,24 @@ def test_machine_missing_project_is_400_and_unknown_is_404(tmp_path):
         assert unknown.status_code == 404
 
 
+def test_machine_missing_project_root_is_409_and_recreates_nothing(tmp_path):
+    runtime = tmp_path / "runtime"
+    root = tmp_path / "alpha"
+    root.mkdir()
+    projects.ProjectRegistry(runtime).register(root)
+    app = create_app(runtime_dir=runtime)
+    root.rmdir()
+
+    with TestClient(app) as client:
+        response = client.get("/api/roles?project=alpha")
+
+    assert response.status_code == 409
+    assert response.json()["detail"].startswith("PROJECT_MISSING:")
+    assert not root.exists()
+    assert not (root / ".osp").exists()
+    assert not (root / ".osp" / "roles.db").exists()
+
+
 def test_machine_shutdown_needs_no_project(tmp_path):
     runtime = tmp_path / "runtime"
     root_a = tmp_path / "alpha"

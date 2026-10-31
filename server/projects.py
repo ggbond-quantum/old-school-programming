@@ -148,7 +148,8 @@ class ProjectRegistry:
         """Resolve the project a request addresses.
 
         Order: the requested id, ``OSP_PROJECT``, the sole registered project.
-        An unknown id is 404; an ambiguous or empty registry is 400.
+        An unknown id is 404; a missing root is 409; an ambiguous or empty
+        registry is 400.
         """
         project_id = requested or os.environ.get("OSP_PROJECT")
         if project_id:
@@ -172,4 +173,11 @@ class ProjectRegistry:
 
     @staticmethod
     def _project(entry: dict) -> Project:
-        return Project(id=entry["id"], name=entry["name"], root=Path(entry["root"]))
+        root = Path(entry["root"])
+        if not root.is_dir():
+            raise ProjectError(
+                f"PROJECT_MISSING: project '{entry['id']}' root is not a directory: "
+                f"'{root}'",
+                409,
+            )
+        return Project(id=entry["id"], name=entry["name"], root=root)
