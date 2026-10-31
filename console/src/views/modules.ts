@@ -333,6 +333,14 @@ function mountModuleGraph(container: HTMLElement, data: ModuleData): {
     }
   };
 
+  const onPointerCancel = (event: PointerEvent): void => {
+    if (canvas.hasPointerCapture(event.pointerId)) {
+      canvas.releasePointerCapture(event.pointerId);
+    }
+    canvas.classList.remove("dragging");
+    dragging = false;
+  };
+
   const onPointerLeave = (): void => {
     hovered = null;
     hideTooltip();
@@ -356,6 +364,8 @@ function mountModuleGraph(container: HTMLElement, data: ModuleData): {
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("pointercancel", onPointerCancel);
+  canvas.addEventListener("lostpointercapture", onPointerCancel);
   canvas.addEventListener("pointerleave", onPointerLeave);
   canvas.addEventListener("wheel", onWheel, { passive: false });
   canvas.addEventListener("dblclick", onDoubleClick);
@@ -380,6 +390,8 @@ function mountModuleGraph(container: HTMLElement, data: ModuleData): {
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);
+      canvas.removeEventListener("pointercancel", onPointerCancel);
+      canvas.removeEventListener("lostpointercapture", onPointerCancel);
       canvas.removeEventListener("pointerleave", onPointerLeave);
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("dblclick", onDoubleClick);

@@ -10,6 +10,8 @@ import {
 import { api, projectQuery } from "../console/dist/api.js";
 import { buildModuleLayout } from "../console/dist/module-layout.js";
 import { groupBoardRows } from "../console/dist/views/board.js";
+import { mountConstellation } from "../console/dist/views/constellation-view.js";
+import { renderModules } from "../console/dist/views/modules.js";
 
 const ROLES = [
   { id: "analyst", name: "Mary", icon: "📊", title: "Business Analyst" },
@@ -160,14 +162,30 @@ class FakeElement {
     this.children = [];
     this.dataset = {};
     this.style = { setProperty: () => {} };
+    this.classes = new Set();
     this.classList = {
-      add: () => {},
-      remove: () => {},
-      toggle: () => {},
+      add: (...names) => names.forEach((name) => this.classes.add(name)),
+      remove: (...names) => names.forEach((name) => this.classes.delete(name)),
+      toggle: (name) => this.classes.has(name)
+        ? this.classes.delete(name)
+        : this.classes.add(name),
+      contains: (name) => this.classes.has(name),
     };
     this.listeners = new Map();
+    this.capturedPointers = new Set();
+    this.releasedPointers = [];
+    this.translateCalls = [];
+    this.context = null;
     this.value = "";
     this._text = "";
+  }
+
+  set className(value) {
+    this.classes = new Set(String(value).split(/\s+/).filter(Boolean));
+  }
+
+  get className() {
+    return [...this.classes].join(" ");
   }
 
   append(...nodes) {
@@ -212,6 +230,47 @@ class FakeElement {
 
   addEventListener(type, listener) {
     this.listeners.set(type, listener);
+  }
+
+  removeEventListener(type) {
+    this.listeners.delete(type);
+  }
+
+  setPointerCapture(pointerId) {
+    this.capturedPointers.add(pointerId);
+  }
+
+  hasPointerCapture(pointerId) {
+    return this.capturedPointers.has(pointerId);
+  }
+
+  releasePointerCapture(pointerId) {
+    if (!this.hasPointerCapture(pointerId)) throw new Error("pointer is not captured");
+    this.capturedPointers.delete(pointerId);
+    this.releasedPointers.push(pointerId);
+  }
+
+  getBoundingClientRect() {
+    return { left: 0, top: 0, width: 900, height: 600 };
+  }
+
+  getContext() {
+    if (!this.context) {
+      const target = {};
+      this.context = new Proxy(target, {
+        get: (object, property) => {
+          if (property === "measureText") {
+            return (text) => ({ width: String(text).length * 6 });
+          }
+          if (property === "translate") {
+            return (x, y) => this.translateCalls.push([x, y]);
+          }
+          if (property in object) return object[property];
+          return () => {};
+        },
+      });
+    }
+    return this.context;
   }
 }
 
@@ -480,6 +539,117 @@ function findAll(root, predicate, found = []) {
   if (predicate(root)) found.push(root);
   for (const child of root.children) findAll(child, predicate, found);
   return found;
+}
+
+async function mountCanvas(t, view) {
+  const container = new FakeElement("div");
+  const tooltip = new FakeElement("div");
+  const savedGlobals = new Map();
+  const globals = {
+    document: {
+      getElementById: (id) => id === "tooltip" ? tooltip : null,
+      createElement: (tagName) => new FakeElement(tagName),
+      createTextNode: (text) => {
+        const node = new FakeElement("span");
+        node.textContent = text;
+        return node;
+      },
+    },
+    window: {
+      devicePixelRatio: 1,
+      innerWidth: 900,
+      innerHeight: 600,
+      requestAnimationFrame: (callback) => callback(),
+      setTimeout: (callback) => {
+        callback();
+        return 1;
+      },
+      clearTimeout: () => {},
+    },
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+    fetch: async () => ({
+      ok: true,
+      json: async () => ({
+        snapshot: {
+          node_count: 1,
+          edge_count: 0,
+          isolated_count: 0,
+          generated_at: "",
+          receipt: "test snapshot",
+        },
+        modules: [
+          {
+            module: "app/a.py",
+            purpose: "a",
+            community: 0,
+            rank: 0.4,
+            degree: 0,
+            isolated: 0,
+            path: "app/a.py",
+          },
+        ],
+        edges: [],
+      }),
+    }),
+  };
+  for (const [key, value] of Object.entries(globals)) {
+    savedGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
+    Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
+  }
+  t.after(() => {
+    for (const [key, descriptor] of savedGlobals) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  });
+
+  if (view === "constellation") mountConstellation(container, LOGS, ROLES);
+  else await renderModules(container);
+  const canvas = findAll(container, (node) => node.tagName === "CANVAS")[0];
+  assert.ok(canvas, `${view} canvas did not mount`);
+  return canvas;
+}
+
+for (const view of ["constellation", "modules"]) {
+  for (const cancelEvent of ["pointercancel", "lostpointercapture"]) {
+    test(`F45: ${view} cleans drag state on ${cancelEvent}`, async (t) => {
+      const canvas = await mountCanvas(t, view);
+      const point = (pointerId, clientX, clientY) => ({ pointerId, clientX, clientY });
+      canvas.listeners.get("pointerdown")(point(7, 100, 100));
+      canvas.listeners.get("pointermove")(point(7, 120, 130));
+      assert.equal(canvas.classList.contains("dragging"), true);
+      assert.equal(canvas.hasPointerCapture(7), true);
+      assert.deepEqual(canvas.translateCalls.at(-1), [20, 30]);
+
+      if (cancelEvent === "lostpointercapture") canvas.capturedPointers.delete(7);
+      const cancel = canvas.listeners.get(cancelEvent);
+      assert.ok(cancel, `${view} has no ${cancelEvent} listener`);
+      cancel(point(7, 120, 130));
+
+      assert.equal(canvas.classList.contains("dragging"), false);
+      assert.equal(canvas.hasPointerCapture(7), false);
+      assert.deepEqual(
+        canvas.releasedPointers,
+        cancelEvent === "pointercancel" ? [7] : [],
+      );
+      canvas.listeners.get("pointermove")(point(7, 200, 200));
+      assert.deepEqual(
+        canvas.translateCalls.at(-1),
+        [20, 30],
+        "a move after cancellation must not continue the old drag",
+      );
+
+      canvas.listeners.get("pointerdown")(point(8, 10, 10));
+      canvas.listeners.get("pointermove")(point(8, 15, 18));
+      assert.deepEqual(canvas.translateCalls.at(-1), [25, 38]);
+      canvas.listeners.get("pointerup")(point(8, 15, 18));
+      assert.equal(canvas.classList.contains("dragging"), false);
+      assert.equal(canvas.hasPointerCapture(8), false);
+    });
+  }
 }
 
 function boardData(rows) {

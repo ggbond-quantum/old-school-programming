@@ -241,6 +241,13 @@ export function mountConstellation(container, logs, roles) {
             setFocus(node && node.id === focused?.id ? null : node);
         }
     };
+    const onPointerCancel = (event) => {
+        if (canvas.hasPointerCapture(event.pointerId)) {
+            canvas.releasePointerCapture(event.pointerId);
+        }
+        canvas.classList.remove("dragging");
+        dragging = false;
+    };
     const onPointerLeave = () => {
         hovered = null;
         hideTooltip();
@@ -260,6 +267,8 @@ export function mountConstellation(container, logs, roles) {
     canvas.addEventListener("pointerdown", onPointerDown);
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerup", onPointerUp);
+    canvas.addEventListener("pointercancel", onPointerCancel);
+    canvas.addEventListener("lostpointercapture", onPointerCancel);
     canvas.addEventListener("pointerleave", onPointerLeave);
     canvas.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("dblclick", onDoubleClick);
@@ -276,6 +285,8 @@ export function mountConstellation(container, logs, roles) {
         canvas.removeEventListener("pointerdown", onPointerDown);
         canvas.removeEventListener("pointermove", onPointerMove);
         canvas.removeEventListener("pointerup", onPointerUp);
+        canvas.removeEventListener("pointercancel", onPointerCancel);
+        canvas.removeEventListener("lostpointercapture", onPointerCancel);
         canvas.removeEventListener("pointerleave", onPointerLeave);
         canvas.removeEventListener("wheel", onWheel);
         canvas.removeEventListener("dblclick", onDoubleClick);
