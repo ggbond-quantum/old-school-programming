@@ -107,6 +107,48 @@ def test_stale_tree_returns_409(client, repo):
     assert git(repo, "rev-parse", "HEAD") == before
 
 
+def test_stale_same_size_suffix_after_16_kib_returns_409(client, repo):
+    original = b"a" * (16 * 1024 + 8) + b"old-tail\n"
+    changed = b"a" * (16 * 1024 + 8) + b"new-tail\n"
+    (repo / "a.txt").write_bytes(original)
+    request_id = create_request(client).json()["id"]
+    before = git(repo, "rev-parse", "HEAD")
+
+    (repo / "a.txt").write_bytes(changed)
+    response = client.post(f"/api/commits/requests/{request_id}/approve")
+
+    assert response.status_code == 409
+    assert "TREE_CHANGED" in response.json()["detail"]
+    assert git(repo, "rev-parse", "HEAD") == before
+
+
+def test_stale_binary_content_returns_409(client, repo):
+    binary = repo / "binary.bin"
+    binary.write_bytes(b"\xff" + b"\x00" * 31)
+    request_id = create_request(client, files=["binary.bin"]).json()["id"]
+    before = git(repo, "rev-parse", "HEAD")
+
+    binary.write_bytes(b"\xff" + b"\x00" * 30 + b"\x01")
+    response = client.post(f"/api/commits/requests/{request_id}/approve")
+
+    assert response.status_code == 409
+    assert "TREE_CHANGED" in response.json()["detail"]
+    assert git(repo, "rev-parse", "HEAD") == before
+
+
+def test_directory_request_is_rejected(client, repo):
+    nested = repo / "nested"
+    nested.mkdir()
+    (nested / "file.txt").write_text("content\n", encoding="utf-8")
+    before = git(repo, "rev-parse", "HEAD")
+
+    response = create_request(client, files=["nested"])
+
+    assert response.status_code == 400
+    assert "BAD_FILE_PATH" in response.json()["detail"]
+    assert git(repo, "rev-parse", "HEAD") == before
+
+
 def test_never_runs_a_push(client, monkeypatch):
     calls = []
     real_run = subprocess.run

@@ -6,6 +6,7 @@ Safety rules, enforced here rather than remembered by an agent:
 - nothing else runs: no push, reset, checkout, clean, or hook skip.
 """
 
+import hashlib
 import json
 import subprocess
 from datetime import datetime, timezone
@@ -22,7 +23,6 @@ REQUEST_COLUMNS = (
 )
 
 BLOCKED_SUFFIXES = (".pem", ".key")
-CONTENT_LIMIT = 4000
 
 
 class CommitGateError(Exception):
@@ -51,16 +51,13 @@ def _run_git(root: Path, *args: str) -> str:
 
 
 def _content_entry(path: Path) -> dict:
-    """Describe one file without hashing it: size plus the first bytes of text."""
+    """Describe one file by size and a hash of its complete contents."""
+    if path.is_dir():
+        raise CommitGateError(f"BAD_FILE_PATH: '{path.name}' is a directory", 400)
     if not path.is_file():
         return {"missing": True}
     data = path.read_bytes()
-    entry: dict = {"size": len(data)}
-    try:
-        entry["text"] = data.decode("utf-8")[:CONTENT_LIMIT]
-    except UnicodeDecodeError:
-        entry["text"] = None
-    return entry
+    return {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
 def snapshot(root: Path, files: list[str]) -> tuple[str, str]:
