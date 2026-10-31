@@ -1,11 +1,14 @@
 """Machine runtime config, project registry, and multi-project API (M5 C1-C3)."""
 
+import sqlite3
+import threading
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from server import config, projects
+from server import config, projects, roles
+import server.app as app_module
 from server.app import create_app
 
 ROLES = Path(__file__).resolve().parents[1] / "roles"
@@ -320,8 +323,7 @@ def test_deleting_the_project_db_and_sync_rebuilds_it(tmp_path):
         db_path = root / ".osp" / "roles.db"
         assert db_path.is_file()
 
-        app.state.connections[project_id].close()
-        del app.state.connections[project_id]
+        app.state.initialized_projects.discard(project_id)
         db_path.unlink()
         assert not db_path.exists()
 
@@ -352,3 +354,165 @@ def test_delete_unregisters_and_keeps_project_files(tmp_path):
 
     assert (root / "roles" / "dev" / "role.toml").is_file()
     assert (root / ".osp" / "roles.db").is_file()
+
+
+def test_project_is_not_visible_before_initial_sync_completes(tmp_path, monkeypatch):
+    runtime = tmp_path / "runtime"
+    root = tmp_path / "alpha"
+    root.mkdir()
+    write_role(root, "dev", "Alpha Dev")
+    app = create_app(runtime_dir=runtime)
+    real_sync_roles = roles.sync_roles
+    sync_started = threading.Event()
+    release_sync = threading.Event()
+    read_finished = threading.Event()
+    responses = {}
+
+    def delayed_sync(conn, roles_dir):
+        if Path(roles_dir) == root / "roles":
+            sync_started.set()
+            if not release_sync.wait(timeout=5):
+                raise RuntimeError("timed out waiting to finish project sync")
+        return real_sync_roles(conn, roles_dir)
+
+    monkeypatch.setattr(roles, "sync_roles", delayed_sync)
+    with TestClient(app) as client:
+        def register():
+            try:
+                responses["register"] = client.post(
+                    "/api/projects", json={"root": str(root)}
+                )
+            except Exception as exc:
+                responses["register"] = exc
+
+        def read():
+            try:
+                responses["read"] = client.get("/api/roles?project=alpha")
+            except Exception as exc:
+                responses["read"] = exc
+            finally:
+                read_finished.set()
+
+        registering = threading.Thread(target=register)
+        reading = threading.Thread(target=read)
+        registering.start()
+        assert sync_started.wait(timeout=5)
+        reading.start()
+        try:
+            assert not read_finished.wait(timeout=0.2)
+        finally:
+            release_sync.set()
+            registering.join(timeout=5)
+            reading.join(timeout=5)
+
+        assert not registering.is_alive()
+        assert not reading.is_alive()
+        assert responses["register"].status_code == 201
+        assert responses["read"].status_code == 200
+        assert [role["id"] for role in responses["read"].json()] == ["dev"]
+
+
+def test_failed_project_initialisation_closes_connection_and_retries(
+    tmp_path, monkeypatch
+):
+    runtime = tmp_path / "runtime"
+    root = tmp_path / "alpha"
+    root.mkdir()
+    write_role(root, "dev", "Alpha Dev")
+    projects.ProjectRegistry(runtime).register(root)
+    app = create_app(runtime_dir=runtime)
+    real_init_db = app_module.init_db
+    real_sync_roles = roles.sync_roles
+    initialised = []
+    should_fail = True
+
+    def track_init(path):
+        conn = real_init_db(path)
+        initialised.append(conn)
+        return conn
+
+    def fail_first_sync(conn, roles_dir):
+        nonlocal should_fail
+        if Path(roles_dir) == root / "roles" and should_fail:
+            should_fail = False
+            raise RuntimeError("sync failed")
+        return real_sync_roles(conn, roles_dir)
+
+    monkeypatch.setattr(app_module, "init_db", track_init)
+    monkeypatch.setattr(roles, "sync_roles", fail_first_sync)
+    try:
+        with TestClient(app, raise_server_exceptions=False) as client:
+            failed = client.get("/api/roles?project=alpha")
+            assert failed.status_code == 500
+            assert len(initialised) == 1
+            with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+                initialised[0].execute("SELECT 1")
+
+            retried = client.get("/api/roles?project=alpha")
+            assert retried.status_code == 200
+            assert [role["id"] for role in retried.json()] == ["dev"]
+            assert len(initialised) == 2
+    finally:
+        for conn in initialised:
+            conn.close()
+
+
+def test_concurrent_first_project_connections_initialize_once_without_leaks(
+    tmp_path, monkeypatch
+):
+    runtime = tmp_path / "runtime"
+    root = tmp_path / "alpha"
+    root.mkdir()
+    write_role(root, "dev", "Alpha Dev")
+    projects.ProjectRegistry(runtime).register(root)
+    app = create_app(runtime_dir=runtime)
+    real_init_db = app_module.init_db
+    initialised = []
+    sync_connections = []
+    initialisation_rendezvous = threading.Barrier(2)
+
+    def track_init(path):
+        conn = real_init_db(path)
+        initialised.append(conn)
+        return conn
+
+    def rendezvous_sync(conn, roles_dir):
+        sync_connections.append(conn)
+        try:
+            initialisation_rendezvous.wait(timeout=1)
+        except threading.BrokenBarrierError:
+            pass
+        return {"added": 0, "updated": 0, "errors": [], "warnings": []}
+
+    monkeypatch.setattr(app_module, "init_db", track_init)
+    monkeypatch.setattr(roles, "sync_roles", rendezvous_sync)
+    try:
+        with TestClient(app, raise_server_exceptions=False) as client:
+            start_together = threading.Barrier(3)
+            responses = []
+
+            def read():
+                try:
+                    start_together.wait(timeout=2)
+                    responses.append(client.get("/api/roles?project=alpha"))
+                except Exception as exc:
+                    responses.append(exc)
+
+            readers = [threading.Thread(target=read) for _ in range(2)]
+            for reader in readers:
+                reader.start()
+            start_together.wait(timeout=2)
+            for reader in readers:
+                reader.join(5)
+
+            assert not any(reader.is_alive() for reader in readers)
+            assert [response.status_code for response in responses] == [200, 200]
+
+        assert len(initialised) == 1
+        assert len(sync_connections) == 1
+        for conn in initialised:
+            with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+                conn.execute("SELECT 1")
+    finally:
+        for conn in initialised:
+            conn.close()

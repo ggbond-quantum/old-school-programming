@@ -421,3 +421,98 @@ def test_approval_retry_rejects_head_not_created_by_request(
     assert client.get(f"/api/commits/requests/{other_id}").json()["status"] == "pending"
     assert git(repo, "rev-parse", "HEAD") == foreign_head
     assert int(git(repo, "rev-list", "--count", "HEAD")) == before + 1
+
+
+def test_concurrent_request_transactions_do_not_share_commit_or_rollback(
+    repo, tmp_path, monkeypatch
+):
+    app = create_app(db_path=tmp_path / "roles.db", roles_dir=ROLES, root=repo)
+    real_create_request = commits.create_request
+    failed_inserted = threading.Event()
+    success_insert_attempted = threading.Event()
+    success_inserted = threading.Event()
+    release_failed = threading.Event()
+    release_success = threading.Event()
+    connections = {}
+    responses = {}
+
+    class ControlledConnection:
+        def __init__(self, conn, task):
+            self.conn = conn
+            self.task = task
+
+        def execute(self, sql, parameters=()):
+            inserting = "INSERT INTO commit_requests" in sql
+            if inserting and self.task == "success":
+                success_insert_attempted.set()
+            cursor = self.conn.execute(sql, parameters)
+            if inserting and self.task == "failed":
+                failed_inserted.set()
+                if not release_failed.wait(5):
+                    raise RuntimeError("timed out waiting to roll back failed request")
+                raise RuntimeError("simulated failure after insert")
+            if inserting and self.task == "success":
+                success_inserted.set()
+                if not release_success.wait(5):
+                    raise RuntimeError("timed out waiting to commit successful request")
+            return cursor
+
+        def __enter__(self):
+            self.conn.__enter__()
+            return self
+
+        def __exit__(self, *args):
+            return self.conn.__exit__(*args)
+
+    def controlled_create(conn, root, role_id, task, *args):
+        connections[task] = conn
+        controlled = ControlledConnection(conn, task)
+        return real_create_request(controlled, root, role_id, task, *args)
+
+    monkeypatch.setattr(commits, "create_request", controlled_create)
+    with TestClient(app, raise_server_exceptions=False) as client:
+        def send(task, filename):
+            try:
+                responses[task] = client.post(
+                    "/api/commits/requests",
+                    json={
+                        "role_id": "dev",
+                        "task": task,
+                        "message": f"Update {filename}",
+                        "files": [filename],
+                    },
+                )
+            except Exception as exc:
+                responses[task] = exc
+
+        failed = threading.Thread(target=send, args=("failed", "a.txt"))
+        success = threading.Thread(target=send, args=("success", "b.txt"))
+        try:
+            failed.start()
+            assert failed_inserted.wait(2)
+            success.start()
+            assert success_insert_attempted.wait(2)
+            if connections["failed"] is connections["success"]:
+                assert success_inserted.wait(2)
+            release_failed.set()
+            failed.join(5)
+        finally:
+            release_failed.set()
+            release_success.set()
+            for thread in (failed, success):
+                if thread.ident is not None:
+                    thread.join(5)
+
+        assert not failed.is_alive()
+        assert not success.is_alive()
+        assert responses["failed"].status_code == 500
+        assert responses["success"].status_code == 201
+        rows = client.get("/api/commits/requests").json()
+        assert [(row["task"], row["status"]) for row in rows] == [
+            ("success", "pending")
+        ]
+        assert connections["failed"] is not connections["success"]
+
+    for conn in connections.values():
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            conn.execute("SELECT 1")

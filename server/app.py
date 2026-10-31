@@ -1,6 +1,7 @@
 """FastAPI application for the local role server."""
 
 import sqlite3
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -10,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from server import board, commits, config, modules, projects, roles, runs, worklogs
-from server.db import init_db, resolve_db_path
+from server.db import connect, init_db, resolve_db_path
 
 VERSION = "0.1.3"
 DEFAULT_ROLES_DIR = Path(__file__).resolve().parents[1] / "roles"
@@ -84,26 +85,33 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.connections = {}
+        app.state.project_locks = {}
+        app.state.project_locks_guard = threading.Lock()
+        app.state.initialized_projects = set()
         if machine:
             app.state.registry = registry
             app.state.runtime_dir = runtime_path
         else:
             conn = init_db(db_path)
-            app.state.conn = conn
             app.state.db_file = resolve_db_path(db_path)
             app.state.roles_dir = roles_path
             app.state.root = root_path
-            app.state.sync_report = roles.sync_roles(conn, roles_path)
-        yield
-        if machine:
-            for conn in app.state.connections.values():
+            try:
+                app.state.sync_report = roles.sync_roles(conn, roles_path)
+            finally:
                 conn.close()
-            app.state.connections.clear()
-        else:
-            app.state.conn.close()
+        yield
 
     app = FastAPI(title="OSP role server", version=VERSION, lifespan=lifespan)
+
+    @app.middleware("http")
+    async def close_project_connection(request: Request, call_next):
+        try:
+            return await call_next(request)
+        finally:
+            conn = getattr(request.state, "db_conn", None)
+            if conn is not None:
+                conn.close()
 
     def project_root(request: Request) -> Path:
         """The selected project root: legacy root, or the resolved project."""
@@ -132,16 +140,36 @@ def create_app(
             aggregate["warnings"].extend(report.get("warnings", []))
         return aggregate
 
+    def project_lock(app: FastAPI, project_id: str) -> threading.Lock:
+        with app.state.project_locks_guard:
+            return app.state.project_locks.setdefault(project_id, threading.Lock())
+
+    def prepare_project(app: FastAPI, project, resync: bool = False) -> None:
+        """Initialise a project once, publishing it only after a complete sync."""
+        with project_lock(app, project.id):
+            initialised = project.id in app.state.initialized_projects
+            if initialised and not resync:
+                return
+            conn = connect(project.db_path) if initialised else init_db(project.db_path)
+            try:
+                sync_project(conn, project.root)
+            finally:
+                conn.close()
+            app.state.initialized_projects.add(project.id)
+
     def project_conn(request: Request) -> sqlite3.Connection:
-        """The selected project's connection, initialised on first use."""
-        if not machine:
-            return request.app.state.conn
-        project = request.state.project
-        conn = request.app.state.connections.get(project.id)
-        if conn is None:
-            conn = init_db(project.db_path)
-            sync_project(conn, project.root)
-            request.app.state.connections[project.id] = conn
+        """Return this request's connection, initialising its project if needed."""
+        conn = getattr(request.state, "db_conn", None)
+        if conn is not None:
+            return conn
+        if machine:
+            project = request.state.project
+            prepare_project(request.app, project)
+            db_file = project.db_path
+        else:
+            db_file = request.app.state.db_file
+        conn = connect(db_file)
+        request.state.db_conn = conn
         return conn
 
     if machine:
@@ -210,11 +238,7 @@ def create_app(
             )
         entry = registry.register(payload.root, payload.name)
         project = registry.resolve(entry["id"])
-        conn = request.app.state.connections.get(project.id)
-        if conn is None:
-            conn = init_db(project.db_path)
-            request.app.state.connections[project.id] = conn
-        sync_project(conn, project.root)
+        prepare_project(request.app, project, resync=True)
         return entry
 
     @app.delete("/api/projects/{project_id}")
@@ -228,10 +252,9 @@ def create_app(
             raise HTTPException(
                 status_code=404, detail=f"unknown project '{project_id}'"
             )
-        conn = request.app.state.connections.pop(project_id, None)
-        if conn is not None:
-            conn.close()
-        registry.remove(project_id)
+        with project_lock(request.app, project_id):
+            request.app.state.initialized_projects.discard(project_id)
+            registry.remove(project_id)
         return {"removed": project_id}
 
     @app.get("/api/roles")
