@@ -289,12 +289,14 @@ function mountModuleGraph(container: HTMLElement, data: ModuleData): {
 
   let dragging = false;
   let moved = false;
+  let movement = 0;
   let lastX = 0;
   let lastY = 0;
 
   const onPointerDown = (event: PointerEvent): void => {
     dragging = true;
     moved = false;
+    movement = 0;
     lastX = event.clientX;
     lastY = event.clientY;
     canvas.setPointerCapture(event.pointerId);
@@ -306,7 +308,8 @@ function mountModuleGraph(container: HTMLElement, data: ModuleData): {
     if (dragging) {
       const dx = event.clientX - lastX;
       const dy = event.clientY - lastY;
-      if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
+      movement += Math.abs(dx) + Math.abs(dy);
+      if (movement > 1) moved = true;
       viewport = { ...viewport, tx: viewport.tx + dx, ty: viewport.ty + dy };
       lastX = event.clientX;
       lastY = event.clientY;

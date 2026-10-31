@@ -175,6 +175,7 @@ class FakeElement {
     this.capturedPointers = new Set();
     this.releasedPointers = [];
     this.translateCalls = [];
+    this.drawCalls = 0;
     this.context = null;
     this.value = "";
     this._text = "";
@@ -264,6 +265,9 @@ class FakeElement {
           }
           if (property === "translate") {
             return (x, y) => this.translateCalls.push([x, y]);
+          }
+          if (property === "clearRect") {
+            return () => { this.drawCalls += 1; };
           }
           if (property in object) return object[property];
           return () => {};
@@ -650,6 +654,35 @@ for (const view of ["constellation", "modules"]) {
       assert.equal(canvas.hasPointerCapture(8), false);
     });
   }
+}
+
+for (const view of ["constellation", "modules"]) {
+  test(`F46: ${view} uses cumulative displacement to distinguish drags from clicks`, async (t) => {
+    const canvas = await mountCanvas(t, view);
+    const point = (pointerId, clientX, clientY) => ({ pointerId, clientX, clientY });
+    canvas.listeners.get("pointerdown")(point(11, 100, 100));
+    for (const x of [101, 102, 103]) {
+      canvas.listeners.get("pointermove")(point(11, x, 100));
+    }
+    assert.deepEqual(canvas.translateCalls.at(-1), [3, 0]);
+    const drawsBeforeDragEnd = canvas.drawCalls;
+    canvas.listeners.get("pointerup")(point(11, 103, 100));
+    assert.equal(
+      canvas.drawCalls,
+      drawsBeforeDragEnd,
+      "three sub-threshold steps form a drag, not a click",
+    );
+
+    canvas.listeners.get("pointerdown")(point(12, 200, 200));
+    canvas.listeners.get("pointermove")(point(12, 201, 200));
+    const drawsBeforeClickEnd = canvas.drawCalls;
+    canvas.listeners.get("pointerup")(point(12, 201, 200));
+    assert.equal(
+      canvas.drawCalls,
+      drawsBeforeClickEnd + 1,
+      "a genuinely small movement keeps the original click behavior",
+    );
+  });
 }
 
 function boardData(rows) {
