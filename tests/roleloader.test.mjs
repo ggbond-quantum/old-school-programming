@@ -17,6 +17,7 @@ import {
   runtimePort,
   splitList,
   startServer,
+  stop,
   validateRoleId,
   withProject,
   writePidFile,
@@ -437,6 +438,45 @@ test("failed startup retains a live fake child PID with an explicit error", asyn
   assert.equal(child.killCalls, 1);
   assert.equal(child.exitCode, null);
   assert.equal(readFileSync(paths.pid, "utf8").trim(), "424242");
+});
+
+test("failed stop retains the PID file for retry and reports failure", async (context) => {
+  const root = mkdtempSync(join(tmpdir(), "osp-stop-failure-"));
+  const pidPath = join(root, ".osp", "role-server.pid");
+  mkdirSync(dirname(pidPath), { recursive: true });
+  writeFileSync(pidPath, "434343\n");
+  const signals = [];
+  context.mock.method(console, "log", () => {});
+  const previousExitCode = process.exitCode;
+  context.after(() => {
+    process.exitCode = previousExitCode;
+  });
+
+  await stop({ runtimeDir: root }, {
+    requestJson: async () => { throw new Error("unavailable"); },
+    killProcess: (pid) => { signals.push(pid); },
+    waitUntilDown: async () => false,
+  });
+
+  assert.deepEqual(signals, [434343]);
+  assert.equal(process.exitCode, 1);
+  assert.equal(readFileSync(pidPath, "utf8"), "434343\n");
+});
+
+test("confirmed stop removes the PID file", async (context) => {
+  const root = mkdtempSync(join(tmpdir(), "osp-stop-success-"));
+  const pidPath = join(root, ".osp", "role-server.pid");
+  mkdirSync(dirname(pidPath), { recursive: true });
+  writeFileSync(pidPath, "434343\n");
+  context.mock.method(console, "log", () => {});
+
+  await stop({ runtimeDir: root }, {
+    requestJson: async () => ({}),
+    killProcess: () => { throw new Error("must not signal after accepted shutdown"); },
+    waitUntilDown: async () => true,
+  });
+
+  assert.equal(existsSync(pidPath), false);
 });
 
 test("new --project <directory> writes into that project's roles", () => {

@@ -718,13 +718,16 @@ async function serve(context, options = {}) {
   );
 }
 
-async function stop(context) {
+export async function stop(context, controls = {}) {
+  const request = controls.requestJson || requestJson;
+  const killProcess = controls.killProcess || process.kill.bind(process);
+  const checkDown = controls.waitUntilDown || waitUntilDown;
   const pidPath = context.runtimeDir
     ? machinePidFile(context.runtimeDir)
     : pidFile();
   let asked = false;
   try {
-    await requestJson("/api/shutdown", { method: "POST" });
+    await request("/api/shutdown", { method: "POST" });
     asked = true;
   } catch {
     // fall back to the recorded pid below
@@ -734,18 +737,21 @@ async function stop(context) {
     const pid = Number.parseInt(readFileSync(pidPath, "utf8").trim(), 10);
     if (Number.isInteger(pid) && pid > 0) {
       try {
-        process.kill(pid);
+        killProcess(pid);
       } catch {
         // already gone
       }
     }
   }
 
-  const down = await waitUntilDown(5000);
-  if (existsSync(pidPath)) {
+  const down = await checkDown(5000);
+  if (down && existsSync(pidPath)) {
     unlinkSync(pidPath);
   }
-  console.log(down ? "role server stopped" : "role server did not stop");
+  console.log(down
+    ? "role server stopped"
+    : `role server did not stop; PID file retained for retry at ${pidPath}`
+  );
   if (!down) {
     process.exitCode = 1;
   }
