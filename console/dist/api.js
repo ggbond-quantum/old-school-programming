@@ -14,7 +14,7 @@ async function request(path, init) {
         ...init,
     });
     if (!response.ok) {
-        const detail = (await response.text()).slice(0, 240);
+        const detail = await response.text();
         throw new Error(`${response.status} ${path} — ${detail || "request failed"}`);
     }
     return (await response.json());

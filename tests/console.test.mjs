@@ -7,7 +7,7 @@ import {
   seedUnit,
   simulate,
 } from "../console/dist/graph.js";
-import { projectQuery } from "../console/dist/api.js";
+import { api, projectQuery } from "../console/dist/api.js";
 import { buildModuleLayout } from "../console/dist/module-layout.js";
 import { groupBoardRows } from "../console/dist/views/board.js";
 
@@ -119,6 +119,39 @@ test("projectQuery adds or extends the project parameter and encodes the id", ()
   );
   assert.equal(projectQuery("/api/roles", null), "/api/roles");
   assert.equal(projectQuery("/api/roles", ""), "/api/roles");
+});
+
+test("F44: structured API refusal details survive without truncation", async (t) => {
+  const refusal = {
+    detail: {
+      reason: "OSP_EVIDENCE_GATE",
+      missing: Array.from(
+        { length: 8 },
+        (_, index) => `criterion ${index + 1}: complete the required verification evidence`,
+      ),
+    },
+  };
+  const body = JSON.stringify(refusal);
+  const prefix = "409 /api/projects — ";
+  assert.ok(body.length > 240);
+
+  const savedFetch = Object.getOwnPropertyDescriptor(globalThis, "fetch");
+  Object.defineProperty(globalThis, "fetch", {
+    configurable: true,
+    writable: true,
+    value: async () => ({ ok: false, status: 409, text: async () => body }),
+  });
+  t.after(() => {
+    if (savedFetch) Object.defineProperty(globalThis, "fetch", savedFetch);
+    else delete globalThis.fetch;
+  });
+
+  await assert.rejects(api.projects(), (error) => {
+    assert.ok(error instanceof Error);
+    assert.equal(error.message, `${prefix}${body}`);
+    assert.deepEqual(JSON.parse(error.message.slice(prefix.length)), refusal);
+    return true;
+  });
 });
 
 class FakeElement {
