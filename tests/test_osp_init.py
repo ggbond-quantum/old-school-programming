@@ -108,6 +108,27 @@ def test_first_initialization_prints_the_default_observing_mode(tmp_path, monkey
     assert "- Enforcement mode: OBSERVING" in output
 
 
+def test_mermaid_graph_disambiguates_colliding_directory_ids():
+    graph = osp_init.mermaid_graph("project", [("a-b", []), ("a_b", [])])
+
+    assert '  ROOT --> a_b["a-b (0 items)"]' in graph
+    assert '  ROOT --> a_b2["a_b (0 items)"]' in graph
+
+
+def test_mermaid_graph_escapes_quotes_in_root_and_directory_labels():
+    graph = osp_init.mermaid_graph('repo"name', [('dir"name', [])])
+
+    assert '  ROOT["repo#quot;name"]' in graph
+    assert '  ROOT --> dir_name["dir#quot;name (0 items)"]' in graph
+
+
+def test_mermaid_graph_reserves_the_root_node_id():
+    graph = osp_init.mermaid_graph("project", [("ROOT", [])])
+
+    assert '  ROOT["project"]' in graph
+    assert '  ROOT --> ROOT2["ROOT (0 items)"]' in graph
+
+
 def test_lazy_directories_are_not_precreated(tmp_path, monkeypatch):
     project, home, appdata = _tree(tmp_path)
 

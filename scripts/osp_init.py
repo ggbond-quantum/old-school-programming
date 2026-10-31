@@ -95,13 +95,22 @@ def mermaid_graph(repo_name, entries):
     fails to parse; directory names are sanitized into legal IDs
     (digit-leading names get an n_ prefix).
     """
-    lines = ["graph TD", f'  ROOT["{repo_name}"]']
+    root_label = repo_name.replace('"', "#quot;")
+    lines = ["graph TD", f'  ROOT["{root_label}"]']
+    used = {"ROOT"}
     for name, files in entries[:MAX_DIRS]:
         safe = re.sub(r"[^\w]", "_", name)
         if safe[0].isdigit():
             safe = "n" + safe
+        base = safe
+        suffix = 2
+        while safe in used:
+            safe = f"{base}{suffix}"
+            suffix += 1
+        used.add(safe)
         n = len(files)
-        lines.append(f'  ROOT --> {safe}["{name} ({n} items)"]')
+        label = name.replace('"', "#quot;")
+        lines.append(f'  ROOT --> {safe}["{label} ({n} items)"]')
     return "\n".join(lines)
 
 
