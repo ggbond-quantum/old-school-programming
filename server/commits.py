@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 PENDING = "pending"
+APPROVING = "approving"
 COMMITTED = "committed"
 REJECTED = "rejected"
 
@@ -253,6 +254,24 @@ def get_request(conn, request_id: int) -> dict | None:
     return None if row is None else _row_to_dict(row)
 
 
+def _claim_request(conn, request_id: int, status: str, note: str) -> None:
+    decided_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    with conn:
+        cursor = conn.execute(
+            """
+            UPDATE commit_requests
+            SET status = ?, decision_note = ?, decided_at = ?
+            WHERE id = ? AND status = ?
+            """,
+            (status, note, decided_at, request_id, PENDING),
+        )
+    if cursor.rowcount != 1:
+        request = get_request(conn, request_id)
+        raise CommitGateError(
+            f"REQUEST_NOT_PENDING: status is '{request['status']}'", 409
+        )
+
+
 def list_requests(
     conn,
     status: str | None = None,
@@ -301,20 +320,36 @@ def approve_request(conn, root: Path, request_id: int, note: str = "") -> dict:
                 409,
             )
 
-        _commit_approved_blobs(
-            root, files, request["content_snapshot"], request["message"]
-        )
+        _claim_request(conn, request_id, APPROVING, note)
+        try:
+            _commit_approved_blobs(
+                root, files, request["content_snapshot"], request["message"]
+            )
+        except Exception:
+            with conn:
+                conn.execute(
+                    """
+                    UPDATE commit_requests
+                    SET status = ?, decision_note = NULL, decided_at = NULL
+                    WHERE id = ? AND status = ?
+                    """,
+                    (PENDING, request_id, APPROVING),
+                )
+            raise
         commit_hash = _run_git(root, "rev-parse", "HEAD").strip()
-        decided_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
         with conn:
-            conn.execute(
+            cursor = conn.execute(
                 """
-                UPDATE commit_requests
-                SET status = ?, commit_hash = ?, decision_note = ?, decided_at = ?
-                WHERE id = ?
+                UPDATE commit_requests SET status = ?, commit_hash = ?
+                WHERE id = ? AND status = ?
                 """,
-                (COMMITTED, commit_hash, note, decided_at, request_id),
+                (COMMITTED, commit_hash, request_id, APPROVING),
+            )
+        if cursor.rowcount != 1:
+            request = get_request(conn, request_id)
+            raise CommitGateError(
+                f"REQUEST_NOT_PENDING: status is '{request['status']}'", 409
             )
         return get_request(conn, request_id)
 
@@ -329,14 +364,5 @@ def reject_request(conn, request_id: int, note: str = "") -> dict:
             f"REQUEST_NOT_PENDING: status is '{request['status']}'", 409
         )
 
-    decided_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-    with conn:
-        conn.execute(
-            """
-            UPDATE commit_requests
-            SET status = ?, decision_note = ?, decided_at = ?
-            WHERE id = ?
-            """,
-            (REJECTED, note, decided_at, request_id),
-        )
+    _claim_request(conn, request_id, REJECTED, note)
     return get_request(conn, request_id)

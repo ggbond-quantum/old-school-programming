@@ -256,3 +256,79 @@ def test_repository_approvals_are_serialized(client, repo, tmp_path, monkeypatch
     assert not second.is_alive()
     assert errors == []
     assert [result["status"] for result in results] == ["committed", "committed"]
+
+
+def test_concurrent_approve_and_reject_have_one_winner(
+    client, repo, tmp_path, monkeypatch
+):
+    request_id = create_request(client).json()["id"]
+    before = int(git(repo, "rev-list", "--count", "HEAD"))
+    real_commit = commits._commit_approved_blobs
+    approval_committing = threading.Event()
+    release_approval = threading.Event()
+    outcomes = {}
+
+    def pause_before_commit(*args, **kwargs):
+        approval_committing.set()
+        assert release_approval.wait(5)
+        return real_commit(*args, **kwargs)
+
+    def approve():
+        conn = connect(tmp_path / "roles.db")
+        try:
+            outcomes["approve"] = commits.approve_request(conn, repo, request_id)
+        except Exception as exc:
+            outcomes["approve"] = exc
+        finally:
+            conn.close()
+
+    def reject():
+        conn = connect(tmp_path / "roles.db")
+        try:
+            outcomes["reject"] = commits.reject_request(conn, request_id)
+        except Exception as exc:
+            outcomes["reject"] = exc
+        finally:
+            conn.close()
+
+    monkeypatch.setattr(commits, "_commit_approved_blobs", pause_before_commit)
+    approval = threading.Thread(target=approve)
+    rejection = threading.Thread(target=reject)
+    approval.start()
+    assert approval_committing.wait(2)
+    rejection.start()
+    rejection.join(5)
+    assert not rejection.is_alive()
+    release_approval.set()
+    approval.join(5)
+    assert not approval.is_alive()
+
+    assert outcomes["approve"]["status"] == "committed"
+    assert isinstance(outcomes["reject"], commits.CommitGateError)
+    assert outcomes["reject"].status_code == 409
+    assert "REQUEST_NOT_PENDING" in outcomes["reject"].detail
+    assert int(git(repo, "rev-list", "--count", "HEAD")) == before + 1
+    assert client.get(f"/api/commits/requests/{request_id}").json()["status"] == "committed"
+
+
+def test_git_failure_does_not_leave_committed_request(
+    client, repo, tmp_path, monkeypatch
+):
+    request_id = create_request(client).json()["id"]
+    before = int(git(repo, "rev-list", "--count", "HEAD"))
+
+    def fail_commit(*args, **kwargs):
+        raise commits.CommitGateError("git commit failed: simulated", 500)
+
+    monkeypatch.setattr(commits, "_commit_approved_blobs", fail_commit)
+    conn = connect(tmp_path / "roles.db")
+    try:
+        with pytest.raises(commits.CommitGateError, match="simulated"):
+            commits.approve_request(conn, repo, request_id)
+    finally:
+        conn.close()
+
+    request = client.get(f"/api/commits/requests/{request_id}").json()
+    assert request["status"] == "pending"
+    assert request["commit_hash"] is None
+    assert int(git(repo, "rev-list", "--count", "HEAD")) == before

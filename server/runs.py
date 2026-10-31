@@ -84,8 +84,14 @@ def close_run(conn, run_id: int, status: str = "completed") -> dict:
         raise RunError(f"RUN_ALREADY_CLOSED: status is '{run['status']}'", 409)
 
     with conn:
-        conn.execute(
-            "UPDATE workflow_runs SET ended_at = ?, status = ? WHERE id = ?",
+        cursor = conn.execute(
+            """
+            UPDATE workflow_runs SET ended_at = ?, status = ?
+            WHERE id = ? AND status = 'running'
+            """,
             (_now(), status, run_id),
         )
+    if cursor.rowcount != 1:
+        run = get_run(conn, run_id)
+        raise RunError(f"RUN_ALREADY_CLOSED: status is '{run['status']}'", 409)
     return get_run(conn, run_id)

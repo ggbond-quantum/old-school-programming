@@ -1,11 +1,14 @@
 """Workflow run lifecycle API (M3)."""
 
+import threading
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from server import runs
 from server.app import create_app
+from server.db import connect
 
 ROLES = Path(__file__).resolve().parents[1] / "roles"
 
@@ -83,3 +86,49 @@ def test_bad_terminal_status_is_400(client):
     response = client.post(f"/api/runs/{run['id']}/close", json={"status": "running"})
 
     assert response.status_code == 400
+
+
+def test_concurrent_terminal_transitions_have_one_winner(client, tmp_path, monkeypatch):
+    run = client.post("/api/runs", json={"task": "race", "roles": ["dev"]}).json()
+    real_get_run = runs.get_run
+    both_read_running = threading.Barrier(2)
+    outcomes = {}
+
+    def synchronized_get_run(conn, run_id):
+        current = real_get_run(conn, run_id)
+        if (
+            current is not None
+            and current["status"] == "running"
+            and threading.current_thread() is not threading.main_thread()
+        ):
+            both_read_running.wait(timeout=5)
+        return current
+
+    def close(status):
+        conn = connect(tmp_path / "roles.db")
+        try:
+            outcomes[status] = runs.close_run(conn, run["id"], status)
+        except Exception as exc:
+            outcomes[status] = exc
+        finally:
+            conn.close()
+
+    monkeypatch.setattr(runs, "get_run", synchronized_get_run)
+    threads = [
+        threading.Thread(target=close, args=(status,))
+        for status in ("completed", "failed")
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(10)
+        assert not thread.is_alive()
+
+    succeeded = [result for result in outcomes.values() if isinstance(result, dict)]
+    conflicts = [result for result in outcomes.values() if isinstance(result, runs.RunError)]
+    assert len(succeeded) == 1
+    assert len(conflicts) == 1
+    assert conflicts[0].status_code == 409
+    assert "RUN_ALREADY_CLOSED" in conflicts[0].detail
+    final = client.get("/api/runs").json()[0]
+    assert final["status"] == succeeded[0]["status"]
