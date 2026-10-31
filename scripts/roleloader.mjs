@@ -514,13 +514,52 @@ export function writePidFile(path, pid) {
   }
 }
 
+function childExited(child) {
+  return child.exitCode !== null || child.signalCode !== null;
+}
+
+async function reapFailedStartup(child, timeoutMs) {
+  if (!child.pid || childExited(child)) {
+    return true;
+  }
+  try {
+    if (!child.kill()) {
+      return childExited(child);
+    }
+  } catch {
+    return childExited(child);
+  }
+  if (childExited(child)) {
+    return true;
+  }
+  let timer;
+  let onExit;
+  const exited = new Promise((done) => {
+    onExit = () => done(true);
+    child.once("exit", onExit);
+  });
+  try {
+    return await Promise.race([
+      exited,
+      new Promise((done) => {
+        timer = setTimeout(() => done(false), timeoutMs);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+    child.removeListener("exit", onExit);
+  }
+}
+
 /** Start `python -m server`, wait for health, and clean up when it fails. */
-async function startServer(python, cwd, env, pidPath, logPath, foreground = false) {
+export async function startServer(python, cwd, env, pidPath, logPath, foreground = false, controls = {}) {
+  const spawnProcess = controls.spawnProcess || spawn;
+  const checkHealth = controls.checkHealth || waitForHealth;
   mkdirSync(dirname(pidPath), { recursive: true });
   let spawnError = null;
   let child;
   if (foreground) {
-    child = spawn(python, ["-m", "server"], {
+    child = spawnProcess(python, ["-m", "server"], {
       cwd,
       env,
       stdio: "inherit",
@@ -530,7 +569,7 @@ async function startServer(python, cwd, env, pidPath, logPath, foreground = fals
     });
   } else {
     const log = openSync(logPath, "a");
-    child = spawn(python, ["-m", "server"], {
+    child = spawnProcess(python, ["-m", "server"], {
       cwd,
       env,
       detached: true,
@@ -549,28 +588,29 @@ async function startServer(python, cwd, env, pidPath, logPath, foreground = fals
     );
   }
 
-  const ready = await waitForHealth(45000, () => spawnError !== null);
+  const ready = await checkHealth(45000, () => spawnError !== null);
   if (!ready) {
-    if (pidWritten && existsSync(pidPath)) {
+    const reaped = await reapFailedStartup(child, controls.reapTimeoutMs ?? 5000);
+    if (reaped && pidWritten && existsSync(pidPath)) {
       try {
         unlinkSync(pidPath);
       } catch {
         // the pid file is optional
       }
     }
-    if (foreground) {
-      try {
-        child.kill();
-      } catch {
-        // already gone
-      }
-    }
     const reason = spawnError
       ? `cannot start the role server: ${spawnError.message}`
       : "role server did not become healthy";
+    let liveChild = "";
+    if (!reaped) {
+      const retained = writePidFile(pidPath, child.pid);
+      liveChild = retained
+        ? `; live child PID ${child.pid} remains; pid file retained at ${pidPath}`
+        : `; live child PID ${child.pid} remains; cannot write its pid file at ${pidPath}`;
+    }
     const tail = foreground ? "" : logTail(logPath);
     throw new Error(
-      `${reason}; see ${logPath}${tail ? `\nlast log lines:\n${tail}` : ""}`
+      `${reason}${liveChild}; see ${logPath}${tail ? `\nlast log lines:\n${tail}` : ""}`
     );
   }
   return child;

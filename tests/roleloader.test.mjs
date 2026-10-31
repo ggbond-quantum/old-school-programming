@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
+import { EventEmitter } from "node:events";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +16,7 @@ import {
   resolveProjectRef,
   runtimePort,
   splitList,
+  startServer,
   validateRoleId,
   withProject,
   writePidFile,
@@ -367,6 +369,74 @@ test("writePidFile writes the pid or returns false without throwing", () => {
   const blocked = join(dir, "blocked");
   mkdirSync(blocked);
   assert.equal(writePidFile(blocked, 99), false);
+});
+
+function fakeChild(pid = 424242) {
+  const child = new EventEmitter();
+  child.pid = pid;
+  child.exitCode = null;
+  child.signalCode = null;
+  child.killCalls = 0;
+  child.unref = () => {};
+  return child;
+}
+
+function startupPaths() {
+  const dir = mkdtempSync(join(tmpdir(), "osp-startup-failure-"));
+  return {
+    pid: join(dir, "role-server.pid"),
+    log: join(dir, "role-server.log"),
+  };
+}
+
+test("failed startup terminates and reaps fake children before removing their PIDs", async () => {
+  for (const foreground of [false, true]) {
+    const child = fakeChild();
+    child.kill = () => {
+      child.killCalls += 1;
+      setImmediate(() => {
+        child.exitCode = 0;
+        child.emit("exit", 0, null);
+      });
+      return true;
+    };
+    const paths = startupPaths();
+
+    await assert.rejects(
+      startServer("fake-python", tmpdir(), {}, paths.pid, paths.log, foreground, {
+        spawnProcess: () => child,
+        checkHealth: async () => null,
+        reapTimeoutMs: 20,
+      }),
+      /did not become healthy/,
+    );
+
+    assert.equal(child.killCalls, 1, `foreground=${foreground}`);
+    assert.equal(child.exitCode, 0, `foreground=${foreground}`);
+    assert.equal(existsSync(paths.pid), false, `foreground=${foreground}`);
+  }
+});
+
+test("failed startup retains a live fake child PID with an explicit error", async () => {
+  const child = fakeChild();
+  child.kill = () => {
+    child.killCalls += 1;
+    return false;
+  };
+  const paths = startupPaths();
+
+  await assert.rejects(
+    startServer("fake-python", tmpdir(), {}, paths.pid, paths.log, false, {
+      spawnProcess: () => child,
+      checkHealth: async () => null,
+      reapTimeoutMs: 20,
+    }),
+    /live child PID 424242.*pid file retained/,
+  );
+
+  assert.equal(child.killCalls, 1);
+  assert.equal(child.exitCode, null);
+  assert.equal(readFileSync(paths.pid, "utf8").trim(), "424242");
 });
 
 test("new --project <directory> writes into that project's roles", () => {
