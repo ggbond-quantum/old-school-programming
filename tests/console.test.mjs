@@ -166,8 +166,10 @@ class FakeElement {
 
   querySelector(selector) {
     const match = selector.match(/^\[data-role="(.+)"\]$/);
-    if (!match) return null;
-    if (this.dataset.role === match[1]) return this;
+    const matches = match
+      ? this.dataset.role === match[1]
+      : this.tagName === selector.toUpperCase();
+    if (matches) return this;
     for (const child of this.children) {
       const found = child.querySelector(selector);
       if (found) return found;
@@ -395,4 +397,48 @@ test("F40: stale role activation cannot overwrite the latest selection", async (
   await new Promise((resolve) => setImmediate(resolve));
   assert.match(view.textContent, /latest selection/);
   assert.doesNotMatch(view.textContent, /stale activation/);
+});
+
+test("F41: board add completion preserves text entered while pending", async (t) => {
+  const { elements, requests } = await startConsole(t, "#board");
+  const view = elements.get("view");
+  await waitFor(
+    () => requests.some((request) => request.path === "/api/board?project=alpha"),
+    "the initial board was not requested",
+  );
+  requestNamed(requests, "/api/board?project=alpha").resolve({
+    rows: [],
+    counts: { backlog: 0, doing: 0, blocked: 0, done: 0 },
+  });
+  await waitFor(() => view.querySelector("form"), "the board form did not render");
+
+  const form = view.querySelector("form");
+  const taskInput = form.children[0].querySelector("input");
+  const specInput = form.children[1].querySelector("input");
+  taskInput.value = "submitted task";
+  specInput.value = "submitted spec";
+  form.listeners.get("submit")({ preventDefault: () => {} });
+  requestNamed(requests, "/api/board/tasks?project=alpha");
+
+  taskInput.value = "typed while add pending";
+  specInput.value = "new spec while add pending";
+  requestNamed(requests, "/api/board/tasks?project=alpha").resolve({
+    id: "K1",
+    task: "submitted task",
+    status: "backlog",
+    spec: "submitted spec",
+    updated: "",
+    note: "",
+  });
+  await waitFor(
+    () => requests.filter((request) => request.path === "/api/board?project=alpha").length === 2,
+    "the board did not reload after adding",
+  );
+
+  assert.equal(taskInput.value, "typed while add pending");
+  assert.equal(specInput.value, "new spec while add pending");
+  requests.filter((request) => request.path === "/api/board?project=alpha")[1].resolve({
+    rows: [],
+    counts: { backlog: 0, doing: 0, blocked: 0, done: 0 },
+  });
 });

@@ -176,12 +176,14 @@ export async function renderBoard(container: HTMLElement): Promise<void> {
   }
 
   async function addTask(): Promise<void> {
+    const submittedTask = taskInput.value;
+    const submittedSpec = specInput.value;
     addButton.disabled = true;
     formError.hidden = true;
     try {
-      await api.addBoardTask(taskInput.value.trim(), specInput.value.trim());
-      taskInput.value = "";
-      specInput.value = "";
+      await api.addBoardTask(submittedTask.trim(), submittedSpec.trim());
+      if (taskInput.value === submittedTask) taskInput.value = "";
+      if (specInput.value === submittedSpec) specInput.value = "";
       await load();
     } catch (error) {
       formError.textContent = refusalText(error);
