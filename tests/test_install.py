@@ -242,6 +242,28 @@ def test_force_overwrites_a_local_runtime_edit(tmp_path, monkeypatch):
     assert hook.read_text(encoding="utf-8") != "local edit\n"
 
 
+def test_upgrade_refreshes_runtime_code_and_metadata_without_force(tmp_path):
+    runtime = tmp_path / "runtime"
+    alpha = tmp_path / "alpha"
+    alpha.mkdir()
+
+    run_install(alpha, runtime, hooks=False)
+    hook = runtime / "server" / "hooks.py"
+    hook.write_text("old runtime\n", encoding="utf-8")
+    runtime_json = runtime / "runtime.json"
+    metadata = json.loads(runtime_json.read_text(encoding="utf-8"))
+    metadata["version"] = "0.0.1"
+    runtime_json.write_text(json.dumps(metadata), encoding="utf-8")
+
+    run_install(alpha, runtime, hooks=False, upgrade=True)
+
+    assert hook.read_text(encoding="utf-8") == (REPO / "server" / "hooks.py").read_text(
+        encoding="utf-8"
+    )
+    metadata = json.loads(runtime_json.read_text(encoding="utf-8"))
+    assert metadata["version"] == osp_install.read_version(REPO)
+
+
 def test_dry_run_reports_actions_without_writing(tmp_path):
     alpha = tmp_path / "alpha"
     alpha.mkdir()

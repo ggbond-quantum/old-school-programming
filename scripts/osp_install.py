@@ -476,7 +476,7 @@ def install(
         source = repo / name
         if not source.is_dir():
             raise InstallError(f"missing runtime source: {source}")
-        plan.copy_tree(source, runtime / name, force=force)
+        plan.copy_tree(source, runtime / name, force=force or upgrade)
 
     # 2. Environment.
     if venv:
