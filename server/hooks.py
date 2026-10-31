@@ -54,8 +54,10 @@ def read_contract(root):
         return None
 
 
-def norm(path):
-    return os.path.normcase(os.path.normpath(path))
+def norm(root, path):
+    if not os.path.isabs(path):
+        path = os.path.join(root, path)
+    return os.path.normcase(os.path.abspath(path))
 
 
 def ledger_append(root, record):
@@ -169,8 +171,11 @@ def on_pre_tool_use(root, payload):
     scope = contract.get("files_scope")
     if scope and files:
         for f in files:
-            fn = norm(f)
-            if not any(fn == norm(s) or fn.startswith(norm(s) + os.sep) for s in scope):
+            fn = norm(root, f)
+            if not any(
+                fn == norm(root, s) or fn.startswith(norm(root, s) + os.sep)
+                for s in scope
+            ):
                 decision, reason = "deny", OSP_OUT
                 break
 

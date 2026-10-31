@@ -65,6 +65,33 @@ def test_handle_dispatches_pre_tool_use_deny(tmp_path):
     assert "OSP_OUT_OF_SCOPE" in decision["permissionDecisionReason"]
 
 
+@pytest.mark.parametrize(
+    ("relative_scope", "relative_file"),
+    ((True, False), (False, True)),
+)
+def test_armed_scope_resolves_paths_against_project_root(
+    tmp_path, relative_scope, relative_file
+):
+    from server import hooks
+
+    (tmp_path / ".osp").mkdir()
+    scope = "allowed" if relative_scope else str(tmp_path / "allowed")
+    (tmp_path / ".osp" / "contract.json").write_text(
+        json.dumps({"mode": "ARMED", "files_scope": [scope], "hash": "allow"}),
+        encoding="utf-8",
+    )
+    file_path = (
+        "allowed/note.txt" if relative_file else str(tmp_path / "allowed" / "note.txt")
+    )
+
+    out = hooks.on_pre_tool_use(
+        str(tmp_path),
+        {"tool_name": "Write", "tool_input": {"file_path": file_path}},
+    )
+
+    assert out == {}
+
+
 def test_handle_dispatches_post_tool_use(tmp_path):
     from server import hooks
 
