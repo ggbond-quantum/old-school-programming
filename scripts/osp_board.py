@@ -21,7 +21,15 @@ import io
 import os
 import re
 import sys
+import tempfile
+import time
+from contextlib import contextmanager
 from datetime import datetime
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 STATUSES = ("backlog", "doing", "blocked", "done")
 COLUMNS = ("id", "task", "status", "spec", "updated", "note")
@@ -98,10 +106,47 @@ def load(root):
 
 
 def save(root, rows):
-    """Write rows back to the board file (creates .osp/ when missing)."""
-    os.makedirs(os.path.join(root, ".osp"), exist_ok=True)
-    with open(board_path(root), "w", encoding="utf-8") as f:
-        f.write(render(rows))
+    """Write rows back by atomically replacing the board file."""
+    directory = os.path.join(root, ".osp")
+    os.makedirs(directory, exist_ok=True)
+    fd, temp = tempfile.mkstemp(prefix=".kanban-", suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write(render(rows))
+        os.replace(temp, board_path(root))
+    finally:
+        if os.path.exists(temp):
+            os.unlink(temp)
+
+
+@contextmanager
+def _mutation_lock(root):
+    """Serialize board read-modify-write across threads and processes."""
+    directory = os.path.join(root, ".osp")
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(directory, "kanban.lock"), "a+b") as lock:
+        lock.seek(0, os.SEEK_END)
+        if lock.tell() == 0:
+            lock.write(b"\0")
+            lock.flush()
+        lock.seek(0)
+        if os.name == "nt":
+            while True:
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.05)
+        else:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            lock.seek(0)
+            if os.name == "nt":
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
 
 
 def _now():
@@ -122,11 +167,12 @@ def add(root, task, spec=""):
     """Append a backlog row; returns (row, None) or (None, refusal reason)."""
     if not task.strip():
         return None, "REFUSED: empty task text"
-    rows = load(root)
-    row = {"id": next_id(rows), "task": task.strip(), "status": "backlog",
-           "spec": (spec or "").strip(), "updated": _now(), "note": ""}
-    rows.append(row)
-    save(root, rows)
+    with _mutation_lock(root):
+        rows = load(root)
+        row = {"id": next_id(rows), "task": task.strip(), "status": "backlog",
+               "spec": (spec or "").strip(), "updated": _now(), "note": ""}
+        rows.append(row)
+        save(root, rows)
     return row, None
 
 
@@ -155,24 +201,25 @@ def move(root, id_, status):
     if status not in STATUSES:
         return None, ("REFUSED: unknown status %r "
                       "(use backlog | doing | blocked | done)" % status)
-    rows = load(root)
-    row = None
-    for r in rows:
-        if r.get("id") == id_:
-            row = r
-            break
-    if row is None:
-        return None, "REFUSED: no task %r on the board" % id_
-    if status == "done" and row.get("spec"):
-        missing = _unchecked_spec_items(root, row["spec"])
-        if missing:
-            listing = "; ".join(missing[:5]) + ("…" if len(missing) > 5 else "")
-            return None, ("REFUSED: %s still has %d unchecked criterion/criteria: %s"
-                          " (finish them or update the Spec, then move again;"
-                          " never hand-edit the board)" % (row["spec"], len(missing), listing))
-    row["status"] = status
-    row["updated"] = _now()
-    save(root, rows)
+    with _mutation_lock(root):
+        rows = load(root)
+        row = None
+        for r in rows:
+            if r.get("id") == id_:
+                row = r
+                break
+        if row is None:
+            return None, "REFUSED: no task %r on the board" % id_
+        if status == "done" and row.get("spec"):
+            missing = _unchecked_spec_items(root, row["spec"])
+            if missing:
+                listing = "; ".join(missing[:5]) + ("…" if len(missing) > 5 else "")
+                return None, ("REFUSED: %s still has %d unchecked criterion/criteria: %s"
+                              " (finish them or update the Spec, then move again;"
+                              " never hand-edit the board)" % (row["spec"], len(missing), listing))
+        row["status"] = status
+        row["updated"] = _now()
+        save(root, rows)
     return row, None
 
 
