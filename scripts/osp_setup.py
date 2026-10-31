@@ -327,12 +327,12 @@ def vendor_packages(install):
     return written
 
 
-def write_runtime_files(install, version, port):
+def write_runtime_files(install, version, port, python_install=None):
     """Write ``runtime.json`` and, only when absent, ``projects.json``."""
     install = Path(install)
     runtime = install / "runtime.json"
     registry = install / "projects.json"
-    python = str(venv_python(install))
+    python = str(venv_python(python_install or install))
 
     _write_json(runtime, {"version": str(version), "port": int(port), "python": python})
     written = [runtime]
@@ -383,45 +383,79 @@ def install(
     """Copy the payload, build the environment, and register the install."""
     install_root = Path(install_dir).expanduser().resolve()
     payload = Path(payload_dir).expanduser().resolve()
-    install_root.mkdir(parents=True, exist_ok=True)
+    install_root.parent.mkdir(parents=True, exist_ok=True)
+    workspace = Path(
+        tempfile.mkdtemp(prefix=".osp-install-", dir=install_root.parent)
+    )
+    staged = workspace / "install"
+    staged.mkdir()
+    previous = workspace / "previous"
+    installed = False
+    completed = False
 
-    files = copy_payload(payload, install_root, force=True)
-    bin_dir = install_root / BIN_DIRNAME
-    bin_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        if install_root.exists():
+            shutil.copytree(install_root, staged, dirs_exist_ok=True)
 
-    if skip_venv:
-        interpreter = venv_python(install_root)
-    else:
-        bundle = payload / PAYLOAD_DIRNAME
-        uv = Path(uv_exe) if uv_exe else bundle / "uv.exe"
-        base = Path(base_python) if base_python else bundle / "python" / "python.exe"
-        interpreter = create_venv(install_root, uv, base)
+        files = copy_payload(payload, staged, force=True)
+        bin_dir = staged / BIN_DIRNAME
+        bin_dir.mkdir(parents=True, exist_ok=True)
 
-    files.extend(vendor_packages(install_root))
-    files.extend(_relative(path, install_root) for path in write_shims(bin_dir, install_root))
-    files.extend(_copy_fallbacks(install_root))
-    files.extend(_relative(path, install_root) for path in write_runtime_files(
-        install_root, version, port
-    ))
+        if skip_venv:
+            interpreter = venv_python(install_root)
+        else:
+            bundle = payload / PAYLOAD_DIRNAME
+            uv = Path(uv_exe) if uv_exe else bundle / "uv.exe"
+            base = Path(base_python) if base_python else bundle / "python" / "python.exe"
+            create_venv(staged, uv, base)
+            interpreter = venv_python(install_root)
 
-    path_added = False
-    if add_path:
-        entry = str(bin_dir)
-        before = read_user_path()
-        after = merge_path(before, entry)
-        if after != before:
-            write_user_path(after)
-            path_added = True
+        files.extend(vendor_packages(staged))
+        files.extend(
+            _relative(path, staged)
+            for path in write_shims(bin_dir, install_root)
+        )
+        files.extend(_copy_fallbacks(staged))
+        files.extend(
+            _relative(path, staged)
+            for path in write_runtime_files(
+                staged, version, port, python_install=install_root
+            )
+        )
 
-    write_uninstall_key(install_root, version)
+        if install_root.exists():
+            os.replace(install_root, previous)
+        os.replace(staged, install_root)
+        installed = True
 
-    return {
-        "install": str(install_root),
-        "port": int(port),
-        "path_added": path_added,
-        "venv": str(interpreter),
-        "files": sorted(set(files)),
-    }
+        path_added = False
+        if add_path:
+            entry = str(install_root / BIN_DIRNAME)
+            before = read_user_path()
+            after = merge_path(before, entry)
+            if after != before:
+                write_user_path(after)
+                path_added = True
+
+        write_uninstall_key(install_root, version)
+        completed = True
+
+        return {
+            "install": str(install_root),
+            "port": int(port),
+            "path_added": path_added,
+            "venv": str(interpreter),
+            "files": sorted(set(files)),
+        }
+    except BaseException:
+        if installed:
+            os.replace(install_root, staged)
+        if previous.exists():
+            os.replace(previous, install_root)
+        raise
+    finally:
+        if completed or not previous.exists():
+            shutil.rmtree(workspace, ignore_errors=True)
 
 
 def _assert_deletable(install: Path) -> None:

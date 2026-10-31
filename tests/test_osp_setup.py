@@ -196,6 +196,44 @@ def test_reinstall_overwrites_payload_and_keeps_project_registry(
     assert json.loads((install / "projects.json").read_text(encoding="utf-8")) == registry
 
 
+def test_failed_reinstall_leaves_the_previous_install_unchanged(
+    tmp_path, monkeypatch, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
+    registry = {
+        "version": 1,
+        "projects": [{"id": "my-app", "name": "My App", "root": "C:/my-app"}],
+    }
+    (install / "projects.json").write_text(json.dumps(registry), encoding="utf-8")
+    (install / "user-data.txt").write_text("keep me", encoding="utf-8")
+    before = {
+        path.relative_to(install).as_posix(): path.read_bytes()
+        for path in install.rglob("*")
+        if path.is_file()
+    }
+    (payload / "server" / "marker.txt").write_text("updated", encoding="utf-8")
+    failed_source = payload / "console" / "dist" / "marker.txt"
+    real_copy = osp_setup.shutil.copy2
+
+    def fail_second_asset(source, target, *args, **kwargs):
+        if Path(source) == failed_source:
+            raise OSError("simulated reinstall copy failure")
+        return real_copy(source, target, *args, **kwargs)
+
+    monkeypatch.setattr(osp_setup.shutil, "copy2", fail_second_asset)
+    with pytest.raises(OSError, match="simulated reinstall copy failure"):
+        osp_setup.install(install, payload, "2.0.0", add_path=False, skip_venv=True)
+
+    after = {
+        path.relative_to(install).as_posix(): path.read_bytes()
+        for path in install.rglob("*")
+        if path.is_file()
+    }
+    assert after == before
+
+
 def test_install_uses_the_nested_bundle_for_uv_and_python(
     tmp_path, monkeypatch, memory_registry
 ):
