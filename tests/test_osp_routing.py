@@ -202,6 +202,38 @@ def test_write_renders_domains_counts_and_tables(tmp_path):
     assert covered == len(osp_capabilities.DOMAINS) == 12
 
 
+def test_disabled_plugin_contributes_no_advertised_capabilities(tmp_path):
+    root, home, appdata = fixture(tmp_path)
+    config_path = home / ".trae-cn" / "plugin-config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["plugins"]["trae-remote-official:nvidia"]["user_enabled"] = False
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+    installed_path = home / ".trae-cn" / "installed-plugins.json"
+    installed = json.loads(installed_path.read_text(encoding="utf-8"))
+    nvidia = installed["data"]["marketplaces"][0]["plugins"][1]
+    nvidia["origin_plugin_name"] = "aiq-research"
+    nvidia["display_name"] = "aiq-research"
+    installed_path.write_text(json.dumps(installed), encoding="utf-8")
+    manifest_path = (
+        home / ".trae-cn" / "plugins" / "trae-remote-official" / "nvidia"
+        / "1.0.0" / ".trae-plugin" / "plugin.json"
+    )
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["name"] = "aiq-research"
+    manifest["mcpServers"] = {"disabled-nvidia-mcp": {"command": "disabled"}}
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    data = osp_capabilities.scan(root, home, appdata)
+    server_names = [server["name"] for server in data["mcp_servers"]]
+
+    assert (
+        [skill["name"] for skill in data["plugin_skills"]],
+        "disabled-nvidia-mcp" in server_names,
+        data["domains"]["nvidia"],
+        "demo-mcp" in server_names,
+    ) == (["demo"], False, [], True)
+
+
 def test_eight_domain_skills_carry_handoff_sections():
     for name in HANDOFF_SKILLS:
         text = (REPO / "skills" / name / "SKILL.md").read_text(encoding="utf-8")

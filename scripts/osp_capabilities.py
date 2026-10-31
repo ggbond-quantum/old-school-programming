@@ -241,14 +241,19 @@ def _scan_plugins(home, warnings):
             or pid
         )
         manifest = None
+        manifest_path = None
         source = plugin.get("source") if isinstance(plugin.get("source"), dict) else {}
         source_path = source.get("path")
         if source_path:
             candidate = Path(source_path) / ".trae-plugin" / "plugin.json"
             if candidate.is_file():
+                manifest_path = candidate
                 manifest = _load_json(candidate, warnings, f"plugin manifest {candidate}")
         if not isinstance(manifest, dict):
-            manifest = manifests.get(name, (None, None))[0]
+            manifest, manifest_path = manifests.get(name, (None, None))
+        plugin_path = source_path or (
+            manifest_path.parent.parent if manifest_path is not None else None
+        )
         state = enabled_map.get(pid)
         if isinstance(state, dict) and state.get("user_enabled") is True:
             enabled = "enabled"
@@ -263,11 +268,12 @@ def _scan_plugins(home, warnings):
             "enabled": enabled,
             "description": plugin.get("description") or "",
             "mcp": manifest_servers(manifest),
+            "path": str(plugin_path) if plugin_path else "",
         })
         seen.add(pid)
         seen.add(name)
 
-    for name, (manifest, _) in sorted(manifests.items()):
+    for name, (manifest, manifest_path) in sorted(manifests.items()):
         if name in seen:
             continue
         plugins.append({
@@ -277,6 +283,7 @@ def _scan_plugins(home, warnings):
             "enabled": "unknown",
             "description": manifest.get("description") or "",
             "mcp": manifest_servers(manifest),
+            "path": str(manifest_path.parent.parent),
         })
     return plugins
 
@@ -351,6 +358,8 @@ def _scan_mcp(home, root, plugins, warnings, appdata=None):
                     add(str(name), 0, "trae user config")
 
     for plugin in plugins:
+        if plugin["enabled"] == "disabled":
+            continue
         for name in plugin["mcp"]:
             add(name, 0, f"plugin:{plugin['id']}")
 
@@ -423,6 +432,14 @@ def scan(root, home, appdata=None):
         home / ".trae-cn" / "plugins", "plugin", warnings, only_skills=True
     )
     plugins = _scan_plugins(home, warnings)
+    disabled_paths = [
+        Path(plugin["path"]) for plugin in plugins
+        if plugin["enabled"] == "disabled" and plugin["path"]
+    ]
+    plugin_skills = [
+        skill for skill in plugin_skills
+        if not any(Path(skill["path"]).is_relative_to(path) for path in disabled_paths)
+    ]
     mcp_servers = _scan_mcp(home, root, plugins, warnings, appdata)
     clis = _scan_clis()
 
@@ -443,6 +460,8 @@ def scan(root, home, appdata=None):
                 "text": entry["name"],
             })
     for plugin in plugins:
+        if plugin["enabled"] == "disabled":
+            continue
         items.append({
             "kind": "plugin",
             "rank": 1,
