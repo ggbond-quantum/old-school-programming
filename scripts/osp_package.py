@@ -151,8 +151,12 @@ def build(out, version=VERSION, repo=None) -> dict:
     """Rebuild ``out`` as the portable package and return its summary."""
     repo = Path(repo or Path(__file__).resolve().parents[1]).resolve()
     out = Path(out).expanduser().resolve()
-    if out == repo:
-        raise PackageError(f"output directory is the repo root: {out}")
+    if repo.is_relative_to(out):
+        raise PackageError(f"output directory is the repo root or its ancestor: {out}")
+    for name in PAYLOAD_DIRS:
+        source = (repo / name).resolve()
+        if out.is_relative_to(source) or source.is_relative_to(out):
+            raise PackageError(f"output directory overlaps payload source: {out}")
 
     if out.exists():
         if not out.is_dir():

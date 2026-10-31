@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from scripts import osp_install, osp_package
 
 REPO = Path(__file__).resolve().parents[1]
@@ -101,6 +103,30 @@ def test_converted_skills_keep_name_and_description_and_commands_are_gone():
         assert fields.get("description")
 
     assert not (REPO / "commands").exists()
+
+
+@pytest.mark.parametrize("output_name", ["repo", "ancestor", "skills", "skills/nested"])
+def test_build_rejects_unsafe_output_before_recursive_delete(
+    tmp_path, monkeypatch, output_name
+):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    for name in osp_package.PAYLOAD_DIRS:
+        (repo / name).mkdir()
+    if output_name == "ancestor":
+        out = tmp_path
+    elif output_name == "repo":
+        out = repo
+    else:
+        out = repo / output_name
+    out.mkdir(exist_ok=True)
+    deleted = []
+    monkeypatch.setattr(osp_package.shutil, "rmtree", deleted.append)
+
+    with pytest.raises(osp_package.PackageError):
+        osp_package.build(out, repo=repo)
+
+    assert deleted == []
 
 
 def test_install_copies_the_package_and_writes_success(tmp_path):
