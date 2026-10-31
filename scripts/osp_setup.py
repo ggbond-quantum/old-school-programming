@@ -371,7 +371,7 @@ def install(
     install_dir,
     payload_dir,
     version,
-    port=6677,
+    port=None,
     add_path=True,
     skip_venv=False,
     uv_exe=None,
@@ -399,6 +399,15 @@ def install(
                     shutil.rmtree(managed)
                 elif managed.exists():
                     managed.unlink()
+
+        if port is None:
+            try:
+                runtime = json.loads(
+                    (staged / "runtime.json").read_text(encoding="utf-8-sig")
+                )
+            except (OSError, json.JSONDecodeError):
+                runtime = {}
+            port = runtime.get("port") or 6677
 
         files = copy_payload(payload, staged, force=True)
         bin_dir = staged / BIN_DIRNAME

@@ -197,6 +197,32 @@ def test_reinstall_overwrites_payload_and_keeps_project_registry(
     assert json.loads((install / "projects.json").read_text(encoding="utf-8")) == registry
 
 
+def test_reinstall_preserves_custom_port_unless_explicitly_replaced(
+    tmp_path, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    osp_setup.install(
+        install, payload, "1.0.0", port=7123, add_path=False, skip_venv=True
+    )
+
+    report = osp_setup.install(
+        install, payload, "2.0.0", add_path=False, skip_venv=True
+    )
+
+    runtime = json.loads((install / "runtime.json").read_text(encoding="utf-8"))
+    assert runtime["port"] == 7123
+    assert report["port"] == 7123
+
+    report = osp_setup.install(
+        install, payload, "3.0.0", port=8123, add_path=False, skip_venv=True
+    )
+
+    runtime = json.loads((install / "runtime.json").read_text(encoding="utf-8"))
+    assert runtime["port"] == 8123
+    assert report["port"] == 8123
+
+
 def test_reinstall_removes_obsolete_managed_files_and_preserves_user_data(
     tmp_path, memory_registry
 ):

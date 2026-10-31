@@ -28,7 +28,7 @@ def parse_args(argv=None):
     parser.add_argument("--silent", action="store_true", help="install without a window")
     parser.add_argument("--dir", dest="directory", default=None, help="install directory")
     parser.add_argument("--payload", default=None, help="staged payload directory")
-    parser.add_argument("--port", type=int, default=6677, help="server port")
+    parser.add_argument("--port", type=int, default=None, help="server port")
     parser.add_argument("--no-path", action="store_true", help="skip the PATH edit")
     parser.add_argument("--uninstall", action="store_true", help="remove the install")
     parser.add_argument("--yes", action="store_true", help="do not ask for confirmation")
