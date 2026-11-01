@@ -10,7 +10,7 @@ For two audiences: **programming beginners** lost in vibe coding, and **newcomer
 
 ## Install
 
-OSP installs once per machine, then wires each project you want it in. Trae is the only supported host today (`--host trae`).
+OSP installs once per machine, then wires each project you want it in. Trae is the only supported host today. The installed CLI accepts `osp install <project> [--agent trae]`, defaults to Trae when the option is omitted, and rejects unsupported agent names.
 
 ### Windows installer (recommended, no prerequisites)
 
@@ -34,11 +34,14 @@ OSP installs once per machine, then wires each project you want it in. Trae is t
    osp serve                    # or serve every registered project (no default data root)
    osp status                   # runtime directory, port, project count (works from any cwd)
    osp projects                 # registry entries
+   osp version                  # print the shipped version without contacting the role server
    osp roles list               # role package list (delegates to roleloader)
    osp board                    # .osp/kanban.md rows + counts
    osp approve 7                # commit gate
    osp stop                     # POST /api/shutdown
    ```
+
+   `osp version` prints exactly `OSP 0.2.0`; it is an offline command, and no `osp --version` alias is provided.
 
    Project data lives in the project you pass to `osp install` / `osp serve --data`: role packages in `<project>\roles\`, the index in `<project>\.osp\roles.db`, work logs in `<project>\.osp\roles\<id>\worklog.jsonl`, and the board in `<project>\.osp\kanban.md`. The install directory only holds code, the bundled runtime, and the project registry. Install the Trae plugin separately into the project's `.trae/` through the Trae channel, then run `osp install`.
 

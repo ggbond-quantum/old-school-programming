@@ -68,7 +68,7 @@ Migration mapping from BMAD: `[agent]` → `[role]`; `[[agent.menu]]` → `[[men
 | `console/src/*.ts` | API client, views, constellation, module graph |
 | `console/src/styles.css` | Dark console theme (copied into dist by the build) |
 | `console/dist/*` | tsc output and copied assets served by FastAPI |
-| `cli/osp.py` | Umbrella CLI: native `install`/`serve`/`status`/`stop`/`projects`, plus delegation of role, board, run, request, and log verbs to the bundled `roleloader.mjs`; stdlib JSON/HTTP only |
+| `cli/osp.py` | Umbrella CLI: native `install`/`version`/`serve`/`status`/`stop`/`projects`, plus delegation of role, board, run, request, and log verbs to the bundled `roleloader.mjs`; stdlib JSON/HTTP only |
 | `scripts/roleloader.mjs` | CLI verbs: list/sync/load/new/serve/stop/status, plus `--project` resolution and machine-mode `serve`/`status` |
 | `scripts/osp_install.py` | Stdlib installer: runtime copy, venv, optional project plugin copy (the `osp install` path passes `plugin=False`), hooks merge with backup (only when the plugin is copied), roles seed, config, `.gitignore` block, registry write, manifest |
 | `scripts/osp_setup.py` | Installer core: payload copy, uv venv from the bundled Python, vendor package copy, shims, HKCU PATH merge/remove, uninstall key, silent mode |
@@ -140,6 +140,7 @@ M5 still assumes a checkout plus Python, Node, and uv. M6 packages the machine r
 | Command | Effect |
 |---|---|
 | `osp install <project>` | Wire data, config, and thin scripts only (thin `scripts/`, roles seed, `.osp/config.json`, marked `.gitignore` block, `.osp/install.json`, registry) and register it with the machine server; no `.trae/` copy and no `hooks.json` merge — the Trae plugin installs separately |
+| `osp version` | Print exactly `OSP 0.2.0` from the shipped version metadata without contacting the role server; no `osp --version` alias |
 | `osp serve [--data <dir>] [--port N]` | Start `<install>/.venv` `python -m server` with `cwd=<install>` (`OSP_RUNTIME_DIR`); `--data` registers that project and sets `OSP_PROJECT` as the default data root; reuse a healthy instance |
 | `osp status` | Print the runtime directory, port, and project count; works from any cwd |
 | `osp stop` | `POST /api/shutdown`, wait for exit, remove the PID file |
@@ -241,7 +242,7 @@ The console builds the constellation client-side from `/api/worklogs` plus `/api
 - Localhost only; no auth, no TLS, no multi-user. The bind stays `127.0.0.1` even in machine mode.
 - Machine runtime holds code and the environment only; roles, work logs, board, runs, and docs stay inside the project and in git. One server instance serves every registered project.
 - Dev mode (`create_app(root=...)` with no `.osp/config.json`) keeps single-root `cwd` behavior and is the regression guard for the multi-project paths.
-- Trae is the only implemented host; `--host` and `install.json.host` are the adapter seam (codex, claude, Hermes, deepseek harness, kimi code, pi are not implemented).
+- Trae is the only implemented host; `osp install <project> [--agent trae]` defaults to Trae and rejects unsupported agents with `available: trae`. `--agent` and `install.json.agent` retain the existing adapter seam; no other host or generic adapter layer is implemented.
 - Module analysis is import-level Python only; no call graph, dynamic imports, or cross-language edges.
 - The console is read-only except board add/move (`POST /api/board/tasks` and `/api/board/tasks/{id}/move`) and project selection; role authoring stays in `roleloader new` and TOML. Board mutations are not auto-committed.
 - No LLM calls, embeddings, or semantic memory; "constellation" is a visualization.

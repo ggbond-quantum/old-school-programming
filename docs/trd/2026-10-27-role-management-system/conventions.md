@@ -123,7 +123,8 @@ python scripts/build_installer.py                  # -> build/osp-setup.exe (net
 python scripts/build_installer.py --skip-download  # reuse cached downloads
 python scripts/build_installer.py --no-exe         # stage build/payload/ only
 build\osp-setup.exe --silent --dir <tmp> --no-path # headless install for tests
-osp install <project>
+osp install <project> [--agent trae]  # Trae is the default and only supported agent
+osp version                          # print OSP 0.2.0 without server contact
 osp serve
 osp status
 osp projects
