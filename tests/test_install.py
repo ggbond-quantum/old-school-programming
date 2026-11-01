@@ -2,6 +2,7 @@
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -411,6 +412,60 @@ def test_hook_verification_failure_is_loud_and_manifest_is_written(tmp_path, mon
     assert manifest["hook_verify"]["ok"] is False
     assert manifest["hook_verify"]["command"] == "osp hook"
     assert (alpha / ".trae" / "hooks.json").is_file()
+
+
+def test_verify_hook_decodes_utf8_output_under_cp936_locale(tmp_path, monkeypatch):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    hook = tmp_path / "utf8_hook.py"
+    hook.write_text(
+        "import sys\n"
+        "sys.stdin.buffer.read()\n"
+        "sys.stdout.buffer.write('[OSP] ✔\\n'.encode('utf-8'))\n",
+        encoding="utf-8",
+    )
+    if os.name == "nt":
+        (bin_dir / "osp.cmd").write_text(
+            f'@echo off\n"{sys.executable}" "{hook}" %*\n', encoding="utf-8"
+        )
+    else:
+        shim = bin_dir / "osp"
+        shim.write_text(
+            f'#!/bin/sh\nexec "{sys.executable}" "{hook}" "$@"\n',
+            encoding="utf-8",
+        )
+        shim.chmod(0o755)
+    monkeypatch.setenv(
+        "PATH", str(bin_dir) + os.pathsep + os.environ.get("PATH", "")
+    )
+    monkeypatch.setattr(osp_install.subprocess, "_text_encoding", lambda: "cp936")
+    target = tmp_path / "target"
+    target.mkdir()
+
+    result = osp_install.verify_hook(target)
+
+    assert result["ok"] is True
+
+
+def test_verify_hook_handles_none_stdout(tmp_path, monkeypatch):
+    fake_osp(tmp_path, monkeypatch)
+    target = tmp_path / "target"
+    target.mkdir()
+    completed = subprocess.CompletedProcess(
+        args=osp_install.hook_command(),
+        returncode=0,
+        stdout=None,
+        stderr="decode failed",
+    )
+    monkeypatch.setattr(
+        osp_install.subprocess, "run", lambda *args, **kwargs: completed
+    )
+
+    result = osp_install.verify_hook(target)
+
+    assert result["ok"] is False
+    assert result["returncode"] == 0
+    assert "decode failed" in result["message"]
 
 
 def test_agent_plugin_installs_at_user_level(tmp_path, monkeypatch):

@@ -403,6 +403,8 @@ def verify_hook(target) -> dict:
                 command,
                 shell=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 input=payload,
                 capture_output=True,
                 cwd=temp,
@@ -417,7 +419,8 @@ def verify_hook(target) -> dict:
                 "returncode": None,
                 "message": f"`{command}` did not run: {error}",
             }
-    ok = completed.returncode == 0 and "[OSP]" in completed.stdout
+    stdout = completed.stdout or ""
+    ok = completed.returncode == 0 and "[OSP]" in stdout
     result = {
         "command": command,
         "ok": ok,
@@ -425,7 +428,7 @@ def verify_hook(target) -> dict:
         "returncode": completed.returncode,
     }
     if not ok:
-        excerpt = (completed.stdout or "").strip() + (completed.stderr or "").strip()
+        excerpt = stdout.strip() + (completed.stderr or "").strip()
         result["message"] = (
             f"`{command}` failed from a temp cwd (exit {completed.returncode}); "
             f"{excerpt[:300]}"
