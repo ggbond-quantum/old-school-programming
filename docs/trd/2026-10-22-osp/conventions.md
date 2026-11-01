@@ -25,9 +25,9 @@
 
 ## Installation & runtime
 
-- Packaged reinstalls clean only managed payload assets in a staged tree before copying the new version; project roots, `projects.json`, and non-managed user data are preserved.
-- Payload copying never creates `.venv`. After copying, run `uv venv --clear` with the bundled Python and install the new vendored packages so stale dependencies cannot survive. Installer-driven project wiring reuses that environment instead of creating another one.
-- Publish the staged installation atomically and restore the previous tree on failure. Refresh managed Node/uv fallbacks on every reinstall; preserve the existing port unless explicitly replaced.
+- Packaged reinstalls back up the complete existing installation into a same-parent `.osp-install-*` workspace before managed mutation, then clean only managed payload assets and copy the new version inside the existing root; never rename the install root. Project roots, `projects.json`, and non-managed user data are preserved.
+- Payload copying never creates `.venv`. After copying, run `uv venv --clear` with the bundled Python against the real install root and install the new vendored packages so stale dependencies cannot survive. Installer-driven project wiring reuses that environment instead of creating another one.
+- Restore the complete previous tree from the backup on failure, and remove the temporary workspace after success or successful recovery. Refresh managed Node/uv fallbacks on every reinstall; preserve the existing port unless explicitly replaced.
 
 ## Prohibited
 
