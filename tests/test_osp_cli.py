@@ -30,6 +30,7 @@ def test_help_lists_the_verbs(osp, capsys, argv):
     output = capsys.readouterr().out
     for verb in (
         "install",
+        "version",
         "hook",
         "serve",
         "status",
@@ -44,7 +45,34 @@ def test_help_lists_the_verbs(osp, capsys, argv):
         assert verb in output
 
 
-def test_install_delegates_to_wire_project(osp, monkeypatch, capsys, tmp_path):
+def test_version_prints_the_shipped_version_without_server_contact(
+    osp, monkeypatch, capsys
+):
+    def fail_network(*args, **kwargs):
+        raise AssertionError("osp version must not contact the role server")
+
+    monkeypatch.setattr(osp, "http_json", fail_network)
+    monkeypatch.setattr(osp.urllib.request, "urlopen", fail_network)
+
+    assert osp.main(["version"]) == 0
+
+    captured = capsys.readouterr()
+    assert captured.out == "OSP 0.2.0\n"
+    assert captured.err == ""
+
+
+def test_version_flag_is_not_an_alias(osp, capsys):
+    assert osp.main(["--version"]) == 1
+
+    captured = capsys.readouterr()
+    assert captured.out != "OSP 0.2.0\n"
+    assert captured.err == "unknown command: --version\n"
+
+
+@pytest.mark.parametrize("agent_args", ([], ["--agent", "trae"]))
+def test_install_delegates_to_wire_project(
+    osp, monkeypatch, capsys, tmp_path, agent_args
+):
     calls = {}
 
     def fake_wire_project(install, target, python=None, **kwargs):
@@ -57,7 +85,7 @@ def test_install_delegates_to_wire_project(osp, monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(osp.osp_setup, "wire_project", fake_wire_project)
 
     target = tmp_path / "my-app"
-    assert osp.main(["install", str(target)]) == 0
+    assert osp.main(["install", str(target), *agent_args]) == 0
 
     assert Path(calls["install"]) == osp.INSTALL_ROOT
     assert Path(calls["target"]).resolve() == target.resolve()

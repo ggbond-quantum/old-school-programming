@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from server import board, commits, config, modules, projects, roles, runs, worklogs
 from server.db import connect, init_db, resolve_db_path
 
-VERSION = "0.1.3"
+VERSION = "0.2.0"
 DEFAULT_ROLES_DIR = Path(__file__).resolve().parents[1] / "roles"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 

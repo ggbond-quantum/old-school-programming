@@ -110,7 +110,7 @@ def test_installer_wires_two_projects_into_one_runtime(tmp_path, monkeypatch):
     assert (runtime / "console" / "dist" / "index.html").is_file()
     runtime_json = json.loads((runtime / "runtime.json").read_text(encoding="utf-8"))
     assert runtime_json == {
-        "version": "0.1.3",
+        "version": "0.2.0",
         "port": 6677,
         "python": str(sys.executable),
     }
@@ -131,7 +131,7 @@ def test_installer_wires_two_projects_into_one_runtime(tmp_path, monkeypatch):
     manifest = json.loads((alpha / ".osp" / "install.json").read_text(encoding="utf-8"))
     assert manifest["agent"] == "trae"
     assert "host" not in manifest
-    assert manifest["version"] == "0.1.3"
+    assert manifest["version"] == "0.2.0"
     assert Path(manifest["runtime_dir"]) == runtime.resolve()
     assert manifest["installed_at"]
     assert manifest["files"] == [".trae/hooks.json"]
@@ -424,21 +424,21 @@ def test_agent_plugin_installs_at_user_level(tmp_path, monkeypatch):
         alpha, runtime, agent_plugin=True, agent_home=agent_home
     )
 
-    target = agent_home / "old-school-programming" / "0.1.3"
+    target = agent_home / "old-school-programming" / "0.2.0"
     assert target.is_dir()
     for manifest_name in (".trae-plugin", ".claude-plugin"):
         manifest = json.loads(
             (target / manifest_name / "plugin.json").read_text(encoding="utf-8")
         )
-        assert manifest["version"] == "0.1.3"
+        assert manifest["version"] == "0.2.0"
     success = json.loads((target / ".success").read_text(encoding="utf-8"))
-    assert success["version"] == "0.1.3"
+    assert success["version"] == "0.2.0"
     assert result["agent_plugin"]["path"] == str(target)
 
     stored = json.loads((alpha / ".osp" / "install.json").read_text(encoding="utf-8"))
     assert stored["agent_plugin"] == {
         "agent": "trae",
-        "version": "0.1.3",
+        "version": "0.2.0",
         "path": str(target),
     }
 

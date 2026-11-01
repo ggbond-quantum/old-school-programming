@@ -49,6 +49,7 @@ def usage() -> None:
   osp install <project> [--name N] [--agent trae] [--agent-home DIR]
                       [--no-agent-plugin] [--no-hooks] [--dry-run]
                                     wire a project into the machine runtime
+  osp version                       print the shipped OSP version
   osp hook                          run the hook dispatcher (JSON on stdin)
   osp serve [--foreground] [--data <dir>] [--port N]
                                     start the server; --foreground keeps it in
@@ -132,6 +133,11 @@ def _wait_for_down(port, timeout=5.0) -> bool:
 
 def _base(port) -> str:
     return f"http://127.0.0.1:{port}"
+
+
+def cmd_version(argv) -> int:
+    print(f"OSP {osp_install.read_version(INSTALL_ROOT)}")
+    return 0
 
 
 def cmd_install(argv) -> int:
@@ -418,6 +424,7 @@ def main(argv=None) -> int:
     verb, rest = args[0], args[1:]
     handlers = {
         "install": cmd_install,
+        "version": cmd_version,
         "hook": cmd_hook,
         "serve": cmd_serve,
         "status": cmd_status,
