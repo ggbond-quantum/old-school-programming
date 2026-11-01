@@ -386,33 +386,38 @@ def install(
     workspace = Path(
         tempfile.mkdtemp(prefix=".osp-install-", dir=install_root.parent)
     )
-    staged = workspace / "install"
-    staged.mkdir()
     previous = workspace / "previous"
-    installed = False
+    had_install = install_root.exists()
+    backup_complete = False
+    mutated = False
+    recovered = False
     completed = False
 
     try:
-        if install_root.exists():
-            shutil.copytree(install_root, staged, dirs_exist_ok=True)
-            for name in PAYLOAD_ASSETS:
-                managed = staged / name
-                if managed.is_dir():
-                    shutil.rmtree(managed)
-                elif managed.exists():
-                    managed.unlink()
+        if had_install:
+            shutil.copytree(install_root, previous)
+            backup_complete = True
 
         if port is None:
             try:
                 runtime = json.loads(
-                    (staged / "runtime.json").read_text(encoding="utf-8-sig")
+                    (install_root / "runtime.json").read_text(encoding="utf-8-sig")
                 )
             except (OSError, json.JSONDecodeError):
                 runtime = {}
             port = runtime.get("port") or 6677
 
-        files = copy_payload(payload, staged, force=True)
-        bin_dir = staged / BIN_DIRNAME
+        mutated = True
+        if had_install:
+            for name in PAYLOAD_ASSETS:
+                managed = install_root / name
+                if managed.is_dir():
+                    shutil.rmtree(managed)
+                elif managed.exists():
+                    managed.unlink()
+
+        files = copy_payload(payload, install_root, force=True)
+        bin_dir = install_root / BIN_DIRNAME
         bin_dir.mkdir(parents=True, exist_ok=True)
 
         if skip_venv:
@@ -421,26 +426,19 @@ def install(
             bundle = payload / PAYLOAD_DIRNAME
             uv = Path(uv_exe) if uv_exe else bundle / "uv.exe"
             base = Path(base_python) if base_python else bundle / "python" / "python.exe"
-            create_venv(staged, uv, base)
+            create_venv(install_root, uv, base)
             interpreter = venv_python(install_root)
 
-        files.extend(vendor_packages(staged, payload / PAYLOAD_DIRNAME / "vendor"))
+        files.extend(vendor_packages(install_root, payload / PAYLOAD_DIRNAME / "vendor"))
         files.extend(
-            _relative(path, staged)
+            _relative(path, install_root)
             for path in write_shims(bin_dir, install_root)
         )
-        files.extend(_copy_fallbacks(staged))
+        files.extend(_copy_fallbacks(install_root))
         files.extend(
-            _relative(path, staged)
-            for path in write_runtime_files(
-                staged, version, port, python_install=install_root
-            )
+            _relative(path, install_root)
+            for path in write_runtime_files(install_root, version, port)
         )
-
-        if install_root.exists():
-            os.replace(install_root, previous)
-        os.replace(staged, install_root)
-        installed = True
 
         path_added = False
         if add_path:
@@ -462,13 +460,18 @@ def install(
             "files": sorted(set(files)),
         }
     except BaseException:
-        if installed:
-            os.replace(install_root, staged)
-        if previous.exists():
-            os.replace(previous, install_root)
+        if mutated:
+            if backup_complete:
+                if install_root.exists():
+                    shutil.rmtree(install_root)
+                shutil.copytree(previous, install_root)
+                recovered = True
+            elif not had_install:
+                shutil.rmtree(install_root, ignore_errors=True)
+                recovered = True
         raise
     finally:
-        if completed or not previous.exists():
+        if completed or recovered or not mutated:
             shutil.rmtree(workspace, ignore_errors=True)
 
 

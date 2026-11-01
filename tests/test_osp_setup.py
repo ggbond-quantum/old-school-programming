@@ -59,6 +59,15 @@ def make_payload(root):
     return root
 
 
+def file_snapshot(root):
+    root = Path(root)
+    return {
+        path.relative_to(root).as_posix(): path.read_bytes()
+        for path in root.rglob("*")
+        if path.is_file()
+    }
+
+
 @pytest.fixture
 def memory_registry(monkeypatch):
     """Use the in-memory registry backend and start each test clean."""
@@ -201,6 +210,90 @@ def test_install_without_venv_writes_runtime_files(tmp_path, memory_registry):
     # add_path=False leaves the user PATH alone; the uninstall key is in memory.
     assert osp_setup.read_user_path() == ""
     assert osp_setup.read_uninstall_key()["DisplayVersion"] == "9.9.9"
+
+
+def test_reinstall_never_renames_install_root(tmp_path, monkeypatch, memory_registry):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
+    replacements = []
+    real_replace = osp_setup.os.replace
+
+    def record_replace(source, target):
+        replacements.append((Path(source).resolve(), Path(target).resolve()))
+        return real_replace(source, target)
+
+    monkeypatch.setattr(osp_setup.os, "replace", record_replace)
+    osp_setup.install(install, payload, "2.0.0", add_path=False, skip_venv=True)
+
+    assert all(
+        install.resolve() not in (source, target) for source, target in replacements
+    )
+    assert list(tmp_path.glob(".osp-install-*")) == []
+
+
+def test_reinstall_keeps_complete_sibling_backup_until_payload_copy(
+    tmp_path, monkeypatch, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
+    (install / "server" / "legacy.py").write_text("legacy", encoding="utf-8")
+    (install / "user-data.txt").write_text("keep me", encoding="utf-8")
+    before = file_snapshot(install)
+    backups = []
+    backup_states = []
+    real_copytree = osp_setup.shutil.copytree
+    real_copy_payload = osp_setup.copy_payload
+
+    def record_backup(source, target, *args, **kwargs):
+        result = real_copytree(source, target, *args, **kwargs)
+        if Path(source).resolve() == install.resolve():
+            backups.append(Path(target))
+        return result
+
+    def check_backup(payload_dir, target, *args, **kwargs):
+        if backups:
+            backup_states.append(file_snapshot(backups[0]) == before)
+        return real_copy_payload(payload_dir, target, *args, **kwargs)
+
+    monkeypatch.setattr(osp_setup.shutil, "copytree", record_backup)
+    monkeypatch.setattr(osp_setup, "copy_payload", check_backup)
+    osp_setup.install(install, payload, "2.0.0", add_path=False, skip_venv=True)
+
+    assert len(backups) == 1
+    backup = backups[0]
+    assert backup.parent.parent == tmp_path
+    assert backup.parent.name.startswith(".osp-install-")
+    assert backup_states == [True]
+
+
+def test_reinstall_creates_venv_in_install_root_after_payload_copy(
+    tmp_path, monkeypatch, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
+    events = []
+    real_copy_payload = osp_setup.copy_payload
+
+    def record_copy(payload_dir, target, *args, **kwargs):
+        result = real_copy_payload(payload_dir, target, *args, **kwargs)
+        events.append(("copy", Path(target).resolve()))
+        return result
+
+    def fake_create_venv(target, uv_exe, base_python):
+        events.append(("venv", Path(target).resolve()))
+        return osp_setup.venv_python(target)
+
+    monkeypatch.setattr(osp_setup, "copy_payload", record_copy)
+    monkeypatch.setattr(osp_setup, "create_venv", fake_create_venv)
+    osp_setup.install(install, payload, "2.0.0", add_path=False)
+
+    assert events == [
+        ("copy", install.resolve()),
+        ("venv", install.resolve()),
+    ]
 
 
 def test_reinstall_overwrites_payload_and_keeps_project_registry(
@@ -373,6 +466,54 @@ def test_failed_reinstall_leaves_the_previous_install_unchanged(
         if path.is_file()
     }
     assert after == before
+    assert list(tmp_path.glob(".osp-install-*")) == []
+
+
+def test_failed_venv_reinstall_restores_files_and_cleans_workspace(
+    tmp_path, monkeypatch, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
+    (install / "server" / "legacy.py").write_text("legacy", encoding="utf-8")
+    (install / "user-data.txt").write_text("keep me", encoding="utf-8")
+    before = file_snapshot(install)
+    (payload / "server" / "marker.txt").write_text("updated", encoding="utf-8")
+
+    def fail_create_venv(*args):
+        raise OSError("simulated reinstall venv failure")
+
+    monkeypatch.setattr(osp_setup, "create_venv", fail_create_venv)
+    with pytest.raises(OSError, match="simulated reinstall venv failure"):
+        osp_setup.install(install, payload, "2.0.0", add_path=False)
+
+    assert file_snapshot(install) == before
+    assert list(tmp_path.glob(".osp-install-*")) == []
+
+
+def test_incomplete_backup_is_not_used_for_recovery(
+    tmp_path, monkeypatch, memory_registry
+):
+    payload = make_payload(tmp_path / "payload")
+    install = tmp_path / "OSP"
+    osp_setup.install(install, payload, "1.0.0", add_path=False, skip_venv=True)
+    before = file_snapshot(install)
+    real_copytree = osp_setup.shutil.copytree
+
+    def fail_backup(source, target, *args, **kwargs):
+        if Path(source).resolve() == install.resolve():
+            target = Path(target)
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "partial.txt").write_text("partial", encoding="utf-8")
+            raise OSError("simulated backup failure")
+        return real_copytree(source, target, *args, **kwargs)
+
+    monkeypatch.setattr(osp_setup.shutil, "copytree", fail_backup)
+    with pytest.raises(OSError, match="simulated backup failure"):
+        osp_setup.install(install, payload, "2.0.0", add_path=False, skip_venv=True)
+
+    assert file_snapshot(install) == before
+    assert list(tmp_path.glob(".osp-install-*")) == []
 
 
 def test_install_uses_the_nested_bundle_for_uv_and_python(
