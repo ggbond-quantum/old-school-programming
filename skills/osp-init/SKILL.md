@@ -21,4 +21,6 @@ Perform the following:
 5. If `.osp/` already exists, say this is a refresh operation, then run it anyway (the script is idempotent).
 6. After initialization, mention two optional actions: `/osp-status` to inspect state at any time; `/osp-arm` to switch enforcement modes once familiar.
 
+Runtime observation is separate from initialization: when an installed runtime is available, run `osp version`; in a repo checkout, run `python cli/osp.py version`, and report the result. This observation does not install, reinstall, or upgrade OSP. Only when the user explicitly requests Trae integration, use `osp install <project> --agent trae` (`trae` is currently the only supported agent).
+
 Keep the output compact — do not expand the architecture graph; the user will open the file when interested.
