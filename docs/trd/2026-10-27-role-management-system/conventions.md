@@ -43,8 +43,8 @@
 | Project ids | Directory-name slug; collisions append `-2`, `-3`; no hashing or checksum |
 | Project isolation | One database and one connection per project, closed in lifespan shutdown; no path may cross from one project root into another |
 | Installer | `scripts/osp_install.py` is standard library only (`argparse`, `json`, `shutil`, `subprocess`, `sys`); pass argument arrays, never a shell string; add no dependency |
-| Hooks merge | Back up an existing `hooks.json`; rewrite every `osp_hook.py` command to the quoted absolute `<project>/scripts/osp_hook.py`, update a stale osp command in place, and append the repo groups only when absent; never delete user entries; `--force` overwrites |
-| Hook failures | `osp_hook.py` appends exceptions to `<project>/.osp/hook-errors.log` and still exits 0 (the host flow stays safe); a missing contract is a normal pass-through, not an error |
+| Hooks merge | Back up an existing `hooks.json` (`hooks.json.bak-<timestamp>`); rewrite every OSP hook command in place to the literal `osp hook`, including legacy `<project>/scripts/osp_hook.py` commands; append the repo groups only for events that have no OSP command; never delete user entries; `--force` overwrites managed files. Install then runs the literal verb from a temp cwd and fails loudly (`InstallError`) when `osp` cannot be resolved |
+| Hook failures | `server/hooks.py` (run through `osp hook`) appends exceptions to `<project>/.osp/hook-errors.log` and still exits 0 (the host flow stays safe); `scripts/osp_hook.py` is only the dev shim that delegates to the same dispatcher; a missing contract is a normal pass-through, not an error |
 | `.gitignore` | Append one marked block, idempotently; never rewrite the user's rules |
 | Uninstall | `--uninstall-project` removes installed plugin, scripts, and config; it keeps `roles/`, `docs/`, and `.osp/kanban.md` |
 
