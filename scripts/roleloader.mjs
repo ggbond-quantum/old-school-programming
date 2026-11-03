@@ -4,10 +4,10 @@
  *
  * Built-in Node modules only. All server calls go to 127.0.0.1.
  */
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { spawn } from "node:child_process";
+import { closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
 import { request as httpRequest } from "node:http";
-import { dirname, delimiter, join, resolve } from "node:path";
+import { delimiter, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const DEFAULT_PORT = "6677";
@@ -198,6 +198,18 @@ export function parseId(value) {
   }
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) ? parsed : null;
+}
+
+export function rewriteRoleId(text, newId) {
+  return text.replace(/^id\s*=\s*"[^"]*"/m, `id = "${newId}"`);
+}
+
+export function rewriteSkillReferences(text, oldId, newId) {
+  return text
+    .split(`roles/${oldId}/`)
+    .join(`roles/${newId}/`)
+    .split(`load ${oldId}`)
+    .join(`load ${newId}`);
 }
 
 function tomlString(value) {
@@ -786,6 +798,149 @@ async function status(context) {
   console.log(`running on ${apiBase(context.port)} (pid ${pid}), db ${health.db}`);
 }
 
+function takeMigrationLock(path) {
+  mkdirSync(dirname(path), { recursive: true });
+  try {
+    writeFileSync(path, `${process.pid}\n`, { encoding: "utf8", flag: "wx" });
+  } catch (error) {
+    if (error.code === "EEXIST") {
+      throw new Error(`REFUSED: migration lock already present at ${path}`);
+    }
+    throw error;
+  }
+}
+
+function releaseMigrationLock(path) {
+  try {
+    unlinkSync(path);
+  } catch {
+    // the lock may already be gone
+  }
+}
+
+function moveRolePath(root, from, to) {
+  if (existsSync(join(root, ".git"))) {
+    execFileSync("git", ["mv", relative(root, from), relative(root, to)], {
+      cwd: root,
+      stdio: "ignore",
+    });
+    return;
+  }
+  renameSync(from, to);
+}
+
+function restoreFromBackup(oldRole, newRole, oldLedger, newLedger, backupRoles, backupLedger) {
+  rmSync(newRole, { recursive: true, force: true });
+  rmSync(oldRole, { recursive: true, force: true });
+  cpSync(backupRoles, oldRole, { recursive: true });
+  rmSync(newLedger, { recursive: true, force: true });
+  if (existsSync(backupLedger)) {
+    rmSync(oldLedger, { recursive: true, force: true });
+    cpSync(backupLedger, oldLedger, { recursive: true });
+  }
+}
+
+async function renameRole(args, options) {
+  const [oldId, newId] = args;
+  if (!oldId || !newId) {
+    throw new Error(
+      "usage: roleloader rename-role <old> <new> [--project <id|path>] [--dry-run] [--yes]"
+    );
+  }
+  for (const id of [oldId, newId]) {
+    const problem = validateRoleId(id);
+    if (problem) {
+      throw new Error(problem);
+    }
+  }
+  if (oldId === newId) {
+    throw new Error("old and new role ids are the same");
+  }
+
+  const root = resolve(activeContext.projectRoot || process.cwd());
+  const roles = await rolesDir(activeContext);
+  const oldRole = join(roles, oldId);
+  const newRole = join(roles, newId);
+  if (!existsSync(oldRole)) {
+    throw new Error(`REFUSED: role package not found at ${oldRole}`);
+  }
+  if (existsSync(newRole)) {
+    throw new Error(`REFUSED: role package already exists at ${newRole}`);
+  }
+  const oldLedger = join(root, ".osp", "roles", oldId);
+  const newLedger = join(root, ".osp", "roles", newId);
+  if (existsSync(newLedger)) {
+    throw new Error(`REFUSED: ledger already exists at ${newLedger}`);
+  }
+
+  // The dry run initializes the project and resyncs while the old package is
+  // still in place; the plan below is the only thing it changes.
+  const plan = await requestJson(
+    `/api/roles/${encodeURIComponent(oldId)}/rename`,
+    { method: "POST", body: { new_id: newId, dry_run: true } }
+  );
+  console.log(JSON.stringify(plan, null, 2));
+  if (options["dry-run"]) {
+    return;
+  }
+  if (!options.yes) {
+    throw new Error("REFUSED: confirmation required; re-run with --yes");
+  }
+
+  const lockPath = join(root, ".osp", "roles.migration.lock");
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const backupRoot = join(root, ".osp", "migrations", `${stamp}-${oldId}`);
+  const backupRoles = join(backupRoot, "roles");
+  const backupLedger = join(backupRoot, "ledger");
+
+  takeMigrationLock(lockPath);
+  let backedUp = false;
+  try {
+    mkdirSync(backupRoot, { recursive: true });
+    cpSync(oldRole, backupRoles, { recursive: true });
+    if (existsSync(oldLedger)) {
+      cpSync(oldLedger, backupLedger, { recursive: true });
+    }
+    backedUp = true;
+
+    moveRolePath(root, oldRole, newRole);
+    const tomlPath = join(newRole, "role.toml");
+    writeFileSync(
+      tomlPath,
+      rewriteRoleId(readFileSync(tomlPath, "utf8"), newId),
+      "utf8"
+    );
+    const skillPath = join(newRole, "SKILL.md");
+    if (existsSync(skillPath)) {
+      writeFileSync(
+        skillPath,
+        rewriteSkillReferences(readFileSync(skillPath, "utf8"), oldId, newId),
+        "utf8"
+      );
+    }
+    if (existsSync(oldLedger)) {
+      moveRolePath(root, oldLedger, newLedger);
+    }
+
+    const result = await requestJson(
+      `/api/roles/${encodeURIComponent(oldId)}/rename`,
+      { method: "POST", body: { new_id: newId, dry_run: false } }
+    );
+    console.log(JSON.stringify(result, null, 2));
+    console.log(`backup retained at ${backupRoot}`);
+    console.log(
+      `next: node scripts/roleloader.mjs request --role ${newId} --run <run-id> --task "Rename role id ${oldId} -> ${newId}" --message "Rename role ${oldId} to ${newId}" --files "roles/${newId}/role.toml,roles/${newId}/SKILL.md,.osp/roles/${newId}/worklog.jsonl" --evidence "<migration test output>"`
+    );
+  } catch (error) {
+    if (backedUp) {
+      restoreFromBackup(oldRole, newRole, oldLedger, newLedger, backupRoles, backupLedger);
+    }
+    throw error;
+  } finally {
+    releaseMigrationLock(lockPath);
+  }
+}
+
 async function newRole(args, options) {
   const id = args[0];
   if (!id) {
@@ -887,6 +1042,9 @@ function usage() {
   load <id> --prompt       print the bundle as a ready-to-use prompt
   new <id> [--name --title --icon]
                            create roles/<id>/ with role.toml and SKILL.md
+  rename-role <old> <new> [--project <id|path>] [--dry-run] [--yes]
+                           migrate a project role id, its ledger, logs,
+                           requests, and runs in one transaction
   serve [--foreground]      start the server if it is not running; --foreground
                            keeps it in this terminal instead of detaching
   stop                     ask the server to shut down
@@ -1119,6 +1277,9 @@ async function main() {
       break;
     case "new":
       await newRole(positionals, options);
+      break;
+    case "rename-role":
+      await renameRole(positionals, options);
       break;
     case "serve":
       await serve(context, options);

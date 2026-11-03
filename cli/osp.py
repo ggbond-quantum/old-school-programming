@@ -39,6 +39,7 @@ DELEGATED = {
     "sync": "sync",
     "load": "load",
     "new": "new",
+    "role-rename": "rename-role",
 }
 
 
@@ -60,8 +61,11 @@ def usage() -> None:
   osp projects                      list registered projects
   osp uninstall [--yes]             remove this install, its PATH entry, and key
   osp roles|board|board-add|board-move|run-start|run-close|request|requests|
-      approve|reject|log|sync|load|new ...
+      approve|reject|log|sync|load|new|role-rename ...
                                     delegate to the bundled roleloader.mjs
+  osp role-rename <old> <new> [--project <id|path>] [--dry-run] [--yes]
+                                    migrate a project role id, its ledger, logs,
+                                    requests, and runs in one transaction
   osp help                          this message"""
     )
 

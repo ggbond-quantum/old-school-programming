@@ -14,6 +14,8 @@ import {
   parseId,
   renderPrompt,
   resolveProjectRef,
+  rewriteRoleId,
+  rewriteSkillReferences,
   runtimePort,
   splitList,
   startServer,
@@ -80,6 +82,84 @@ test("parseId accepts only complete positive safe-integer IDs", () => {
   ]) {
     assert.equal(parseId(value), null, String(value));
   }
+});
+
+test("rewriteRoleId replaces only the [role] id", () => {
+  const text = '[role]\nid = "architect"\nname = "Winston"\n';
+
+  assert.equal(
+    rewriteRoleId(text, "win"),
+    '[role]\nid = "win"\nname = "Winston"\n'
+  );
+});
+
+test("rewriteSkillReferences rewrites the package path and load command", () => {
+  const text =
+    "Lives in `roles/architect/`; load with `node scripts/roleloader.mjs load architect --json`.";
+
+  assert.equal(
+    rewriteSkillReferences(text, "architect", "win"),
+    "Lives in `roles/win/`; load with `node scripts/roleloader.mjs load win --json`."
+  );
+});
+
+test("help lists rename-role and the osp role-rename mapping", () => {
+  const result = runCli(["--help"]);
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /\brename-role\b/);
+  const cli = readFileSync(join(HERE, "..", "cli", "osp.py"), "utf8");
+  assert.match(cli, /"role-rename":\s*"rename-role"/);
+  assert.match(cli, /osp role-rename <old> <new>/);
+});
+
+test("rename-role refuses missing arguments, invalid ids, and the same id", () => {
+  const missing = runCli(["rename-role"]);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /usage: roleloader rename-role/);
+
+  const invalid = runCli(["rename-role", "Bad_ID", "win"]);
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /lowercase/);
+
+  const same = runCli(["rename-role", "architect", "architect"]);
+  assert.equal(same.status, 1);
+  assert.match(same.stderr, /same/);
+});
+
+test("rename-role refuses a missing package before calling the server", () => {
+  const root = mkdtempSync(join(tmpdir(), "osp-rename-"));
+  mkdirSync(join(root, "roles"), { recursive: true });
+
+  const result = runCli(
+    ["rename-role", "ghost", "win", "--project", root],
+    { OSP_ROLE_PORT: "1" }
+  );
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /role package not found/);
+});
+
+test("rename-role refuses an existing target package or ledger", () => {
+  const root = mkdtempSync(join(tmpdir(), "osp-rename-target-"));
+  mkdirSync(join(root, "roles", "old-role"), { recursive: true });
+  mkdirSync(join(root, "roles", "new-role"), { recursive: true });
+
+  const packageResult = runCli(
+    ["rename-role", "old-role", "new-role", "--project", root],
+    { OSP_ROLE_PORT: "1" }
+  );
+  assert.equal(packageResult.status, 1);
+  assert.match(packageResult.stderr, /role package already exists/);
+
+  rmSync(join(root, "roles", "new-role"), { recursive: true });
+  mkdirSync(join(root, ".osp", "roles", "new-role"), { recursive: true });
+  const ledgerResult = runCli(
+    ["rename-role", "old-role", "new-role", "--project", root],
+    { OSP_ROLE_PORT: "1" }
+  );
+  assert.equal(ledgerResult.status, 1);
+  assert.match(ledgerResult.stderr, /ledger already exists/);
 });
 
 test("help lists the orchestration verbs", () => {
