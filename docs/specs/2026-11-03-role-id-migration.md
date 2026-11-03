@@ -21,18 +21,18 @@ Display renames are TOML edits plus `sync`; role ids were declared immutable. Th
 
 ## Acceptance criteria
 
-- [ ] C1 `role_events` exists; `roles.rename_role` is a single transaction that inserts the new id, moves menus/worklogs/commit_requests, rewrites `workflow_runs.roles`, deletes the old row, and records `id_rename`; a dry run changes nothing.
-- [ ] C2 `POST /api/roles/{old}/rename` accepts `{new_id, dry_run}` and returns counts; invalid/same id → 400, unknown old → 404, target exists → 409, non-project/runtime role → 409.
-- [ ] C3 `roleloader rename-role <old> <new> [--dry-run] [--yes]` moves `roles/<old>` with `git mv` (or rename), rewrites `role.toml` id and `SKILL.md` references, moves `.osp/roles/<old>/worklog.jsonl`, keeps a backup, uses a migration lock, and rolls files back if the DB call fails; `osp role-rename` delegates to it; help lists it.
-- [ ] C4 Tests: pytest covers dry-run/apply/refusals/scope and schema; node tests cover the rewrite helpers and help; a temp-project CLI smoke proves files, JSONL, DB, and commit gate.
-- [ ] C5 Docs: ADR/plan/notes updated from “deferred” to implemented; README/docs/skills/TRD/PRD list the command; kanban row done; `osp_init` refreshed.
-- [ ] C6 Full pytest and node:test suites pass with real output recorded.
+- [x] C1 `role_events` exists; `roles.rename_role` is a single transaction that inserts the new id, moves menus/worklogs/commit_requests, rewrites `workflow_runs.roles`, deletes the old row, and records `id_rename`; a dry run changes nothing.
+- [x] C2 `POST /api/roles/{old}/rename` accepts `{new_id, dry_run}` and returns counts; invalid/same id → 400, unknown old → 404, target exists → 409, non-project/runtime role → 409.
+- [x] C3 `roleloader rename-role <old> <new> [--dry-run] [--yes]` moves `roles/<old>` with `git mv` (or rename), rewrites `role.toml` id and `SKILL.md` references, moves `.osp/roles/<old>/worklog.jsonl`, keeps a backup, uses a migration lock, and rolls files back if the DB call fails; `osp role-rename` delegates to it; help lists it.
+- [x] C4 Tests: pytest covers dry-run/apply/refusals/scope and schema; node tests cover the rewrite helpers and help; a temp-project CLI smoke proves files, JSONL, DB, and commit gate.
+- [x] C5 Docs: ADR/plan/notes updated from “deferred” to implemented; README/docs/skills/TRD/PRD list the command; kanban row done; `osp_init` refreshed.
+- [x] C6 Full pytest and node:test suites pass with real output recorded.
 
 ## Write-back check
 
-- [ ] ADR/plan updated; design plan marked implemented.
-- [ ] TRD API/module/conventions and README/docs/skills updated.
-- [ ] `python scripts/osp_init.py`; kanban row to done.
+- [x] ADR/plan updated; design plan marked implemented.
+- [x] TRD API/module/conventions and README/docs/skills updated.
+- [x] `python scripts/osp_init.py`; kanban row to done.
 
 ## Out of scope
 

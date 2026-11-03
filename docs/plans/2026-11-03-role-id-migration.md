@@ -125,15 +125,23 @@ Server coverage is delivered in `tests/test_role_rename.py`:
 5. `role_events` contains one `id_rename` row with the old and new id.
 6. Display-name rename regression (`tests/test_role_lifecycle.py`) still passes.
 
-CLI coverage (rewrite helpers, help text, and a temp-project smoke that proves files, JSONL, DB, and the commit gate) belongs to the `rename-role` CLI slice; the contract above is what the CLI must satisfy.
+CLI coverage is delivered in `tests/test_cli_rename.py` (2 passed): a temp server built with `create_app(root=temp, roles_dir=temp/roles, ...)`, `rename-role architect win --yes`, file/ledger/DB checks, request/approve with new+old paths, and `git ls-tree` proving the old paths are gone; a second case proves the plain-rename fallback for an untracked package. `tests/roleloader.test.mjs` covers the rewrite helpers, help, and refusal paths.
 
 ## Phases
 
 1. **P1 — contract:** Spec and plan accepted.
 2. **P2 — server (delivered):** `server/roles.py` `rename_role` + `POST /api/roles/{old_id}/rename`; `role_events` schema; pytest for counts, refusal, scope.
-3. **P3 — CLI:** `rename-role`/`osp role-rename` with dry-run, `--yes`, backup, lock, filesystem moves, rewrite, server call, rollback; node tests and a temp-project smoke.
+3. **P3 — CLI (delivered):** `rename-role`/`osp role-rename` with dry-run, `--yes`, backup, lock, filesystem moves, rewrite, server call, rollback; node tests and a temp-project CLI test.
 4. **P4 — surface (delivered):** console needs no change (no alias); the old-id 404 is documented.
-5. **P5 — release:** README/docs/TRD updated in this slice; installer payload refresh and retro follow the release.
+5. **P5 — release (delivered in this slice):** README/docs/TRD updated; installer payload refresh and retro follow the release.
+
+## Delivery evidence
+
+- Full pytest: **258 passed, 1 warning** (`tests/test_role_rename.py`, `tests/test_cli_rename.py`, `tests/test_db.py` included).
+- Node suite in dev mode (`.osp/config.json` set aside): **57 passed, 0 failed**; the default-config run has one pre-existing port-resolution failure in the board fake-server test, unrelated to this change.
+- CLI smoke: `rename-role architect win --yes` → old 404, new 200, ledger moved, request/approve commit `b17288e` with `git ls-tree` showing only new paths.
+- Gate commits: `56ee201` docs, `bc8413d` server/API, `9710521` CLI, `8350bfb` review, `9b21788` remediation, `d4b311c` re-review PASS.
+- Residual risks: rollback restores the worktree but may leave git index state after a failed apply; backups and a stray `worklog.lock` remain on failed runs; a stale `.osp/roles.migration.lock` blocks retries; no aliases; legacy single-root `--project <dir>` can hit `409 ROLE_MIGRATION_SCOPE` when the server indexes a different roles directory.
 
 ## Decisions taken
 

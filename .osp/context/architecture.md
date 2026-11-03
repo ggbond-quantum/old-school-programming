@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-11-03T15:45:11)
+# Project architecture (L0 structural analysis · 2026-11-03T17:33:06)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.
 
@@ -18,7 +18,7 @@ graph TD
   ROOT --> server["server (13 items)"]
   ROOT --> skills["skills (31 items)"]
   ROOT --> templates["templates (5 items)"]
-  ROOT --> tests["tests (28 items)"]
+  ROOT --> tests["tests (30 items)"]
 ```
 
 ## Directory details (evidence inventory)
@@ -37,4 +37,4 @@ graph TD
 - `server/` (13 entries): __init__.py, __main__.py, app.py, board.py, commits.py, config.py, db.py, hooks.py, modules.py, projects.py, roles.py, runs.py…
 - `skills/` (31 entries): old-school-programming/, osp-advanced-elicitation/, osp-architecture/, osp-arm/, osp-board/, osp-bootstrap/, osp-brainstorming/, osp-build/, osp-code-review/, osp-correct-course/, osp-create-epics-and-stories/, osp-customize/…
 - `templates/` (5 entries): adr.md, plan.md, prd/, spec.md, trd/
-- `tests/` (28 entries): console.test.mjs, roleloader.test.mjs, test_activation.py, test_api_roles.py, test_board.py, test_build_installer.py, test_commit_requests_api.py, test_commits.py, test_console.py, test_db.py, test_eval_runner.py, test_hook_deploy.py…
+- `tests/` (30 entries): console.test.mjs, roleloader.test.mjs, test_activation.py, test_api_roles.py, test_board.py, test_build_installer.py, test_cli_rename.py, test_commit_requests_api.py, test_commits.py, test_console.py, test_db.py, test_eval_runner.py…
