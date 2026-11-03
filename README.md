@@ -42,7 +42,7 @@ OSP installs once per machine, then wires each project you want it in. Trae is t
    osp stop                     # POST /api/shutdown
    ```
 
-   `osp version` prints exactly `OSP 0.2.0`; it is an offline command, and no `osp --version` alias is provided.
+   `osp version` prints exactly `OSP 0.2.1`; it is an offline command, and no `osp --version` alias is provided.
 
    Project data lives in the project you pass to `osp install` / `osp serve --data`: role packages in `<project>\roles\`, the index in `<project>\.osp\roles.db`, work logs in `<project>\.osp\roles\<id>\worklog.jsonl`, and the board in `<project>\.osp\kanban.md`. The install directory only holds code, the bundled runtime, and the project registry. Install the Trae plugin separately into the project's `.trae/` through the Trae channel, then run `osp install`.
 

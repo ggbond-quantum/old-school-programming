@@ -141,7 +141,7 @@ M5 still assumes a checkout plus Python, Node, and uv. M6 packages the machine r
 | Command | Effect |
 |---|---|
 | `osp install <project>` | Wire data, config, and `.trae/hooks.json` (literal `osp hook`, `.osp/config.json`, marked `.gitignore` block, `.osp/install.json`, registry) and register it with the machine server; no `.trae/` plugin copy — the Trae plugin installs separately |
-| `osp version` | Print exactly `OSP 0.2.0` from the shipped version metadata without contacting the role server; no `osp --version` alias |
+| `osp version` | Print exactly `OSP 0.2.1` from the shipped version metadata without contacting the role server; no `osp --version` alias |
 | `osp serve [--data <dir>] [--port N]` | Start `<install>/.venv` `python -m server` with `cwd=<install>` (`OSP_RUNTIME_DIR`); `--data` registers that project and sets `OSP_PROJECT` as the default data root; reuse a healthy instance |
 | `osp status` | Print the runtime directory, port, and project count; works from any cwd |
 | `osp stop` | `POST /api/shutdown`, wait for exit, remove the PID file |

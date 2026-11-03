@@ -57,7 +57,7 @@ def test_version_prints_the_shipped_version_without_server_contact(
     assert osp.main(["version"]) == 0
 
     captured = capsys.readouterr()
-    assert captured.out == "OSP 0.2.0\n"
+    assert captured.out == "OSP 0.2.1\n"
     assert captured.err == ""
 
 
@@ -65,7 +65,7 @@ def test_version_flag_is_not_an_alias(osp, capsys):
     assert osp.main(["--version"]) == 1
 
     captured = capsys.readouterr()
-    assert captured.out != "OSP 0.2.0\n"
+    assert captured.out != "OSP 0.2.1\n"
     assert captured.err == "unknown command: --version\n"
 
 

@@ -1,6 +1,6 @@
 [project]
 name = "osp-role-server"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local role index and work-log server for the old-school-programming repo"
 requires-python = ">=3.12"
 dependencies = [
