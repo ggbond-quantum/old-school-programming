@@ -12,6 +12,7 @@ EXPECTED = {
     "worklogs",
     "workflow_runs",
     "commit_requests",
+    "role_events",
     "graph_snapshots",
     "modules",
     "module_edges",

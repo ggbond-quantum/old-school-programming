@@ -65,6 +65,11 @@ class ProjectInput(BaseModel):
     name: str | None = None
 
 
+class RenameInput(BaseModel):
+    new_id: str
+    dry_run: bool = False
+
+
 def create_app(
     db_path: Path | str | None = None,
     roles_dir: Path | str | None = None,
@@ -276,6 +281,19 @@ def create_app(
         if bundle is None:
             raise HTTPException(status_code=404, detail=f"unknown role '{role_id}'")
         return bundle
+
+    @app.post("/api/roles/{role_id}/rename")
+    def rename_role(role_id: str, payload: RenameInput, request: Request) -> dict:
+        try:
+            return roles.rename_role(
+                project_conn(request),
+                role_id,
+                payload.new_id,
+                project_root(request),
+                payload.dry_run,
+            )
+        except roles.RoleRenameError as exc:
+            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
     @app.post("/api/worklogs", status_code=201)
     def create_worklog(payload: WorklogInput, request: Request) -> dict:

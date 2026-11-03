@@ -16,6 +16,7 @@ EXPECTED_TABLES = {
     "worklogs",
     "workflow_runs",
     "commit_requests",
+    "role_events",
     "graph_snapshots",
     "modules",
     "module_edges",
@@ -88,6 +89,15 @@ CREATE TABLE IF NOT EXISTS commit_requests (
     commit_hash TEXT,
     created_at TEXT NOT NULL,
     decided_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS role_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event TEXT NOT NULL CHECK (event IN ('id_rename', 'merge')),
+    old_id TEXT NOT NULL,
+    new_id TEXT NOT NULL,
+    at TEXT NOT NULL,
+    run_id INTEGER REFERENCES workflow_runs(id)
 );
 
 CREATE TABLE IF NOT EXISTS graph_snapshots (

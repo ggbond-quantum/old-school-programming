@@ -6,6 +6,7 @@ local SQLite store. Nothing here touches the network.
 """
 
 import json
+import re
 import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,6 +24,7 @@ REQUIRED_ROLE_FIELDS = (
 MENU_ACTIONS = ("skill", "prompt", "capability")
 
 CAPABILITIES_DIR_NAME = "_capabilities"
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
 def known_capabilities(capabilities_dir: Path) -> set[str]:
@@ -397,6 +399,152 @@ def read_context_excerpt(path: Path, limit: int) -> str:
     if not path.is_file():
         return ""
     return path.read_text(encoding="utf-8").strip()[:limit]
+
+
+class RoleRenameError(Exception):
+    """A refusal with the HTTP status the API should return."""
+
+    def __init__(self, detail: str, status_code: int = 400):
+        super().__init__(detail)
+        self.detail = detail
+        self.status_code = status_code
+
+
+def _runs_containing(conn, role_id: str) -> list[tuple[int, list[str]]]:
+    found = []
+    for row in conn.execute("SELECT id, roles FROM workflow_runs").fetchall():
+        try:
+            roles_list = json.loads(row["roles"])
+        except (TypeError, json.JSONDecodeError):
+            continue
+        if isinstance(roles_list, list) and role_id in roles_list:
+            found.append((row["id"], roles_list))
+    return found
+
+
+def rename_role(
+    conn, role_id: str, new_id: str, root: Path, dry_run: bool = False
+) -> dict:
+    """Move every role reference from ``role_id`` to ``new_id``.
+
+    The SQLite index and operational records move in one transaction. The
+    package directory and JSONL ledger are moved by the CLI; this function
+    only checks that the role belongs to the project's ``roles/`` directory.
+    """
+    if not SLUG_RE.match(new_id or ""):
+        raise RoleRenameError(
+            f"ROLE_ID_INVALID: '{new_id}' is not a lowercase slug"
+        )
+    if role_id == new_id:
+        raise RoleRenameError("ROLE_ID_SAME: the new id equals the old id")
+
+    old = conn.execute(
+        "SELECT * FROM roles WHERE id = ? AND active = 1", (role_id,)
+    ).fetchone()
+    if old is None:
+        raise RoleRenameError(f"unknown role '{role_id}'", 404)
+    if (
+        conn.execute("SELECT 1 FROM roles WHERE id = ?", (new_id,)).fetchone()
+        is not None
+    ):
+        raise RoleRenameError(
+            f"ROLE_TARGET_EXISTS: '{new_id}' already exists", 409
+        )
+
+    source_parent = Path(old["source_path"]).parent.resolve()
+    project_roles = (Path(root) / "roles").resolve()
+    if source_parent != project_roles:
+        raise RoleRenameError(
+            "ROLE_MIGRATION_SCOPE: only project roles can be migrated; "
+            "runtime/default roles are read-only",
+            409,
+        )
+
+    runs = _runs_containing(conn, role_id)
+    updated = {
+        "menu": conn.execute(
+            "SELECT COUNT(*) FROM role_menu WHERE role_id = ?", (role_id,)
+        ).fetchone()[0],
+        "worklogs": conn.execute(
+            "SELECT COUNT(*) FROM worklogs WHERE role_id = ?", (role_id,)
+        ).fetchone()[0],
+        "commit_requests": conn.execute(
+            "SELECT COUNT(*) FROM commit_requests WHERE role_id = ?", (role_id,)
+        ).fetchone()[0],
+        "runs": len(runs),
+    }
+    new_source = str(Path(old["source_path"]).parent / new_id)
+    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+    if dry_run:
+        return {
+            "old_id": role_id,
+            "new_id": new_id,
+            "dry_run": True,
+            "updated": updated,
+            "event_id": None,
+        }
+
+    with conn:
+        conn.execute("PRAGMA defer_foreign_keys = ON")
+        conn.execute(
+            """
+            INSERT INTO roles (
+                id, name, title, icon, role, identity, communication_style,
+                principles, activation_prepend, activation_append,
+                persistent_facts, source_path, updated_at, active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+            """,
+            (
+                new_id,
+                old["name"],
+                old["title"],
+                old["icon"],
+                old["role"],
+                old["identity"],
+                old["communication_style"],
+                old["principles"],
+                old["activation_prepend"],
+                old["activation_append"],
+                old["persistent_facts"],
+                new_source,
+                now,
+            ),
+        )
+        conn.execute(
+            "UPDATE role_menu SET role_id = ? WHERE role_id = ?",
+            (new_id, role_id),
+        )
+        conn.execute(
+            "UPDATE worklogs SET role_id = ? WHERE role_id = ?",
+            (new_id, role_id),
+        )
+        conn.execute(
+            "UPDATE commit_requests SET role_id = ? WHERE role_id = ?",
+            (new_id, role_id),
+        )
+        for run_id, roles_list in runs:
+            migrated = [new_id if entry == role_id else entry for entry in roles_list]
+            conn.execute(
+                "UPDATE workflow_runs SET roles = ? WHERE id = ?",
+                (json.dumps(migrated, ensure_ascii=False), run_id),
+            )
+        conn.execute("DELETE FROM roles WHERE id = ?", (role_id,))
+        cursor = conn.execute(
+            """
+            INSERT INTO role_events (event, old_id, new_id, at)
+            VALUES ('id_rename', ?, ?, ?)
+            """,
+            (role_id, new_id, now),
+        )
+
+    return {
+        "old_id": role_id,
+        "new_id": new_id,
+        "dry_run": False,
+        "updated": updated,
+        "event_id": cursor.lastrowid,
+    }
 
 
 def scan_roles(roles_dir: Path) -> tuple[dict, list[str], list[str]]:
