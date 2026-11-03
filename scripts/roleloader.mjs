@@ -819,14 +819,30 @@ function releaseMigrationLock(path) {
 }
 
 function moveRolePath(root, from, to) {
-  if (existsSync(join(root, ".git"))) {
-    execFileSync("git", ["mv", relative(root, from), relative(root, to)], {
-      cwd: root,
-      stdio: "ignore",
-    });
+  if (!existsSync(join(root, ".git"))) {
+    renameSync(from, to);
     return;
   }
-  renameSync(from, to);
+  let gitError = null;
+  try {
+    execFileSync("git", ["mv", relative(root, from), relative(root, to)], {
+      cwd: root,
+      stdio: ["ignore", "ignore", "pipe"],
+    });
+    return;
+  } catch (error) {
+    gitError = error;
+  }
+  try {
+    renameSync(from, to);
+  } catch (renameError) {
+    const gitDetail = gitError.stderr
+      ? String(gitError.stderr).trim()
+      : gitError.message;
+    throw new Error(
+      `cannot move ${from} to ${to}: git mv failed (${gitDetail}); rename failed (${renameError.message})`
+    );
+  }
 }
 
 function restoreFromBackup(oldRole, newRole, oldLedger, newLedger, backupRoles, backupLedger) {
@@ -929,7 +945,7 @@ async function renameRole(args, options) {
     console.log(JSON.stringify(result, null, 2));
     console.log(`backup retained at ${backupRoot}`);
     console.log(
-      `next: node scripts/roleloader.mjs request --role ${newId} --run <run-id> --task "Rename role id ${oldId} -> ${newId}" --message "Rename role ${oldId} to ${newId}" --files "roles/${newId}/role.toml,roles/${newId}/SKILL.md,.osp/roles/${newId}/worklog.jsonl" --evidence "<migration test output>"`
+      `next: node scripts/roleloader.mjs request --role ${newId} --run <run-id> --task "Rename role id ${oldId} -> ${newId}" --message "Rename role ${oldId} to ${newId}" --files "roles/${newId}/role.toml,roles/${newId}/SKILL.md,.osp/roles/${newId}/worklog.jsonl,roles/${oldId}/role.toml,roles/${oldId}/SKILL.md,.osp/roles/${oldId}/worklog.jsonl" --evidence "<migration test output>"`
     );
   } catch (error) {
     if (backedUp) {
