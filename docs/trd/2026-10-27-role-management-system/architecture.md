@@ -58,7 +58,7 @@ Migration mapping from BMAD: `[agent]` → `[role]`; `[[agent.menu]]` → `[[men
 | `server/config.py` | Runtime and project config: `runtime.json` + `projects.json` load/save (atomic write) and runtime-dir resolution |
 | `server/projects.py` | Project registry: id slug + collision suffix, per-project DB and roles paths, connection cache closed at shutdown |
 | `server/db.py` | Connection, schema init, idempotent migrations |
-| `server/roles.py` | TOML validation, sync, profile, activation bundle |
+| `server/roles.py` | TOML validation, sync, profile, activation bundle, id migration (`rename_role`) |
 | `server/worklogs.py` | DB rows + JSONL append, list, work-log payload |
 | `server/commits.py` | Request/review/approve/reject, git snapshot comparison, commit |
 | `server/modules.py` | osp_graph reuse, snapshot insertion, latest snapshot read |
@@ -68,8 +68,8 @@ Migration mapping from BMAD: `[agent]` → `[role]`; `[[agent.menu]]` → `[[men
 | `console/src/*.ts` | API client, views, constellation, module graph |
 | `console/src/styles.css` | Dark console theme (copied into dist by the build) |
 | `console/dist/*` | tsc output and copied assets served by FastAPI |
-| `cli/osp.py` | Umbrella CLI: native `install`/`version`/`serve`/`status`/`stop`/`projects`, plus delegation of role, board, run, request, and log verbs to the bundled `roleloader.mjs`; stdlib JSON/HTTP only |
-| `scripts/roleloader.mjs` | CLI verbs: list/sync/load/new/serve/stop/status, plus `--project` resolution and machine-mode `serve`/`status` |
+| `cli/osp.py` | Umbrella CLI: native `install`/`version`/`serve`/`status`/`stop`/`projects`, plus delegation of role (including `role-rename`), board, run, request, and log verbs to the bundled `roleloader.mjs`; stdlib JSON/HTTP only |
+| `scripts/roleloader.mjs` | CLI verbs: list/sync/load/new/rename-role/serve/stop/status, plus `--project` resolution and machine-mode `serve`/`status` |
 | `scripts/osp_install.py` | Stdlib installer: runtime copy, venv, optional project plugin copy (the `osp install` path passes `plugin=False`), hooks merge with backup (only when the plugin is copied), roles seed, config, `.gitignore` block, registry write, manifest |
 | `scripts/osp_setup.py` | Installer core: payload copy, uv venv from the bundled Python, vendor package copy, shims, HKCU PATH merge/remove, uninstall key, silent mode |
 | `scripts/osp_setup_gui.py` | tkinter wizard: directory chooser, options, progress, and uninstall entry; calls `scripts/osp_setup.py` |
@@ -97,8 +97,10 @@ One machine-level runtime serves many projects (ADR 2026-10-28-machine-runtime-m
 ├── scripts/                       # thin copy: osp_hook.py + roleloader.mjs
 ├── roles/                         # role packages (seeded by the installer, then reviewable and editable)
 ├── .osp/config.json               # {project_id, runtime_dir}
-├── .osp/roles.db                  # per-project SQLite (rebuildable index)
+├── .osp/roles.db                  # per-project SQLite (rebuildable index + operational record)
 ├── .osp/roles/<id>/worklog.jsonl  # append-only ledger
+├── .osp/migrations/<timestamp>-<id>/  # role-id migration backup (package + ledger)
+├── .osp/roles.migration.lock      # exclusive lock held during an id migration
 ├── .osp/kanban.md                 # committed board
 ├── .osp/install.json              # installer manifest: files, runtime version, host
 └── docs/                          # durable docs
@@ -146,6 +148,7 @@ M5 still assumes a checkout plus Python, Node, and uv. M6 packages the machine r
 | `osp stop` | `POST /api/shutdown`, wait for exit, remove the PID file |
 | `osp projects` | List the registry, including `missing` roots |
 | `osp roles ...` | Forward `list`/`sync`/`load`/`new` to the bundled `roleloader.mjs` |
+| `osp role-rename <old> <new> [--project <id\|path>] [--dry-run] [--yes]` | Forward to `roleloader rename-role`: back up the package + ledger, move them, rewrite `[role].id`/`SKILL.md`, call the rename API, roll files back on failure; the commit stays in the normal gate |
 | `osp board`, `osp board-add`, `osp board-move` | Forward to the roleloader board verbs; `.osp/kanban.md` stays canonical |
 | `osp run-start`, `osp run-close`, `osp request`, `osp requests`, `osp approve`, `osp reject`, `osp log` | Forward to the roleloader commit-gate verbs |
 
@@ -165,6 +168,7 @@ erDiagram
   roles ||--o{ commit_requests : submits
   workflow_runs ||--o{ worklogs : groups
   workflow_runs ||--o{ commit_requests : groups
+  workflow_runs ||--o{ role_events : records
   graph_snapshots ||--o{ modules : contains
   graph_snapshots ||--o{ module_edges : contains
 ```
@@ -174,6 +178,7 @@ erDiagram
 - `worklogs(id PK, role_id FK, date, summary, files JSON, commit_hash, run_id FK, created_at)`
 - `workflow_runs(id PK, task, roles JSON, started_at, ended_at, server_started, status)`
 - `commit_requests(id PK, run_id FK, role_id FK, task, message, files JSON, diff_summary, evidence JSON, status_snapshot, content_snapshot, status, decision_note, commit_hash, created_at, decided_at)`
+- `role_events(id PK, event CHECK(id_rename\|merge), old_id, new_id, at, run_id FK)` — one `id_rename` row per applied role-id migration; the old/new ids are text, not foreign keys, because the old row is deleted.
 - `graph_snapshots(id PK, generated_at, source, node_count, edge_count, isolated_count, receipt)`
 - `modules(snapshot_id FK, module, purpose, community, rank, degree, isolated, path)`
 - `module_edges(snapshot_id FK, source, target)`
@@ -192,6 +197,7 @@ erDiagram
 | GET | `/api/roles/{id}` | Profile + menu |
 | GET | `/api/roles/{id}/activation` | Profile, SKILL.md, 5 latest logs, 5 latest ADRs, context excerpt |
 | POST | `/api/roles/sync` | Scan `roles/*/role.toml`, upsert, report added/updated/errors |
+| POST | `/api/roles/{old_id}/rename` | Body `{new_id, dry_run}`: one transaction moves menus, work logs, commit requests, and `workflow_runs.roles`, deletes the old row, records `role_events` `id_rename`; dry run only counts. 400 invalid/same, 404 unknown old, 409 target exists or runtime role |
 | GET | `/api/worklogs` | Filter by role, search, limit/offset |
 | POST | `/api/worklogs` | Append DB row + JSONL |
 | POST | `/api/commits/requests` | Create a pending commit request |
@@ -225,6 +231,8 @@ The console builds the constellation client-side from `/api/worklogs` plus `/api
 
 **Activation:** `roleloader load architect --prompt` → `GET /api/roles/architect/activation` → profile + SKILL.md + latest 5 logs + latest 5 ADRs + `.osp/context` excerpt → CLI renders one prompt block per role.
 
+**Role-id migration:** `roleloader rename-role architect win [--dry-run] [--yes]` (or `osp role-rename ...`) → resolve the project and take `.osp/roles.migration.lock` → back up `roles/architect` and `.osp/roles/architect` to `.osp/migrations/<timestamp>-architect/` → `git mv` (or rename) the package and ledger → rewrite `[role].id` and the `SKILL.md` references → `POST /api/roles/architect/rename` with `{new_id, dry_run}`. The server validates scope (project roles only; runtime roles are 409) and refusals (400 invalid/same, 404 unknown, 409 target exists), then in one transaction inserts the new role, moves `role_menu`/`worklogs`/`commit_requests`, rewrites `workflow_runs.roles`, deletes the old row, and inserts the `role_events` `id_rename` row. A dry run returns the same counts without opening the transaction. If the API call fails, the CLI restores the backup; if it succeeds, the migration is authoritative and the files still need the normal `request`/`approve` commit. There is no alias: the old id returns 404 and historical logs resolve as the new id. Display renames never take this path.
+
 **Commit gate:** sub-agent → `POST /api/commits/requests` with files, message, diff summary, evidence → server stores `git status --porcelain -- <files>` plus a **content snapshot** (size + first 4000 bytes of each listed file, or `{"missing": true}`) → main agent reviews → `POST .../approve` → server recomputes both snapshots; mismatch → 409 `TREE_CHANGED`; match → `git add -- <files>` + `git commit -m <message> -- <files>` + `git rev-parse HEAD` → store hash → sub-agent writes the work log with that hash. The content snapshot replaced `git diff --stat` because stat cannot tell two same-size edits apart and omits untracked files. Never `git push`, `reset`, `checkout`, or `--no-verify`.
 
 **Module refresh:** `POST /api/modules/refresh` → `scripts.osp_graph.extract_imports(root)` → `louvain(edges)` → `pagerank(edges)` → `split_nodes` → insert snapshot, modules, edges in one transaction → `GET /api/modules` returns the latest snapshot. Isolated modules are stored with `isolated=1` and excluded from clusters.
@@ -244,7 +252,7 @@ The console builds the constellation client-side from `/api/worklogs` plus `/api
 - Dev mode (`create_app(root=...)` with no `.osp/config.json`) keeps single-root `cwd` behavior and is the regression guard for the multi-project paths.
 - Trae is the only implemented host; `osp install <project> [--agent trae]` defaults to Trae and rejects unsupported agents with `available: trae`. `--agent` and `install.json.agent` retain the existing adapter seam; no other host or generic adapter layer is implemented.
 - Module analysis is import-level Python only; no call graph, dynamic imports, or cross-language edges.
-- The console is read-only except board add/move (`POST /api/board/tasks` and `/api/board/tasks/{id}/move`) and project selection; role authoring stays in `roleloader new` and TOML. Display renames are TOML edits plus `sync`; role ids are immutable and id migration is not implemented (ADR 2026-11-03-role-identity-and-rename). Board mutations are not auto-committed.
+- The console is read-only except board add/move (`POST /api/board/tasks` and `/api/board/tasks/{id}/move`) and project selection; role authoring stays in `roleloader new` and TOML. Display renames are TOML edits plus `sync`; an id change is only the explicit `osp role-rename` / `rename-role` migration (project roles, one transaction, backup + rollback, no aliases, old id 404), and the console never authors it. Board mutations are not auto-committed.
 - No LLM calls, embeddings, or semantic memory; "constellation" is a visualization.
 - The M6 installer is Windows-only and per-user: no admin, no HKLM, no machine-wide install. It writes only the chosen install directory, `HKCU\Environment\Path`, and the HKCU uninstall key.
 - Install-time network is zero by design; the payload is bundled. Code signing, auto-update, MSI/WiX, macOS/Linux installers, and other host adapters are out of scope. `build/` is untracked and nothing under it is committed.

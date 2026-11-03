@@ -95,13 +95,14 @@ API: `GET /api/board`, `POST /api/board/tasks`, `POST /api/board/tasks/{id}/move
 | `list` | id, name, title, icon, menu count |
 | `load <id> --json\|--prompt` | activation bundle: profile + `SKILL.md` + 5 latest logs + 5 latest ADRs + project-context excerpt |
 | `new <id> --name --title --icon` | scaffold `roles/<id>/role.toml` + `SKILL.md`; refuses duplicate ids and bad slugs |
+| `rename-role <old> <new> [--project <id|path>] [--dry-run] [--yes]` | explicit role-id migration: backup, lock, package + ledger move, `POST /api/roles/{old}/rename`, rollback on failure; `osp role-rename` delegates here |
 | `serve` / `stop` | start (writes `.osp/role-server.pid`) / shut down (`POST /api/shutdown` or PID kill) |
 | `run-start` / `run-close` | open a workflow run / store its terminal status and `ended_at` |
 | `request` / `requests` | create a pending commit request / list requests by status and role |
 | `approve` / `reject` | the only commit path (exact files, re-checked tree) / mark rejected with no git action |
 | `log` | append a work log to SQLite and `roles/<id>/worklog.jsonl` |
 
-API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/roles/sync`, `GET|POST /api/worklogs`, `POST /api/commits/requests` + `approve|reject` (content-snapshot gate; a changed tree returns 409 `TREE_CHANGED`), `GET /api/commits/requests` + `/{id}`, `POST|GET /api/runs`, `POST /api/modules/refresh` + `GET /api/modules`. The console (M2) reads these same endpoints. The commit gate runs only `git add -- <files>`, `git commit -m`, and `git rev-parse HEAD` — never push/reset/checkout/`--no-verify`.
+API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/roles/sync`, `POST /api/roles/{old_id}/rename` (`{new_id, dry_run}`; one transaction moves menus, logs, requests, and run role arrays and records `role_events`), `GET|POST /api/worklogs`, `POST /api/commits/requests` + `approve|reject` (content-snapshot gate; a changed tree returns 409 `TREE_CHANGED`), `GET /api/commits/requests` + `/{id}`, `POST|GET /api/runs`, `POST /api/modules/refresh` + `GET /api/modules`. The console (M2) reads these same endpoints. The commit gate runs only `git add -- <files>`, `git commit -m`, and `git rev-parse HEAD` — never push/reset/checkout/`--no-verify`.
 
 `GET /` serves the compiled console (M2): **Roles** (profiles + activation), **Work logs** (list + constellation), **Modules** (community graph + refresh). Build it with `cd console && npm install && npm run build`; `tsc` only, no framework or bundler. The default port is 6677 because Chromium blocks 6666 as an IRC unsafe port.
 
@@ -111,11 +112,11 @@ API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/r
 
 ### Role lifecycle (display rename vs id)
 
-- `[role].id` and `roles/<id>/` are immutable; the folder name must equal the id. `name`, `title`, `icon`, `role`, `identity`, `communication_style`, and `principles` are display/persona fields and may change in place.
+- `[role].id` and `roles/<id>/` are fixed by hand and must match. `name`, `title`, `icon`, `role`, `identity`, `communication_style`, and `principles` are display/persona fields and may change in place.
 - Display rename: edit `roles/<id>/role.toml`, keep the id, then `osp sync` (installed) or `node scripts/roleloader.mjs sync` (repo); verify with `osp load <id> --json` / `node ... load <id> --json`. Work logs follow `role_id`, render the current name, and are never migrated for a display rename.
 - New role: `osp new` / `node scripts/roleloader.mjs new`, fill the package, `sync`; it starts with zero logs and inherits nothing.
 - Removing a package makes `sync` mark it `active = 0`; its logs remain queryable by the old id, but the role disappears from the list. Delete+create is not a rename.
-- An id change is not implemented; the proposed phase-2 design is `docs/plans/2026-11-03-role-id-migration.md` (ADR 2026-11-03-role-identity-and-rename).
+- Id migration: `osp role-rename <old-id> <new-id> [--project <id|path>] [--dry-run] [--yes]` or repo `node scripts/roleloader.mjs rename-role ...`. It backs up `roles/<old>` and `.osp/roles/<old>` to `.osp/migrations/<timestamp>-<old>/`, takes `.osp/roles.migration.lock`, moves the package and ledger, rewrites `[role].id` and `SKILL.md`, and calls `POST /api/roles/{old}/rename`; a failed DB call restores the files. The server moves menus, work logs, and commit requests, rewrites `workflow_runs.roles`, deletes the old row, and records `role_events` `id_rename` in one transaction. Project roles only (runtime roles 409); invalid/same id 400, unknown old 404, existing target 409; no aliases — the old id 404s. Commit the moved files through the normal gate (ADR 2026-11-03-role-identity-and-rename, plan `docs/plans/2026-11-03-role-id-migration.md`).
 
 ## Machine runtime + multi-project installer (M5)
 

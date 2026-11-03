@@ -5,7 +5,7 @@ description: 'Load or create OSP roles from the roles/ packages, drive the local
 
 # Roleloader
 
-In an installed environment (M6), `osp` wraps these verbs: `osp roles ...` and the `board`, `board-add`, `board-move`, `run-start`, `run-close`, `request`, `requests`, `approve`, `reject`, and `log` subcommands forward to the bundled `roleloader.mjs`. In a repo checkout the commands below are the canonical contract; both paths share the same project and runtime resolution.
+In an installed environment (M6), `osp` wraps these verbs: `osp roles ...` and the `board`, `board-add`, `board-move`, `run-start`, `run-close`, `request`, `requests`, `approve`, `reject`, and `log` subcommands forward to the bundled `roleloader.mjs`, and `osp role-rename <old> <new>` forwards to `rename-role`. In a repo checkout the commands below are the canonical contract; both paths share the same project and runtime resolution.
 
 Perform the following:
 
@@ -23,11 +23,19 @@ Perform the following:
 5. **Create a role when none fits**: `node scripts/roleloader.mjs new <role-id> --name "<Name>" --title "<Title>" --icon "<emoji>" [--project <id>]`. It writes the selected project's `roles/<role-id>/role.toml` + an empty `SKILL.md` and refuses a duplicate id or a bad slug. Fill the persona, menu, and activation fields by editing the files, then run `sync` again.
 
 5a. **Role lifecycle — display name vs id**:
-   - `[role].id` and the folder `roles/<id>/` are immutable; the folder name must equal the id. Changing either is not a rename.
+   - `[role].id` and the folder `roles/<id>/` are immutable by hand; the folder name must equal the id. A supported id change goes only through the explicit migration in step 5b.
    - **Display rename** (Winston → Win): edit `[role].name` (optionally `title`, `icon`, persona fields), keep the id, then `osp sync` (installed) or `node scripts/roleloader.mjs sync` (repo checkout); verify with `osp load <id> --json` or `node scripts/roleloader.mjs load <id> --json`. Work logs stay attached by `role_id`, render the current name, and are never migrated for a display rename.
    - **New role:** `osp new <id> ...` or `node scripts/roleloader.mjs new ...`, fill the package, then `sync`. It starts with zero work logs and inherits nothing from another role.
    - **Delete+create is not a rename:** removing a package makes `sync` mark the row `active = 0`; its logs remain queryable by the old id, but the role disappears from the list and activation endpoint. Retire roles this way, never rename this way.
-   - **Id changes are unsupported here.** The proposed phase-2 migration tool is `docs/plans/2026-11-03-role-id-migration.md` (ADR 2026-11-03-role-identity-and-rename); it is not implemented.
+   - **Id change is a separate, explicit migration.** A deliberate id change (rare) uses `osp role-rename <old-id> <new-id> [--project <id|path>] [--dry-run] [--yes]` (installed) or `node scripts/roleloader.mjs rename-role <old-id> <new-id> ...` (repo checkout). It is not a display rename and never runs implicitly; see step 5b. Never edit the id or folder by hand.
+
+5b. **Role-id migration (explicit, project roles only)**:
+   - Commands: `osp role-rename <old-id> <new-id> [--project <id|path>] [--dry-run] [--yes]` or `node scripts/roleloader.mjs rename-role <old-id> <new-id> [--project <id|path>] [--dry-run] [--yes]`.
+   - `--dry-run` prints the plan and per-table counts (`menu`, `worklogs`, `commit_requests`, `runs`) and changes nothing. A real run requires `--yes`.
+   - CLI: backs up `roles/<old>` and `.osp/roles/<old>` under `.osp/migrations/<timestamp>-<old>/`, takes `.osp/roles.migration.lock`, `git mv` (or renames) the package and the JSONL ledger, rewrites `[role].id` and the `SKILL.md` references, then calls `POST /api/roles/{old}/rename`. If the call fails it restores the files; a failed transaction leaves the database untouched.
+   - Server: one transaction inserts the new role, moves `role_menu`/`worklogs`/`commit_requests`, rewrites `workflow_runs.roles`, deletes the old row, and records a `role_events` `id_rename` row.
+   - Scope and refusals: project roles only (runtime/default roles → 409). Invalid or same id → 400, unknown old id → 404, existing target → 409. No aliases: the old id returns 404, and historical work logs show the new id.
+   - The migration does not commit. Submit the moved files through the normal gate with the new role id: `request --role <new-id> --files "roles/<new>/role.toml,roles/<new>/SKILL.md,.osp/roles/<new>/worklog.jsonl" ...`, then `approve`.
 
 6. **Run the commit-gate workflow**:
    - `run-start --task "<task>" --roles dev,engineer [--server-started]` → prints the run JSON; keep `id` as `run_id`.
@@ -42,7 +50,7 @@ Perform the following:
 Rules:
 
 - Role definitions stay files (`roles/<id>/role.toml` + `SKILL.md`); the database is a rebuildable index. Never hand-edit `.osp/roles.db`.
-- Machine mode: one instance and one port serve every project. Pass `--project <id>` (or set `OSP_PROJECT`) when the cwd is not the project, and never start a second server for another project. `sync`, `board`, `run`, `request`, `log`, and `new` act on the selected project, and every API call carries `?project=<id>`.
+- Machine mode: one instance and one port serve every project. Pass `--project <id>` (or set `OSP_PROJECT`) when the cwd is not the project, and never start a second server for another project. `sync`, `board`, `run`, `request`, `log`, `new`, and `rename-role` act on the selected project, and every API call carries `?project=<id>`.
 - Never copy `.osp/roles.db` between projects: it is a per-project index, rebuilt by `sync` from that project's `roles/`.
 - Read only the roles the task actually needs, one at a time — never eagerly load the whole catalogue into a prompt.
 - Sub-agents never run git; only `approve` commits, and only the listed files. Never `push`, `reset`, `checkout`, or `--no-verify`.

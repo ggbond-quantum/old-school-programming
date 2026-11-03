@@ -6,7 +6,7 @@
 
 | Area | Rule | Good | Bad |
 |---|---|---|---|
-| Role id | lowercase hyphenated slug, stable forever | `architect`, `osp-analyst` | `BMAD_Architect`, `winston` |
+| Role id | lowercase hyphenated slug, stable by default; changes only through the explicit migration tool | `architect`, `osp-analyst` | `BMAD_Architect`, `winston` |
 | Python modules/files | `snake_case.py`, one responsibility | `api_commits.py`, `db.py` | `utils.py`, `helpers.py` |
 | Python functions/vars | `snake_case` | `load_activation_bundle()` | `LoadBundle()` |
 | TypeScript files | lowercase hyphenated, one view per file | `worklog-constellation.ts` | `WorklogConstellation.ts` |
@@ -17,10 +17,12 @@
 
 ### Role lifecycle
 
-- `[role].id` and `roles/<id>/` are immutable; the folder name must equal the id.
+- `[role].id` and `roles/<id>/` are fixed by hand and must match; never edit one without the other.
 - Display fields (`name`, `title`, `icon`, `role`, `identity`, `communication_style`, `principles`) may change in place; work logs follow `role_id` and render the current name. A display rename is an edit plus `sync` — never a database migration.
 - A removed package is marked `active = 0` by `sync`; its logs remain queryable by the old id. Delete+create is retirement, never a rename.
-- Id migration is not implemented; the proposed tool is `docs/plans/2026-11-03-role-id-migration.md` (ADR 2026-11-03-role-identity-and-rename).
+- An id change uses only the explicit migration: `osp role-rename <old> <new> [--project <id|path>] [--dry-run] [--yes]` or `node scripts/roleloader.mjs rename-role ...`. It backs up `roles/<old>` and `.osp/roles/<old>` under `.osp/migrations/<timestamp>-<old>/`, holds `.osp/roles.migration.lock`, moves the package and ledger, rewrites `[role].id`/`SKILL.md`, and calls `POST /api/roles/{old}/rename`; files roll back if the DB call fails.
+- Migration rules: project roles only (runtime roles 409); invalid or same id 400, unknown old 404, existing target 409; one transaction moves menus, work logs, commit requests, and `workflow_runs.roles` and records a `role_events` `id_rename` row; a dry run changes nothing.
+- No aliases: after migration the old id returns 404 and historical work logs show the new id. The commit is still made by the normal request/approve gate.
 
 ### Formatting
 
@@ -116,6 +118,8 @@ cd console && npm install && npm run build
 node scripts/roleloader.mjs status
 node scripts/roleloader.mjs sync
 node scripts/roleloader.mjs load architect --prompt
+node scripts/roleloader.mjs rename-role architect win --dry-run
+node scripts/roleloader.mjs rename-role architect win --yes
 node --test tests/roleloader.test.mjs
 
 # Machine runtime + project install (M5)
@@ -143,6 +147,7 @@ osp projects
 - [ ] Is every new function called by something real (no speculative helper)?
 - [ ] Are git operations limited to the commit gate's allowed verbs?
 - [ ] Are role ids and JSON keys consistent across TOML, SQL, API, and TypeScript?
+- [ ] Does every role-id change go through `osp role-rename` / `rename-role` (backup, lock, one transaction, `role_events`), never a hand-edited id, folder, or database row?
 - [ ] Does every business route resolve its project through the one `?project` rule (`OSP_PROJECT` → sole project → 400 `PROJECT_REQUIRED`)?
 - [ ] Does the installer stay per-user and offline, with `build/` untracked and no HKLM or install-time network?
 - [ ] Does the evidence match the claim (test output, not a promise)?

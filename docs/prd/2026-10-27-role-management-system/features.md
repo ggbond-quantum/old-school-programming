@@ -24,12 +24,12 @@
 
 - **What it does:** Every role becomes a directory `roles/<role-id>/` containing `role.toml` (profile, activation, menu) and `SKILL.md` (activation and behavior). The 4 OSP stage roles are `osp-analyst`, `osp-architect`, `engineer`, `reviewer`; the 6 BMAD personas are `analyst`, `architect`, `builder`, `dev`, `pm`, `ux-designer`. The 19 BMAD workflow skills are ported to `skills/osp-*/SKILL.md` and role menus use `skill = "osp-<name>"`; there are no external skill references.
 - **Flow:** `roleloader sync` scans `roles/*/role.toml` → validates required fields → upserts profile and menu rows.
-- **Edge cases:** Duplicate role id → reject the package, keep the previous row. Missing required field → report the field and skip. A menu item must name exactly one action (`skill`, `prompt`); unknown skill names are the author's responsibility to keep in `skills/`. A package may be edited by hand; sync is idempotent. A display-name edit keeps work logs attached by `role_id` and renders the current name; changing the id or deleting the folder is not a rename (the row goes inactive and the old id keeps the logs). New roles start with zero logs.
+- **Edge cases:** Duplicate role id → reject the package, keep the previous row. Missing required field → report the field and skip. A menu item must name exactly one action (`skill`, `prompt`); unknown skill names are the author's responsibility to keep in `skills/`. A package may be edited by hand; sync is idempotent. A display-name edit keeps work logs attached by `role_id` and renders the current name; changing the id or deleting the folder by hand is not a rename (the row goes inactive and the old id keeps the logs). New roles start with zero logs. A deliberate id change is the explicit `osp role-rename` / `rename-role` migration, which moves the package, ledger, work logs, commit requests, and run role arrays and records a `role_events` `id_rename` row; project roles only, no aliases.
 
 ## F2: SQLite schema and store
 
-- **What it does:** A single SQLite database at `.osp/roles.db` stores roles, menus, work logs, commit requests, workflow runs, graph snapshots, modules, and module edges. The role files remain the authoring source; the database is a rebuildable index plus the append-only operational record.
-- **Flow:** schema init on server start; foreign keys and WAL enabled; migrations are idempotent `CREATE TABLE IF NOT EXISTS`.
+- **What it does:** A single SQLite database at `.osp/roles.db` stores roles, menus, work logs, commit requests, workflow runs, role events (id migrations), graph snapshots, modules, and module edges. The role files remain the authoring source; the database is a rebuildable index plus the append-only operational record.
+- **Flow:** schema init on server start; foreign keys and WAL enabled; migrations are idempotent `CREATE TABLE IF NOT EXISTS`. A role-id migration runs as one transaction: insert the new role, move menus/logs/requests, rewrite run role arrays, delete the old row, and insert the `role_events` `id_rename` row.
 - **Edge cases:** Existing DB from an older schema → add missing tables/columns, never drop data. Corrupt DB → rename it to `.osp/roles.db.bak-<timestamp>` and create a fresh one with a warning.
 
 ## F3: Local FastAPI server
@@ -40,9 +40,9 @@
 
 ## F4: `roleloader` command
 
-- **What it does:** Node.js CLI (zero runtime dependencies) and a `/roleloader` slash command: `list`, `sync`, `load <id...> [--json|--prompt]`, `new`, `serve`, `stop`, `status`.
-- **Flow:** `new` asks for id, name, title, icon, role, identity, communication style, principles, and menu items; writes the package, creates an empty `worklog.jsonl`, and calls the API to sync.
-- **Edge cases:** Existing id → refuse unless `--force`. Invalid slug → explain the rule. Server down → still write files and print "run sync later". Non-interactive input ends early → abort without partial files.
+- **What it does:** Node.js CLI (zero runtime dependencies) and a `/roleloader` slash command: `list`, `sync`, `load <id...> [--json|--prompt]`, `new`, `rename-role <old> <new> [--project <id|path>] [--dry-run] [--yes]`, `serve`, `stop`, `status`.
+- **Flow:** `new` asks for id, name, title, icon, role, identity, communication style, principles, and menu items; writes the package, creates an empty `worklog.jsonl`, and calls the API to sync. `rename-role` (installed: `osp role-rename`) backs up the package and ledger under `.osp/migrations/<timestamp>-<old>/`, holds `.osp/roles.migration.lock`, moves and rewrites them, calls `POST /api/roles/{old}/rename`, and rolls the files back if the call fails.
+- **Edge cases:** Existing id → refuse unless `--force`. Invalid slug → explain the rule. Server down → still write files and print "run sync later". Non-interactive input ends early → abort without partial files. `rename-role` refuses an invalid or same id (400), an unknown old id (404), an existing target (409), and a runtime/default role (409); without `--dry-run` it requires `--yes`; a successful migration leaves the commit to the request/approve gate.
 
 ## F5: Activation bundle
 

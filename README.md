@@ -36,6 +36,7 @@ OSP installs once per machine, then wires each project you want it in. Trae is t
    osp projects                 # registry entries
    osp version                  # print the shipped version without contacting the role server
    osp roles                  # role package list (delegates to roleloader)
+   osp role-rename architect win --dry-run   # preview an explicit role-id migration
    osp board                    # .osp/kanban.md rows + counts
    osp approve 7                # commit gate
    osp stop                     # POST /api/shutdown
@@ -45,7 +46,7 @@ OSP installs once per machine, then wires each project you want it in. Trae is t
 
    Project data lives in the project you pass to `osp install` / `osp serve --data`: role packages in `<project>\roles\`, the index in `<project>\.osp\roles.db`, work logs in `<project>\.osp\roles\<id>\worklog.jsonl`, and the board in `<project>\.osp\kanban.md`. The install directory only holds code, the bundled runtime, and the project registry. Install the Trae plugin separately into the project's `.trae/` through the Trae channel, then run `osp install`.
 
-   `osp` delegates `roles|board|board-add|board-move|run-start|run-close|request|requests|approve|reject|log` to the bundled `roleloader.mjs`. `bin\python.cmd` shims the bundled Python so project hooks (`python scripts/osp_hook.py`) work with no system Python, and `bin\node.exe` keeps roleloader usable anywhere. Uninstall removes the install tree, the PATH entry, and the HKCU uninstall key; project `roles/`, `docs/`, `.osp/kanban.md`, and `.osp/roles/` stay. Headless test install: `build\osp-setup.exe --silent --dir %TEMP%\osp-test --no-path`.
+   `osp` delegates `roles|role-rename|board|board-add|board-move|run-start|run-close|request|requests|approve|reject|log` to the bundled `roleloader.mjs`. `bin\python.cmd` shims the bundled Python so project hooks (`python scripts/osp_hook.py`) work with no system Python, and `bin\node.exe` keeps roleloader usable anywhere. Uninstall removes the install tree, the PATH entry, and the HKCU uninstall key; project `roles/`, `docs/`, `.osp/kanban.md`, and `.osp/roles/` stay. Headless test install: `build\osp-setup.exe --silent --dir %TEMP%\osp-test --no-path`.
 
 ### From a repo checkout (developers)
 
@@ -134,7 +135,7 @@ scripts/
 ├── osp_eval.py                      # eval L0.5: MQ/TurboMQ + MoJoFM report (.osp/context/metrics/)
 ├── osp_install.py                   # install M5: machine runtime + project wiring (stdlib only)
 ├── osp_package.py                   # package: build plugin/ (Trae + Claude Code manifests, full payload) + install to the local registry
-└── roleloader.mjs                   # role CLI (Node, built-in modules only): status/sync/list/load/new/serve/stop; --project + machine mode
+└── roleloader.mjs                   # role CLI (Node, built-in modules only): status/sync/list/load/new/rename-role/serve/stop; --project + machine mode
 server/                              # role server (FastAPI + stdlib sqlite3): db / roles / worklogs / commits / modules
 console/                             # TypeScript console (M2): profiles, work-log list + constellation, module graph
 tests/                               # pytest (API/DB/commit gate/modules) + node:test (roleloader)
@@ -154,6 +155,7 @@ node scripts/roleloader.mjs serve                 # start the local server on 12
 node scripts/roleloader.mjs sync                  # index roles/*/role.toml → 10 roles, 0 errors
 node scripts/roleloader.mjs load architect --prompt   # profile + SKILL.md + 5 logs + 5 ADRs + context
 node scripts/roleloader.mjs new reviewer-qa --name "..." --title "..." --icon "🔍"
+node scripts/roleloader.mjs rename-role architect win --dry-run   # plan; apply with --yes
 node scripts/roleloader.mjs board                 # board rows + counts from .osp/kanban.md
 node scripts/roleloader.mjs board-add "task" --spec docs/specs/<file>.md
 node scripts/roleloader.mjs board-move K6 done    # refused with the missing Spec criteria + exit 1
@@ -168,11 +170,11 @@ The same CLI drives the M3 dispatch loop: `run-start` → `load` → one sub-age
 
 ### Role lifecycle (display rename vs id)
 
-- `[role].id` and the folder `roles/<id>/` are **immutable**; the folder name must equal the id. Changing either is not a rename.
+- `[role].id` and the folder `roles/<id>/` are fixed by hand and must match. A supported id change is the separate, explicit migration below, never a hand edit.
 - **Display rename** (Winston → Win): edit `[role].name` (optionally `title`, `icon`, persona fields) in `roles/architect/role.toml`, keep `id = "architect"`, then `osp sync` (installed) or `node scripts/roleloader.mjs sync` (repo checkout). Verify with `osp load architect --json` or `node scripts/roleloader.mjs load architect --json`. Work logs stay attached by `role_id` and render the current name; no migration runs.
 - **New role:** `osp new <id> --name "<Name>" --title "<Title>" --icon "<icon>"` (installed) or `node scripts/roleloader.mjs new ...`, fill the package, then `sync`. The new role starts with zero work logs; it does not inherit another role's history.
 - **Deleting a package is retirement, not rename:** the next `sync` marks the row `active = 0`; its logs remain queryable by the old `role_id` but the role disappears from the list. Never delete+create to rename.
-- An id change is deliberately unsupported. The proposed phase-2 migration tool is `docs/plans/2026-11-03-role-id-migration.md` (ADR 2026-11-03-role-identity-and-rename).
+- **Role-id migration (rare, explicit):** `osp role-rename <old-id> <new-id> [--project <id|path>] [--dry-run] [--yes]` (installed) or `node scripts/roleloader.mjs rename-role <old-id> <new-id> ...` (repo checkout). `--dry-run` prints the plan and per-table counts and changes nothing; a real run needs `--yes`. The CLI backs up `roles/<old>` and `.osp/roles/<old>` to `.osp/migrations/<timestamp>-<old>/`, takes `.osp/roles.migration.lock`, moves the package and ledger (`git mv` or rename), rewrites `[role].id` and `SKILL.md` references, and calls `POST /api/roles/{old}/rename`; if the call fails it restores the files. The server moves menus, work logs, and commit requests, rewrites `workflow_runs.roles`, deletes the old row, and records a `role_events` `id_rename` row in one transaction. Project roles only (runtime roles 409); invalid/same id 400, unknown old 404, existing target 409; no aliases, so the old id 404s and historical logs show the new id. The migration leaves the commit to the normal request/approve gate.
 
 The board is served too (M4): `GET /api/board` returns the `.osp/kanban.md` rows plus one count per status, `POST /api/board/tasks` appends a backlog row, and `POST /api/board/tasks/{id}/move` moves one under the same done-gate as `scripts/osp_board.py` (bad status 400, unknown id 404, gated done 409 with the missing Spec criteria). Markdown stays canonical and board mutations are never auto-committed — they pass through the commit gate.
 
