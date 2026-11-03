@@ -15,6 +15,13 @@
 | JSON keys | `snake_case` everywhere (API + TOML) | `commit_hash`, `role_id` | `commitHash` |
 | CSS classes | `kebab-case`, prefixed by view | `constellation-tooltip` | `tooltip2` |
 
+### Role lifecycle
+
+- `[role].id` and `roles/<id>/` are immutable; the folder name must equal the id.
+- Display fields (`name`, `title`, `icon`, `role`, `identity`, `communication_style`, `principles`) may change in place; work logs follow `role_id` and render the current name. A display rename is an edit plus `sync` — never a database migration.
+- A removed package is marked `active = 0` by `sync`; its logs remain queryable by the old id. Delete+create is retirement, never a rename.
+- Id migration is not implemented; the proposed tool is `docs/plans/2026-11-03-role-id-migration.md` (ADR 2026-11-03-role-identity-and-rename).
+
 ### Formatting
 
 - Python: 4 spaces, one blank line between functions, no line over 100 chars where practical.

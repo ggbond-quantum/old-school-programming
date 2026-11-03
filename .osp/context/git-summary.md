@@ -1,24 +1,24 @@
 # git history digest (latest 20; use git log for the full history)
 
-- `2443b40` (2026-10-30) Ship one version constant used by read_version, osp_package, and the frozen inst
-- `ab926d5` (2026-10-30) Unref the server child before pid bookkeeping and tolerate pid write failures
-- `93406f0` (2026-10-30) Make roleloader serve find the installed osp runtime and fail fast when absent
-- `1d75692` (2026-10-30) docs(osp): record the osp-init kanban bootstrap and close the write-back
-- `ca7f97d` (2026-10-30) Add osp-init kanban bootstrapping and init contract tests
-- `504ec5b` (2026-10-30) fix(osp): scan the Trae user MCP config so remote servers appear
-- `1b57b87` (2026-10-30) docs(osp): record native capability routing and close the write-back
-- `2e7730e` (2026-10-30) fix(osp): curate capability handoff sources and availability
-- `935d80f` (2026-10-29) docs(trd): record hook anchoring and failure logging
-- `7de8e49` (2026-10-29) fix(hooks): anchor the deployed command and surface hook failures
-- `3088c0f` (2026-10-29) docs(research): revise the OSP necessity verdict after author feedback
-- `3c2cf2c` (2026-10-29) docs(research): verify the OSP necessity report and close the write-back
-- `61c6b17` (2026-10-29) docs(research): evaluate OSP necessity against Trae native capabilities
-- `096a99a` (2026-10-29) docs(plugin): record the multi-agent package decision and close the refactor wri
-- `a6a4c6e` (2026-10-29) refactor(plugin): convert commands to skills and add a multi-agent plugin packag
-- `d0d9245` (2026-10-28) feat(install): drop the plugin from the installer payload
-- `8edd18b` (2026-10-28) docs(install): drop the plugin from the installer payload
-- `abd75de` (2026-10-28) docs(m6): close the Windows installer write-back
-- `37d5b07` (2026-10-28) fix(install): retry the deferred uninstall cleanup
-- `a696afd` (2026-10-28) build(install): package the offline Windows installer
+- `74f38dd` (2026-11-01) Fix hook verification output decoding
+- `569b035` (2026-11-01) Refresh OSP runtime and Trae skill guidance
+- `7ba3636` (2026-11-01) Document and verify OSP 0.2.0 version command
+- `6d695f2` (2026-11-01) Add OSP version command and unify release version
+- `ea46695` (2026-11-01) Document in-place reinstall and verify recovery evidence
+- `21e1bfd` (2026-11-01) Fix reinstall without renaming the install root
+- `2efd1e6` (2026-11-01) Document managed clean reinstall and audit F01-F48
+- `5942c1e` (2026-11-01) F48: ignore stale health responses and preserve polling recovery
+- `fa81f4e` (2026-11-01) F47: rebind focused module after layout rebuild and unpin on first click
+- `a2d4f09` (2026-11-01) F46: classify slow canvas drags by cumulative displacement
+- `f4a1dac` (2026-11-01) F45: clean up canvas drag state on cancellation and lost capture
+- `37de31f` (2026-11-01) F44: preserve structured API refusal details without truncation
+- `c1600e0` (2026-11-01) fix: load complete worklog history with pagination
+- `d53c31c` (2026-11-01) fix: serialize board moves and ignore stale reloads
+- `32acf83` (2026-11-01) fix: preserve board input edited during add
+- `e475890` (2026-11-01) fix: ignore stale role activation responses
+- `180492f` (2026-11-01) fix: prevent stale console views from replacing current DOM
+- `fe7fa0f` (2026-11-01) Apply one shared 12-step budget across install and verify candidates, retain the
+- `b7f9e56` (2026-11-01) Keep the actual final 400 decoded characters for bootstrap command output, prese
+- `eeda3fe` (2026-11-01) Shell-quote the regeneration script path when needed so hints remain copy-execut
 
-> Total commits: 62. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 121. This file is a pointer-style digest; it does not replace git itself.

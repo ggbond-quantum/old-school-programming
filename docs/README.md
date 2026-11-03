@@ -109,6 +109,14 @@ API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/r
 
 `/osp-workflow` starts the server when it is down, syncs the packages, confirms a cast of 1–4 roles (loading or creating them), and opens a run with `run-start`. One sub-agent per role runs sequentially; each follows its role bundle and the old-school skill, then submits a commit request with `request`. The main agent reviews the evidence and either `approve` (the server commits exactly the listed files) or `reject` (no git action), then writes the work log with `log` and closes the run with `run-close`. The server is stopped only when the workflow started it.
 
+### Role lifecycle (display rename vs id)
+
+- `[role].id` and `roles/<id>/` are immutable; the folder name must equal the id. `name`, `title`, `icon`, `role`, `identity`, `communication_style`, and `principles` are display/persona fields and may change in place.
+- Display rename: edit `roles/<id>/role.toml`, keep the id, then `osp sync` (installed) or `node scripts/roleloader.mjs sync` (repo); verify with `osp load <id> --json` / `node ... load <id> --json`. Work logs follow `role_id`, render the current name, and are never migrated for a display rename.
+- New role: `osp new` / `node scripts/roleloader.mjs new`, fill the package, `sync`; it starts with zero logs and inherits nothing.
+- Removing a package makes `sync` mark it `active = 0`; its logs remain queryable by the old id, but the role disappears from the list. Delete+create is not a rename.
+- An id change is not implemented; the proposed phase-2 design is `docs/plans/2026-11-03-role-id-migration.md` (ADR 2026-11-03-role-identity-and-rename).
+
 ## Machine runtime + multi-project installer (M5)
 
 M1–M4 assumed one project root and the current working directory. M5 separates a **machine-level runtime** from **project data** and lets one server instance serve many projects (ADR 2026-10-28-machine-runtime-multi-project).

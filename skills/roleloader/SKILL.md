@@ -21,6 +21,14 @@ Perform the following:
    - `node scripts/roleloader.mjs board-add "task" [--spec docs/specs/<file>.md]` — append a backlog row with an auto id; an empty task is refused.
    - `node scripts/roleloader.mjs board-move <id> <status>` — move a row to backlog/doing/blocked/done. A refused move (bad status, unknown id, or a gated done move) prints the reason, including the missing Spec criteria, and exits 1; the file is unchanged.
 5. **Create a role when none fits**: `node scripts/roleloader.mjs new <role-id> --name "<Name>" --title "<Title>" --icon "<emoji>" [--project <id>]`. It writes the selected project's `roles/<role-id>/role.toml` + an empty `SKILL.md` and refuses a duplicate id or a bad slug. Fill the persona, menu, and activation fields by editing the files, then run `sync` again.
+
+5a. **Role lifecycle — display name vs id**:
+   - `[role].id` and the folder `roles/<id>/` are immutable; the folder name must equal the id. Changing either is not a rename.
+   - **Display rename** (Winston → Win): edit `[role].name` (optionally `title`, `icon`, persona fields), keep the id, then `osp sync` (installed) or `node scripts/roleloader.mjs sync` (repo checkout); verify with `osp load <id> --json` or `node scripts/roleloader.mjs load <id> --json`. Work logs stay attached by `role_id`, render the current name, and are never migrated for a display rename.
+   - **New role:** `osp new <id> ...` or `node scripts/roleloader.mjs new ...`, fill the package, then `sync`. It starts with zero work logs and inherits nothing from another role.
+   - **Delete+create is not a rename:** removing a package makes `sync` mark the row `active = 0`; its logs remain queryable by the old id, but the role disappears from the list and activation endpoint. Retire roles this way, never rename this way.
+   - **Id changes are unsupported here.** The proposed phase-2 migration tool is `docs/plans/2026-11-03-role-id-migration.md` (ADR 2026-11-03-role-identity-and-rename); it is not implemented.
+
 6. **Run the commit-gate workflow**:
    - `run-start --task "<task>" --roles dev,engineer [--server-started]` → prints the run JSON; keep `id` as `run_id`.
    - `request --role dev --run <run_id> --task "<slice>" --message "<subject>" --files "a,b" --evidence "<test output>"` → prints the pending request; keep its `id`.

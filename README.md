@@ -35,7 +35,7 @@ OSP installs once per machine, then wires each project you want it in. Trae is t
    osp status                   # runtime directory, port, project count (works from any cwd)
    osp projects                 # registry entries
    osp version                  # print the shipped version without contacting the role server
-   osp roles list               # role package list (delegates to roleloader)
+   osp roles                  # role package list (delegates to roleloader)
    osp board                    # .osp/kanban.md rows + counts
    osp approve 7                # commit gate
    osp stop                     # POST /api/shutdown
@@ -165,6 +165,14 @@ The server is FastAPI + uvicorn over stdlib SQLite (`.osp/roles.db`, WAL + forei
 It also has a machine mode (M5): with a runtime installed, one server instance reads `<runtime>/projects.json` and serves every registered project on one port. `GET|POST|DELETE /api/projects` manages the registry, every business route takes `?project=<id>` (`OSP_PROJECT` → the sole project → 400 `PROJECT_REQUIRED`), `runtime.json` is the only port authority, and each project keeps its own `.osp/roles.db` — delete it and `roleloader sync` rebuilds it. `roleloader --project <id>` selects a project and `status` reports the runtime directory, port, and project count. A repository without `.osp/config.json` keeps the single-root dev mode.
 
 The same CLI drives the M3 dispatch loop: `run-start` → `load` → one sub-agent per role → `request` → `requests`/`approve|reject` → `log` → `run-close`. `/osp-workflow` starts the server when needed, confirms a 1–4 role cast, runs the roles sequentially, gates every commit through the main agent, and stops the server only when it started it.
+
+### Role lifecycle (display rename vs id)
+
+- `[role].id` and the folder `roles/<id>/` are **immutable**; the folder name must equal the id. Changing either is not a rename.
+- **Display rename** (Winston → Win): edit `[role].name` (optionally `title`, `icon`, persona fields) in `roles/architect/role.toml`, keep `id = "architect"`, then `osp sync` (installed) or `node scripts/roleloader.mjs sync` (repo checkout). Verify with `osp load architect --json` or `node scripts/roleloader.mjs load architect --json`. Work logs stay attached by `role_id` and render the current name; no migration runs.
+- **New role:** `osp new <id> --name "<Name>" --title "<Title>" --icon "<icon>"` (installed) or `node scripts/roleloader.mjs new ...`, fill the package, then `sync`. The new role starts with zero work logs; it does not inherit another role's history.
+- **Deleting a package is retirement, not rename:** the next `sync` marks the row `active = 0`; its logs remain queryable by the old `role_id` but the role disappears from the list. Never delete+create to rename.
+- An id change is deliberately unsupported. The proposed phase-2 migration tool is `docs/plans/2026-11-03-role-id-migration.md` (ADR 2026-11-03-role-identity-and-rename).
 
 The board is served too (M4): `GET /api/board` returns the `.osp/kanban.md` rows plus one count per status, `POST /api/board/tasks` appends a backlog row, and `POST /api/board/tasks/{id}/move` moves one under the same done-gate as `scripts/osp_board.py` (bad status 400, unknown id 404, gated done 409 with the missing Spec criteria). Markdown stays canonical and board mutations are never auto-committed — they pass through the commit gate.
 

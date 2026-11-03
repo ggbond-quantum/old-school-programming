@@ -24,3 +24,11 @@
 | K16 | Fix roleloader serve runtime discovery + OSP-first skill commands (bug line, T-small) | done | .osp/plan.md | 2026-10-30T15:29:02 |  |
 | K17 | roleloader serve tolerates an unwritable pid file and never hangs on error (follow-up of K16) | done | .osp/plan.md | 2026-10-30T15:39:12 |  |
 | K18 | Install surface slimming + runtime osp hook + user-level agent plugin 0.1.3 | done | docs/specs/2026-10-30-install-surface-and-agent-plugin.md | 2026-10-30T18:32:13 |  |
+| K19 | Fix osp install hooks-backup PermissionError | done | .osp/plan.md | 2026-10-31T09:55:07 |  |
+| K20 | Remediate full-history review findings F01-F48 | done | docs/specs/2026-10-31-review-findings-remediation.md | 2026-11-01T03:13:37 |  |
+| K21 | Foreground serve + ask-before-stop in the workflow skill | done | docs/specs/2026-10-31-foreground-serve-and-stop-consent.md | 2026-10-31T19:01:50 |  |
+| K22 | Replace install-root rename with in-place managed reinstall and backup recovery | done | docs/specs/2026-11-01-in-place-managed-reinstall-with-backup.md | 2026-11-01T09:46:10 |  |
+| K23 | Preserve Trae agent CLI and add OSP 0.2.0 version command | done | docs/specs/2026-11-01-agent-option-and-version-command.md | 2026-11-01T11:09:49 |  |
+| K24 | Update OSP skills for dynamic version and Trae guidance | done |  | 2026-11-01T11:47:24 |  |
+| K25 | Fix hook verification encoding and null stdout handling | done |  | 2026-11-01T12:48:57 |  |
+| K26 | Role lifecycle - display rename, new roles, log inheritance, phase-2 id migration design | done | docs/specs/2026-11-03-role-lifecycle.md | 2026-11-03T15:45:37 |  |

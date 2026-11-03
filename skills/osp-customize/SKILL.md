@@ -45,6 +45,7 @@ Do not use to scaffold a new role (`node scripts/roleloader.mjs new <id> ...` or
 Field rules:
 
 - `[role].id`, `name`, `title`, and `icon` are required strings; `principles` is a list.
+- `[role].id` is immutable and must equal the package folder name. `name`, `title`, `icon`, `role`, `identity`, and `communication_style` are display/persona fields: changing them keeps every work log attached by `role_id`. Never change the id or delete/recreate the folder as a rename; an id change is the separate, unimplemented migration in `docs/plans/2026-11-03-role-id-migration.md`.
 - `[activation].prepend`, `append`, and `persistent_facts` are lists. A `file:` prefix means a path to read.
 - A menu item needs `code` and `description` and exactly one action key. `skill` names a skill at `skills/osp-*/SKILL.md`; `prompt` is inline text.
 - Never invent a field. If no field fits, say so and offer the nearest honest option: a `persistent_facts` entry, an activation step, a `SKILL.md` edit, or a new role.
@@ -105,6 +106,6 @@ State what changed, the file path, the verify output, and how to revert. For a n
 
 - No config layer, no override file, and no hand-edited `.osp/roles.db`; the package is the source of truth.
 - No invented fields, menu codes, or skill names.
-- No wholesale rewrite and no rename without cause.
+- No wholesale rewrite and no rename without cause. A display rename edits `name`/`title`/`icon`/persona fields and runs `sync`; the id and folder never change.
 - Personal taste belongs in a new role, not in a shared package.
 - Never commit unless the user asks.

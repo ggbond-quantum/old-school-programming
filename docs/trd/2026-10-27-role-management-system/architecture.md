@@ -244,7 +244,7 @@ The console builds the constellation client-side from `/api/worklogs` plus `/api
 - Dev mode (`create_app(root=...)` with no `.osp/config.json`) keeps single-root `cwd` behavior and is the regression guard for the multi-project paths.
 - Trae is the only implemented host; `osp install <project> [--agent trae]` defaults to Trae and rejects unsupported agents with `available: trae`. `--agent` and `install.json.agent` retain the existing adapter seam; no other host or generic adapter layer is implemented.
 - Module analysis is import-level Python only; no call graph, dynamic imports, or cross-language edges.
-- The console is read-only except board add/move (`POST /api/board/tasks` and `/api/board/tasks/{id}/move`) and project selection; role authoring stays in `roleloader new` and TOML. Board mutations are not auto-committed.
+- The console is read-only except board add/move (`POST /api/board/tasks` and `/api/board/tasks/{id}/move`) and project selection; role authoring stays in `roleloader new` and TOML. Display renames are TOML edits plus `sync`; role ids are immutable and id migration is not implemented (ADR 2026-11-03-role-identity-and-rename). Board mutations are not auto-committed.
 - No LLM calls, embeddings, or semantic memory; "constellation" is a visualization.
 - The M6 installer is Windows-only and per-user: no admin, no HKLM, no machine-wide install. It writes only the chosen install directory, `HKCU\Environment\Path`, and the HKCU uninstall key.
 - Install-time network is zero by design; the payload is bundled. Code signing, auto-update, MSI/WiX, macOS/Linux installers, and other host adapters are out of scope. `build/` is untracked and nothing under it is committed.

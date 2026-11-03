@@ -24,7 +24,7 @@
 
 - **What it does:** Every role becomes a directory `roles/<role-id>/` containing `role.toml` (profile, activation, menu) and `SKILL.md` (activation and behavior). The 4 OSP stage roles are `osp-analyst`, `osp-architect`, `engineer`, `reviewer`; the 6 BMAD personas are `analyst`, `architect`, `builder`, `dev`, `pm`, `ux-designer`. The 19 BMAD workflow skills are ported to `skills/osp-*/SKILL.md` and role menus use `skill = "osp-<name>"`; there are no external skill references.
 - **Flow:** `roleloader sync` scans `roles/*/role.toml` → validates required fields → upserts profile and menu rows.
-- **Edge cases:** Duplicate role id → reject the package, keep the previous row. Missing required field → report the field and skip. A menu item must name exactly one action (`skill`, `prompt`); unknown skill names are the author's responsibility to keep in `skills/`. A package may be edited by hand; sync is idempotent.
+- **Edge cases:** Duplicate role id → reject the package, keep the previous row. Missing required field → report the field and skip. A menu item must name exactly one action (`skill`, `prompt`); unknown skill names are the author's responsibility to keep in `skills/`. A package may be edited by hand; sync is idempotent. A display-name edit keeps work logs attached by `role_id` and renders the current name; changing the id or deleting the folder is not a rename (the row goes inactive and the old id keeps the logs). New roles start with zero logs.
 
 ## F2: SQLite schema and store
 
