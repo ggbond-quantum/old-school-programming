@@ -101,21 +101,3 @@ export interface ModuleData {
   modules: ModuleNode[];
   edges: ModuleEdge[];
 }
-
-export type BoardStatus = "backlog" | "doing" | "blocked" | "done";
-
-export interface BoardRow {
-  id: string;
-  task: string;
-  status: string;
-  spec: string;
-  updated: string;
-  note: string;
-}
-
-export type BoardCounts = Record<BoardStatus, number>;
-
-export interface BoardData {
-  rows: BoardRow[];
-  counts: BoardCounts;
-}

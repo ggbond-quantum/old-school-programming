@@ -1,4 +1,4 @@
-"""End-to-end orchestration: run -> request -> approve -> log -> close (M3)."""
+"""End-to-end gate/work-log flow: request -> approve -> log, no run lifecycle."""
 
 import json
 import shutil
@@ -34,27 +34,19 @@ def git(repo: Path, *args: str) -> str:
     return result.stdout.strip()
 
 
-def test_run_request_approve_log_close(tmp_path):
+def test_request_approve_log_with_session(tmp_path):
     repo = tmp_path / "repo"
     init_repo(repo)
     app = create_app(db_path=tmp_path / "roles.db", roles_dir=ROLES, root=repo)
+    session = "docs/specs/2026-12-01-demo.md"
 
     with TestClient(app) as client:
-        run = client.post(
-            "/api/runs",
-            json={
-                "task": "Build the demo feature",
-                "roles": ["dev", "engineer"],
-                "server_started": True,
-            },
-        ).json()
-
         (repo / "feature.txt").write_text("one\n", encoding="utf-8")
         request = client.post(
             "/api/commits/requests",
             json={
                 "role_id": "dev",
-                "run_id": run["id"],
+                "session": session,
                 "task": "Build the demo feature",
                 "message": "Add the demo feature",
                 "files": ["feature.txt"],
@@ -62,6 +54,8 @@ def test_run_request_approve_log_close(tmp_path):
             },
         ).json()
         assert request["status"] == "pending"
+        assert request["session"] == session
+        assert request["run_id"] is None
 
         approved = client.post(
             f"/api/commits/requests/{request['id']}/approve",
@@ -76,25 +70,25 @@ def test_run_request_approve_log_close(tmp_path):
             "/api/worklogs",
             json={
                 "role_id": "dev",
-                "run_id": run["id"],
+                "session": session,
                 "summary": "Added the demo feature",
                 "files": ["feature.txt"],
                 "commit_hash": commit_hash,
             },
         ).json()
         assert log["commit_hash"] == commit_hash
-        assert log["run_id"] == run["id"]
+        assert log["session"] == session
+        assert log["run_id"] is None
+
+        filtered = client.get("/api/worklogs", params={"session": session}).json()
+        assert [item["id"] for item in filtered] == [log["id"]]
 
         ledger = repo / ".osp" / "roles" / "dev" / "worklog.jsonl"
         assert ledger.is_file()
         record = json.loads(ledger.read_text(encoding="utf-8").splitlines()[-1])
         assert record["commit_hash"] == commit_hash
-
-        closed = client.post(
-            f"/api/runs/{run['id']}/close", json={"status": "completed"}
-        ).json()
-        assert closed["status"] == "completed"
-        assert client.get("/api/runs").json()[0]["status"] == "completed"
+        assert record["session"] == session
+        assert record["run_id"] is None
 
         before = git(repo, "rev-list", "--count", "HEAD")
         (repo / "other.txt").write_text("x\n", encoding="utf-8")
@@ -102,7 +96,7 @@ def test_run_request_approve_log_close(tmp_path):
             "/api/commits/requests",
             json={
                 "role_id": "engineer",
-                "run_id": run["id"],
+                "session": session,
                 "task": "Add another file",
                 "message": "Add another file",
                 "files": ["other.txt"],
@@ -125,14 +119,9 @@ def test_deleted_role_keeps_history_and_can_be_restored(tmp_path):
     app = create_app(db_path=tmp_path / "roles.db", roles_dir=roles_copy, root=repo)
 
     with TestClient(app) as client:
-        run_response = client.post(
-            "/api/runs", json={"task": "Retain history", "roles": ["dev"]}
-        )
-        assert run_response.status_code == 201, run_response.text
-        run = run_response.json()
         log_response = client.post(
             "/api/worklogs",
-            json={"role_id": "dev", "run_id": run["id"], "summary": "Before deletion"},
+            json={"role_id": "dev", "summary": "Before deletion"},
         )
         assert log_response.status_code == 201, log_response.text
         log = log_response.json()
@@ -141,7 +130,6 @@ def test_deleted_role_keeps_history_and_can_be_restored(tmp_path):
             "/api/commits/requests",
             json={
                 "role_id": "dev",
-                "run_id": run["id"],
                 "task": "Retain history",
                 "message": "Add a feature",
                 "files": ["feature.txt"],
@@ -154,13 +142,8 @@ def test_deleted_role_keeps_history_and_can_be_restored(tmp_path):
         sync_response = client.post("/api/roles/sync")
         assert sync_response.status_code == 200, sync_response.text
 
-        rejected = client.post(
-            "/api/runs", json={"task": "Use deleted role", "roles": ["dev"]}
-        )
-        assert rejected.status_code == 404, rejected.text
         assert "dev" not in {role["id"] for role in client.get("/api/roles").json()}
         assert client.get("/api/roles/dev").status_code == 404
-        assert run["id"] in {item["id"] for item in client.get("/api/runs").json()}
         assert log["id"] in {
             item["id"] for item in client.get("/api/worklogs?role_id=dev").json()
         }
@@ -170,7 +153,8 @@ def test_deleted_role_keeps_history_and_can_be_restored(tmp_path):
 
         shutil.copytree(ROLES / "dev", roles_copy / "dev")
         assert client.post("/api/roles/sync").status_code == 200
-        restored = client.post(
-            "/api/runs", json={"task": "Use restored role", "roles": ["dev"]}
+        restored_log = client.post(
+            "/api/worklogs",
+            json={"role_id": "dev", "summary": "After restore"},
         )
-        assert restored.status_code == 201, restored.text
+        assert restored_log.status_code == 201, restored_log.text

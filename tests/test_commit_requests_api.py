@@ -26,25 +26,44 @@ def init_repo(repo: Path) -> None:
     )
 
 
-def test_create_with_unknown_run_is_rejected(tmp_path):
+def test_session_round_trip_and_filter(tmp_path):
     repo = tmp_path / "repo"
     init_repo(repo)
     app = create_app(db_path=tmp_path / "roles.db", roles_dir=ROLES, root=repo)
 
-    with TestClient(app, raise_server_exceptions=False) as client:
-        response = client.post(
+    with TestClient(app) as client:
+        (repo / "a.txt").write_text("a2\n", encoding="utf-8")
+        first = client.post(
             "/api/commits/requests",
             json={
                 "role_id": "dev",
                 "task": "update a",
                 "message": "Update a",
                 "files": ["a.txt"],
-                "run_id": 999999,
+                "session": "docs/specs/a.md",
             },
-        )
+        ).json()
+        second = client.post(
+            "/api/commits/requests",
+            json={
+                "role_id": "dev",
+                "task": "update a again",
+                "message": "Update a again",
+                "files": ["a.txt"],
+                "session": "docs/specs/b.md",
+            },
+        ).json()
 
-    assert response.status_code == 404, response.text
-    assert response.json() == {"detail": "unknown run '999999'"}
+        assert first["session"] == "docs/specs/a.md"
+        assert first["run_id"] is None
+        assert second["session"] == "docs/specs/b.md"
+
+        filtered = client.get(
+            "/api/commits/requests", params={"session": "docs/specs/a.md"}
+        ).json()
+
+        assert [item["id"] for item in filtered] == [first["id"]]
+        assert filtered[0]["session"] == "docs/specs/a.md"
 
 
 def test_list_filter_and_detail(tmp_path):

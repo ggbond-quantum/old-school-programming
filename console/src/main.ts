@@ -1,18 +1,16 @@
 import { api, errorMessage, setActiveProject } from "./api.js";
 import { el, showBanner } from "./dom.js";
 import type { ProjectEntry } from "./types.js";
-import { renderBoard } from "./views/board.js";
 import { renderModules } from "./views/modules.js";
 import { renderRoles } from "./views/roles.js";
 import { renderWorklogs } from "./views/worklogs.js";
 
-type ViewName = "roles" | "logs" | "modules" | "board";
+type ViewName = "roles" | "logs" | "modules";
 
 const VIEWS: Record<ViewName, (container: HTMLElement) => Promise<void>> = {
   roles: renderRoles,
   logs: renderWorklogs,
   modules: renderModules,
-  board: renderBoard,
 };
 
 const PROJECT_KEY = "osp_project";
@@ -28,7 +26,7 @@ let hasProjects = true;
 
 function currentView(): ViewName {
   const hash = window.location.hash.replace("#", "");
-  if (hash === "roles" || hash === "logs" || hash === "modules" || hash === "board") return hash;
+  if (hash === "roles" || hash === "logs" || hash === "modules") return hash;
   return "roles";
 }
 

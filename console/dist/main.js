@@ -1,6 +1,5 @@
 import { api, errorMessage, setActiveProject } from "./api.js";
 import { el, showBanner } from "./dom.js";
-import { renderBoard } from "./views/board.js";
 import { renderModules } from "./views/modules.js";
 import { renderRoles } from "./views/roles.js";
 import { renderWorklogs } from "./views/worklogs.js";
@@ -8,7 +7,6 @@ const VIEWS = {
     roles: renderRoles,
     logs: renderWorklogs,
     modules: renderModules,
-    board: renderBoard,
 };
 const PROJECT_KEY = "osp_project";
 const view = document.getElementById("view");
@@ -20,7 +18,7 @@ let renderToken = 0;
 let hasProjects = true;
 function currentView() {
     const hash = window.location.hash.replace("#", "");
-    if (hash === "roles" || hash === "logs" || hash === "modules" || hash === "board")
+    if (hash === "roles" || hash === "logs" || hash === "modules")
         return hash;
     return "roles";
 }

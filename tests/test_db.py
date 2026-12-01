@@ -33,6 +33,14 @@ def test_schema_creates_every_table(tmp_path):
     assert EXPECTED <= names
 
 
+def test_worklogs_and_commit_requests_store_a_session(tmp_path):
+    conn = init_db(tmp_path / "roles.db")
+
+    for table in ("worklogs", "commit_requests"):
+        columns = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
+        assert "session" in columns, table
+
+
 def test_foreign_keys_and_wal_are_on(tmp_path):
     conn = init_db(tmp_path / "roles.db")
 

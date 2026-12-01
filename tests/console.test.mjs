@@ -9,7 +9,6 @@ import {
 } from "../console/dist/graph.js";
 import { api, projectQuery } from "../console/dist/api.js";
 import { buildModuleLayout } from "../console/dist/module-layout.js";
-import { groupBoardRows } from "../console/dist/views/board.js";
 import { mountConstellation } from "../console/dist/views/constellation-view.js";
 import { renderModules } from "../console/dist/views/modules.js";
 
@@ -82,38 +81,11 @@ test("module layout groups communities and keeps isolated modules aside", () => 
   assert.equal(layout.isolated[0].module, "app/alone.py");
 });
 
-test("board grouping builds four columns in status order and keeps row order", () => {
-  const rows = [
-    { id: "K1", task: "one", status: "doing", spec: "", updated: "2026-10-28T00:00:00", note: "" },
-    { id: "K2", task: "two", status: "backlog", spec: "", updated: "2026-10-28T00:00:00", note: "" },
-    { id: "K3", task: "three", status: "doing", spec: "", updated: "2026-10-28T00:00:00", note: "" },
-    { id: "K4", task: "four", status: "done", spec: "", updated: "2026-10-28T00:00:00", note: "" },
-    { id: "K5", task: "five", status: "archived", spec: "", updated: "2026-10-28T00:00:00", note: "" },
-    { id: "K6", task: "six", status: "blocked", spec: "", updated: "2026-10-28T00:00:00", note: "" },
-  ];
-
-  const columns = groupBoardRows(rows);
-  assert.deepEqual(
-    columns.map((column) => column.status),
-    ["backlog", "doing", "blocked", "done"],
-  );
-  assert.deepEqual(
-    columns.map((column) => column.rows.map((row) => row.id)),
-    [["K2"], ["K1", "K3"], ["K6"], ["K4"]],
-  );
-});
-
-test("board grouping on an empty board yields four empty columns", () => {
-  const columns = groupBoardRows([]);
-  assert.equal(columns.length, 4);
-  for (const column of columns) assert.equal(column.rows.length, 0);
-});
-
 test("projectQuery adds or extends the project parameter and encodes the id", () => {
   assert.equal(projectQuery("/api/roles", "alpha"), "/api/roles?project=alpha");
   assert.equal(
-    projectQuery("/api/board?x=1", "alpha"),
-    "/api/board?x=1&project=alpha",
+    projectQuery("/api/commits/requests?status=pending", "alpha"),
+    "/api/commits/requests?status=pending&project=alpha",
   );
   assert.equal(
     projectQuery("/api/worklogs?role_id=a%20b", "my project"),
@@ -446,23 +418,30 @@ test("F39: stale worklogs cannot overwrite a newer tab", async (t) => {
     "initial tab worklogs were not requested",
   );
 
-  consoleWindow.location.hash = "#board";
+  consoleWindow.location.hash = "#roles";
   windowListeners.get("hashchange")();
-  const boardRequest = requestNamed(requests, "/api/board?project=alpha");
-  boardRequest.resolve({
-    rows: [
-      { id: "K1", task: "new board tab", status: "doing", spec: "", updated: "", note: "" },
-    ],
-    counts: { backlog: 0, doing: 1, blocked: 0, done: 0 },
-  });
+  const roleRequests = requests.filter(
+    (request) => request.path === "/api/roles?project=alpha",
+  );
+  roleRequests.at(-1).resolve([
+    {
+      id: "dev",
+      name: "new roles tab",
+      icon: "D",
+      title: "Engineer",
+      role: "Role",
+      menu_count: 0,
+      updated_at: "2026-10-31T00:00:00Z",
+    },
+  ]);
   await waitFor(
-    () => view.textContent.includes("new board tab"),
-    "new board tab did not render",
+    () => view.textContent.includes("new roles tab"),
+    "new roles tab did not render",
   );
 
   resolveWorklogs(requests, "alpha", "stale tab log");
   await new Promise((resolve) => setImmediate(resolve));
-  assert.match(view.textContent, /new board tab/);
+  assert.match(view.textContent, /new roles tab/);
   assert.doesNotMatch(view.textContent, /stale tab log/);
 });
 
@@ -522,50 +501,6 @@ test("F40: stale role activation cannot overwrite the latest selection", async (
   await new Promise((resolve) => setImmediate(resolve));
   assert.match(view.textContent, /latest selection/);
   assert.doesNotMatch(view.textContent, /stale activation/);
-});
-
-test("F41: board add completion preserves text entered while pending", async (t) => {
-  const { elements, requests } = await startConsole(t, "#board");
-  const view = elements.get("view");
-  await waitFor(
-    () => requests.some((request) => request.path === "/api/board?project=alpha"),
-    "the initial board was not requested",
-  );
-  requestNamed(requests, "/api/board?project=alpha").resolve({
-    rows: [],
-    counts: { backlog: 0, doing: 0, blocked: 0, done: 0 },
-  });
-  await waitFor(() => view.querySelector("form"), "the board form did not render");
-
-  const form = view.querySelector("form");
-  const taskInput = form.children[0].querySelector("input");
-  const specInput = form.children[1].querySelector("input");
-  taskInput.value = "submitted task";
-  specInput.value = "submitted spec";
-  form.listeners.get("submit")({ preventDefault: () => {} });
-  requestNamed(requests, "/api/board/tasks?project=alpha");
-
-  taskInput.value = "typed while add pending";
-  specInput.value = "new spec while add pending";
-  requestNamed(requests, "/api/board/tasks?project=alpha").resolve({
-    id: "K1",
-    task: "submitted task",
-    status: "backlog",
-    spec: "submitted spec",
-    updated: "",
-    note: "",
-  });
-  await waitFor(
-    () => requests.filter((request) => request.path === "/api/board?project=alpha").length === 2,
-    "the board did not reload after adding",
-  );
-
-  assert.equal(taskInput.value, "typed while add pending");
-  assert.equal(specInput.value, "new spec while add pending");
-  requests.filter((request) => request.path === "/api/board?project=alpha")[1].resolve({
-    rows: [],
-    counts: { backlog: 0, doing: 0, blocked: 0, done: 0 },
-  });
 });
 
 function findAll(root, predicate, found = []) {
@@ -806,130 +741,6 @@ test("F48: health polling applies only the latest result and recovers after fail
   );
   assert.equal(statusText.title, "recovered-db");
   assert.equal(statusDot.className, "status-dot ok");
-});
-
-function boardData(rows) {
-  const counts = { backlog: 0, doing: 0, blocked: 0, done: 0 };
-  for (const row of rows) counts[row.status] += 1;
-  return { rows, counts };
-}
-
-function boardRow(id, task, status = "doing") {
-  return { id, task, status, spec: "", updated: "", note: "" };
-}
-
-async function startBoard(t, rows) {
-  const { elements, requests } = await startConsole(t, "#board");
-  const view = elements.get("view");
-  await waitFor(
-    () => requests.some((request) => request.path === "/api/board?project=alpha"),
-    "the initial board was not requested",
-  );
-  requestNamed(requests, "/api/board?project=alpha").resolve(boardData(rows));
-  await waitFor(
-    () => findAll(view, (node) => node.tagName === "ARTICLE").length === rows.length,
-    "the initial board cards did not render",
-  );
-  return { view, requests };
-}
-
-function moveButton(card, target) {
-  const button = findAll(card, (node) => node.tagName === "BUTTON").find(
-    (candidate) => candidate.textContent === `Move to ${target}`,
-  );
-  assert.ok(button, `missing move button for ${target}`);
-  return button;
-}
-
-test("F42: board moves for the same task are serialized", async (t) => {
-  const { view, requests } = await startBoard(t, [boardRow("K1", "queued task")]);
-  const card = view.querySelector("article");
-  moveButton(card, "backlog").listeners.get("click")();
-  moveButton(card, "blocked").listeners.get("click")();
-
-  const movePath = "/api/board/tasks/K1/move?project=alpha";
-  await waitFor(
-    () => requests.some((request) => request.path === movePath),
-    "the first move was not requested",
-  );
-  assert.equal(
-    requests.filter((request) => request.path === movePath).length,
-    1,
-    "the second move started before the first move finished",
-  );
-
-  requestNamed(requests, movePath).resolve(boardRow("K1", "queued task", "backlog"));
-  await waitFor(
-    () => requests.filter((request) => request.path === "/api/board?project=alpha").length === 2,
-    "the first move reload was not requested",
-  );
-  requests.filter((request) => request.path === "/api/board?project=alpha")[1].resolve(
-    boardData([boardRow("K1", "queued task", "backlog")]),
-  );
-  await waitFor(
-    () => requests.filter((request) => request.path === movePath).length === 2,
-    "the queued move did not start after the first move completed",
-  );
-  requests.filter((request) => request.path === movePath)[1].resolve(
-    boardRow("K1", "queued task", "blocked"),
-  );
-  await waitFor(
-    () => requests.filter((request) => request.path === "/api/board?project=alpha").length === 3,
-    "the queued move reload was not requested",
-  );
-  requests.filter((request) => request.path === "/api/board?project=alpha")[2].resolve(
-    boardData([boardRow("K1", "queued task", "blocked")]),
-  );
-});
-
-test("F42: stale board reload cannot replace newer board state", async (t) => {
-  const { view, requests } = await startBoard(t, [
-    boardRow("K1", "first task"),
-    boardRow("K2", "second task"),
-  ]);
-  const cards = findAll(view, (node) => node.tagName === "ARTICLE");
-  moveButton(cards[0], "backlog").listeners.get("click")();
-  await waitFor(
-    () => requests.some((request) => request.path === "/api/board/tasks/K1/move?project=alpha"),
-    "the first task move was not requested",
-  );
-  requestNamed(requests, "/api/board/tasks/K1/move?project=alpha").resolve(
-    boardRow("K1", "first task", "backlog"),
-  );
-  await waitFor(
-    () => requests.filter((request) => request.path === "/api/board?project=alpha").length === 2,
-    "the first move reload was not requested",
-  );
-
-  moveButton(cards[1], "blocked").listeners.get("click")();
-  await waitFor(
-    () => requests.some((request) => request.path === "/api/board/tasks/K2/move?project=alpha"),
-    "the second task move was not requested",
-  );
-  requestNamed(requests, "/api/board/tasks/K2/move?project=alpha").resolve(
-    boardRow("K2", "second task", "blocked"),
-  );
-  await waitFor(
-    () => requests.filter((request) => request.path === "/api/board?project=alpha").length === 3,
-    "the second move reload was not requested",
-  );
-
-  const reloads = requests.filter((request) => request.path === "/api/board?project=alpha");
-  reloads[2].resolve(boardData([
-    boardRow("K1", "newer board state", "backlog"),
-    boardRow("K2", "newer board state", "blocked"),
-  ]));
-  await waitFor(
-    () => view.textContent.includes("newer board state"),
-    "the newer board state did not render",
-  );
-  reloads[1].resolve(boardData([
-    boardRow("K1", "stale board state"),
-    boardRow("K2", "stale board state"),
-  ]));
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.match(view.textContent, /newer board state/);
-  assert.doesNotMatch(view.textContent, /stale board state/);
 });
 
 test("F43: worklog history and search include records beyond 200", async (t) => {

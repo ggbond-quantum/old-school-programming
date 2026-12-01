@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from server import board, commits, config, modules, projects, roles, runs, worklogs
+from server import commits, config, modules, projects, roles, worklogs
 from server.db import connect, init_db, resolve_db_path
 
 VERSION = "0.2.1"
@@ -24,7 +24,7 @@ class WorklogInput(BaseModel):
     files: list[str] = Field(default_factory=list)
     date: str | None = None
     commit_hash: str | None = None
-    run_id: int | None = None
+    session: str | None = None
 
 
 class CommitRequestInput(BaseModel):
@@ -34,30 +34,11 @@ class CommitRequestInput(BaseModel):
     files: list[str]
     diff_summary: str = ""
     evidence: str = ""
-    run_id: int | None = None
+    session: str | None = None
 
 
 class DecisionInput(BaseModel):
     note: str = ""
-
-
-class RunInput(BaseModel):
-    task: str = Field(min_length=1)
-    roles: list[str] = Field(min_length=1)
-    server_started: bool = False
-
-
-class RunCloseInput(BaseModel):
-    status: str = "completed"
-
-
-class BoardTaskInput(BaseModel):
-    task: str
-    spec: str = ""
-
-
-class BoardMoveInput(BaseModel):
-    status: str
 
 
 class ProjectInput(BaseModel):
@@ -305,7 +286,7 @@ def create_app(
             payload.files,
             payload.date,
             payload.commit_hash,
-            payload.run_id,
+            payload.session,
         )
         if log is None:
             raise HTTPException(
@@ -317,11 +298,12 @@ def create_app(
     def list_worklogs(
         request: Request,
         role_id: str | None = None,
+        session: str | None = None,
         limit: int = 50,
         offset: int = 0,
     ) -> list[dict]:
         return worklogs.list_worklogs(
-            project_conn(request), role_id, limit, offset
+            project_conn(request), role_id, session, limit, offset
         )
 
     @app.get("/api/commits/requests")
@@ -329,6 +311,7 @@ def create_app(
         request: Request,
         status: str | None = None,
         role_id: str | None = None,
+        session: str | None = None,
         limit: int = 50,
         offset: int = 0,
     ) -> list[dict]:
@@ -339,7 +322,7 @@ def create_app(
         ):
             raise HTTPException(status_code=400, detail=f"bad request status '{status}'")
         return commits.list_requests(
-            project_conn(request), status, role_id, limit, offset
+            project_conn(request), status, role_id, session, limit, offset
         )
 
     @app.get("/api/commits/requests/{request_id}")
@@ -363,7 +346,7 @@ def create_app(
                 payload.files,
                 payload.diff_summary,
                 payload.evidence,
-                payload.run_id,
+                payload.session,
             )
         except commits.CommitGateError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.detail)
@@ -396,59 +379,6 @@ def create_app(
         return modules.refresh_modules(
             project_conn(request), project_root(request)
         )
-
-    @app.post("/api/runs", status_code=201)
-    def create_run(payload: RunInput, request: Request) -> dict:
-        try:
-            return runs.create_run(
-                project_conn(request),
-                payload.task,
-                payload.roles,
-                payload.server_started,
-            )
-        except runs.RunError as exc:
-            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
-
-    @app.get("/api/runs")
-    def list_runs(request: Request, limit: int = 50, offset: int = 0) -> list[dict]:
-        return runs.list_runs(project_conn(request), limit, offset)
-
-    @app.post("/api/runs/{run_id}/close")
-    def close_run(
-        run_id: int, request: Request, payload: RunCloseInput | None = None
-    ) -> dict:
-        try:
-            return runs.close_run(
-                project_conn(request),
-                run_id,
-                payload.status if payload else "completed",
-            )
-        except runs.RunError as exc:
-            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
-
-    @app.get("/api/board")
-    def get_board(request: Request) -> dict:
-        return board.read_board(project_root(request))
-
-    @app.post("/api/board/tasks", status_code=201)
-    def create_board_task(payload: BoardTaskInput, request: Request) -> dict:
-        try:
-            return board.add_task(
-                project_root(request), payload.task, payload.spec
-            )
-        except board.BoardError as exc:
-            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
-
-    @app.post("/api/board/tasks/{task_id}/move")
-    def move_board_task(
-        task_id: str, payload: BoardMoveInput, request: Request
-    ) -> dict:
-        try:
-            return board.move_task(
-                project_root(request), task_id, payload.status
-            )
-        except board.BoardError as exc:
-            raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
     @app.get("/api/modules")
     def get_modules(request: Request) -> dict:

@@ -29,8 +29,6 @@ DELEGATED = {
     "board": "board",
     "board-add": "board-add",
     "board-move": "board-move",
-    "run-start": "run-start",
-    "run-close": "run-close",
     "request": "request",
     "requests": "requests",
     "approve": "approve",
@@ -40,6 +38,13 @@ DELEGATED = {
     "load": "load",
     "new": "new",
     "role-rename": "rename-role",
+}
+
+SCRIPT_VERBS = {
+    "init": "osp_init.py",
+    "graph": "osp_graph.py",
+    "eval": "osp_eval.py",
+    "bootstrap": "osp_bootstrap.py",
 }
 
 
@@ -60,12 +65,14 @@ def usage() -> None:
   osp stop                          shut the role server down
   osp projects                      list registered projects
   osp uninstall [--yes]             remove this install, its PATH entry, and key
-  osp roles|board|board-add|board-move|run-start|run-close|request|requests|
+  osp init|graph|eval|bootstrap [--flags]
+                                    run the bundled local analysis scripts
+  osp roles|board|board-add|board-move|request|requests|
       approve|reject|log|sync|load|new|role-rename ...
                                     delegate to the bundled roleloader.mjs
   osp role-rename <old> <new> [--project <id|path>] [--dry-run] [--yes]
                                     migrate a project role id, its ledger, logs,
-                                    requests, and runs in one transaction
+                                    and requests in one transaction
   osp help                          this message"""
     )
 
@@ -419,6 +426,13 @@ def cmd_delegate(verb, argv) -> int:
     return completed.returncode
 
 
+def cmd_script(verb, argv) -> int:
+    completed = subprocess.run(
+        [sys.executable, str(INSTALL_ROOT / "scripts" / SCRIPT_VERBS[verb]), *argv]
+    )
+    return completed.returncode
+
+
 def main(argv=None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] in ("help", "--help", "-h"):
@@ -440,6 +454,8 @@ def main(argv=None) -> int:
         return handlers[verb](rest)
     if verb in DELEGATED:
         return cmd_delegate(verb, rest)
+    if verb in SCRIPT_VERBS:
+        return cmd_script(verb, rest)
 
     usage()
     print(f"unknown command: {verb}", file=sys.stderr)

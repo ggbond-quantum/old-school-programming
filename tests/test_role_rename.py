@@ -92,11 +92,6 @@ def seed_history(client, repo: Path) -> None:
         },
     )
     assert request.status_code == 201, request.text
-    run = client.post(
-        "/api/runs",
-        json={"task": "Migrate role id", "roles": ["architect"]},
-    )
-    assert run.status_code == 201, run.text
 
 
 def test_dry_run_changes_nothing(tmp_path):
@@ -112,13 +107,12 @@ def test_dry_run_changes_nothing(tmp_path):
         assert response.status_code == 200, response.text
         plan = response.json()
         assert plan["dry_run"] is True
-        assert plan["updated"] == {"menu": 1, "worklogs": 1, "commit_requests": 1, "runs": 1}
+        assert plan["updated"] == {"menu": 1, "worklogs": 1, "commit_requests": 1}
 
         assert client.get("/api/roles/architect").status_code == 200
         assert client.get("/api/roles/win").status_code == 404
         assert len(client.get("/api/worklogs", params={"role_id": "architect"}).json()) == 1
         assert client.get("/api/commits/requests", params={"role_id": "architect"}).json()[0]["role_id"] == "architect"
-        assert client.get("/api/runs").json()[0]["roles"] == ["architect"]
 
 
 def test_apply_moves_every_reference(tmp_path):
@@ -150,9 +144,6 @@ def test_apply_moves_every_reference(tmp_path):
         assert len(requests) == 1
         assert requests[0]["role_id"] == "win"
         assert client.get("/api/commits/requests", params={"role_id": "architect"}).json() == []
-
-        runs = client.get("/api/runs").json()
-        assert runs[0]["roles"] == ["win"]
 
     conn = sqlite3.connect(tmp_path / "roles.db")
     try:

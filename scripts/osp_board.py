@@ -14,10 +14,11 @@ deliberate gate refusal exits 1 with a REFUSED: line.
 
 Usage: python scripts/osp_board.py add "task text" [--spec path]
        python scripts/osp_board.py move K1 backlog|doing|blocked|done
-       python scripts/osp_board.py list
+       python scripts/osp_board.py list [--json]
 """
 
 import io
+import json
 import os
 import re
 import sys
@@ -266,6 +267,12 @@ def main():
             print("moved %s -> %s" % (row["id"], row["status"]))
         elif argv[0] == "list":
             rows = load(root)
+            if "--json" in argv[1:]:
+                counts = {s: 0 for s in STATUSES}
+                for r in rows:
+                    counts[r.get("status", "?")] = counts.get(r.get("status", "?"), 0) + 1
+                print(json.dumps({"rows": rows, "counts": counts}, ensure_ascii=False))
+                sys.exit(0)
             if not rows:
                 print("Kanban is empty — no tasks yet "
                       '(add one: python scripts/osp_board.py add "task text")')

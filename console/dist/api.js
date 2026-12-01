@@ -61,23 +61,6 @@ export const api = {
             method: "POST",
         });
     },
-    board() {
-        return request(projectQuery("/api/board", activeProjectId));
-    },
-    addBoardTask(task, spec) {
-        return request(projectQuery("/api/board/tasks", activeProjectId), {
-            method: "POST",
-            headers: { accept: "application/json", "content-type": "application/json" },
-            body: JSON.stringify({ task, spec }),
-        });
-    },
-    moveBoardTask(id, status) {
-        return request(projectQuery(`/api/board/tasks/${encodeURIComponent(id)}/move`, activeProjectId), {
-            method: "POST",
-            headers: { accept: "application/json", "content-type": "application/json" },
-            body: JSON.stringify({ status }),
-        });
-    },
 };
 export function errorMessage(error) {
     if (error instanceof Error)

@@ -365,7 +365,7 @@ def load_activation_bundle(
     return {
         "profile": profile,
         "skill_md": skill_md,
-        "worklogs": list_worklogs(conn, role_id, log_limit),
+        "worklogs": list_worklogs(conn, role_id, limit=log_limit),
         "adrs": latest_adrs(root / "docs" / "adr", adr_limit),
         "context_excerpt": read_context_excerpt(
             root / ".osp" / "context" / "architecture.md", excerpt_chars
@@ -410,18 +410,6 @@ class RoleRenameError(Exception):
         self.status_code = status_code
 
 
-def _runs_containing(conn, role_id: str) -> list[tuple[int, list[str]]]:
-    found = []
-    for row in conn.execute("SELECT id, roles FROM workflow_runs").fetchall():
-        try:
-            roles_list = json.loads(row["roles"])
-        except (TypeError, json.JSONDecodeError):
-            continue
-        if isinstance(roles_list, list) and role_id in roles_list:
-            found.append((row["id"], roles_list))
-    return found
-
-
 def rename_role(
     conn, role_id: str, new_id: str, root: Path, dry_run: bool = False
 ) -> dict:
@@ -460,7 +448,6 @@ def rename_role(
             409,
         )
 
-    runs = _runs_containing(conn, role_id)
     updated = {
         "menu": conn.execute(
             "SELECT COUNT(*) FROM role_menu WHERE role_id = ?", (role_id,)
@@ -471,7 +458,6 @@ def rename_role(
         "commit_requests": conn.execute(
             "SELECT COUNT(*) FROM commit_requests WHERE role_id = ?", (role_id,)
         ).fetchone()[0],
-        "runs": len(runs),
     }
     new_source = str(Path(old["source_path"]).parent / new_id)
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
@@ -523,12 +509,6 @@ def rename_role(
             "UPDATE commit_requests SET role_id = ? WHERE role_id = ?",
             (new_id, role_id),
         )
-        for run_id, roles_list in runs:
-            migrated = [new_id if entry == role_id else entry for entry in roles_list]
-            conn.execute(
-                "UPDATE workflow_runs SET roles = ? WHERE id = ?",
-                (json.dumps(migrated, ensure_ascii=False), run_id),
-            )
         conn.execute("DELETE FROM roles WHERE id = ?", (role_id,))
         cursor = conn.execute(
             """

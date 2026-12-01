@@ -22,8 +22,8 @@ REJECTED = "rejected"
 
 REQUEST_COLUMNS = (
     "id, run_id, role_id, task, message, files, diff_summary, evidence, "
-    "status_snapshot, content_snapshot, status, decision_note, commit_hash, "
-    "created_at, decided_at"
+    "session, status_snapshot, content_snapshot, status, decision_note, "
+    "commit_hash, created_at, decided_at"
 )
 
 BLOCKED_SUFFIXES = (".pem", ".key")
@@ -218,18 +218,12 @@ def create_request(
     files: list[str],
     diff_summary: str = "",
     evidence: str = "",
-    run_id: int | None = None,
+    session: str | None = None,
 ) -> dict:
     """Store a pending request together with the tree snapshot it was made against."""
     role = conn.execute("SELECT 1 FROM roles WHERE id = ?", (role_id,)).fetchone()
     if role is None:
         raise CommitGateError(f"unknown role '{role_id}'", 404)
-    if run_id is not None:
-        run = conn.execute(
-            "SELECT 1 FROM workflow_runs WHERE id = ?", (run_id,)
-        ).fetchone()
-        if run is None:
-            raise CommitGateError(f"unknown run '{run_id}'", 404)
     if not message.strip():
         raise CommitGateError("COMMIT_MESSAGE_EMPTY: a message is required", 400)
 
@@ -241,18 +235,18 @@ def create_request(
         cursor = conn.execute(
             """
             INSERT INTO commit_requests (
-                run_id, role_id, task, message, files, diff_summary, evidence,
+                role_id, task, message, files, diff_summary, evidence, session,
                 status_snapshot, content_snapshot, status, created_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                run_id,
                 role_id,
                 task,
                 message,
                 json.dumps(checked, ensure_ascii=False),
                 diff_summary,
                 evidence,
+                (session or "").strip(),
                 status_snapshot,
                 content_snapshot,
                 PENDING,
@@ -293,10 +287,11 @@ def list_requests(
     conn,
     status: str | None = None,
     role_id: str | None = None,
+    session: str | None = None,
     limit: int = 50,
     offset: int = 0,
 ) -> list[dict]:
-    """Newest requests first, optionally filtered by status and role."""
+    """Newest requests first, optionally filtered by status, role, or session."""
     query = f"SELECT {REQUEST_COLUMNS} FROM commit_requests"
     clauses: list[str] = []
     params: list = []
@@ -306,6 +301,9 @@ def list_requests(
     if role_id is not None:
         clauses.append("role_id = ?")
         params.append(role_id)
+    if session is not None:
+        clauses.append("session = ?")
+        params.append(session)
     if clauses:
         query += " WHERE " + " AND ".join(clauses)
     query += " ORDER BY id DESC LIMIT ? OFFSET ?"

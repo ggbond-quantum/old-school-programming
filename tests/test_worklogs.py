@@ -28,7 +28,6 @@ def post_log(client, **overrides):
         "summary": "Wrote the architecture spine",
         "files": ["docs/trd/x/architecture.md"],
         "commit_hash": "abc123",
-        "run_id": None,
     }
     payload.update(overrides)
     return client.post("/api/worklogs", json=payload)
@@ -47,8 +46,10 @@ def test_creates_row_and_jsonl_line(client, tmp_path):
     lines = ledger.read_text(encoding="utf-8").strip().splitlines()
     assert len(lines) == 1
     record = json.loads(lines[0])
-    assert list(record) == ["date", "summary", "files", "commit_hash", "run_id"]
+    assert list(record) == ["date", "summary", "files", "commit_hash", "run_id", "session"]
     assert record["commit_hash"] == "abc123"
+    assert record["run_id"] is None
+    assert record["session"] == ""
 
 
 def test_lists_by_role(client):
@@ -81,13 +82,20 @@ def test_unknown_role_is_rejected(client):
     assert response.status_code == 404
 
 
-def test_unknown_run_is_rejected(tmp_path):
-    app = create_app(db_path=tmp_path / "roles.db", roles_dir=ROLES, root=tmp_path)
-    with TestClient(app, raise_server_exceptions=False) as client:
-        response = post_log(client, run_id=999999)
+def test_session_round_trip_and_filter(client):
+    first = post_log(client, summary="sess one", session="docs/specs/a.md").json()
+    second = post_log(client, summary="sess two", session="docs/specs/b.md").json()
 
-    assert response.status_code == 404, response.text
-    assert response.json() == {"detail": "unknown run '999999'"}
+    assert first["session"] == "docs/specs/a.md"
+    assert first["run_id"] is None
+    assert second["session"] == "docs/specs/b.md"
+
+    filtered = client.get(
+        "/api/worklogs", params={"session": "docs/specs/a.md"}
+    ).json()
+
+    assert [log["summary"] for log in filtered] == ["sess one"]
+    assert filtered[0]["session"] == "docs/specs/a.md"
 
 
 def test_missing_summary_is_rejected(client):

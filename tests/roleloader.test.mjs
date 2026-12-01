@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
 import { EventEmitter } from "node:events";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -162,12 +161,19 @@ test("rename-role refuses an existing target package or ledger", () => {
   assert.match(ledgerResult.stderr, /ledger already exists/);
 });
 
-test("help lists the orchestration verbs", () => {
+test("help lists the gate and log verbs", () => {
   const result = runCli(["--help"]);
 
   assert.equal(result.status, 0);
-  for (const verb of ["run-start", "run-close", "request", "requests", "approve", "reject", "log"]) {
+  for (const verb of ["request", "requests", "approve", "reject", "log"]) {
     assert.match(result.stdout, new RegExp(verb));
+  }
+});
+
+test("run-start and run-close are no longer commands", () => {
+  for (const verb of ["run-start", "run-close"]) {
+    const result = runCli([verb]);
+    assert.equal(result.status, 1, verb);
   }
 });
 
@@ -181,24 +187,44 @@ test("help lists the board verbs", () => {
 });
 
 test("board-move surfaces a refused move and exits 1", async () => {
-  const server = createServer((request, response) => {
-    response.writeHead(409, { "content-type": "application/json" });
-    response.end(
-      JSON.stringify({ detail: "REFUSED: spec still has 1 unchecked criterion" })
-    );
-  });
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  try {
-    const port = String(server.address().port);
-    const result = await runCliAsync(["board-move", "K1", "done"], {
-      OSP_ROLE_PORT: port,
-    });
+  const root = mkdtempSync(join(tmpdir(), "osp-board-"));
+  mkdirSync(join(root, ".osp"), { recursive: true });
+  mkdirSync(join(root, "docs", "specs"), { recursive: true });
+  writeFileSync(join(root, "docs", "specs", "gated.md"), "- [x] done\n- [ ] still open\n");
+  writeFileSync(
+    join(root, ".osp", "kanban.md"),
+    [
+      "# Kanban — cross-session task pool",
+      "",
+      "| id | task | status | spec | updated | note |",
+      "|---|---|---|---|---|---|",
+      "| K1 | gated task | doing | docs/specs/gated.md | 2026-10-28T10:00:00 | |",
+      "",
+    ].join("\n"),
+  );
 
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /REFUSED/);
-  } finally {
-    await new Promise((done) => server.close(done));
-  }
+  const result = await runCliAsync(["board-move", "K1", "done", "--project", root], {
+    OSP_ROLE_PORT: "1",
+  });
+
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /REFUSED/);
+});
+
+test("board-add and board --json work on the local file with no server", () => {
+  const root = mkdtempSync(join(tmpdir(), "osp-board-local-"));
+  mkdirSync(join(root, ".osp"), { recursive: true });
+  const env = { OSP_ROLE_PORT: "1" };
+
+  const add = runCli(["board-add", "ship it", "--project", root], env);
+  assert.equal(add.status, 0, add.stderr);
+  assert.match(add.stdout, /added K1/);
+
+  const list = runCli(["board", "--json", "--project", root], env);
+  assert.equal(list.status, 0, list.stderr);
+  const payload = JSON.parse(list.stdout);
+  assert.equal(payload.rows[0].task, "ship it");
+  assert.equal(payload.counts.backlog, 1);
 });
 
 test("packageFiles writes the required fields and no menu action", () => {
@@ -322,8 +348,8 @@ test("withProject encodes the project id and keeps other query params", () => {
   assert.equal(withProject("/api/roles", undefined), "/api/roles");
   assert.equal(withProject("/api/roles", "alpha"), "/api/roles?project=alpha");
   assert.equal(
-    withProject("/api/runs?limit=2", "alpha beta"),
-    "/api/runs?limit=2&project=alpha%20beta"
+    withProject("/api/commits/requests?limit=2", "alpha beta"),
+    "/api/commits/requests?limit=2&project=alpha%20beta"
   );
 });
 

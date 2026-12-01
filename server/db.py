@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS worklogs (
     files TEXT NOT NULL DEFAULT '[]',
     commit_hash TEXT,
     run_id INTEGER REFERENCES workflow_runs(id),
+    session TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
 );
 
@@ -82,6 +83,7 @@ CREATE TABLE IF NOT EXISTS commit_requests (
     files TEXT NOT NULL,
     diff_summary TEXT NOT NULL DEFAULT '',
     evidence TEXT NOT NULL DEFAULT '',
+    session TEXT NOT NULL DEFAULT '',
     status_snapshot TEXT NOT NULL,
     content_snapshot TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending',
@@ -158,5 +160,11 @@ def init_db(path: Path | str | None = None) -> sqlite3.Connection:
     }
     if "active" not in role_columns:
         conn.execute("ALTER TABLE roles ADD COLUMN active INTEGER NOT NULL DEFAULT 1")
+    for table in ("worklogs", "commit_requests"):
+        columns = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
+        if "session" not in columns:
+            conn.execute(
+                f"ALTER TABLE {table} ADD COLUMN session TEXT NOT NULL DEFAULT ''"
+            )
     conn.commit()
     return conn

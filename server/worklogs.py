@@ -7,14 +7,12 @@ from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from fastapi import HTTPException
-
 if os.name == "nt":
     import msvcrt
 else:
     import fcntl
 
-LOG_COLUMNS = "id, role_id, date, summary, files, commit_hash, run_id, created_at"
+LOG_COLUMNS = "id, role_id, date, summary, files, commit_hash, run_id, session, created_at"
 
 
 def _row_to_dict(row) -> dict:
@@ -26,6 +24,7 @@ def _row_to_dict(row) -> dict:
         "files": json.loads(row["files"]),
         "commit_hash": row["commit_hash"],
         "run_id": row["run_id"],
+        "session": row["session"],
         "created_at": row["created_at"],
     }
 
@@ -72,7 +71,7 @@ def add_worklog(
     files: list[str] | None = None,
     log_date: str | None = None,
     commit_hash: str | None = None,
-    run_id: int | None = None,
+    session: str | None = None,
 ) -> dict | None:
     """Insert one log row and append one line to the role's JSONL ledger.
 
@@ -82,15 +81,10 @@ def add_worklog(
     role = conn.execute("SELECT 1 FROM roles WHERE id = ?", (role_id,)).fetchone()
     if role is None:
         return None
-    if run_id is not None:
-        run = conn.execute(
-            "SELECT 1 FROM workflow_runs WHERE id = ?", (run_id,)
-        ).fetchone()
-        if run is None:
-            raise HTTPException(status_code=404, detail=f"unknown run '{run_id}'")
 
     files = files or []
     log_date = log_date or date.today().isoformat()
+    session = (session or "").strip()
     created_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
     record = {
@@ -98,7 +92,8 @@ def add_worklog(
         "summary": summary,
         "files": files,
         "commit_hash": commit_hash,
-        "run_id": run_id,
+        "run_id": None,
+        "session": session,
     }
     path = ledger_path(root, role_id)
     with _ledger_lock(path):
@@ -111,7 +106,7 @@ def add_worklog(
                 cursor = conn.execute(
                     """
                     INSERT INTO worklogs (
-                        role_id, date, summary, files, commit_hash, run_id, created_at
+                        role_id, date, summary, files, commit_hash, session, created_at
                     ) VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
@@ -120,7 +115,7 @@ def add_worklog(
                         summary,
                         json.dumps(files, ensure_ascii=False),
                         commit_hash,
-                        run_id,
+                        session,
                         created_at,
                     ),
                 )
@@ -149,14 +144,24 @@ def add_worklog(
 
 
 def list_worklogs(
-    conn, role_id: str | None = None, limit: int = 50, offset: int = 0
+    conn,
+    role_id: str | None = None,
+    session: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
 ) -> list[dict]:
-    """Return logs newest first, optionally filtered to one role."""
+    """Return logs newest first, optionally filtered to one role or session."""
     query = f"SELECT {LOG_COLUMNS} FROM worklogs"
+    clauses: list[str] = []
     params: list = []
     if role_id is not None:
-        query += " WHERE role_id = ?"
+        clauses.append("role_id = ?")
         params.append(role_id)
+    if session is not None:
+        clauses.append("session = ?")
+        params.append(session)
+    if clauses:
+        query += " WHERE " + " AND ".join(clauses)
     query += " ORDER BY date DESC, id DESC LIMIT ? OFFSET ?"
     params.extend([limit, offset])
 

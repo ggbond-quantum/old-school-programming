@@ -8,7 +8,7 @@ import { closeSync, cpSync, existsSync, mkdirSync, openSync, readFileSync, renam
 import { execFileSync, spawn } from "node:child_process";
 import { request as httpRequest } from "node:http";
 import { delimiter, dirname, join, relative, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const DEFAULT_PORT = "6677";
 const ICON_DEFAULT = "🤖";
@@ -945,7 +945,7 @@ async function renameRole(args, options) {
     console.log(JSON.stringify(result, null, 2));
     console.log(`backup retained at ${backupRoot}`);
     console.log(
-      `next: node scripts/roleloader.mjs request --role ${newId} --run <run-id> --task "Rename role id ${oldId} -> ${newId}" --message "Rename role ${oldId} to ${newId}" --files "roles/${newId}/role.toml,roles/${newId}/SKILL.md,.osp/roles/${newId}/worklog.jsonl,roles/${oldId}/role.toml,roles/${oldId}/SKILL.md,.osp/roles/${oldId}/worklog.jsonl" --evidence "<migration test output>"`
+      `next: node scripts/roleloader.mjs request --role ${newId} --session "roles/${newId}" --task "Rename role id ${oldId} -> ${newId}" --message "Rename role ${oldId} to ${newId}" --files "roles/${newId}/role.toml,roles/${newId}/SKILL.md,.osp/roles/${newId}/worklog.jsonl,roles/${oldId}/role.toml,roles/${oldId}/SKILL.md,.osp/roles/${oldId}/worklog.jsonl" --evidence "<migration test output>"`
     );
   } catch (error) {
     if (backedUp) {
@@ -1060,23 +1060,19 @@ function usage() {
                            create roles/<id>/ with role.toml and SKILL.md
   rename-role <old> <new> [--project <id|path>] [--dry-run] [--yes]
                            migrate a project role id, its ledger, logs,
-                           requests, and runs in one transaction
+                           and requests in one transaction
   serve [--foreground]      start the server if it is not running; --foreground
                            keeps it in this terminal instead of detaching
   stop                     ask the server to shut down
   status                   report whether the server is running
 
-  board [--json]           read the kanban board from the server
+  board [--json]           read the kanban board from .osp/kanban.md
   board-add "task" [--spec path]
                            append a backlog row
   board-move <id> <status> move a row (backlog | doing | blocked | done)
 
-  run-start --task "..." --roles dev,engineer [--server-started]
-                           create a workflow run
-  run-close <id> [--status completed|failed|blocked]
-                           close a workflow run
   request --role <id> --task "..." --message "..." --files a,b
-          [--run <id>] [--diff-summary "..."] [--evidence "..."]
+          [--session "..."] [--diff-summary "..."] [--evidence "..."]
                            create a pending commit request
   requests [--status pending|committed|rejected] [--role <id>] [--limit N]
                            list commit requests as JSON
@@ -1085,7 +1081,7 @@ function usage() {
   reject <id> [--note "..."]
                            reject a pending request (no git action)
   log --role <id> --summary "..." [--files a,b] [--commit <hash>]
-      [--run <id>] [--date YYYY-MM-DD]
+      [--session "..."] [--date YYYY-MM-DD]
                            append a work log to the database and JSONL ledger`);
 }
 
@@ -1095,44 +1091,6 @@ function requiredOption(options, key, usageText) {
     throw new Error(`usage: ${usageText}`);
   }
   return value.trim();
-}
-
-async function startRun(options) {
-  const task = requiredOption(
-    options,
-    "task",
-    'roleloader run-start --task "..." --roles dev,engineer',
-  );
-  const roles = splitList(options.roles);
-  if (roles.length === 0) {
-    throw new Error(
-      'usage: roleloader run-start --task "..." --roles dev,engineer',
-    );
-  }
-  const run = await requestJson("/api/runs", {
-    method: "POST",
-    body: {
-      task,
-      roles,
-      server_started: Boolean(options["server-started"]),
-    },
-  });
-  console.log(JSON.stringify(run, null, 2));
-}
-
-async function closeRun(args, options) {
-  const id = parseId(args[0]);
-  if (!id) {
-    throw new Error(
-      "usage: roleloader run-close <id> [--status completed|failed|blocked]",
-    );
-  }
-  const status = typeof options.status === "string" ? options.status : "completed";
-  const run = await requestJson(`/api/runs/${id}/close`, {
-    method: "POST",
-    body: { status },
-  });
-  console.log(JSON.stringify(run, null, 2));
 }
 
 async function createRequest(options) {
@@ -1166,7 +1124,7 @@ async function createRequest(options) {
       files,
       diff_summary: typeof options["diff-summary"] === "string" ? options["diff-summary"] : "",
       evidence: typeof options.evidence === "string" ? options.evidence : "",
-      run_id: parseId(options.run),
+      session: typeof options.session === "string" ? options.session : null,
     },
   });
   console.log(JSON.stringify(request, null, 2));
@@ -1205,46 +1163,59 @@ async function rejectRequest(args, options) {
   console.log(JSON.stringify(request, null, 2));
 }
 
-async function showBoard(options) {
-  const board = await requestJson("/api/board");
-  if (options.json) {
-    console.log(JSON.stringify(board, null, 2));
-    return;
+function boardScriptPath() {
+  if (activeContext.runtimeDir) {
+    const runtimeScript = join(activeContext.runtimeDir, "scripts", "osp_board.py");
+    if (existsSync(runtimeScript)) {
+      return runtimeScript;
+    }
   }
-  for (const row of board.rows) {
-    console.log(`${row.id}  ${row.status}  ${row.task}`);
-  }
-  const counts = board.counts;
-  console.log(
-    `backlog ${counts.backlog} · doing ${counts.doing} · blocked ${counts.blocked} · done ${counts.done}`,
-  );
+  return join(dirname(fileURLToPath(import.meta.url)), "osp_board.py");
 }
 
-async function addBoardTask(positionals, options) {
+function runBoard(args) {
+  const root = resolve(activeContext.projectRoot || process.cwd());
+  const python = activeContext.runtimeDir
+    ? machinePython(activeContext.runtimeDir)
+    : pythonPath();
+  try {
+    execFileSync(python, [boardScriptPath(), ...args], {
+      cwd: root,
+      env: { ...process.env, TRAE_PROJECT_DIR: root },
+      stdio: "inherit",
+    });
+  } catch (error) {
+    if (typeof error.status === "number") {
+      process.exitCode = error.status;
+    } else {
+      console.error(`error: cannot run the board script: ${error.message}`);
+      process.exitCode = 1;
+    }
+  }
+}
+
+function showBoard(options) {
+  runBoard(options.json ? ["list", "--json"] : ["list"]);
+}
+
+function addBoardTask(positionals, options) {
   const task = positionals.join(" ").trim();
   if (!task) {
     throw new Error('usage: roleloader board-add "task" [--spec path]');
   }
-  const row = await requestJson("/api/board/tasks", {
-    method: "POST",
-    body: {
-      task,
-      spec: typeof options.spec === "string" ? options.spec : "",
-    },
-  });
-  console.log(`added ${row.id} '${row.task}' (${row.status})`);
+  const args = ["add", task];
+  if (typeof options.spec === "string" && options.spec.trim()) {
+    args.push("--spec", options.spec.trim());
+  }
+  runBoard(args);
 }
 
-async function moveBoardTask(positionals) {
+function moveBoardTask(positionals) {
   const [id, status] = positionals;
   if (!id || !status) {
     throw new Error("usage: roleloader board-move <id> <status>");
   }
-  const row = await requestJson(
-    `/api/board/tasks/${encodeURIComponent(id)}/move`,
-    { method: "POST", body: { status } },
-  );
-  console.log(`moved ${row.id} -> ${row.status}`);
+  runBoard(["move", id, status]);
 }
 
 async function addLog(options) {
@@ -1265,7 +1236,7 @@ async function addLog(options) {
       summary,
       files: splitList(options.files),
       commit_hash: typeof options.commit === "string" ? options.commit : null,
-      run_id: parseId(options.run),
+      session: typeof options.session === "string" ? options.session : null,
       date: typeof options.date === "string" ? options.date : null,
     },
   });
@@ -1314,12 +1285,6 @@ async function main() {
       break;
     case "board-move":
       await moveBoardTask(positionals);
-      break;
-    case "run-start":
-      await startRun(options);
-      break;
-    case "run-close":
-      await closeRun(positionals, options);
       break;
     case "request":
       await createRequest(options);

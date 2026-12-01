@@ -41,6 +41,10 @@ def test_help_lists_the_verbs(osp, capsys, argv):
         "board",
         "request",
         "log",
+        "init",
+        "graph",
+        "eval",
+        "bootstrap",
     ):
         assert verb in output
 
@@ -192,6 +196,33 @@ def test_delegated_verb_returns_the_child_exit_code(osp, monkeypatch):
         lambda args, **kwargs: subprocess.CompletedProcess(args, 3),
     )
     assert osp.main(["board", "--json"]) == 3
+
+
+@pytest.mark.parametrize("verb", ("init", "graph", "eval", "bootstrap"))
+def test_analysis_verbs_delegate_to_the_bundled_script(osp, monkeypatch, verb):
+    seen = {}
+
+    def fake_run(args, **kwargs):
+        seen["args"] = args
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(osp.subprocess, "run", fake_run)
+
+    assert osp.main([verb, "--flag"]) == 0
+
+    assert seen["args"][0] == osp.sys.executable
+    assert Path(seen["args"][1]) == osp.INSTALL_ROOT / "scripts" / f"osp_{verb}.py"
+    assert seen["args"][2:] == ["--flag"]
+
+
+def test_analysis_verb_returns_the_child_exit_code(osp, monkeypatch):
+    monkeypatch.setattr(
+        osp.subprocess,
+        "run",
+        lambda args, **kwargs: subprocess.CompletedProcess(args, 4),
+    )
+
+    assert osp.main(["graph"]) == 4
 
 
 def test_http_json_parses_the_body(osp, monkeypatch, tmp_path):

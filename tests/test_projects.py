@@ -448,14 +448,6 @@ def test_machine_projects_are_isolated(tmp_path):
     root_b.mkdir()
     write_role(root_a, "dev", "Alpha Dev")
     write_role(root_b, "dev", "Beta Dev")
-    board = root_a / ".osp" / "kanban.md"
-    board.parent.mkdir(parents=True)
-    board.write_text(
-        "| id | task | status | spec | updated | note |\n"
-        "|---|---|---|---|---|---|\n"
-        "| K1 | Only alpha | doing | | 2026-10-28T10:00:00 | |\n",
-        encoding="utf-8",
-    )
 
     app = create_app(runtime_dir=runtime)
 
@@ -469,12 +461,6 @@ def test_machine_projects_are_isolated(tmp_path):
         assert [role["name"] for role in client.get(
             f"/api/roles?project={beta['id']}"
         ).json()] == ["Beta Dev"]
-
-        assert [
-            row["task"]
-            for row in client.get(f"/api/board?project={alpha['id']}").json()["rows"]
-        ] == ["Only alpha"]
-        assert client.get(f"/api/board?project={beta['id']}").json()["rows"] == []
 
         created = client.post(
             f"/api/worklogs?project={alpha['id']}",
