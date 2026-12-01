@@ -11,12 +11,12 @@ Translate a request into the smallest edit to one role package, show the diff, w
 
 Use for persona, activation, menu, and procedure changes to one of the roles under `roles/`.
 
-Do not use to scaffold a new role (`node scripts/roleloader.mjs new <id> ...` or the `builder` role), to change a role id (`osp role-rename` / `node scripts/roleloader.mjs rename-role`), to edit `.osp/roles.db`, or to edit shared skills under `skills/osp-*/`. If the behavior the user wants lives in a shared skill, say so and offer a `prompt` menu item in the role instead.
+Do not use to scaffold a new role (`osp new <id> ...` or the `builder` role), to change a role id (`osp role-rename`), to edit `.osp/roles.db`, or to edit shared skills under `skills/osp-*/`. If the behavior the user wants lives in a shared skill, say so and offer a `prompt` menu item in the role instead.
 
 ## Preflight
 
-1. `node scripts/roleloader.mjs status`. If it reports "role server is not running", run `node scripts/roleloader.mjs serve`. `sync`, `list`, and `load` talk to the server and fail without it; `new` writes package files directly.
-2. `node scripts/roleloader.mjs sync`. Read the final `N roles, E errors` line; stop if an error names the target package.
+1. `osp status`. If it reports "role server is not running", run `osp serve`. `sync`, `roles`, and `load` talk to the server and fail without it; `new` writes package files directly.
+2. `osp sync`. Read the final `N roles, E errors` line; stop if an error names the target package.
 3. Read `roles/<id>/role.toml` and `roles/<id>/SKILL.md` in full. The folders under `roles/` are the role list; an id with no folder is a stale index row, never an edit target.
 
 ## Step 1: Classify the intent
@@ -30,7 +30,7 @@ Do not use to scaffold a new role (`node scripts/roleloader.mjs new <id> ...` or
 
 ## Step 2: Discovery
 
-`node scripts/roleloader.mjs list` prints each indexed role as `icon id title (N menu)` and a total. For each package-backed role show its id, name, title, and current menu codes. For an audit, lead with the role the user named and quote the current field before proposing anything.
+`osp roles` prints each indexed role as `icon id title (N menu)` and a total. For each package-backed role show its id, name, title, and current menu codes. For an audit, lead with the role the user named and quote the current field before proposing anything.
 
 ## Step 3: Choose the surface
 
@@ -45,7 +45,7 @@ Do not use to scaffold a new role (`node scripts/roleloader.mjs new <id> ...` or
 Field rules:
 
 - `[role].id`, `name`, `title`, and `icon` are required strings; `principles` is a list.
-- `[role].id` is fixed by hand and must equal the package folder name. `name`, `title`, `icon`, `role`, `identity`, and `communication_style` are display/persona fields: changing them keeps every work log attached by `role_id`. Never change the id or delete/recreate the folder as a rename; a deliberate id change is the explicit migration `osp role-rename <old> <new>` (repo: `node scripts/roleloader.mjs rename-role <old> <new>`) with `--dry-run` and `--yes`, documented in `docs/plans/2026-11-03-role-id-migration.md`.
+- `[role].id` is fixed by hand and must equal the package folder name. `name`, `title`, `icon`, `role`, `identity`, and `communication_style` are display/persona fields: changing them keeps every work log attached by `role_id`. Never change the id or delete/recreate the folder as a rename; a deliberate id change is the explicit migration `osp role-rename <old> <new>` with `--dry-run` and `--yes`, documented in `docs/plans/2026-11-03-role-id-migration.md`.
 - `[activation].prepend`, `append`, and `persistent_facts` are lists. A `file:` prefix means a path to read.
 - A menu item needs `code` and `description` and exactly one action key. `skill` names a skill at `skills/osp-*/SKILL.md`; `prompt` is inline text.
 - Never invent a field. If no field fits, say so and offer the nearest honest option: a `persistent_facts` entry, an activation step, a `SKILL.md` edit, or a new role.
@@ -86,9 +86,9 @@ Before writing a `skill` action, confirm `skills/<name>/SKILL.md` exists. If it 
 
 ## Step 6: Verify
 
-1. `node scripts/roleloader.mjs sync` must finish with zero errors and no error line for the target package (errors start with the package folder name, e.g. `pm:`). The role total is the indexed count, not proof of correctness; the `errors` count and the target package are what matter.
-2. `node scripts/roleloader.mjs load <id>` must show the changed name, title, or menu codes (`menu: ...`).
-3. For a field inside the bundle, run `node scripts/roleloader.mjs load <id> --json`; for a `SKILL.md` edit, inspect the bundle's `skill_md` value.
+1. `osp sync` must finish with zero errors and no error line for the target package (errors start with the package folder name, e.g. `pm:`). The role total is the indexed count, not proof of correctness; the `errors` count and the target package are what matter.
+2. `osp load <id>` must show the changed name, title, or menu codes (`menu: ...`).
+3. For a field inside the bundle, run `osp load <id> --json`; for a `SKILL.md` edit, inspect the bundle's `skill_md` value.
 4. If the change is missing, the server was not synced, the field name is wrong, or the wrong package was loaded. Re-enter Step 4 with that output; never patch the database.
 
 ## Step 7: Summarize

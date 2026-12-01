@@ -30,7 +30,7 @@ If the user's stated intent contradicts what the files show, surface the conflic
 
 1. **Assess and report.** Read the target, the rule files, `docs/README.md`, and any notes. Open a ledger: one entry per section or independently meaningful instruction, marked `retain | rewrite | relocate | automate | delete`, with its reason, evidence, risk if removed, destination, and approval flag. Existing text is the baseline, never material to discard. Setup with no target opens no ledger.
 2. **Ask what they bring.** Governance, security, coding standards, frozen areas, and outside documents. Greenfield: this is the whole content. Keep it to one batch of at most eight questions.
-3. **Discover and verify.** Read `README.md`, `pyproject.toml`, `scripts/`, and `docs/README.md`. Then run `python scripts/osp_init.py` to refresh `.osp/context/architecture.md`, `git-summary.md`, and `receipt.json`; read the refreshed architecture digest. Path-check every file a line will name. Read the script or hook a command claim depends on before writing it.
+3. **Discover and verify.** Read `README.md`, `pyproject.toml`, `scripts/`, and `docs/README.md`. Then run `osp init` to refresh `.osp/context/architecture.md`, `git-summary.md`, and `receipt.json`; read the refreshed architecture digest. Path-check every file a line will name. Read the script or hook a command claim depends on before writing it.
 4. **Run every command you intend to record.** Capture the real output and the date. A command that fails is recorded as failing, with the observed error — never smoothed into a passing line. If a command has not been run in this setup, it does not enter the block.
 5. **Interview only the gaps.** What agents keep getting wrong, what is off limits, what a domain term means, why a constraint exists. Never ask what a scan or `docs/README.md` already answers. A mistake caught in this session is observed evidence; offer it. Batches of at most eight; fewer is better.
 6. **Show the block and the ledger.** Present the complete managed block, every child block, and the settled ledger. A replacement block alone hides what the user loses. On approval, splice only between the markers; text outside them changes only through a ledger entry the user has seen.
@@ -48,10 +48,10 @@ Prefer a hook, lint rule, or CI check over prose: `.trae/hooks.json` enforces bo
 > Provenance: <yyyy-mm-dd> · commit <short sha>. Maintained by osp-project-context.
 
 ## Running and verifying
-- `node scripts/roleloader.mjs serve` — starts the role server; check `status` first, since `sync`, `list`, and `load` fail without it.
-- `node scripts/roleloader.mjs sync` — indexes `roles/*/role.toml`; ends with `N roles, E errors`.
-- `node scripts/roleloader.mjs load pm --json` — profile, menu, latest logs, ADRs, context excerpt.
-- `python scripts/osp_board.py list` — kanban table plus per-status counts.
+- `osp serve` — starts the role server; check `osp status` first, since `sync`, `roles`, and `load` fail without it.
+- `osp sync` — indexes `roles/*/role.toml`; ends with `N roles, E errors`.
+- `osp load pm --json` — profile, menu, latest logs, ADRs, context excerpt.
+- `osp board` — kanban table plus per-status counts.
 - `node --test tests/roleloader.test.mjs` — 6 pass, 0 fail (run <yyyy-mm-dd>).
 - `python evals/run_evals.py` — 13 passed, 0 failed (run <yyyy-mm-dd>).
 - `uv run pytest -q` — 13 failed, 19 passed (run <yyyy-mm-dd>); see Pitfalls.
@@ -93,7 +93,7 @@ Capture one observed mistake as it happens: the task, the mistake, the correctio
 
 ## Refresh
 
-Same procedure, with step 1 as a diff. Re-run `python scripts/osp_init.py`, re-verify every path and command, and run `git log --diff-filter=DR --name-only` since the provenance SHA to find referenced files that were deleted or renamed. Update or remove lines whose evidence is gone. Every removal is a ledger entry shown before writing. Never re-ask what a prior run settled; the interview shrinks to what changed.
+Same procedure, with step 1 as a diff. Re-run `osp init`, re-verify every path and command, and run `git log --diff-filter=DR --name-only` since the provenance SHA to find referenced files that were deleted or renamed. Update or remove lines whose evidence is gone. Every removal is a ledger entry shown before writing. Never re-ask what a prior run settled; the interview shrinks to what changed.
 
 Adoption follows the same path against text this skill has never managed: the full interview applies, and the ledger is the run's main output. No instruction lives in two loaded files; a duplicate is kept once and both entries settle on that decision.
 

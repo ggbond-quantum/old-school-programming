@@ -32,9 +32,9 @@ Rules:
 
 ## Activation
 
-1. `node scripts/roleloader.mjs status`; if the server is down, `node scripts/roleloader.mjs serve`.
-2. `node scripts/roleloader.mjs list` to confirm the ids exist.
-3. For each seat: `node scripts/roleloader.mjs load <id> --json`. Read `profile.name`, `profile.icon`, `profile.role`, `communication_style`, and `principles`; these are the persona's voice, not decoration.
+1. `osp status`; if the server is down, `osp serve`.
+2. `osp roles` to confirm the ids exist.
+3. For each seat: `osp load <id> --json`. Read `profile.name`, `profile.icon`, `profile.role`, `communication_style`, and `principles`; these are the persona's voice, not decoration.
 4. Open the room: `icon` **Name** — title, one line of what they own. Mention the other available roles once, in case the user wants a different room.
 5. Ask what they want to dig into, unless the topic is already clear from the request.
 
@@ -54,7 +54,7 @@ Never show the raw JSON or the mechanism. Show people.
 Modes:
 
 - **Inline** (default): voice every persona yourself, one mind behind each voice.
-- **Independent**: when the question is high-stakes or the roles would otherwise converge, run one sub-agent per role with `node scripts/roleloader.mjs load <id> --prompt`, then weave the returned arguments into the conversation in persona. If the harness cannot dispatch, fall back to inline without comment.
+- **Independent**: when the question is high-stakes or the roles would otherwise converge, run one sub-agent per role with `osp load <id> --prompt`, then weave the returned arguments into the conversation in persona. If the harness cannot dispatch, fall back to inline without comment.
 
 A party is open-ended. The opening topic is not a task that ends the session when answered; keep going until the user signals done.
 
@@ -66,7 +66,7 @@ When the user signals done, or the room has clearly exhausted the question:
 2. **Owners.** One role id per decision. Never assign work to a role that was not in the room unless the user agrees.
 3. **Unresolved conflicts.** Name them plainly; do not pretend consensus.
 4. **Next action.** One concrete step with its invocation (`osp-prd`, `osp-architecture`, `osp-build`, or a board row).
-5. **Optional record.** Offer a short Markdown recap in the conversation, or offer to add a board row with `python scripts/osp_board.py add "<task>"` (and `--spec docs/specs/<file>.md` when a Spec exists). Wait for approval; never write unasked.
+5. **Optional record.** Offer a short Markdown recap in the conversation, or offer to add a board row with `osp board-add "<task>"` (and `--spec docs/specs/<file>.md` when a Spec exists). Wait for approval; never write unasked.
 6. **Drop back.** Return to the active role and normal mode.
 
 ```

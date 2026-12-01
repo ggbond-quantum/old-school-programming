@@ -7,7 +7,7 @@ description: 'Initialize OSP — build the .osp/ state directory, a distilled gi
 
 Perform the following:
 
-1. Run `python scripts/osp_init.py` (a local L0 analysis — zero dependencies, always runs). It also bootstraps `.osp/kanban.md` as a canonical empty board when missing, and never overwrites an existing board.
+1. Run `osp init` (a local L0 analysis — zero dependencies, always runs). It also bootstraps `.osp/kanban.md` as a canonical empty board when missing, and never overwrites an existing board.
 2. Report the capability handoff table it writes:
    - Path: `.osp/capabilities.md`
    - Source counts: project / user / builtin / plugin skills, plugins, MCP servers, CLIs

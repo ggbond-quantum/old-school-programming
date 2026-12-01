@@ -50,7 +50,7 @@ Work through these in order; stop at the first that identifies the target:
 
 1. An explicit Spec path in the request.
 2. A clear reference in recent conversation.
-3. An active `doing` row on the board (`python scripts/osp_board.py list`); confirm it
+3. An active `doing` row on the board (`osp board`); confirm it
    is the intended task.
 4. Active Specs with `Status: draft` or `active`; list them and ask which to resume or
    whether to start new work.
@@ -76,8 +76,8 @@ it verbatim. Do not run version-control operations beyond reading state.
   more criteria.
 - Write the step list and the mirrored criteria into `.osp/plan.md`.
 - Ensure the board row exists and is `doing`:
-  `python scripts/osp_board.py add "<task>" --spec docs/specs/<file>.md` when missing,
-  then `python scripts/osp_board.py move <id> doing`.
+  `osp board-add "<task>" --spec docs/specs/<file>.md` when missing,
+  then `osp board-move <id> doing`.
 - Present the plan and wait for approval. No intermediate approvals after that.
 
 ### 4. Implement, one step at a time
@@ -131,9 +131,9 @@ After patches, re-run the affected tests and rebuild the criterion-to-evidence t
 
 1. Check off every criterion in the Spec and in `.osp/plan.md`.
 2. Execute the Spec's Write-back check: new decision → ADR; conventions or
-   architecture changed → TRD; structure changed → `python scripts/osp_init.py`.
+   architecture changed → TRD; structure changed → `osp init`.
 3. Move the board row:
-   `python scripts/osp_board.py move <id> done`. If it REFUSES, finish the listed
+   `osp board-move <id> done`. If it REFUSES, finish the listed
    criteria — never hand-edit the board.
 4. Report one short summary: what changed, the verification result, review outcome,
    and any deferred items. Offer a commit; do not create one or push unless asked.
@@ -164,7 +164,7 @@ Evidence to show:
 - The green run for `uv run pytest` and `node --test`, with counts.
 - The criterion-to-evidence table.
 - The review findings and their resolution.
-- The final `python scripts/osp_board.py list` output.
+- The final `osp board` output.
 
 ## Boundaries
 

@@ -7,7 +7,7 @@ description: 'Evaluate module partitions (MQ / TurboMQ / MoJoFM) on top of the L
 
 Perform the following:
 
-1. Run `python scripts/osp_eval.py` (stdlib only; always exits 0).
+1. Run `osp eval` (stdlib only; always exits 0).
 2. Read `.osp/context/metrics/module-eval.md` and present compactly:
    - Summary — recovered vs reference cluster counts, MQ / TurboMQ / normalized TurboMQ, MoJoFM score
    - MoJoFM — the Move/Join numerator and the maximum possible, plus the reference source

@@ -24,7 +24,7 @@ things stand. Do not use it to write a Spec; that is `/osp-doc spec`.
 
 - **Work items** are the files in `docs/specs/*.md` (scaffold with `/osp-doc spec`).
 - **Tracking** is `.osp/kanban.md`, changed only through
-  `python scripts/osp_board.py add|move|list`.
+  `osp board-add|board-move|board`.
 - **Session checklist** is `.osp/plan.md`, with `Task:`, `Spec:`, `Stage:`, mirrored
   `- [ ]` criteria, and the Write-back items.
 
@@ -77,9 +77,9 @@ On FAIL, stop after the report. Do not seed the board with work that cannot be b
 ## Procedure: planning
 
 1. Run the readiness gate. On FAIL, report and stop.
-2. Run `python scripts/osp_board.py list` and note existing rows.
+2. Run `osp board` and note existing rows.
 3. For each ready Spec not already on the board, run
-   `python scripts/osp_board.py add "<Spec title>" --spec docs/specs/<file>.md`.
+   `osp board-add "<Spec title>" --spec docs/specs/<file>.md`.
    Skip a Spec when its path already appears in a row.
 4. Re-run `list` and show the resulting table with per-status counts.
 5. For the Spec the user wants to start now, bootstrap `.osp/plan.md`:
@@ -99,16 +99,16 @@ On FAIL, stop after the report. Do not seed the board with work that cannot be b
 
 - [ ] ADR if a new decision was made
 - [ ] TRD updated if conventions or architecture changed
-- [ ] `python scripts/osp_init.py` run if structure changed
+- [ ] `osp init` run if structure changed
 ```
 
 6. Confirm the row is `doing`:
-   `python scripts/osp_board.py move <id> doing`.
+   `osp board-move <id> doing`.
 7. Report what was seeded, the counts, and the first Spec to execute.
 
 ## Status view
 
-Run `python scripts/osp_board.py list`, then report:
+Run `osp board`, then report:
 
 - Counts per status: backlog / doing / blocked / done.
 - The `doing` row and whether `.osp/plan.md` still matches it.

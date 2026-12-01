@@ -124,7 +124,7 @@ Then report in chat:
 ```
 
 Add a board row for the QA work when it is not already tracked:
-`python scripts/osp_board.py add "QA: <feature>" --spec docs/specs/<file>.md`.
+`osp board-add "QA: <feature>" --spec docs/specs/<file>.md`.
 
 ## Quality checklist
 

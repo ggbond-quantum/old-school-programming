@@ -7,7 +7,7 @@ description: 'Build the import-level graph decomposition (L0.5) — AST imports 
 
 Perform the following:
 
-1. Run `python scripts/osp_graph.py` (stdlib only; always exits 0).
+1. Run `osp graph` (stdlib only; always exits 0).
 2. Read `.osp/context/graphs/imports.md` and present compactly:
    - Community structure — which modules cluster together (likely cohesive subsystems)
    - Hubs — top-PageRank modules (likely blast-radius centers: changes ripple widest from there)

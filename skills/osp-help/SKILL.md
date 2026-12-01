@@ -21,11 +21,11 @@ When this skill completes, the user:
 
 | Need | Source |
 |---|---|
-| Server health | `node scripts/roleloader.mjs status`; start with `serve` if down |
-| Role catalog | `node scripts/roleloader.mjs list` |
-| Role detail | `node scripts/roleloader.mjs load <id> --json` (profile, menu, latest logs and ADRs) |
+| Server health | `osp status`; start with `osp serve` if down |
+| Role catalog | `osp roles` |
+| Role detail | `osp load <id> --json` (profile, menu, latest logs and ADRs) |
 | Session state | `.osp/state.md` (current task, last action, next), `.osp/plan.md` (criteria), `.osp/contract.json` (OBSERVING or ARMED) |
-| Task pool | `python scripts/osp_board.py list` |
+| Task pool | `osp board` |
 | Documents | `docs/prd/`, `docs/trd/`, `docs/specs/`, `docs/plans/`, `docs/adr/`; tier rules in `docs/README.md` |
 | Project digest | `.osp/context/architecture.md`, `.osp/context/project-context.md` when present |
 
@@ -40,12 +40,12 @@ Never paraphrase a menu code you did not read from `load <id> --json`: codes are
 
 ## Procedure
 
-1. **Orient in one batch.** Read `.osp/state.md`, `.osp/plan.md`, and run `python scripts/osp_board.py list`. List `docs/specs/*.md` and `docs/adr/*.md`. Do not load roles yet.
+1. **Orient in one batch.** Read `.osp/state.md`, `.osp/plan.md`, and run `osp board`. List `docs/specs/*.md` and `docs/adr/*.md`. Do not load roles yet.
 2. **Locate the stage.** Use `.osp/plan.md` `Stage:` when present; otherwise infer from the strongest artifact (an accepted Spec with unchecked criteria is dev; no Spec for T-medium work is spec; a vague request is requirement).
 3. **Map the intent** with the tables below. If two entries are genuinely close, ask one short question, not a confirmation ritual.
-4. **Read the chosen role's bundle** with `node scripts/roleloader.mjs load <id> --json`; use its menu codes and titles verbatim.
+4. **Read the chosen role's bundle** with `osp load <id> --json`; use its menu codes and titles verbatim.
 5. **Recommend**: optional items first, then the next required step, clearly labeled. Attach the one-sentence evidence (`Spec has 3 unchecked criteria`).
-6. **Offer a quick start** when one step is clearly next: print `node scripts/roleloader.mjs load <id> --prompt` for a role handoff, or name the exact skill or command. Offer, do not launch unasked.
+6. **Offer a quick start** when one step is clearly next: print `osp load <id> --prompt` for a role handoff, or name the exact skill or command. Offer, do not launch unasked.
 7. **Answer general questions** from the documents in `docs/` and the role packages. If the answer is not in reachable files, say so; never invent behavior or a command.
 
 ## Role map (ten packages)
