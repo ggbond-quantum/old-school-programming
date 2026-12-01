@@ -23,12 +23,11 @@ things stand. Do not use it to write a Spec; that is `/osp-doc spec`.
 ## Inputs and tracking artifacts
 
 - **Work items** are the files in `docs/specs/*.md` (scaffold with `/osp-doc spec`).
-- **Tracking** is `.osp/kanban.md`, changed only through
-  `osp board-add|board-move|board`.
+- **Tracking** is `.osp/kanban.md`, edited directly as a markdown table.
 - **Session checklist** is `.osp/plan.md`, with `Task:`, `Spec:`, `Stage:`, mirrored
   `- [ ]` criteria, and the Write-back items.
 
-Never hand-edit `.osp/kanban.md`. Never create a second tracking file.
+Never create a second tracking file. Never set a row to `done` while its Spec has an unchecked criterion.
 
 ## Pick the intent
 
@@ -77,11 +76,10 @@ On FAIL, stop after the report. Do not seed the board with work that cannot be b
 ## Procedure: planning
 
 1. Run the readiness gate. On FAIL, report and stop.
-2. Run `osp board` and note existing rows.
-3. For each ready Spec not already on the board, run
-   `osp board-add "<Spec title>" --spec docs/specs/<file>.md`.
-   Skip a Spec when its path already appears in a row.
-4. Re-run `list` and show the resulting table with per-status counts.
+2. Read `.osp/kanban.md` and note existing rows.
+3. For each ready Spec not already on the board, append a backlog row with the
+   task title and the Spec path. Skip a Spec when its path already appears in a row.
+4. Re-read the board and show the resulting table with per-status counts.
 5. For the Spec the user wants to start now, bootstrap `.osp/plan.md`:
 
 ```markdown
@@ -99,16 +97,15 @@ On FAIL, stop after the report. Do not seed the board with work that cannot be b
 
 - [ ] ADR if a new decision was made
 - [ ] TRD updated if conventions or architecture changed
-- [ ] `osp init` run if structure changed
+- [ ] `/osp-init` run if structure changed
 ```
 
-6. Confirm the row is `doing`:
-   `osp board-move <id> doing`.
+6. Confirm the row's status is `doing` in `.osp/kanban.md`.
 7. Report what was seeded, the counts, and the first Spec to execute.
 
 ## Status view
 
-Run `osp board`, then report:
+Read `.osp/kanban.md`, then report:
 
 - Counts per status: backlog / doing / blocked / done.
 - The `doing` row and whether `.osp/plan.md` still matches it.

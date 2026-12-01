@@ -26,16 +26,9 @@ Cases (`cases/`, Bad/Good paired):
 | OSP-005 | observing | OBSERVING records but never blocks |
 | OSP-006 | degradation | without init, everything passes through silently |
 
-Unit suites (deterministic, stdlib unittest):
-
-```
-python evals/test_osp_graph.py
-python evals/test_osp_eval.py
-```
-
-`test_osp_graph.py` locks the five `/osp-graph` seams (extract_imports / louvain / pagerank / render / CLI end-to-end) with planted-partition and definition-derived expectations — independent worked examples, never re-computation.
-
-`test_osp_eval.py` locks the six `/osp-eval` seams (partition_metrics / directory_partition / load_reference / mojo_distance / mojofm / CLI end-to-end) with hand-worked MQ and MoJo examples, plus JSON reference validation and the no-signal path.
+Module-analysis unit suites moved to the standalone TopoCodology project
+(`topocodology` package, `python -m unittest discover -s tests`). OSP no longer
+ships or imports the import-graph analyser.
 
 ## Layer 2: three-arm comparison (manual; to be accumulated)
 

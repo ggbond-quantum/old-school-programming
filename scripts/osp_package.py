@@ -54,16 +54,16 @@ AGENTS = """# OSP — Old-School Programming
 
 - Read `skills/old-school-programming/SKILL.md` before coding.
 - Read `skills/osp-workflow/SKILL.md` for structured tasks.
-- Load role bundles with `node scripts/roleloader.mjs load <id> --prompt`.
-- Wire a project with `python scripts/osp_install.py --target <project>`.
+- Read role bundles directly from `roles/<id>/role.toml` + `SKILL.md`.
+- Wire hooks and the Git commit gate with `python scripts/osp_install.py --target <project>`.
 """
 README = """# Old-School Programming
 
 One portable package for Trae, Claude Code, and Codex.
 
 - `skills/` — the old-school coding skill, the workflow skill, role skills,
-  and the documented skills (init / status / why / arm / doc / eval / graph /
-  board / bootstrap / roleloader).
+  and the documented skills (init / status / why / arm / doc / board /
+  bootstrap).
 - `roles/`, `templates/`, `rules/`, `scripts/` — the full OSP payload.
 - `.trae-plugin/plugin.json` — Trae manifest; `.claude-plugin/plugin.json` —
   Claude Code manifest. Both point `skills` at `./skills/`.

@@ -1,17 +1,13 @@
 [project]
-name = "osp-role-server"
+name = "old-school-programming"
 version = "0.2.1"
-description = "Local role index and work-log server for the old-school-programming repo"
+description = "Roles, skills, hooks, documents, and work-log data for old-school programming"
 requires-python = ">=3.12"
-dependencies = [
-  "fastapi>=0.115",
-  "uvicorn>=0.32",
-]
+dependencies = []
 
 [dependency-groups]
 dev = [
   "pytest>=8.3",
-  "httpx>=0.28",
 ]
 
 [tool.pytest.ini_options]

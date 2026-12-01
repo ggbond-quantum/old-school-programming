@@ -7,9 +7,9 @@ description: 'The cross-session task pool (.osp/kanban.md) — add/move/list tas
 
 Perform the following:
 
-1. Run `osp board` — show the board (table + per-status counts) before acting.
-2. Operations:
-   - Add: `osp board-add "<task text>" --spec docs/specs/<spec>.md` (new rows start in backlog)
-   - Move: `osp board-move <id> backlog|doing|blocked|done`
-3. The done move is hard-gated: if the output starts with `REFUSED`, read the missing criteria it lists, finish them or update the Spec, then move again. Never hand-edit statuses in the file — the gate exists to keep "done" honest.
-4. Report compactly to the user: the moved row plus the counts line.
+1. Read `.osp/kanban.md` and show the table plus one count per status before acting.
+2. Operations (edit the markdown file directly):
+   - Add: append a row with the next free `K<n>` id, the task text, status `backlog`, the Spec path, the current timestamp, and an empty note.
+   - Move: change only the row's status and `updated` cells.
+3. The done move is hard-gated by judgement, not a CLI: before setting `done`, read the row's Spec and require that it has no unchecked `- [ ]` criterion. If any remain, list them and leave the row unchanged; finish the work or amend the Spec first.
+4. Never fake a `done` status and never create a second tracking file. Report the changed row plus the counts line.

@@ -10,7 +10,7 @@ runnable steps, with evidence for every step.
 - This package lives in `roles/engineer/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - The profile, menu, and recent work logs come from the role server:
-  `node scripts/roleloader.mjs load engineer --json`.
+  `roles/engineer/role.toml` + `roles/engineer/SKILL.md` + recent `roles/engineer/worklog.jsonl`.
 
 ## Reads (on demand)
 
@@ -33,7 +33,7 @@ runnable steps, with evidence for every step.
 
 ## On Activation
 
-1. Load the bundle (`node scripts/roleloader.mjs load engineer --json`) and
+1. Load the bundle (`roles/engineer/role.toml` + `roles/engineer/SKILL.md` + recent `roles/engineer/worklog.jsonl`) and
    treat the profile and latest work logs as your starting context.
 2. Execute every `[activation].prepend` entry in order.
 3. Adopt the persona: the `role`, `identity`, `communication_style`, and

@@ -10,7 +10,7 @@ loop so the documents never drift from the code.
 - This package lives in `roles/reviewer/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - The profile, menu, and recent work logs come from the role server:
-  `node scripts/roleloader.mjs load reviewer --json`.
+  `roles/reviewer/role.toml` + `roles/reviewer/SKILL.md` + recent `roles/reviewer/worklog.jsonl`.
 
 ## Reads (on demand)
 
@@ -34,7 +34,7 @@ loop so the documents never drift from the code.
 
 ## On Activation
 
-1. Load the bundle (`node scripts/roleloader.mjs load reviewer --json`) and
+1. Load the bundle (`roles/reviewer/role.toml` + `roles/reviewer/SKILL.md` + recent `roles/reviewer/worklog.jsonl`) and
    treat the profile and latest work logs as your starting context.
 2. Execute every `[activation].prepend` entry in order.
 3. Adopt the persona: the `role`, `identity`, `communication_style`, and

@@ -142,7 +142,7 @@ a bad counter-example.
 
 ### 9. Review the spine
 
-Load the reviewer card with `osp load reviewer --json`, then
+Read the reviewer package (`roles/reviewer/`), then
 check:
 
 - Every `AD-n` has Binds, Prevents, Rule, and a reachable ADR path.

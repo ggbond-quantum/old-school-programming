@@ -1,7 +1,7 @@
 # ADR: OSP scope after Orca — governance, not orchestration
 
 - Date: 2026-12-01
-- Status: accepted
+- Status: accepted; item 5(c) narrowed by [2026-12-01-module-analysis-split](2026-12-01-module-analysis-split.md) (module analysis extracted to TopoCodology); item 6 narrowed by [2026-12-01-remove-console](2026-12-01-remove-console.md) (console removed); the server/CLI runtime was later removed by [2026-12-01-remove-runtime-cli](2026-12-01-remove-runtime-cli.md)
 
 ## Context
 
@@ -19,8 +19,8 @@ The author decided on 2026-12-01 to remove multi-agent scheduling, parallel feat
 2. **Remove OSP-owned scheduling and parallel execution.** Retire the M3 dispatcher: the sub-agent dispatch steps in `osp-workflow`, the dispatch semantics of `run-start`/`run-close`, `workflow_runs.roles`, and all parallel plans. Keep a minimal work-session key only for grouping work logs; it never launches an agent. No parallel code exists yet, so this cancels the plan rather than deleting shipped behavior.
 3. **Remove the console kanban, keep the file-based gate.** Delete the console Board tab and the server board API. Keep `.osp/kanban.md`, `scripts/osp_board.py`, the Spec-bound done-gate, and the CLI board verbs: the done-gate is a process gate, the UI is the redundant part.
 4. **Role packages become Orca bot blueprints.** `roles/<id>/role.toml` + `SKILL.md` stay canonical persona/responsibility definitions. They are consumed when initializing an Orca bot (export to `SOUL.md` / prompt) and remain the `role_id` anchor for work logs. Menu-driven dispatch is deprecated; menus may stay as documentation. OSP never launches sub-agents.
-5. **Focus investment.** (a) Work logs and documents: durable `role_id`-attributed logs linked to Spec/ADR, files, commit hash, and evidence; the document pipeline stays. (b) Process gates and beginner explanations: commit gate, evidence gate, OBSERVING/ARMED, reason codes, `osp-why`; every block states why and how to resolve it. (c) Module graph and architecture evaluation: keep `osp-graph` / `osp-eval` and the console Modules view; add a falsifiable role×module fit report later.
-6. **Console scope.** Keep Roles, Work logs (list + constellation), and Modules. Remove Board.
+5. **Focus investment.** (a) Work logs and documents: durable `role_id`-attributed logs linked to Spec/ADR, files, commit hash, and evidence; the document pipeline stays. (b) Process gates and beginner explanations: commit gate, evidence gate, OBSERVING/ARMED, reason codes, `osp-why`; every block states why and how to resolve it. (c) Module graph and architecture evaluation: keep `osp-graph` / `osp-eval` and the console Modules view; add a falsifiable role×module fit report later. (Later moved to the standalone TopoCodology project by the [split ADR](2026-12-01-module-analysis-split.md).)
+6. **Console scope.** Keep Roles, Work logs (list + constellation), and Modules. Remove Board. (The console was later removed entirely by the [console-removal ADR](2026-12-01-remove-console.md).)
 7. **Orca integration is a consumer, not a controller.** A separate adapter exports role blueprints and ingests Orca execution evidence into the ledger. It does not make OSP an orchestrator.
 
 ## Alternatives considered

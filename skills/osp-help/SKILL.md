@@ -21,15 +21,15 @@ When this skill completes, the user:
 
 | Need | Source |
 |---|---|
-| Server health | `osp status`; start with `osp serve` if down |
-| Role catalog | `osp roles` |
-| Role detail | `osp load <id> --json` (profile, menu, latest logs and ADRs) |
+| Role catalog | folders under `roles/`, each with `role.toml` |
+| Role detail | `roles/<id>/role.toml`, `roles/<id>/SKILL.md`, and the last records in `roles/<id>/worklog.jsonl` |
 | Session state | `.osp/state.md` (current task, last action, next), `.osp/plan.md` (criteria), `.osp/contract.json` (OBSERVING or ARMED) |
-| Task pool | `osp board` |
+| Task pool | `.osp/kanban.md` |
+| Commit gate | `.osp/commit-request.json` and the installed Git hooks |
 | Documents | `docs/prd/`, `docs/trd/`, `docs/specs/`, `docs/plans/`, `docs/adr/`; tier rules in `docs/README.md` |
 | Project digest | `.osp/context/architecture.md`, `.osp/context/project-context.md` when present |
 
-Never paraphrase a menu code you did not read from `load <id> --json`: codes are role-local and can repeat across roles.
+Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes are role-local and can repeat across roles.
 
 ## Completion detection
 
@@ -40,12 +40,12 @@ Never paraphrase a menu code you did not read from `load <id> --json`: codes are
 
 ## Procedure
 
-1. **Orient in one batch.** Read `.osp/state.md`, `.osp/plan.md`, and run `osp board`. List `docs/specs/*.md` and `docs/adr/*.md`. Do not load roles yet.
+1. **Orient in one batch.** Read `.osp/state.md`, `.osp/plan.md`, and `.osp/kanban.md`. List `docs/specs/*.md` and `docs/adr/*.md`. Do not read role packages yet.
 2. **Locate the stage.** Use `.osp/plan.md` `Stage:` when present; otherwise infer from the strongest artifact (an accepted Spec with unchecked criteria is dev; no Spec for T-medium work is spec; a vague request is requirement).
 3. **Map the intent** with the tables below. If two entries are genuinely close, ask one short question, not a confirmation ritual.
-4. **Read the chosen role's bundle** with `osp load <id> --json`; use its menu codes and titles verbatim.
+4. **Read the chosen role's package** (`role.toml` + `SKILL.md`); use its menu codes and titles verbatim.
 5. **Recommend**: optional items first, then the next required step, clearly labeled. Attach the one-sentence evidence (`Spec has 3 unchecked criteria`).
-6. **Offer a quick start** when one step is clearly next: print `osp load <id> --prompt` for a role handoff, or name the exact skill or command. Offer, do not launch unasked.
+6. **Offer a quick start** when one step is clearly next: offer the role files as a handoff bundle, or name the exact skill. Offer, do not launch unasked.
 7. **Answer general questions** from the documents in `docs/` and the role packages. If the answer is not in reachable files, say so; never invent behavior or a command.
 
 ## Role map (ten packages)
@@ -112,9 +112,8 @@ Mark each line `optional` or `next required`. Close with the single next action,
 
 ## Constraints
 
-- Recommend a fresh context window for a long role handoff; `load <id> --prompt` is the portable bundle.
+- Recommend a fresh context window for a long role handoff; the role package files are the portable bundle.
 - Match the user's tone: conversational when they are casual, structured when they ask for specifics.
-- If the role server is down, say what still works (files, docs, board) and offer `serve`.
 - If nothing fits, continue the conversation; chat and clarification are always available.
 
 ## Done and evidence

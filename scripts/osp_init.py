@@ -4,7 +4,7 @@
 
 Outputs (written under .osp/):
 - context/git-summary.md    distilled git history (latest 20 commits)
-- context/architecture.md   directory-level structure + mermaid module graph
+- context/architecture.md   directory-level structure + mermaid structure map
                             (honest boundary: no dependency analysis)
 - context/receipt.json      analysis receipt (freshness / scope / omissions / next)
 - contract.json             enforcement contract (defaults to OBSERVING)
@@ -88,7 +88,7 @@ def scan_structure(root):
 
 
 def mermaid_graph(repo_name, entries):
-    """Directory-level module graph. Node labels carry entry counts — the
+    """Directory-level structure map. Node labels carry entry counts — the
     reachable evidence for each claim is the path itself.
 
     Labels containing parentheses/dots must be double-quoted or mermaid
@@ -135,7 +135,8 @@ def main():
         "",
         "> Honest boundary: this graph is **directory-level file structure**; no "
         "dependency/import analysis was performed (L0). Each node's evidence is the "
-        "entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.",
+        "entry list under its path. For an import-level graph, use the external "
+        "TopoCodology CLI (`topo graph --root .`).",
         "",
         "```mermaid",
         mermaid_graph(repo_name, entries),
@@ -146,7 +147,9 @@ def main():
         f"- Root files ({len(root_files)}): " + ", ".join(root_files[:20]) + ("…" if len(root_files) > 20 else ""),
     ]
     for name, files in entries[:MAX_DIRS]:
-        arch_lines.append(f"- `{name}/` ({len(files)} entries): " + ", ".join(files[:12]) + ("…" if len(files) > 12 else ""))
+        arch_lines.append((f"- `{name}/` ({len(files)} entries): "
+                           + ", ".join(files[:12])
+                           + ("…" if len(files) > 12 else "")).rstrip())
     with open(os.path.join(osp, "context", "architecture.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(arch_lines) + "\n")
 
@@ -162,7 +165,7 @@ def main():
         "dependency_analysis": "not_performed",
         "dependency_analysis_reason": "L0 structural analysis has no import/dependency graph",
         "skipped_dirs": sorted(SKIP_DIRS),
-        "recommended_next_action": "Connect archex L1 for a dependency graph (optional; WSL on Windows)",
+        "recommended_next_action": "Use the external TopoCodology CLI for an import-level graph (optional)",
     }
     with open(os.path.join(osp, "context", "receipt.json"), "w", encoding="utf-8") as f:
         json.dump(receipt, f, ensure_ascii=False, indent=2)
@@ -217,7 +220,7 @@ def main():
     print(f"OSP L0 initialization complete: {repo_name}")
     print(f"- Scanned {scanned} files across {len(entries)} directories (skipped: {', '.join(sorted(SKIP_DIRS)[:6])}…)")
     print(f"- git history: {total_commits} commits; latest 20 distilled into .osp/context/git-summary.md")
-    print("- Module graph (directory-level): .osp/context/architecture.md (mermaid previewable)")
+    print("- Structure map (directory-level): .osp/context/architecture.md (mermaid previewable)")
     print("- Receipt: .osp/context/receipt.json (dependency analysis = not performed, L0 honest boundary)")
     print(f"- Enforcement mode: {effective_mode} (switch via /osp-arm)")
     print("- Three-line status: .osp/state.md | ledger: .osp/ledger.jsonl")

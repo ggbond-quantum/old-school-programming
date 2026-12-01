@@ -1,23 +1,23 @@
 ---
 name: osp-customize
-description: 'Change how an OSP role behaves by editing roles/<id>/role.toml or roles/<id>/SKILL.md, then verifying with roleloader sync and load. Use when the user says "customize a role", "change a role persona or menu", "override role behavior", or "add a menu item".'
+description: 'Change how an OSP role behaves by editing roles/<id>/role.toml or roles/<id>/SKILL.md, then verifying by re-reading the package. Use when the user says "customize a role", "change a role persona or menu", "override role behavior", or "add a menu item".'
 ---
 
 # OSP Customize
 
-Translate a request into the smallest edit to one role package, show the diff, write it only after approval, then prove it through the role server. The package files are canonical; `.osp/roles.db` is only a rebuildable index.
+Translate a request into the smallest edit to one role package, show the diff, write it only after approval, then prove it by re-reading the files. The package files are canonical; there is no role server or database index.
 
 ## When to use / when not
 
 Use for persona, activation, menu, and procedure changes to one of the roles under `roles/`.
 
-Do not use to scaffold a new role (`osp new <id> ...` or the `builder` role), to change a role id (`osp role-rename`), to edit `.osp/roles.db`, or to edit shared skills under `skills/osp-*/`. If the behavior the user wants lives in a shared skill, say so and offer a `prompt` menu item in the role instead.
+Do not use to scaffold a new role (use the `builder` role), to change a role id (that is an explicit manual migration, never implicit), or to edit shared skills under `skills/osp-*/`. If the behavior the user wants lives in a shared skill, say so and offer a `prompt` menu item in the role instead.
 
 ## Preflight
 
-1. `osp status`. If it reports "role server is not running", run `osp serve`. `sync`, `roles`, and `load` talk to the server and fail without it; `new` writes package files directly.
-2. `osp sync`. Read the final `N roles, E errors` line; stop if an error names the target package.
-3. Read `roles/<id>/role.toml` and `roles/<id>/SKILL.md` in full. The folders under `roles/` are the role list; an id with no folder is a stale index row, never an edit target.
+1. List the folders under `roles/`; each folder is a role, and `role.toml` + `SKILL.md` are the canonical package.
+2. Read `roles/<id>/role.toml` and `roles/<id>/SKILL.md` in full. The folder name is the role id; there is no database index to reconcile.
+3. Confirm the target package exists; an id with no folder is not an edit target.
 
 ## Step 1: Classify the intent
 
@@ -30,7 +30,7 @@ Do not use to scaffold a new role (`osp new <id> ...` or the `builder` role), to
 
 ## Step 2: Discovery
 
-`osp roles` prints each indexed role as `icon id title (N menu)` and a total. For each package-backed role show its id, name, title, and current menu codes. For an audit, lead with the role the user named and quote the current field before proposing anything.
+List each `roles/<id>/` package and show its id, `name`, `title`, and current menu codes from `role.toml`. For an audit, lead with the role the user named and quote the current field before proposing anything.
 
 ## Step 3: Choose the surface
 
@@ -45,7 +45,7 @@ Do not use to scaffold a new role (`osp new <id> ...` or the `builder` role), to
 Field rules:
 
 - `[role].id`, `name`, `title`, and `icon` are required strings; `principles` is a list.
-- `[role].id` is fixed by hand and must equal the package folder name. `name`, `title`, `icon`, `role`, `identity`, and `communication_style` are display/persona fields: changing them keeps every work log attached by `role_id`. Never change the id or delete/recreate the folder as a rename; a deliberate id change is the explicit migration `osp role-rename <old> <new>` with `--dry-run` and `--yes`, documented in `docs/plans/2026-11-03-role-id-migration.md`.
+- `[role].id` is fixed by hand and must equal the package folder name. `name`, `title`, `icon`, `role`, `identity`, and `communication_style` are display/persona fields: changing them keeps every work log attached by `role_id`. Never change the id or delete/recreate the folder as a rename; a deliberate id change is an explicit manual migration (folder, TOML id, and `worklog.jsonl` together) documented in `docs/plans/2026-11-03-role-id-migration.md`.
 - `[activation].prepend`, `append`, and `persistent_facts` are lists. A `file:` prefix means a path to read.
 - A menu item needs `code` and `description` and exactly one action key. `skill` names a skill at `skills/osp-*/SKILL.md`; `prompt` is inline text.
 - Never invent a field. If no field fits, say so and offer the nearest honest option: a `persistent_facts` entry, an activation step, a `SKILL.md` edit, or a new role.
@@ -86,10 +86,10 @@ Before writing a `skill` action, confirm `skills/<name>/SKILL.md` exists. If it 
 
 ## Step 6: Verify
 
-1. `osp sync` must finish with zero errors and no error line for the target package (errors start with the package folder name, e.g. `pm:`). The role total is the indexed count, not proof of correctness; the `errors` count and the target package are what matter.
-2. `osp load <id>` must show the changed name, title, or menu codes (`menu: ...`).
-3. For a field inside the bundle, run `osp load <id> --json`; for a `SKILL.md` edit, inspect the bundle's `skill_md` value.
-4. If the change is missing, the server was not synced, the field name is wrong, or the wrong package was loaded. Re-enter Step 4 with that output; never patch the database.
+1. Re-read `roles/<id>/role.toml`; the changed value or menu code must be present and the TOML must stay valid.
+2. Re-read `roles/<id>/SKILL.md` for a procedure change.
+3. Check that the folder name and `[role].id` still match and that menu codes are unique.
+4. If the change is missing, the wrong package was edited or the field name is wrong. Re-enter Step 4; never create a second source of truth.
 
 ## Step 7: Summarize
 
@@ -98,14 +98,13 @@ State what changed, the file path, the verify output, and how to revert. For a n
 ## Done and evidence
 
 - The diff was shown and approved.
-- `sync` reported zero errors, with no error line for the package.
-- `load <id>` (or `--json`) showed the new value or menu.
+- The re-read TOML/SKILL shows the new value or menu.
 - The summary names the file and the verification output.
 
 ## Boundaries
 
-- No config layer, no override file, and no hand-edited `.osp/roles.db`; the package is the source of truth.
+- No config layer and no override file; the package is the source of truth.
 - No invented fields, menu codes, or skill names.
-- No wholesale rewrite and no rename without cause. A display rename edits `name`/`title`/`icon`/persona fields and runs `sync`; an id change goes only through `osp role-rename` / `rename-role`, never a hand-edited id, folder, or database row.
+- No wholesale rewrite and no rename without cause. A display rename edits `name`/`title`/`icon`/persona fields; an id change is an explicit manual migration, never an implicit edit.
 - Personal taste belongs in a new role, not in a shared package.
 - Never commit unless the user asks.

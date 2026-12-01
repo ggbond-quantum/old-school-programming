@@ -125,4 +125,4 @@ Evidence to show the user: both file paths, the status value, the list of `[ASSU
 - PRD tooling (the prd-authoring plugin) owns structured PRD production; consume its artifact instead of re-writing it here.
 - Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.
 
-If the analyst persona is active, load it with `osp load b-analyst --json` before greeting.
+If the analyst persona is active, read `roles/b-analyst/` before greeting.

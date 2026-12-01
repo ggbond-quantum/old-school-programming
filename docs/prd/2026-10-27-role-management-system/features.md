@@ -1,24 +1,29 @@
 # Features — OSP role management system
 
+> **Status: historical runtime (2026-12-01).** The server, database,
+> `roleloader`, console, and runtime installer were removed. Current OSP keeps
+> role packages, JSONL work logs, hook/Git gates, documents, and the board. See
+> ADR [2026-12-01-remove-runtime-cli](../../adr/2026-12-01-remove-runtime-cli.md).
+
 ## Feature list
 
 | # | Feature | Priority | Status |
 |---|---|---|---|
 | F1 | Role packages + BMAD migration | P0 | draft |
-| F2 | SQLite schema and store | P0 | draft |
-| F3 | Local FastAPI server | P0 | draft |
-| F4 | `roleloader` command | P0 | draft |
-| F5 | Activation bundle | P0 | draft |
-| F6 | Work logs + commit requests | P0 | draft |
-| F7 | Module snapshot ingestion | P0 | draft |
-| F8 | Console: profiles + work-log list | P0 | draft |
-| F9 | Console: constellation view | P0 | draft |
-| F10 | Console: module graph view | P0 | draft |
+| F2 | SQLite schema and store | P0 | removed (runtime retired 2026-12-01) |
+| F3 | Local FastAPI server | P0 | removed (runtime retired 2026-12-01) |
+| F4 | `roleloader` command | P0 | removed (runtime retired 2026-12-01) |
+| F5 | Activation bundle | P0 | changed to role-package file reads |
+| F6 | Work logs + commit requests | P0 | kept as JSONL + Git gate |
+| F7 | Module snapshot ingestion | P0 | moved to TopoCodology (2026-12-01) |
+| F8 | Console: profiles + work-log list | P0 | removed (console removed 2026-12-01) |
+| F9 | Console: constellation view | P0 | removed (console removed 2026-12-01) |
+| F10 | Console: module graph view | P0 | moved to TopoCodology (2026-12-01) |
 | F11 | Workflow role dispatch | P0 | removed (superseded 2026-12-01) |
-| F12 | Docker packaging | P2 | deferred |
+| F12 | Docker packaging | P2 | removed (no runtime to containerize) |
 | F13 | Kanban in the local server | P0 | removed (file-based board keeps 2026-12-01) |
-| F14 | Machine runtime + multi-project installer | P0 | draft |
-| F15 | Windows installer + `osp` CLI | P0 | draft |
+| F14 | Machine runtime + multi-project installer | P0 | removed (runtime retired 2026-12-01) |
+| F15 | Windows installer + `osp` CLI | P0 | removed (runtime retired 2026-12-01) |
 
 ## F1: Role packages + BMAD migration
 
@@ -28,13 +33,13 @@
 
 ## F2: SQLite schema and store
 
-- **What it does:** A single SQLite database at `.osp/roles.db` stores roles, menus, work logs, commit requests, workflow runs, role events (id migrations), graph snapshots, modules, and module edges. The role files remain the authoring source; the database is a rebuildable index plus the append-only operational record.
+- **What it does:** A single SQLite database at `.osp/roles.db` stores roles, menus, work logs, commit requests, workflow runs, and role events (id migrations). The role files remain the authoring source; the database is a rebuildable index plus the append-only operational record. Legacy module tables may remain in old databases as frozen history.
 - **Flow:** schema init on server start; foreign keys and WAL enabled; migrations are idempotent `CREATE TABLE IF NOT EXISTS`. A role-id migration runs as one transaction: insert the new role, move menus/logs/requests, rewrite run role arrays, delete the old row, and insert the `role_events` `id_rename` row.
 - **Edge cases:** Existing DB from an older schema → add missing tables/columns, never drop data. Corrupt DB → rename it to `.osp/roles.db.bak-<timestamp>` and create a fresh one with a warning.
 
 ## F3: Local FastAPI server
 
-- **What it does:** Serves the JSON API and the built console on `127.0.0.1:6677` (override `OSP_ROLE_PORT`). Endpoints cover health, roles, activation, work logs, commit requests, modules, runs, and shutdown.
+- **What it does:** Serves the JSON API on `127.0.0.1:6677` (override `OSP_ROLE_PORT`). Endpoints cover health, projects, roles, activation, work logs, commit requests, and shutdown.
 - **Flow:** `roleloader serve` spawns `uv run python -m server`, waits for `/api/health`, writes a PID file; `roleloader stop` terminates it.
 - **Edge cases:** Port already in use by another process → fail with a readable message, do not kill it. Server already running → reuse it. Invalid JSON → 422 with field details.
 
@@ -56,19 +61,16 @@
 - **Flow:** request → pending → review → approve/reject → commit hash → log.
 - **Edge cases:** Tree changed since the request → 409, resubmit. File outside the repo or untracked secret → reject. Tests not green → the main agent must reject; the server records the decision. No push ever.
 
-## F7: Module snapshot ingestion
+## F7: Module snapshot ingestion (moved 2026-12-01)
 
-- **What it does:** Reuses `scripts/osp_graph.py` (`extract_imports` + Louvain + PageRank + split) to store a snapshot of modules and import edges. The console reads the latest snapshot.
-- **Flow:** `POST /api/modules/refresh` → run analysis → insert `graph_snapshots`, `modules`, `module_edges` → `GET /api/modules` returns the latest snapshot.
-- **Edge cases:** No Python files → honest empty snapshot with a receipt. Isolated modules → included with `isolated=true`, not clustered. Re-running replaces the snapshot, never appends duplicates.
+- **Status:** moved to the standalone TopoCodology project; OSP no longer imports an analyser or stores module snapshots. See ADR [2026-12-01-module-analysis-split](../../adr/2026-12-01-module-analysis-split.md).
+- **What replaces it:** `topo graph --root <project> --json` writes the import graph; `topo eval` writes MQ/TurboMQ/MoJoFM. Consumers read the JSON.
 
-## F8-F10: Console
+## F8-F9: Console (removed 2026-12-01)
 
-- **What it does:** A TypeScript single-page console (compiled by `tsc`, no framework) served by FastAPI.
-  - Profiles: card grid and a detail panel (persona, principles, activation, menu, recent logs).
-  - Work logs: filterable list and a constellation view. Nodes are logs, roles are hubs; edges are role membership, shared files, and same-day ties. Link colors encode relation type; node colors encode role; brightness encodes degree; labels show log summaries.
-  - Modules: interactive graph with community clusters, purpose labels, reference arrows, hub glow, search, and hover details. Layout is deterministic and stable across visits.
-- **Edge cases:** Empty data → explicit empty states. Large graphs → cap rendered labels, keep interaction responsive. No server → a clear "start the server" banner.
+- **Status:** removed by ADR [2026-12-01-remove-console](../../adr/2026-12-01-remove-console.md). OSP has no web UI and `GET /` returns 404.
+- **What remains:** role profiles through `roleloader list/load`; work logs through `roleloader log`, `GET /api/worklogs`, or a host such as Orca.
+- **Historical:** the console rendered role profiles, the work-log list, and the constellation; the module graph view (F10) moved to TopoCodology.
 
 ## F11: Workflow role dispatch (removed 2026-12-01)
 
@@ -86,12 +88,12 @@
 
 ## F14: Machine runtime + multi-project installer
 
-- **What it does:** OSP installs once per machine into a custom runtime directory and serves many projects from one server instance. The runtime (`--runtime-dir`, default `%LOCALAPPDATA%\osp` / `~/.local/share/osp`) holds `server/`, `console/dist/`, the default `roles/`, `templates/`, runtime `scripts/`, `.venv/`, `runtime.json` (`version`, `port`, `python`), and `projects.json`, the registry `{version, projects:[{id, name, root, added_at}]}`. Each project keeps `.trae/`, a thin `scripts/` (`osp_hook.py` + `roleloader.mjs`), a seeded `roles/`, `.osp/config.json` (`project_id`, `runtime_dir`), its own `.osp/roles.db`, `.osp/roles/*.jsonl`, `.osp/kanban.md`, and `docs/`. `python scripts/osp_install.py` (standard library only) wires one project; the console gains a project selector.
+- **What it does:** OSP installs once per machine into a custom runtime directory and serves many projects from one server instance. The runtime (`--runtime-dir`, default `%LOCALAPPDATA%\osp` / `~/.local/share/osp`) holds `server/`, the default `roles/`, `templates/`, runtime `scripts/`, `.venv/`, `runtime.json` (`version`, `port`, `python`), and `projects.json`, the registry `{version, projects:[{id, name, root, added_at}]}`. Each project keeps `.trae/`, a thin `scripts/` (`osp_hook.py` + `roleloader.mjs`), a seeded `roles/`, `.osp/config.json` (`project_id`, `runtime_dir`), its own `.osp/roles.db`, `.osp/roles/*.jsonl`, `.osp/kanban.md`, and `docs/`. `python scripts/osp_install.py` (standard library only) wires one project; clients select a project with `?project=<id>`.
 - **Flow:** install the runtime → create the venv (uv when available, else pip) → copy `.trae/` and the thin scripts → merge `hooks.json` with a backup → seed roles → write `.osp/config.json`, the marked `.gitignore` block, and `.osp/install.json` → start or reuse the server → `POST /api/projects` → read `GET /api/projects` back. Every later API call carries `?project=<id>`; a missing parameter resolves `OSP_PROJECT` → the sole project → 400 `PROJECT_REQUIRED`. `roleloader` resolves the same way (`--project` → `OSP_PROJECT` → `./.osp/config.json` → dev-mode `cwd`).
 - **Edge cases:** A repo without `.osp/config.json` is dev mode — `create_app(root=...)`, `cwd`, single root, no installer needed (this repo and its tests). Only `runtime.json` stores the port; a busy port moves to the next free one and projects never copy a port. A duplicate project directory gets `-2`, `-3` in its id — never a hash. A project root that was moved or deleted is reported `missing` by `GET /api/projects`; `DELETE` unregisters it without touching data. An existing `hooks.json` is backed up as `hooks.json.bak-<timestamp>` and only `osp_hook.py`-missing entries are appended; `--force` overwrites. `--upgrade` refuses to overwrite locally modified files unless `--force`. `--uninstall-project` keeps `roles/`, `docs/`, and `.osp/kanban.md`. `--no-venv` covers offline and test installs; `--dry-run` prints the plan. Deleting `.osp/roles.db` and running `roleloader sync` rebuilds that project's index. Only `--host trae` is implemented; another host reports "not implemented" and `install.json.host` records the seam. Docker is documented as feasible with boundaries but deferred, not shipped.
 
 ## F15: Windows installer + `osp` CLI
 
 - **What it does:** A per-user Windows installer that needs no Python, Node, uv, or repository checkout. `python scripts/build_installer.py` produces `build/osp-setup.exe` — a PyInstaller one-file `--windowed` executable with a tkinter wizard. The user picks a directory (default `%LOCALAPPDATA%\Programs\OSP`) and the installer lays down the machine runtime plus an offline payload: bundled Python 3.12 managed by uv, `uv.exe`, portable `node.exe` with licenses, vendored `fastapi`/`uvicorn`, and the repo assets. It creates `.venv` with `uv venv --python <bundled python>`, copies the vendored packages, and writes `runtime.json`, an empty `projects.json`, `cli/osp.py`, `bin\osp.cmd`, `bin\python.cmd`, `bin\node.exe`, and `bin\uv.exe`. `<install>\bin` is appended to `HKCU\Environment\Path` exactly once, so `osp` works from any directory; `--no-path` skips the edit. `osp` exposes `install <project>`, `serve`, `status`, `stop`, `projects`, and delegates `roles|board|board-add|board-move|request|requests|approve|reject|log` to the bundled `roleloader.mjs`. `osp install` wires a project (`.trae`, thin scripts, roles seed, hooks merge + backup, `.osp/config.json`, registry) and the machine server serves it. Uninstall removes the install tree, the PATH entry, and the HKCU uninstall key but keeps `roles/`, `docs/`, `.osp/kanban.md`, and `.osp/roles/`. `build/` is gitignored and nothing under it is committed.
-- **Flow:** double-click `osp-setup.exe` → the wizard validates the chosen directory → copy `payload/` → `uv venv` from the bundled Python → copy the vendored packages → write `runtime.json` and an empty `projects.json` → write the shims → append the PATH entry and write the uninstall key → finish. Then `osp install <project>` → `osp serve` → `osp status` prints the runtime directory, port, and project count from any cwd → the console selector lists the project. Building runs `python scripts/build_installer.py`; `--skip-download` reuses cached downloads, `--no-exe` stages `build/payload/` only, and `--silent --dir <tmp> --no-path` is the headless test install.
+- **Flow:** double-click `osp-setup.exe` → the wizard validates the chosen directory → copy `payload/` → `uv venv` from the bundled Python → copy the vendored packages → write `runtime.json` and an empty `projects.json` → write the shims → append the PATH entry and write the uninstall key → finish. Then `osp install <project>` → `osp serve` → `osp status` prints the runtime directory, port, and project count from any cwd. Building runs `python scripts/build_installer.py`; `--skip-download` reuses cached downloads, `--no-exe` stages `build/payload/` only, and `--silent --dir <tmp> --no-path` is the headless test install.
 - **Edge cases:** No admin → per-user default and no elevation prompt; the installer refuses an unwritable directory before writing. Existing system Python/Node → `bin` is appended after existing entries and the shims fill gaps only; system installs are never edited. `<install>\bin` already on PATH → no duplicate (case-insensitive, idempotent), and uninstall removes exactly that entry. `--no-path` → `osp` is callable as `<install>\bin\osp.cmd` only. AV quarantine or slow extraction of the one-file exe → the staged fallback (`build/payload/` + `osp-setup.cmd`) is documented. Missing bundled licenses → the build fails; `payload/licenses/` ships Python, Node, and uv licenses. Uninstall never touches project data. Out of scope: macOS/Linux, code signing, auto-update, MSI/WiX, Docker (moved to M7/future), other hosts, and rewriting roleloader in Python.

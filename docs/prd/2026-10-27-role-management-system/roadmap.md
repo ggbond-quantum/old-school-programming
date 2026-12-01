@@ -10,10 +10,10 @@
 | F5 Activation bundle | high | low | 4 |
 | F4 roleloader | high | medium | 5 |
 | F6 Work logs + commit gate | high | high | 6 |
-| F7 Module snapshot | high | medium | 7 |
-| F8 Profile + list console | high | medium | 8 |
-| F9 Constellation view | high | high | 9 |
-| F10 Module graph view | high | high | 10 |
+| F7 Module snapshot | high | medium | moved to TopoCodology (2026-12-01) |
+| F8 Profile + list console | high | medium | removed (console removed 2026-12-01) |
+| F9 Constellation view | high | high | removed (console removed 2026-12-01) |
+| F10 Module graph view | high | high | moved to TopoCodology (2026-12-01) |
 | F11 Workflow dispatch | high | high | 11 |
 | F13 Kanban in the local server | high | medium | 12 |
 | F14 Machine runtime + multi-project installer | high | high | 13 |
@@ -29,23 +29,18 @@
 **Definition of done:**
 - 10 role packages + 5 capability docs exist and sync cleanly.
 - `.osp/roles.db` schema is created and idempotent.
-- The server answers on 6677, serves health/roles/activation/logs/commits/modules/runs/shutdown.
+- The server answers on 6677, serves health/projects/roles/activation/logs/commits/shutdown.
 - `roleloader list|sync|load|new|serve|stop` work.
 - Work log append writes both SQLite and `.osp/roles/<id>/worklog.jsonl`.
 - Commit request approval commits exactly the listed files; rejection and stale-tree paths are tested.
-- Module refresh stores a real snapshot of this repo.
+- Module refresh was delivered here and later moved to TopoCodology (2026-12-01).
 - `uv run pytest` and `node --test` pass; evidence is shown.
 
-### M2 — TypeScript console
+### M2 — TypeScript console (retired 2026-12-01)
 
-**Includes:** F8, F9, F10; role profiles, work-log list, constellation, module graph.
+**Includes:** F8, F9, delivered historically and removed by ADR [2026-12-01-remove-console](../../adr/2026-12-01-remove-console.md). The module graph (F10) moved to TopoCodology on 2026-12-01.
 
-**Definition of done:**
-- The console loads at `http://127.0.0.1:6677/` and renders the real M1 data.
-- Constellation: zoom, pan, hover, click, role filter, edge-type toggle, stable layout.
-- Module graph: community clusters, purposes, reference arrows, hub glow, search, hover.
-- Empty/error states are visible and honest.
-- Browser verification with screenshots is recorded.
+**Definition of done:** the console rendered role profiles, the work-log list, and the constellation; it is no longer part of OSP. Roles and work logs remain available through `roleloader` and the JSON API.
 
 ### M3 — Workflow dispatch
 
@@ -57,29 +52,27 @@
 - The existing requirement/bug lines and evidence gate still work.
 - Commands are synced to `commands/` and `.trae/commands/`.
 
-### M4 — Kanban in the local server
+### M4 — Kanban in the local server (retired 2026-12-01)
 
-**Includes:** F13 — board endpoints, `roleloader` board verbs, and the console Board tab; `.osp/kanban.md` stays canonical.
+**Includes:** F13 — delivered historically; the server board and console tab were later removed. `.osp/kanban.md` stays canonical.
 
 **Definition of done:**
 - `GET /api/board` returns rows plus one count per status from `.osp/kanban.md` (re-read per request); a missing file is an empty board, not an error.
 - `POST /api/board/tasks` appends a backlog row with an auto id and optional spec path (201); an empty task is 400.
 - `POST /api/board/tasks/{id}/move` moves a row; a bad status is 400, an unknown id 404, and a gated done move is 409 with the missing Spec criteria and no file change.
 - `roleloader board`, `board-add`, and `board-move` work and appear in `--help`; a refused move exits 1.
-- The console Board tab shows four columns, cards with id/task/spec/updated/note, move buttons, and an add form; `cd console && npm run build` stays green.
 - `tests/test_board.py` and the node tests cover read, add, move, the gate, 400, and 404; existing pytest, `node --test`, and evals stay green.
-- TRD (module map, API surface, board flow, console boundary), README, `docs/README.md`, and `commands/roleloader.md` (+ `.trae` copy) are updated; board mutations are never auto-committed.
+- TRD (module map, API surface, board flow), README, `docs/README.md`, and `commands/roleloader.md` (+ `.trae` copy) are updated; board mutations are never auto-committed.
 
 ### M5 — Machine runtime and installer
 
-**Includes:** F14 — a machine-level runtime at a custom `--runtime-dir`, the `projects.json` registry, per-project SQLite, the `?project` API convention, `roleloader --project`, the stdlib installer, and the console project selector. Trae stays the only host; Docker stays documented but unbuilt.
+**Includes:** F14 — a machine-level runtime at a custom `--runtime-dir`, the `projects.json` registry, per-project SQLite, the `?project` API convention, `roleloader --project`, and the stdlib installer. Trae stays the only host; Docker stays documented but unbuilt.
 
 **Definition of done:**
 - A machine runtime installs once at a custom `--runtime-dir`; `runtime.json` stores version, port, and python; two projects share one server instance and one port.
 - Project isolation: roles, work logs, board, and runs read and write only the selected project's root; each project has `.osp/roles.db`; deleting it and running `roleloader sync` rebuilds the index.
 - Dev mode is unchanged: a repo without `.osp/config.json` runs from `cwd` through `create_app(root=...)`, and every existing pytest and node test stays green.
 - `python scripts/osp_install.py` installs two temporary projects end to end (`--no-venv --python <repo venv>`): runtime copy, `.trae` copy, hooks merge with backup, roles seed, `.osp/config.json`, registry write, and a health read that lists both projects.
-- The console has a project selector; Roles, Work logs, Modules, and Board follow the selected project, and the choice persists in `localStorage`; `cd console && npm run build` stays green.
 - The new ADR, TRD architecture/conventions, PRD F14, roadmap M5, README, `docs/README.md`, and `commands/roleloader.md` (+ `.trae` copy) are synced; `python scripts/osp_init.py` runs; the Spec and `.osp/plan.md` are checked.
 - The Docker feasibility verdict is documented and the spike is deferred to M7/future; no Dockerfile ships in this milestone.
 
@@ -99,9 +92,9 @@
 
 ## Deferred
 
-- **Docker packaging (F12):** feasible with boundaries (server, console, board, and commit gate in the container; hooks and sub-agents on the host; host↔container path mapping for multiple projects; still `127.0.0.1`). M5 documented the verdict; the spike is now M7/future, while M6 delivers the Windows installer. The server keeps `OSP_ROLE_PORT` and `OSP_ROLE_DB` overridable so a container needs no code change.
+- **Docker packaging (F12):** feasible with boundaries (server and commit gate in the container; hooks and sub-agents on the host; host↔container path mapping for multiple projects; still `127.0.0.1`). M5 documented the verdict; the spike is now M7/future, while M6 delivers the Windows installer. The server keeps `OSP_ROLE_PORT` and `OSP_ROLE_DB` overridable so a container needs no code change.
 - **Other host adapters (codex, claude, Hermes, deepseek harness, kimi code, pi):** M5 ships only the `--host` / `install.json.host` seam; adapters are future work.
-- **Editing roles in the console:** read-only in this scope; role authoring stays in `roleloader new` and TOML.
+- **Web UI:** removed on 2026-12-01; role authoring stays in `roleloader new` and TOML.
 - **Remote/multi-user access and auth:** localhost only.
-- **Semantic memory, embeddings, consolidation:** explicitly out of scope; this is a work-log and module inspector, not a Hindsight memory engine.
-- **Cross-language module analysis:** import-level Python graph only.
+- **Semantic memory, embeddings, consolidation:** explicitly out of scope; this is a work-log inspector, not a Hindsight memory engine.
+- **Module analysis:** import graphs and partition metrics live in the standalone TopoCodology project; OSP ships none.

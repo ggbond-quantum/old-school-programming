@@ -84,8 +84,9 @@ DOMAINS = {
     },
     "code_intelligence": {
         "primary": ("improve-codebase-architecture", "codebase-design", "codebase"),
-        "also": ("osp-graph", "osp-eval"),
-        "handoff": "代码理解 — codebase index, review, architecture, refactors.",
+        "also": (),
+        "handoff": "代码理解 — codebase index, review, architecture, refactors. "
+                   "Deep module analysis: install the external TopoCodology CLI (`topo`).",
         "missing": "install a code-intelligence skill/plugin or enable the native index.",
     },
     "mcp_external": {

@@ -11,7 +11,7 @@ product vision into small, validated increments development can ship.
 - This package lives in `roles/pm/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - The profile, menu, and recent work logs come from the role server:
-  `node scripts/roleloader.mjs load pm --json`.
+  `roles/pm/role.toml` + `roles/pm/SKILL.md` + recent `roles/pm/worklog.jsonl`.
 
 ## Preflight (required)
 
@@ -22,7 +22,7 @@ product vision into small, validated increments development can ship.
 
 ## On Activation
 
-1. **Load the bundle.** Run `node scripts/roleloader.mjs load pm --json`.
+1. **Load the bundle.** Run `roles/pm/role.toml` + `roles/pm/SKILL.md` + recent `roles/pm/worklog.jsonl`.
    It returns the profile, the menu, the shared capability documents available,
    the latest five work logs, the latest five ADRs, and a project-context excerpt.
 2. **Execute prepend steps.** Run each `[activation].prepend` entry in order.

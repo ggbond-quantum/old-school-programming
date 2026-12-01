@@ -32,7 +32,7 @@ def test_invalid_payload_is_logged_and_exits_zero(tmp_path):
 
 
 def test_handle_dispatches_session_start(tmp_path):
-    from server import hooks
+    from scripts import osp_hook as hooks
 
     out = hooks.handle({"hook_event_name": "SessionStart", "cwd": str(tmp_path)})
 
@@ -42,7 +42,7 @@ def test_handle_dispatches_session_start(tmp_path):
 
 
 def test_handle_dispatches_pre_tool_use_deny(tmp_path):
-    from server import hooks
+    from scripts import osp_hook as hooks
 
     (tmp_path / ".osp").mkdir()
     (tmp_path / ".osp" / "contract.json").write_text(
@@ -72,7 +72,7 @@ def test_handle_dispatches_pre_tool_use_deny(tmp_path):
 def test_armed_scope_resolves_paths_against_project_root(
     tmp_path, relative_scope, relative_file
 ):
-    from server import hooks
+    from scripts import osp_hook as hooks
 
     (tmp_path / ".osp").mkdir()
     scope = "allowed" if relative_scope else str(tmp_path / "allowed")
@@ -93,7 +93,7 @@ def test_armed_scope_resolves_paths_against_project_root(
 
 
 def test_handle_dispatches_post_tool_use(tmp_path):
-    from server import hooks
+    from scripts import osp_hook as hooks
 
     (tmp_path / ".osp").mkdir()
     (tmp_path / ".osp" / "contract.json").write_text(
@@ -116,7 +116,7 @@ def test_handle_dispatches_post_tool_use(tmp_path):
 
 
 def test_handle_dispatches_stop_block(tmp_path):
-    from server import hooks
+    from scripts import osp_hook as hooks
 
     (tmp_path / ".osp").mkdir()
     (tmp_path / ".osp" / "contract.json").write_text(
@@ -134,6 +134,6 @@ def test_handle_dispatches_stop_block(tmp_path):
 
 @pytest.mark.parametrize("event", ("UserPromptSubmit", "Notification", "Unknown"))
 def test_handle_ignores_unhandled_events(tmp_path, event):
-    from server import hooks
+    from scripts import osp_hook as hooks
 
     assert hooks.handle({"hook_event_name": event, "cwd": str(tmp_path)}) == {}

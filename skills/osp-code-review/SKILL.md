@@ -33,7 +33,7 @@ Find the target in this order; stop at the first hit.
    Diff-mode words narrow the source: "staged" → staged only; "uncommitted" or
    "working tree" → `git diff HEAD`; "vs main" → branch diff; a range → that range.
 2. **Recent conversation** — a Spec path, commit, branch, or change description.
-3. **Board** — `osp board`. One `doing` row: offer it. Several:
+3. **Board** — read `.osp/kanban.md`. One `doing` row: offer it. Several:
    list them and ask.
 4. **Version control state** — if the tree is dirty or HEAD is not the default branch,
    state the branch and full hash and ask whether to review those changes.
@@ -144,7 +144,7 @@ Then offer, and halt for a numbered choice:
    or unresolved decision items.
 2. **Leave as action items** — with a Spec they are already written; also add one board
    row per item:
-   `osp board-add "review: <title> [<file>:<line>]" --spec docs/specs/<file>.md`.
+   append a backlog row `review: <title> [<file>:<line>]` with the Spec path.
 3. **Walk through each patch** — show detail, diff context, and the proposed fix, then
    re-offer the choice.
 
@@ -153,14 +153,14 @@ fixed, deferred, and rejected.
 
 ## Step 7: Write back and close
 
-Load the reviewer card with `osp load reviewer --json`, then:
+Read the reviewer package (`roles/reviewer/role.toml` + `SKILL.md`), then:
 
 1. Check that every Spec criterion has observable evidence; a patch alone never satisfies one.
 2. Run the Spec's Write-back check: new decision → ADR; conventions or architecture
-   changed → TRD; structure changed → `osp init`.
+   changed → TRD; structure changed → `/osp-init`.
 3. If all decision and patch findings are resolved and no `high` or `medium` finding is
-   open, set the Spec `Status: satisfied` and run
-   `osp board-move <id> done`; if REFUSED, report the criteria.
+   open, set the Spec `Status: satisfied` and set the board row to `done` only when
+   every criterion is checked; otherwise list the remaining criteria.
 4. Otherwise leave the Spec `active` and the row `doing`, and list what remains.
 
 End with a short summary: status, issues fixed, action items created, deferred,

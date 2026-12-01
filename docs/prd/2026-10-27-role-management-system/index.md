@@ -1,7 +1,12 @@
 # PRD: OSP role management system
 
 - Date: 2026-10-27
-- Status: review
+- Status: review; runtime retired 2026-12-01
+
+> The server, SQLite index, `roleloader`, console, and runtime installer are
+> historical. Current OSP keeps role packages, JSONL work logs, hook/Git gates,
+> documents, and the board. See ADR
+> [2026-12-01-remove-runtime-cli](../../adr/2026-12-01-remove-runtime-cli.md).
 
 ## Sections
 
@@ -13,7 +18,7 @@
 
 ## Summary
 
-OSP promotes its four stage cards into a complete role system: canonical role packages in `roles/`, a local role server (Python/FastAPI + SQLite, default port 6677), a TypeScript console, a `roleloader` command, and a workflow that dispatches one sub-agent per selected role. Work logs, commit requests, and the project's module graph become queryable data instead of scattered files.
+OSP promotes its four stage cards into a file-based role system: canonical role packages in `roles/`, append-only `worklog.jsonl` ledgers, hook-based commit/evidence gates, and a Markdown board. Execution belongs to the host; module analysis lives in the standalone TopoCodology project.
 
 ## Reading guide (load only what your role needs)
 

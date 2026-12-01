@@ -32,9 +32,8 @@ Rules:
 
 ## Activation
 
-1. `osp status`; if the server is down, `osp serve`.
-2. `osp roles` to confirm the ids exist.
-3. For each seat: `osp load <id> --json`. Read `profile.name`, `profile.icon`, `profile.role`, `communication_style`, and `principles`; these are the persona's voice, not decoration.
+1. List the folders under `roles/` to confirm the ids exist.
+2. For each seat: read `roles/<id>/role.toml` and `roles/<id>/SKILL.md`. Read `name`, `icon`, `role`, `communication_style`, and `principles`; these are the persona's voice, not decoration.
 4. Open the room: `icon` **Name** — title, one line of what they own. Mention the other available roles once, in case the user wants a different room.
 5. Ask what they want to dig into, unless the topic is already clear from the request.
 
@@ -54,7 +53,7 @@ Never show the raw JSON or the mechanism. Show people.
 Modes:
 
 - **Inline** (default): voice every persona yourself, one mind behind each voice.
-- **Independent**: when the question is high-stakes or the roles would otherwise converge, hand each role blueprint (`osp load <id> --prompt`) to a separate host agent, then weave the returned arguments into the conversation in persona. If the host cannot run parallel agents, fall back to inline without comment.
+- **Independent**: when the question is high-stakes or the roles would otherwise converge, hand each role package (`roles/<id>/`) to a separate host agent, then weave the returned arguments into the conversation in persona. If the host cannot run parallel agents, fall back to inline without comment.
 
 A party is open-ended. The opening topic is not a task that ends the session when answered; keep going until the user signals done.
 
@@ -66,7 +65,7 @@ When the user signals done, or the room has clearly exhausted the question:
 2. **Owners.** One role id per decision. Never assign work to a role that was not in the room unless the user agrees.
 3. **Unresolved conflicts.** Name them plainly; do not pretend consensus.
 4. **Next action.** One concrete step with its invocation (`osp-prd`, `osp-architecture`, `osp-build`, or a board row).
-5. **Optional record.** Offer a short Markdown recap in the conversation, or offer to add a board row with `osp board-add "<task>"` (and `--spec docs/specs/<file>.md` when a Spec exists). Wait for approval; never write unasked.
+5. **Optional record.** Offer a short Markdown recap in the conversation, or offer to append a board row to `.osp/kanban.md` (with the Spec path when one exists). Wait for approval; never write unasked.
 6. **Drop back.** Return to the active role and normal mode.
 
 ```
@@ -74,7 +73,7 @@ When the user signals done, or the room has clearly exhausted the question:
 | Decision | Owner | Next action |
 |---|---|---|
 | Ship the T-small path without a PRD | pm | start `osp-build` |
-| Keep the role server out of M2 | architect | record in the ADR |
+| Keep the runtime out of M2 | architect | record in the ADR |
 ```
 
 ## Done and evidence

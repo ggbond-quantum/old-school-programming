@@ -39,3 +39,6 @@
 | K31 | Convert skill CLI examples to osp umbrella verbs and add init/graph/eval/bootstrap delegation | done | .osp/plan.md | 2026-12-01T16:44:51 |  |
 | K32 | Fix stale role-server port 6666 -> 6677 in skill docs | done | .osp/plan.md | 2026-12-01T16:53:36 |  |
 | K33 | Add missing ?project to retrospective work-log API calls | done | .osp/plan.md | 2026-12-01T17:10:33 |  |
+| K34 | Split module analysis into TopoCodology (graph/eval, Modules view, API, skills) | done | docs/specs/2026-12-01-module-analysis-split.md | 2026-12-01T21:00:32 |  |
+| K35 | Remove the OSP console; keep roles, skills, work logs, gates, and docs pipeline | done | docs/specs/2026-12-01-remove-console.md | 2026-12-01T21:24:58 |  |
+| K36 | Remove the OSP runtime and terminal CLI; move gates to hooks | done | docs/specs/2026-12-01-remove-runtime-cli.md | 2026-12-01T22:02:55 |  |

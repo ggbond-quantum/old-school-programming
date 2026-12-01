@@ -17,7 +17,7 @@ rationale are load-bearing.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - `{target-role-path}` resolves to the role being built, edited, or analyzed.
 - The profile, menu, and recent work logs come from the role server:
-  `node scripts/roleloader.mjs load builder --json`.
+  `roles/builder/role.toml` + `roles/builder/SKILL.md` + recent `roles/builder/worklog.jsonl`.
 
 ## The three-type gradient
 
@@ -37,7 +37,7 @@ time:
 
 ## On Activation
 
-1. **Load the bundle.** Run `node scripts/roleloader.mjs load builder --json`
+1. **Load the bundle.** Run `roles/builder/role.toml` + `roles/builder/SKILL.md` + recent `roles/builder/worklog.jsonl`
    for the profile, menu, recent work logs, recent ADRs, and a context excerpt.
 2. **Execute prepend steps.** Run each `[activation].prepend` entry in order.
 3. **Detect intent.** Read the invocation for Create, Edit, or Analyze. When an
@@ -67,4 +67,4 @@ time:
 - Write `roles/<id>/role.toml` with `[role]`, `[activation]`, and `[[menu]]`.
 - Write `roles/<id>/SKILL.md` with Overview, activation order, and menu behavior.
 - Keep each menu item to exactly one action: `skill`, `prompt`, or `capability`.
-- Validate before declaring done: `node scripts/roleloader.mjs sync`.
+- Validate before declaring done: re-read `role.toml` and `SKILL.md`.

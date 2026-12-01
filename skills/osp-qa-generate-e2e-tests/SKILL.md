@@ -124,7 +124,7 @@ Then report in chat:
 ```
 
 Add a board row for the QA work when it is not already tracked:
-`osp board-add "QA: <feature>" --spec docs/specs/<file>.md`.
+append a backlog row `QA: <feature>` with the Spec path.
 
 ## Quality checklist
 

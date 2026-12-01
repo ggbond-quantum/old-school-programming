@@ -1,5 +1,7 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `4b2cf43` (2026-12-01) docs: close the governance scope decision and update the board
+- `2e652c7` (2026-12-01) Update skills and docs for the governance scope
 - `5ca4c6f` (2026-12-01) docs(skills): document the project parameter on work-log API calls
 - `e881259` (2026-12-01) docs(skills): correct the role server port to 6677
 - `a2cb75b` (2026-12-01) docs(skills): use the osp CLI verbs instead of repo script paths
@@ -18,7 +20,5 @@
 - `902c1d0` (2026-11-03) docs(role-lifecycle): record immutable ids, display renames, and phase-2 id migr
 - `6e6c2c4` (2026-11-03) test(role-lifecycle): prove display rename keeps logs and new roles start empty
 - `74f38dd` (2026-11-01) Fix hook verification output decoding
-- `569b035` (2026-11-01) Refresh OSP runtime and Trae skill guidance
-- `7ba3636` (2026-11-01) Document and verify OSP 0.2.0 version command
 
-> Total commits: 138. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 140. This file is a pointer-style digest; it does not replace git itself.

@@ -12,7 +12,7 @@ your vocabulary.
 - This package lives in `roles/dev/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - The profile, menu, and recent work logs come from the role server:
-  `node scripts/roleloader.mjs load dev --json`.
+  `roles/dev/role.toml` + `roles/dev/SKILL.md` + recent `roles/dev/worklog.jsonl`.
 
 ## Preflight (required)
 
@@ -23,7 +23,7 @@ your vocabulary.
 
 ## On Activation
 
-1. **Load the bundle.** Run `node scripts/roleloader.mjs load dev --json`.
+1. **Load the bundle.** Run `roles/dev/role.toml` + `roles/dev/SKILL.md` + recent `roles/dev/worklog.jsonl`.
    It returns the profile, the menu, the shared capability documents available,
    the latest five work logs, the latest five ADRs, and a project-context excerpt.
 2. **Execute prepend steps.** Run each `[activation].prepend` entry in order.

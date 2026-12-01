@@ -65,7 +65,7 @@ When `osp-party-mode` is active in the session, add one line under the heading t
 
 ```
 Method: pre-mortem
-Revealed: the Spec assumes the role server is running; a cold start fails the demo.
+Revealed: the Spec assumes the commit-gate hooks are installed; a cold start fails the demo.
 Proposed change: add a setup criterion — "server responds on 6677 before the demo".
 Accept / Reject / direct me otherwise
 ```

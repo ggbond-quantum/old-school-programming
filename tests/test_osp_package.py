@@ -15,13 +15,10 @@ CONVERTED = (
     "osp-board",
     "osp-bootstrap",
     "osp-doc",
-    "osp-eval",
-    "osp-graph",
     "osp-init",
     "osp-status",
     "osp-why",
     "osp-workflow",
-    "roleloader",
 )
 
 
@@ -78,7 +75,7 @@ def test_package_builds_both_manifests_and_the_full_payload(tmp_path):
     hooks = json.loads((out / "hooks" / "trae-hooks.json").read_text(encoding="utf-8"))
     assert hooks == osp_install.HOOK_TEMPLATE
     assert all(
-        hook.get("command") == "osp hook"
+        "scripts/osp_hook.py" in hook.get("command", "")
         for groups in hooks["hooks"].values()
         for group in groups
         for hook in group.get("hooks", [])

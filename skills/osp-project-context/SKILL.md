@@ -22,7 +22,7 @@ If the user's stated intent contradicts what the files show, surface the conflic
 ## Inputs and target
 
 - **Target:** `.osp/context/project-context.md` (committed; it is not runtime state). Its managed block sits between `<!-- osp:project-context:start -->` and `<!-- osp:project-context:end -->`.
-- **Repository sources:** `README.md`, `pyproject.toml`, `scripts/`, `docs/README.md`, `roles/`, `skills/`, `server/`, `commands/`, `.trae/rules/osp-core.md`, `.trae/hooks.json`.
+- **Repository sources:** `README.md`, `pyproject.toml`, `scripts/`, `docs/README.md`, `roles/`, `skills/`, `.trae/rules/osp-core.md`, `.trae/hooks.json`.
 - **User sources:** policies, security rules, coding standards, frozen areas, handbooks, wikis, MCP knowledge bases. Note paths; read them after the scan.
 - **Generated context:** reflect structure, not assumptions.
 
@@ -30,7 +30,7 @@ If the user's stated intent contradicts what the files show, surface the conflic
 
 1. **Assess and report.** Read the target, the rule files, `docs/README.md`, and any notes. Open a ledger: one entry per section or independently meaningful instruction, marked `retain | rewrite | relocate | automate | delete`, with its reason, evidence, risk if removed, destination, and approval flag. Existing text is the baseline, never material to discard. Setup with no target opens no ledger.
 2. **Ask what they bring.** Governance, security, coding standards, frozen areas, and outside documents. Greenfield: this is the whole content. Keep it to one batch of at most eight questions.
-3. **Discover and verify.** Read `README.md`, `pyproject.toml`, `scripts/`, and `docs/README.md`. Then run `osp init` to refresh `.osp/context/architecture.md`, `git-summary.md`, and `receipt.json`; read the refreshed architecture digest. Path-check every file a line will name. Read the script or hook a command claim depends on before writing it.
+3. **Discover and verify.** Read `README.md`, `pyproject.toml`, `scripts/`, and `docs/README.md`. Then use the `/osp-init` skill to refresh `.osp/context/architecture.md`, `git-summary.md`, and `receipt.json`; read the refreshed architecture digest. Path-check every file a line will name. Read the script or hook a command claim depends on before writing it.
 4. **Run every command you intend to record.** Capture the real output and the date. A command that fails is recorded as failing, with the observed error — never smoothed into a passing line. If a command has not been run in this setup, it does not enter the block.
 5. **Interview only the gaps.** What agents keep getting wrong, what is off limits, what a domain term means, why a constraint exists. Never ask what a scan or `docs/README.md` already answers. A mistake caught in this session is observed evidence; offer it. Batches of at most eight; fewer is better.
 6. **Show the block and the ledger.** Present the complete managed block, every child block, and the settled ledger. A replacement block alone hides what the user loses. On approval, splice only between the markers; text outside them changes only through a ledger entry the user has seen.
@@ -48,13 +48,11 @@ Prefer a hook, lint rule, or CI check over prose: `.trae/hooks.json` enforces bo
 > Provenance: <yyyy-mm-dd> · commit <short sha>. Maintained by osp-project-context.
 
 ## Running and verifying
-- `osp serve` — starts the role server; check `osp status` first, since `sync`, `roles`, and `load` fail without it.
-- `osp sync` — indexes `roles/*/role.toml`; ends with `N roles, E errors`.
-- `osp load pm --json` — profile, menu, latest logs, ADRs, context excerpt.
-- `osp board` — kanban table plus per-status counts.
-- `node --test tests/roleloader.test.mjs` — 6 pass, 0 fail (run <yyyy-mm-dd>).
-- `python evals/run_evals.py` — 13 passed, 0 failed (run <yyyy-mm-dd>).
-- `uv run pytest -q` — 13 failed, 19 passed (run <yyyy-mm-dd>); see Pitfalls.
+- `python evals/run_evals.py` — hook policy cases pass (run <yyyy-mm-dd>).
+- `uv run pytest -q` — the Python suite passes (run <yyyy-mm-dd>).
+- Read `roles/<id>/role.toml` and `SKILL.md` directly; there is no role server to start.
+- Read `.osp/kanban.md` for the board; there is no board command.
+- Git commits are gated by `.git/hooks/pre-commit` and `.osp/commit-request.json`.
 
 ## Policy
 - Small runnable steps; each step states what it does, what the code does, and what success looks like.
@@ -63,17 +61,16 @@ Prefer a hook, lint rule, or CI check over prose: `.trae/hooks.json` enforces bo
 
 ## Conventions
 - Durable docs: single files for Plan, ADR, and Spec; date-named directories for PRD and TRD; tiers in `docs/README.md`.
-- Roles: `roles/<id>/role.toml` plus `SKILL.md`; `.osp/roles.db` is a rebuildable index.
+- Roles: `roles/<id>/role.toml`, `SKILL.md`, and `worklog.jsonl`; there is no database index.
 - Skills: `skills/osp-*/SKILL.md` with `name: osp-*` frontmatter.
 
 ## Pitfalls
-- Role ids without a folder under `roles/` are stale index rows; never use or edit them.
+- A folder name and `[role].id` must match; there is no index to reconcile a mismatch.
 - The Python suite fails on tests that still name retired role ids; never call the repo green without running it.
 - `.osp/plan.md`, `.osp/state.md`, and `docs/intent/` are gitignored; do not cite them as committed evidence.
 
 ## Where things are
-- `scripts/` — hooks, init, bootstrap, graph, eval, board, role loader.
-- `server/` — FastAPI role server over `.osp/roles.db`.
+- `scripts/` — hooks, init, bootstrap, board, commit gate, installer, plugin package. Module analysis lives in the external TopoCodology project.
 - `docs/` — durable documents; `.osp/context/` — generated digests and this file.
 <!-- osp:project-context:end -->
 ```
@@ -93,7 +90,7 @@ Capture one observed mistake as it happens: the task, the mistake, the correctio
 
 ## Refresh
 
-Same procedure, with step 1 as a diff. Re-run `osp init`, re-verify every path and command, and run `git log --diff-filter=DR --name-only` since the provenance SHA to find referenced files that were deleted or renamed. Update or remove lines whose evidence is gone. Every removal is a ledger entry shown before writing. Never re-ask what a prior run settled; the interview shrinks to what changed.
+Same procedure, with step 1 as a diff. Re-run the `/osp-init` skill, re-verify every path and command, and run `git log --diff-filter=DR --name-only` since the provenance SHA to find referenced files that were deleted or renamed. Update or remove lines whose evidence is gone. Every removal is a ledger entry shown before writing. Never re-ask what a prior run settled; the interview shrinks to what changed.
 
 Adoption follows the same path against text this skill has never managed: the full interview applies, and the ledger is the run's main output. No instruction lives in two loaded files; a duplicate is kept once and both entries settle on that decision.
 

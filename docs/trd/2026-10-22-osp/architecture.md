@@ -1,5 +1,9 @@
 # Architecture — osp
 
+> **Status: historical (2026-12-01).** The server/console/CLI/runtime described
+> here were removed. See ADR
+> [2026-12-01-remove-runtime-cli](../../adr/2026-12-01-remove-runtime-cli.md).
+
 ## Tech choices
 
 - **Python 3.12 stdlib for scripts** — `scripts/osp_package.py`, `scripts/osp_install.py`, `scripts/osp_hook.py`, `scripts/osp_init.py`, `scripts/osp_board.py`, `scripts/osp_graph.py`, `scripts/osp_eval.py`, `scripts/osp_bootstrap.py` import only `json`, `pathlib`, `sqlite3`, `tomllib`, `subprocess`, etc. Third-party packages exist only for the server/console toolchain (`pyproject.toml`).
