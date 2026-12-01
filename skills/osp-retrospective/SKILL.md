@@ -33,7 +33,7 @@ Every finding carries a source: a file and line, a commit hash, a command output
 | Last test output | the command actually run, with its exit code | yes |
 | Decisions | `docs/adr/` | optional |
 | Prior lessons | retrospective sections in earlier Specs | optional |
-| Work logs | `GET http://127.0.0.1:6666/api/worklogs?role_id=<id>` when the server runs | optional |
+| Work logs | `GET http://127.0.0.1:6677/api/worklogs?role_id=<id>` when the server runs | optional |
 
 ## Procedure
 
@@ -48,7 +48,7 @@ Every finding carries a source: a file and line, a commit hash, a command output
 9. **Persist the lessons.** Append a dated `## Retrospective <yyyy-mm-dd>` section to the Spec with findings, sources, verdict, and action items. If a durable decision or changed standard came out of it, scaffold an ADR with `/osp-doc adr` and fill Context / Decision / Alternatives / Consequences. If conventions or architecture changed, update `docs/trd/.../conventions.md` or `architecture.md`. Never rewrite a decided ADR; supersede it. Create no new dashboard or retrospective files.
 10. **Close the session record.** Update the Write-back items in `.osp/plan.md` if the session is still live. Move the board row only through the tool: `osp board-move <id> done` — if it refuses, the listed criteria are genuinely unchecked; finish them or amend the Spec, never hand-edit the board.
 11. **Append a work log.** With the server running, send the review role's entry:
-    `POST http://127.0.0.1:6666/api/worklogs` with `{"role_id":"reviewer","summary":"<one line>","files":["<changed paths>"],"commit_hash":"<short hash or null>","run_id":null}`.
+    `POST http://127.0.0.1:6677/api/worklogs` with `{"role_id":"reviewer","summary":"<one line>","files":["<changed paths>"],"commit_hash":"<short hash or null>","run_id":null}`.
     If the server is not running or the call fails, report `work log not written: <reason>` and include the intended JSON in the report.
 12. **Report on one screen.** Spec path, evidence gaps, verdict and the rule that produced it, the findings table, persisted paths, and the work-log status.
 
