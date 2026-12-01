@@ -1,5 +1,8 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `b079d94` (2026-12-01) Rename analyst to b-analyst and osp-analyst to r-analyst
+- `dfefcfe` (2026-11-03) chore(release): bump OSP to 0.2.1
+- `05c5d6f` (2026-11-03) Record the role-id migration write-back
 - `d4b311c` (2026-11-03) Update the role-id migration review verdict
 - `9b21788` (2026-11-03) Fix rename-role git fallback, deletion files, and add CLI smoke
 - `8350bfb` (2026-11-03) Record the role-id migration review evidence
@@ -17,8 +20,5 @@
 - `21e1bfd` (2026-11-01) Fix reinstall without renaming the install root
 - `2efd1e6` (2026-11-01) Document managed clean reinstall and audit F01-F48
 - `5942c1e` (2026-11-01) F48: ignore stale health responses and preserve polling recovery
-- `fa81f4e` (2026-11-01) F47: rebind focused module after layout rebuild and unpin on first click
-- `a2d4f09` (2026-11-01) F46: classify slow canvas drags by cumulative displacement
-- `f4a1dac` (2026-11-01) F45: clean up canvas drag state on cancellation and lost capture
 
-> Total commits: 130. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 133. This file is a pointer-style digest; it does not replace git itself.

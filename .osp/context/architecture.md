@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-11-03T17:33:06)
+# Project architecture (L0 structural analysis · 2026-12-01T10:43:57)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.
 
@@ -6,7 +6,7 @@
 graph TD
   ROOT["old-school-programming"]
   ROOT --> _screenshots[".screenshots (6 items)"]
-  ROOT --> _trae[".trae (6 items)"]
+  ROOT --> _trae[".trae (4 items)"]
   ROOT --> cli["cli (1 items)"]
   ROOT --> console["console (6 items)"]
   ROOT --> docs["docs (9 items)"]
@@ -25,13 +25,13 @@ graph TD
 
 - Root files (6): .gitignore, README.md, package-lock.json, projects.json, pyproject.toml, uv.lock
 - `.screenshots/` (6 entries): .tmp/, m2-constellation.png, m2-logs-list.png, m2-modules.png, m2-roles.png, m4-board.png
-- `.trae/` (6 entries): documents/, hooks.json, hooks.json.bak-20261101-115702, hooks.json.bak-20261101-125619, runtime-reinstall/, trae-sandbox-hardening/
+- `.trae/` (4 entries): documents/, hooks.json, runtime-reinstall/, trae-sandbox-hardening/
 - `cli/` (1 entries): osp.py
 - `console/` (6 entries): build.mjs, index.html, package-lock.json, package.json, src/, tsconfig.json
 - `docs/` (9 entries): README.md, adr/, handoff/, intent/, plans/, prd/, research/, specs/, trd/
 - `evals/` (6 entries): README.md, cases/, run_evals.py, test_osp_board.py, test_osp_eval.py, test_osp_graph.py
 - `plugin/` (11 entries): .claude-plugin/, .trae-plugin/, AGENTS.md, README.md, assets/, hooks/, roles/, rules/, scripts/, skills/, templates/
-- `roles/` (10 entries): analyst/, architect/, builder/, dev/, engineer/, osp-analyst/, osp-architect/, pm/, reviewer/, ux-designer/
+- `roles/` (10 entries): architect/, b-analyst/, builder/, dev/, engineer/, osp-architect/, pm/, r-analyst/, reviewer/, ux-designer/
 - `rules/` (1 entries): osp-core.md
 - `scripts/` (15 entries): __init__.py, build_installer.py, osp_board.py, osp_bootstrap.py, osp_capabilities.py, osp_eval.py, osp_graph.py, osp_hook.py, osp_init.py, osp_install.py, osp_package.py, osp_setup.py…
 - `server/` (13 entries): __init__.py, __main__.py, app.py, board.py, commits.py, config.py, db.py, hooks.py, modules.py, projects.py, roles.py, runs.py…
