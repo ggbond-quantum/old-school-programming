@@ -124,5 +124,5 @@ Done means the user has: one evidence-backed statement of where they are, one ne
 ## Boundaries
 
 - No invented menu codes, commands, role ids, or completion states.
-- Do not dispatch a role or edit a document as part of "help"; offer, then wait.
+- Do not start a role's work or edit a document as part of "help"; offer, then wait.
 - Do not dump the whole catalog when one stage is active.

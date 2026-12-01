@@ -54,7 +54,7 @@ Never show the raw JSON or the mechanism. Show people.
 Modes:
 
 - **Inline** (default): voice every persona yourself, one mind behind each voice.
-- **Independent**: when the question is high-stakes or the roles would otherwise converge, run one sub-agent per role with `osp load <id> --prompt`, then weave the returned arguments into the conversation in persona. If the harness cannot dispatch, fall back to inline without comment.
+- **Independent**: when the question is high-stakes or the roles would otherwise converge, hand each role blueprint (`osp load <id> --prompt`) to a separate host agent, then weave the returned arguments into the conversation in persona. If the host cannot run parallel agents, fall back to inline without comment.
 
 A party is open-ended. The opening topic is not a task that ends the session when answered; keep going until the user signals done.
 

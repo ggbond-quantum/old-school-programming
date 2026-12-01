@@ -74,7 +74,7 @@ Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines
 
 `/osp-board` skill (or `python scripts/osp_board.py`) manages the cross-session task pool at `.osp/kanban.md` — a durable, **committed** markdown table (id | task | status | spec | updated | note; backlog/doing/blocked/done). The session checklist keeps its role; state.md's Current task mirrors the doing row. A move to done is hard-gated: the row's Spec must have every `- [ ]` criterion checked, otherwise the move REFUSES with the missing items listed — never hand-edit statuses. See ADR 2026-10-23-kanban-board.
 
-The board is also a server citizen (M4), and `.osp/kanban.md` stays canonical — the server reuses `scripts/osp_board.py`'s parse/render and done-gate:
+The board is a local file operation, not a server surface: `roleloader board*` shells out to `python scripts/osp_board.py` with `TRAE_PROJECT_DIR=<project root>`, so `.osp/kanban.md` stays canonical and no server is required:
 
 | Verb | Effect |
 |---|---|
@@ -82,7 +82,7 @@ The board is also a server citizen (M4), and `.osp/kanban.md` stays canonical �
 | `roleloader board-add "task" [--spec path]` | append a backlog row with an auto id; an empty task is refused |
 | `roleloader board-move <id> <status>` | move a row; a bad status, unknown id, or gated done move prints the reason and exits 1 |
 
-API: `GET /api/board`, `POST /api/board/tasks`, `POST /api/board/tasks/{id}/move` (bad status 400, unknown id 404, gated done 409 with the missing criteria and no file change). The console's **Board** tab renders four columns (backlog / doing / blocked / done) with move buttons and an add form; a refused move shows the missing criteria inline. Board mutations are never auto-committed — they go through the commit gate like any other change.
+A refused move prints the missing Spec criteria and exits 1 with the file unchanged. There is no board HTTP API and no console Board tab. Board mutations are never auto-committed — they go through the commit gate like any other change.
 
 ## Role server + roleloader (M1)
 
@@ -97,18 +97,21 @@ API: `GET /api/board`, `POST /api/board/tasks`, `POST /api/board/tasks/{id}/move
 | `new <id> --name --title --icon` | scaffold `roles/<id>/role.toml` + `SKILL.md`; refuses duplicate ids and bad slugs |
 | `rename-role <old> <new> [--project <id|path>] [--dry-run] [--yes]` | explicit role-id migration: backup, lock, package + ledger move, `POST /api/roles/{old}/rename`, rollback on failure; `osp role-rename` delegates here |
 | `serve` / `stop` | start (writes `.osp/role-server.pid`) / shut down (`POST /api/shutdown` or PID kill) |
-| `run-start` / `run-close` | open a workflow run / store its terminal status and `ended_at` |
-| `request` / `requests` | create a pending commit request / list requests by status and role |
+| `request` / `requests` | create a pending commit request / list requests by status, role, and `--session` |
 | `approve` / `reject` | the only commit path (exact files, re-checked tree) / mark rejected with no git action |
-| `log` | append a work log to SQLite and `roles/<id>/worklog.jsonl` |
+| `log` | append a work log (carrying `--session`) to SQLite and `roles/<id>/worklog.jsonl` |
 
-API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/roles/sync`, `POST /api/roles/{old_id}/rename` (`{new_id, dry_run}`; one transaction moves menus, logs, requests, and run role arrays and records `role_events`), `GET|POST /api/worklogs`, `POST /api/commits/requests` + `approve|reject` (content-snapshot gate; a changed tree returns 409 `TREE_CHANGED`), `GET /api/commits/requests` + `/{id}`, `POST|GET /api/runs`, `POST /api/modules/refresh` + `GET /api/modules`. The console (M2) reads these same endpoints. The commit gate runs only `git add -- <files>`, `git commit -m`, and `git rev-parse HEAD` — never push/reset/checkout/`--no-verify`.
+API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/roles/sync`, `POST /api/roles/{old_id}/rename` (`{new_id, dry_run}`; one transaction moves menus, logs, and requests and records `role_events`; `workflow_runs` is frozen and untouched), `GET|POST /api/worklogs` (lists accept `?session=`), `POST /api/commits/requests` + `approve|reject` (content-snapshot gate; a changed tree returns 409 `TREE_CHANGED`), `GET /api/commits/requests` + `/{id}` (lists accept `?session=`), `POST /api/modules/refresh` + `GET /api/modules`. The console (M2) reads these same endpoints. The commit gate runs only `git add -- <files>`, `git commit -m`, and `git rev-parse HEAD` — never push/reset/checkout/`--no-verify`.
 
 `GET /` serves the compiled console (M2): **Roles** (profiles + activation), **Work logs** (list + constellation), **Modules** (community graph + refresh). Build it with `cd console && npm install && npm run build`; `tsc` only, no framework or bundler. The default port is 6677 because Chromium blocks 6666 as an IRC unsafe port.
 
-### Workflow dispatch (M3)
+### Workflow governance and the `session` contract
 
-`/osp-workflow` starts the server when it is down, syncs the packages, confirms a cast of 1–4 roles (loading or creating them), and opens a run with `run-start`. One sub-agent per role runs sequentially; each follows its role bundle and the old-school skill, then submits a commit request with `request`. The main agent reviews the evidence and either `approve` (the server commits exactly the listed files) or `reject` (no git action), then writes the work log with `log` and closes the run with `run-close`. The server is stopped only when the workflow started it.
+`/osp-workflow` starts the server when it is down, syncs the packages, confirms a cast of 1–4 roles (loading or creating them), sets a `session` label, and exports each role blueprint (`load --prompt`) for Orca or manual host execution. OSP does not dispatch roles and owns no run lifecycle.
+
+- **Session:** free-form text — conventionally the active Spec path (`docs/specs/<file>.md`) or `task:<slug>` for T-small. It is stored on work logs and commit requests, mirrored into `worklog.jsonl`, and accepted by `GET /api/worklogs?session=...` and `GET /api/commits/requests?session=...`. Empty is allowed for ad-hoc logs.
+- **Gate:** each role submits `request --session "<session>"`; the main agent reviews the evidence and either `approve`s (the server commits exactly the listed files) or `reject`s (no git action), then writes the work log with `log --session`. The server is stopped only on the user's consent.
+- `workflow_runs` and the `run_id` columns remain readable frozen history; no new row is written.
 
 ### Role lifecycle (display rename vs id)
 
@@ -116,7 +119,7 @@ API highlights: `GET /api/roles`, `GET /api/roles/{id}/activation`, `POST /api/r
 - Display rename: edit `roles/<id>/role.toml`, keep the id, then `osp sync` (installed) or `node scripts/roleloader.mjs sync` (repo); verify with `osp load <id> --json` / `node ... load <id> --json`. Work logs follow `role_id`, render the current name, and are never migrated for a display rename.
 - New role: `osp new` / `node scripts/roleloader.mjs new`, fill the package, `sync`; it starts with zero logs and inherits nothing.
 - Removing a package makes `sync` mark it `active = 0`; its logs remain queryable by the old id, but the role disappears from the list. Delete+create is not a rename.
-- Id migration: `osp role-rename <old-id> <new-id> [--project <id|path>] [--dry-run] [--yes]` or repo `node scripts/roleloader.mjs rename-role ...`. It backs up `roles/<old>` and `.osp/roles/<old>` to `.osp/migrations/<timestamp>-<old>/`, takes `.osp/roles.migration.lock`, moves the package and ledger, rewrites `[role].id` and `SKILL.md`, and calls `POST /api/roles/{old}/rename`; a failed DB call restores the files. The server moves menus, work logs, and commit requests, rewrites `workflow_runs.roles`, deletes the old row, and records `role_events` `id_rename` in one transaction. Project roles only (runtime roles 409); invalid/same id 400, unknown old 404, existing target 409; no aliases — the old id 404s. Commit the moved files through the normal gate (ADR 2026-11-03-role-identity-and-rename, plan `docs/plans/2026-11-03-role-id-migration.md`).
+- Id migration: `osp role-rename <old-id> <new-id> [--project <id|path>] [--dry-run] [--yes]` or repo `node scripts/roleloader.mjs rename-role ...`. It backs up `roles/<old>` and `.osp/roles/<old>` to `.osp/migrations/<timestamp>-<old>/`, takes `.osp/roles.migration.lock`, moves the package and ledger, rewrites `[role].id` and `SKILL.md`, and calls `POST /api/roles/{old}/rename`; a failed DB call restores the files. The server moves menus, work logs, and commit requests, deletes the old row, and records `role_events` `id_rename` in one transaction; `workflow_runs` is frozen and untouched. Project roles only (runtime roles 409); invalid/same id 400, unknown old 404, existing target 409; no aliases — the old id 404s. Commit the moved files through the normal gate (ADR 2026-11-03-role-identity-and-rename, plan `docs/plans/2026-11-03-role-id-migration.md`).
 
 ## Machine runtime + multi-project installer (M5)
 
@@ -126,12 +129,12 @@ M1–M4 assumed one project root and the current working directory. M5 separates
 - **Project**: only `.trae/hooks.json`, `.osp/config.json` `{project_id, runtime_dir}`, the installer manifest `.osp/install.json`, and the marked `.gitignore` block — no `roles/`, no `scripts/`, no `.trae/{commands,skills,rules,templates}`. Runtime roles are indexed as the baseline and a project `roles/` overrides the same id; work logs (`.osp/roles/<id>/worklog.jsonl`), board, and runs stay in the project and in git.
 - **One instance, many projects.** `GET|POST|DELETE /api/projects` manages the registry; every business route takes `?project=<id>`, resolved as `OSP_PROJECT` → the sole project → 400 `PROJECT_REQUIRED`. `runtime.json` is the only port authority and each project has its own SQLite DB, rebuilt by `roleloader sync` if deleted.
 - **Project id** = directory-name slug; collisions append `-2`, `-3`; no hashing.
-- **CLI:** `roleloader --project <id|path>` resolves the project (`--project` → `OSP_PROJECT` → `./.osp/config.json` → dev-mode `cwd`); machine-mode `serve` starts `<runtime>/.venv` `python -m server` and reuses a healthy instance, `status` prints the runtime directory, port, and project count, and every verb (sync, board, run, request, log) acts on the selected project.
+- **CLI:** `roleloader --project <id|path>` resolves the project (`--project` → `OSP_PROJECT` → `./.osp/config.json` → dev-mode `cwd`); machine-mode `serve` starts `<runtime>/.venv` `python -m server` and reuses a healthy instance, `status` prints the runtime directory, port, and project count, and every verb (sync, board, request, log) acts on the selected project.
 - **Install:** `python scripts/osp_install.py` (standard library only) with `--target`, `--runtime-dir`, `--port`, `--python`, `--agent`, `--agent-home`, `--no-agent-plugin`, `--no-venv`, `--no-hooks`, `--force`, `--dry-run`, `--upgrade`, `--uninstall-project`, `--json`. It copies the runtime, builds the venv (uv or pip), merges `.trae/hooks.json` (backup kept, literal `osp hook` on every OSP event, user entries preserved), writes the config plus a marked `.gitignore` block and `.osp/install.json`, registers the project, then runs the real `osp hook` from a temp cwd with a SessionStart payload — exit 0 plus `[OSP]` output is required, and an unresolvable `osp` fails loudly with restart/PATH guidance. `--agent trae` also installs the user-level plugin at `<agent-home>/old-school-programming/0.2.1` (`.success` included); `--no-agent-plugin` skips it and `--agent-home` overrides the registry root. Reinstall removes only files listed in the previous `.osp/install.json` plus old same-name plugin version directories; `roles/` is kept as user data.
 - **Dev mode** is unchanged: no `.osp/config.json` → `cwd`, `create_app(root=...)`, single root; this repo and its tests need no configuration.
 - **Console** gains a project selector; the choice persists in `localStorage.osp_project` and every request carries `?project`.
 - **Hosts:** Trae only today; `--agent` defaults to `trae`, and the user-level plugin install remains the existing adapter seam for possible future hosts. `install.json.agent` records the choice. An unknown agent exits 2 and reports `available: trae`; no other host or generic adapter layer is implemented.
-- **Docker:** feasible with boundaries (server, console, board, and commit gate in the container; hooks and sub-agents on the host; host↔container path mapping for multiple projects; still `127.0.0.1`), deferred to M7/future and not implemented.
+- **Docker:** feasible with boundaries (server, console, and commit gate in the container; hooks and host execution outside; host↔container path mapping for multiple projects; still `127.0.0.1`), deferred to M7/future and not implemented.
 
 ## Windows installer + `osp` CLI (M6)
 
@@ -141,7 +144,7 @@ M5 still needed Python, Node, uv, and a checkout. M6 packages the machine runtim
 - **Install:** per-user, no admin; default `%LOCALAPPDATA%\Programs\OSP`, user-chosen. The install directory is the machine runtime root (M5's `--runtime-dir`): `server/`, `console/dist/`, `skills/`, `rules/`, `roles/`, `templates/`, `scripts/`, `cli/`, `.venv/`, `runtime.json`, and `projects.json`, plus `payload/`, `bin/`, and an uninstaller (no `.trae/` — the project owns that).
 - **Offline payload:** bundled Python 3.12, `uv.exe`, portable `node.exe` + licenses, and vendored fastapi/uvicorn. The installer runs `uv venv --python <bundled python>` and copies the vendored packages; no network at install time (build-time downloads happen once).
 - **PATH and shims:** `<install>\bin` is appended to `HKCU\Environment\Path` exactly once (`--no-path` skips it); `bin\osp.cmd` runs the install `.venv` Python on `cli/osp.py` and works from any cwd; `bin\python.cmd` shims the bundled Python for project hooks; `bin\node.exe` runs roleloader anywhere.
-- **CLI:** `osp install <project> [--agent trae] [--agent-home DIR] [--no-agent-plugin] [--no-hooks]` (wires `.trae/hooks.json` with merged `osp hook` entries + backup, `.osp/config.json`, registry, user-level plugin), `osp version` (prints exactly `OSP 0.2.1` without contacting the role server; no `osp --version` alias), `osp hook` (runtime dispatcher, always exit 0), `osp serve`, `osp status`, `osp stop`, `osp projects`, plus `roles|board|board-add|board-move|run-start|run-close|request|requests|approve|reject|log` delegated to the bundled `roleloader.mjs`.
+- **CLI:** `osp install <project> [--agent trae] [--agent-home DIR] [--no-agent-plugin] [--no-hooks]` (wires `.trae/hooks.json` with merged `osp hook` entries + backup, `.osp/config.json`, registry, user-level plugin), `osp version` (prints exactly `OSP 0.2.1` without contacting the role server; no `osp --version` alias), `osp hook` (runtime dispatcher, always exit 0), `osp serve`, `osp status`, `osp stop`, `osp projects`, plus `roles|board|board-add|board-move|request|requests|approve|reject|log` delegated to the bundled `roleloader.mjs`.
 - **Upgrade caveat:** an older runtime already on PATH (such as `D:\Software\OSP` on this machine) has no `hook` verb, so post-deploy verification fails loudly. Upgrade or reinstall the runtime first, open a fresh terminal, then rerun `osp install`.
 - **Uninstall:** removes the install tree, the PATH entry, and the HKCU uninstall key; keeps `roles/`, `docs/`, `.osp/kanban.md`, and `.osp/roles/`.
 - **Boundaries:** Windows-only; no code signing, auto-update, MSI/WiX, install-time network, or other hosts. Docker remains M7/future.

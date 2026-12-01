@@ -1,5 +1,10 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `5ca4c6f` (2026-12-01) docs(skills): document the project parameter on work-log API calls
+- `e881259` (2026-12-01) docs(skills): correct the role server port to 6677
+- `a2cb75b` (2026-12-01) docs(skills): use the osp CLI verbs instead of repo script paths
+- `6855759` (2026-12-01) Remove OSP dispatch and console board
+- `b52edca` (2026-12-01) Refresh context digest after the role-id renames
 - `b079d94` (2026-12-01) Rename analyst to b-analyst and osp-analyst to r-analyst
 - `dfefcfe` (2026-11-03) chore(release): bump OSP to 0.2.1
 - `05c5d6f` (2026-11-03) Record the role-id migration write-back
@@ -15,10 +20,5 @@
 - `74f38dd` (2026-11-01) Fix hook verification output decoding
 - `569b035` (2026-11-01) Refresh OSP runtime and Trae skill guidance
 - `7ba3636` (2026-11-01) Document and verify OSP 0.2.0 version command
-- `6d695f2` (2026-11-01) Add OSP version command and unify release version
-- `ea46695` (2026-11-01) Document in-place reinstall and verify recovery evidence
-- `21e1bfd` (2026-11-01) Fix reinstall without renaming the install root
-- `2efd1e6` (2026-11-01) Document managed clean reinstall and audit F01-F48
-- `5942c1e` (2026-11-01) F48: ignore stale health responses and preserve polling recovery
 
-> Total commits: 133. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 138. This file is a pointer-style digest; it does not replace git itself.

@@ -1,11 +1,11 @@
 ---
 name: roleloader
-description: 'Load or create OSP roles from the roles/ packages, drive the local role server (one instance, many projects; `--project` selects one), and run the workflow commit gate (run / request / approve / log). Use when a workflow needs one or more role bundles, a new role, a project selection, or the commit + work-log protocol.'
+description: 'Load or create OSP roles from the roles/ packages, drive the local role server (one instance, many projects; `--project` selects one), and run the workflow commit gate (request / approve / log). Use when a workflow needs one or more role bundles, a new role, a project selection, or the commit + work-log protocol.'
 ---
 
 # Roleloader
 
-In an installed environment (M6), `osp` wraps these verbs: `osp roles ...` and the `board`, `board-add`, `board-move`, `run-start`, `run-close`, `request`, `requests`, `approve`, `reject`, and `log` subcommands forward to the bundled `roleloader.mjs`, and `osp role-rename <old> <new>` forwards to `rename-role`. In a repo checkout the commands below are the canonical contract; both paths share the same project and runtime resolution.
+In an installed environment (M6), `osp` wraps these verbs: `osp roles ...` and the `board`, `board-add`, `board-move`, `request`, `requests`, `approve`, `reject`, and `log` subcommands forward to the bundled `roleloader.mjs`, and `osp role-rename <old> <new>` forwards to `rename-role`. In a repo checkout the commands below are the canonical contract; both paths share the same project and runtime resolution.
 
 Perform the following:
 
@@ -15,8 +15,8 @@ Perform the following:
    - `node scripts/roleloader.mjs list` — show id, name, title, icon, menu count.
    - `node scripts/roleloader.mjs load <role-id> --json` — the full activation bundle as JSON (profile, `SKILL.md`, 5 latest work logs, 5 latest ADRs, project-context excerpt).
    - `node scripts/roleloader.mjs load <role-id> --prompt` — the same bundle rendered as one prompt block, ready to hand to a sub-agent.
-   - Repeat `load` once per role; one role = one sub-agent.
-4. **Read and move the kanban** (`.osp/kanban.md` stays canonical; mutations are not auto-committed):
+   - Repeat `load` once per role; each bundle is a blueprint for the host that executes the work.
+4. **Read and move the kanban** (`.osp/kanban.md` stays canonical; mutations are not auto-committed). `board*` is a local file operation: the CLI shells out to `python scripts/osp_board.py` with `TRAE_PROJECT_DIR=<project root>`, so no server is required:
    - `node scripts/roleloader.mjs board [--json]` — rows plus one count per status from the board file; a missing file is an empty board.
    - `node scripts/roleloader.mjs board-add "task" [--spec docs/specs/<file>.md]` — append a backlog row with an auto id; an empty task is refused.
    - `node scripts/roleloader.mjs board-move <id> <status>` — move a row to backlog/doing/blocked/done. A refused move (bad status, unknown id, or a gated done move) prints the reason, including the missing Spec criteria, and exits 1; the file is unchanged.
@@ -31,26 +31,24 @@ Perform the following:
 
 5b. **Role-id migration (explicit, project roles only)**:
    - Commands: `osp role-rename <old-id> <new-id> [--project <id|path>] [--dry-run] [--yes]` or `node scripts/roleloader.mjs rename-role <old-id> <new-id> [--project <id|path>] [--dry-run] [--yes]`.
-   - `--dry-run` prints the plan and per-table counts (`menu`, `worklogs`, `commit_requests`, `runs`) and changes nothing. A real run requires `--yes`.
+   - `--dry-run` prints the plan and per-table counts (`menu`, `worklogs`, `commit_requests`) and changes nothing. A real run requires `--yes`.
    - CLI: backs up `roles/<old>` and `.osp/roles/<old>` under `.osp/migrations/<timestamp>-<old>/`, takes `.osp/roles.migration.lock`, `git mv` (or renames) the package and the JSONL ledger, rewrites `[role].id` and the `SKILL.md` references, then calls `POST /api/roles/{old}/rename`. If the call fails it restores the files; a failed transaction leaves the database untouched.
-   - Server: one transaction inserts the new role, moves `role_menu`/`worklogs`/`commit_requests`, rewrites `workflow_runs.roles`, deletes the old row, and records a `role_events` `id_rename` row.
+   - Server: one transaction inserts the new role, moves `role_menu`/`worklogs`/`commit_requests`, deletes the old row, and records a `role_events` `id_rename` row. `workflow_runs` is frozen history and is no longer touched.
    - Scope and refusals: project roles only (runtime/default roles → 409). Invalid or same id → 400, unknown old id → 404, existing target → 409. No aliases: the old id returns 404, and historical work logs show the new id.
    - The migration does not commit. Submit the moved files through the normal gate with the new role id: `request --role <new-id> --files "roles/<new>/role.toml,roles/<new>/SKILL.md,.osp/roles/<new>/worklog.jsonl" ...`, then `approve`.
 
 6. **Run the commit-gate workflow**:
-   - `run-start --task "<task>" --roles dev,engineer [--server-started]` → prints the run JSON; keep `id` as `run_id`.
-   - `request --role dev --run <run_id> --task "<slice>" --message "<subject>" --files "a,b" --evidence "<test output>"` → prints the pending request; keep its `id`.
-   - `requests --status pending [--role dev]` → JSON list of requests to review.
+   - `request --role dev --session "<session>" --task "<slice>" --message "<subject>" --files "a,b" --evidence "<test output>"` → prints the pending request; keep its `id`. `--session` is free-form (the active Spec path or `task:<slug>`) and groups requests and logs without a run lifecycle.
+   - `requests --status pending [--role dev] [--session "<session>"]` → JSON list of requests to review.
    - `approve <request-id> --note "<why>"` → the server re-checks the tree, commits exactly the listed files, and returns the commit hash.
    - `reject <request-id> --note "<findings>"` → marks the request rejected; no git action.
-   - `log --role dev --run <run_id> --summary "<what changed>" --files "a,b" --commit <hash>` → writes the DB row and appends `.osp/roles/<id>/worklog.jsonl`.
-   - `run-close <run_id> --status completed|failed|blocked` → stores `ended_at` and the terminal status.
+   - `log --role dev --session "<session>" --summary "<what changed>" --files "a,b" --commit <hash>` → writes the DB row and appends `.osp/roles/<id>/worklog.jsonl`.
 7. **Ask before stopping the server**: `stop` (`osp stop` installed, `node scripts/roleloader.mjs stop` in a repo checkout) sets the uvicorn `should_exit` flag, waits for the process to exit, and removes the PID file. Ask the user for consent before running it, and note that one machine server is shared by every registered project, so stopping it ends every project's session; if the user declines, leave it running and tell them how to stop it later.
 
 Rules:
 
 - Role definitions stay files (`roles/<id>/role.toml` + `SKILL.md`); the database is a rebuildable index. Never hand-edit `.osp/roles.db`.
-- Machine mode: one instance and one port serve every project. Pass `--project <id>` (or set `OSP_PROJECT`) when the cwd is not the project, and never start a second server for another project. `sync`, `board`, `run`, `request`, `log`, `new`, and `rename-role` act on the selected project, and every API call carries `?project=<id>`.
+- Machine mode: one instance and one port serve every project. Pass `--project <id>` (or set `OSP_PROJECT`) when the cwd is not the project, and never start a second server for another project. `sync`, `board`, `request`, `log`, `new`, and `rename-role` act on the selected project, and every API call carries `?project=<id>`.
 - Never copy `.osp/roles.db` between projects: it is a per-project index, rebuilt by `sync` from that project's `roles/`.
 - Read only the roles the task actually needs, one at a time — never eagerly load the whole catalogue into a prompt.
 - Sub-agents never run git; only `approve` commits, and only the listed files. Never `push`, `reset`, `checkout`, or `--no-verify`.

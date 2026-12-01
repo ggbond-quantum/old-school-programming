@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-12-01T10:43:57)
+# Project architecture (L0 structural analysis · 2026-12-01T17:43:43)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. Connect archex (L1; WSL on Windows) for an AST dependency graph.
 
@@ -15,10 +15,10 @@ graph TD
   ROOT --> roles["roles (10 items)"]
   ROOT --> rules["rules (1 items)"]
   ROOT --> scripts["scripts (15 items)"]
-  ROOT --> server["server (13 items)"]
+  ROOT --> server["server (11 items)"]
   ROOT --> skills["skills (31 items)"]
   ROOT --> templates["templates (5 items)"]
-  ROOT --> tests["tests (30 items)"]
+  ROOT --> tests["tests (29 items)"]
 ```
 
 ## Directory details (evidence inventory)
@@ -34,7 +34,7 @@ graph TD
 - `roles/` (10 entries): architect/, b-analyst/, builder/, dev/, engineer/, osp-architect/, pm/, r-analyst/, reviewer/, ux-designer/
 - `rules/` (1 entries): osp-core.md
 - `scripts/` (15 entries): __init__.py, build_installer.py, osp_board.py, osp_bootstrap.py, osp_capabilities.py, osp_eval.py, osp_graph.py, osp_hook.py, osp_init.py, osp_install.py, osp_package.py, osp_setup.py…
-- `server/` (13 entries): __init__.py, __main__.py, app.py, board.py, commits.py, config.py, db.py, hooks.py, modules.py, projects.py, roles.py, runs.py…
+- `server/` (11 entries): __init__.py, __main__.py, app.py, commits.py, config.py, db.py, hooks.py, modules.py, projects.py, roles.py, worklogs.py
 - `skills/` (31 entries): old-school-programming/, osp-advanced-elicitation/, osp-architecture/, osp-arm/, osp-board/, osp-bootstrap/, osp-brainstorming/, osp-build/, osp-code-review/, osp-correct-course/, osp-create-epics-and-stories/, osp-customize/…
 - `templates/` (5 entries): adr.md, plan.md, prd/, spec.md, trd/
-- `tests/` (30 entries): console.test.mjs, roleloader.test.mjs, test_activation.py, test_api_roles.py, test_board.py, test_build_installer.py, test_cli_rename.py, test_commit_requests_api.py, test_commits.py, test_console.py, test_db.py, test_eval_runner.py…
+- `tests/` (29 entries): console.test.mjs, roleloader.test.mjs, test_activation.py, test_api_roles.py, test_build_installer.py, test_cli_rename.py, test_commit_requests_api.py, test_commits.py, test_console.py, test_db.py, test_eval_runner.py, test_hook_deploy.py…

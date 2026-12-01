@@ -21,7 +21,7 @@
 - Display fields (`name`, `title`, `icon`, `role`, `identity`, `communication_style`, `principles`) may change in place; work logs follow `role_id` and render the current name. A display rename is an edit plus `sync` — never a database migration.
 - A removed package is marked `active = 0` by `sync`; its logs remain queryable by the old id. Delete+create is retirement, never a rename.
 - An id change uses only the explicit migration: `osp role-rename <old> <new> [--project <id|path>] [--dry-run] [--yes]` or `node scripts/roleloader.mjs rename-role ...`. It backs up `roles/<old>` and `.osp/roles/<old>` under `.osp/migrations/<timestamp>-<old>/`, holds `.osp/roles.migration.lock`, moves the package and ledger, rewrites `[role].id`/`SKILL.md`, and calls `POST /api/roles/{old}/rename`; files roll back if the DB call fails.
-- Migration rules: project roles only (runtime roles 409); invalid or same id 400, unknown old 404, existing target 409; one transaction moves menus, work logs, commit requests, and `workflow_runs.roles` and records a `role_events` `id_rename` row; a dry run changes nothing.
+- Migration rules: project roles only (runtime roles 409); invalid or same id 400, unknown old 404, existing target 409; one transaction moves menus, work logs, and commit requests and records a `role_events` `id_rename` row; `workflow_runs` is frozen history and is never rewritten; a dry run changes nothing.
 - No aliases: after migration the old id returns 404 and historical work logs show the new id. The commit is still made by the normal request/approve gate.
 
 ### Formatting
@@ -30,7 +30,7 @@
 - TypeScript: 2 spaces, semicolons, double quotes for strings, explicit return types on exported functions.
 - TOML: `[role]` first, then `[activation]`, then `[[menu]]`; two-space indent inside arrays.
 - SQL: keywords uppercase, one clause per line for statements longer than one line.
-- JSONL work logs: one object per line, keys in the order `date, summary, files, commit_hash, run_id`.
+- JSONL work logs: one object per line, keys in the order `date, summary, files, commit_hash, run_id, session`; `run_id` is legacy frozen data and `session` is the grouping key.
 
 ### Runtime and project configuration
 
@@ -95,6 +95,7 @@ skill = "osp-architecture"
 - **No new dependency** without approval; the allowed set is FastAPI, uvicorn, pytest, httpx (dev), TypeScript (dev).
 - **No `git push`, `git reset --hard`, `git checkout --`, `git clean`, or `--no-verify`.** The commit gate runs `git add -- <files>` and `git commit -m` only.
 - **No hashing/checksum operations** unless explicitly requested; layout seeds use a simple character-sum, not a cryptographic hash.
+- **No run lifecycle.** `workflow_runs` is frozen historical data; `request` and `log` take a free-form `--session` (the active Spec path or `task:<slug>`) instead of a run id, and the board is a local file operation (`python scripts/osp_board.py`), not a server surface.
 - **No shell string concatenation** for git or process commands; pass argument arrays.
 - **No `shell=True`**; never interpolate user file paths into a command string.
 - **No secrets in logs or JSONL.** Reject `.env`, keys, and tokens at the commit gate.
