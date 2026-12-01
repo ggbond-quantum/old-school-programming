@@ -6,7 +6,7 @@
 
 | id | task | status | spec | updated | note |
 |---|---|---|---|---|---|
-| K1 | Lightweight kanban (cross-session task pool) | done | docs/specs/2026-10-23-lightweight-kanban.md | 2026-11-03T17:18:06 |  |
+| K1 | Lightweight kanban (cross-session task pool) | done | docs/specs/2026-10-23-lightweight-kanban.md | 2026-12-01T10:32:57 |  |
 | K2 | Fix osp_graph Regenerate hint (script-relative) | done |  | 2026-10-23T14:50:23 |  |
 | K3 | Role system M1 — roles, database, API, roleloader | done | docs/specs/2026-10-27-role-system-m1.md | 2026-10-27T18:49:07 |  |
 | K4 | Role system M2 — TypeScript console (profiles, work logs, constellation, modules) | done | docs/specs/2026-10-27-role-system-m2.md | 2026-10-27T23:40:17 |  |
@@ -33,3 +33,9 @@
 | K25 | Fix hook verification encoding and null stdout handling | done |  | 2026-11-01T12:48:57 |  |
 | K26 | Role lifecycle - display rename, new roles, log inheritance, phase-2 id migration design | done | docs/specs/2026-11-03-role-lifecycle.md | 2026-11-03T15:45:37 |  |
 | K27 | Role-id migration tool - server transaction + API, CLI rename-role with backup and ledger move, tests, docs | done | docs/specs/2026-11-03-role-id-migration.md | 2026-11-03T17:33:05 |  |
+| K28 | Rename role ids analyst->b-analyst and osp-analyst->r-analyst with live reference updates | done | .osp/plan.md | 2026-12-01T10:57:14 |  |
+| K29 | Consolidate OSP scope - governance layer ADR (remove dispatch, parallel plan, console board) | done | .osp/plan.md | 2026-12-01T12:02:41 |  |
+| K30 | Remove OSP dispatch and console board; keep file-based gate; add session key | done | docs/specs/2026-12-01-remove-dispatch-and-console-board.md | 2026-12-01T17:47:50 |  |
+| K31 | Convert skill CLI examples to osp umbrella verbs and add init/graph/eval/bootstrap delegation | done | .osp/plan.md | 2026-12-01T16:44:51 |  |
+| K32 | Fix stale role-server port 6666 -> 6677 in skill docs | done | .osp/plan.md | 2026-12-01T16:53:36 |  |
+| K33 | Add missing ?project to retrospective work-log API calls | done | .osp/plan.md | 2026-12-01T17:10:33 |  |
