@@ -11,7 +11,7 @@ Perform the following **in English**:
 
 0. **Line selection**: ask the user — or infer and confirm in one sentence — whether this is a NEW REQUIREMENT or a BUG.
 
-1. **Requirement line** (new requirements; analyst hat — read `roles/osp-analyst/SKILL.md` first):
+1. **Requirement line** (new requirements; analyst hat — read `roles/r-analyst/SKILL.md` first):
    a. **Intent mining at one pause**: ask ALL clarifying questions in ONE batch (goal, users, boundaries, what "done" looks like). Do not start building before the user confirms — this is the HITL requirement-confirmation pause.
    b. **Size the task** (per docs/README.md): T-small → skip durable docs; T-medium → `/osp-doc plan` + `/osp-doc spec`; T-large → `/osp-doc prd` + `/osp-doc trd` + `/osp-doc spec` + plan.
    c. Create the docs via /osp-doc (architect hat for PRD/TRD structure: `roles/osp-architect/SKILL.md`); fill the Spec's acceptance criteria as a checkable `- [ ]` list.
@@ -37,7 +37,7 @@ Perform the following **in English**:
 
 5. **Select the role cast from the user's prompt** (1–4 roles):
    - Run `node scripts/roleloader.mjs list` and `load <id> --json` only for the roles you are considering.
-   - Typical mapping: research/product discovery → `analyst`; PRD and sequencing → `pm`; UX flows → `ux-designer`; architecture/TRD → `architect`; implementation → `dev` or `engineer`; write-back/evidence → `reviewer`; role-package work → `builder`; repo-wide requirement mining → `osp-analyst`; TRD/ADR structure → `osp-architect`.
+   - Typical mapping: research/product discovery → `b-analyst`; PRD and sequencing → `pm`; UX flows → `ux-designer`; architecture/TRD → `architect`; implementation → `dev` or `engineer`; write-back/evidence → `reviewer`; role-package work → `builder`; repo-wide requirement mining → `r-analyst`; TRD/ADR structure → `osp-architect`.
    - If no existing role fits, create one: `node scripts/roleloader.mjs new <id> --name "<Name>" --title "<Title>" --icon "<icon>"`, fill `roles/<id>/role.toml` and `SKILL.md`, then `sync` again.
    - State the cast in one line (ids + why) and ask the user to confirm. Do not dispatch before the confirmation.
 

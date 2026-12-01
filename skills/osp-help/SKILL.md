@@ -52,12 +52,12 @@ Never paraphrase a menu code you did not read from `load <id> --json`: codes are
 
 | id | Persona | Owns | Menu codes |
 |---|---|---|---|
-| `analyst` | 📊 Mary | ideation, research, product briefs | BP MR DR TR TS CR UV CB WB PC |
+| `b-analyst` | 📊 Mary | ideation, research, product briefs | BP MR DR TR TS CR UV CB WB PC |
 | `architect` | 🏗️ Winston | architecture spine, readiness | CA IR |
 | `builder` | 🛠️ Builder | role package creation, analysis | BC BE BA |
 | `dev` | 💻 Amelia | implement, test, review, sprint | BD QA CR SP ER |
 | `engineer` | 🔧 Engineer | smallest runnable steps, bug fixes | STEP BUG |
-| `osp-analyst` | 🔎 Analyst | one-batch requirement mining | REQ |
+| `r-analyst` | 🔎 Analyst | one-batch requirement mining | REQ |
 | `osp-architect` | 🧭 Architect | TRD sections, Spec traces, ADRs | DOC ADR |
 | `pm` | 📋 John | PRD, epics and stories, course correction | PRD CE IR CC |
 | `reviewer` | ✅ Reviewer | write-back and evidence gate | WB |
@@ -67,11 +67,11 @@ Never paraphrase a menu code you did not read from `load <id> --json`: codes are
 
 | Skill | Use for | Usual owner |
 |---|---|---|
-| `osp-brainstorming` | guided idea generation | `analyst` BP |
-| `osp-deep-recon` | market, domain, technical, competitive, user-voice research | `analyst` MR DR TR TS CR UV |
-| `osp-product-brief` | one-page product concept | `analyst` CB |
-| `osp-prfaq` | working-backwards concept stress test | `analyst` WB |
-| `osp-project-context` | repository agent instructions, verified commands | `analyst` PC |
+| `osp-brainstorming` | guided idea generation | `b-analyst` BP |
+| `osp-deep-recon` | market, domain, technical, competitive, user-voice research | `b-analyst` MR DR TR TS CR UV |
+| `osp-product-brief` | one-page product concept | `b-analyst` CB |
+| `osp-prfaq` | working-backwards concept stress test | `b-analyst` WB |
+| `osp-project-context` | repository agent instructions, verified commands | `b-analyst` PC |
 | `osp-prd` | create, update, validate a PRD | `pm` PRD |
 | `osp-create-epics-and-stories` | break a PRD into buildable work | `pm` CE |
 | `osp-sprint-planning` | readiness gate, board seeding, status | `pm` IR, `architect` IR, `dev` SP |
@@ -89,8 +89,8 @@ Never paraphrase a menu code you did not read from `load <id> --json`: codes are
 
 ## Intent routing
 
-- Vague request or unclear scope → `osp-analyst` [REQ]; do not route to a build role yet.
-- Idea, market, or user research → `analyst` [BP] or [MR]; no artifact yet.
+- Vague request or unclear scope → `r-analyst` [REQ]; do not route to a build role yet.
+- Idea, market, or user research → `b-analyst` [BP] or [MR]; no artifact yet.
 - Product requirements → `pm` [PRD] (`osp-prd`). T-small work skips PRDs per `docs/README.md`.
 - System shape or a frozen decision → `architect` [CA] or `osp-architect` [DOC]/[ADR].
 - Implementation → `dev` [BD] (`osp-build`); one-step teaching mode → `engineer` [STEP].

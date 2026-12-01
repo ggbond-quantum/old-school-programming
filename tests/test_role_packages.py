@@ -13,12 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 ROLES = ROOT / "roles"
 
 EXPECTED_ROLES = {
-    "analyst",
+    "b-analyst",
     "architect",
     "builder",
     "dev",
     "engineer",
-    "osp-analyst",
+    "r-analyst",
     "osp-architect",
     "pm",
     "reviewer",

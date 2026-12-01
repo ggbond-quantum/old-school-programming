@@ -6,7 +6,7 @@
 
 | Area | Rule | Good | Bad |
 |---|---|---|---|
-| Role id | lowercase hyphenated slug, stable by default; changes only through the explicit migration tool | `architect`, `osp-analyst` | `BMAD_Architect`, `winston` |
+| Role id | lowercase hyphenated slug, stable by default; changes only through the explicit migration tool | `architect`, `r-analyst` | `BMAD_Architect`, `winston` |
 | Python modules/files | `snake_case.py`, one responsibility | `api_commits.py`, `db.py` | `utils.py`, `helpers.py` |
 | Python functions/vars | `snake_case` | `load_activation_bundle()` | `LoadBundle()` |
 | TypeScript files | lowercase hyphenated, one view per file | `worklog-constellation.ts` | `WorklogConstellation.ts` |

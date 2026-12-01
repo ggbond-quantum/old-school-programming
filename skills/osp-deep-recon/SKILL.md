@@ -139,4 +139,4 @@ Evidence to show the user: the note path, claims by status (verified, single-sou
 - Browser MCP/skills own live page interaction; hand scraping and navigation to them.
 - Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.
 
-If the analyst persona is active, load it with `node scripts/roleloader.mjs load analyst --json` before greeting.
+If the analyst persona is active, load it with `node scripts/roleloader.mjs load b-analyst --json` before greeting.
