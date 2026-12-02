@@ -8,7 +8,7 @@ The installer is intentionally small:
 - install ``pre-commit`` / ``commit-msg`` / ``post-commit`` Git hooks that call
   ``scripts/osp_commit_gate.py``;
 - write ``.osp/config.json`` and ``.osp/install.json``;
-- optionally seed ``roles/`` when the project has none.
+- optionally seed missing role packages under ``.osp/roles/`` (worklogs stay empty).
 
 Standard library only. It never starts a server, creates a venv, edits PATH, or
 writes outside the target project (except the target's own ``.git/hooks``).
@@ -28,6 +28,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.version import VERSION  # noqa: E402
+
+ROLE_FILES = ("role.toml", "SKILL.md", "SOUL.md")
 
 HOOK_MATCHER = "Write|Edit|Replace|Apply|FileEdit|FileWrite|Save"
 HOOK_COMMAND = "python scripts/osp_hook.py"
@@ -249,6 +251,36 @@ def verify_hook(target: Path, repo: Path) -> dict:
     }
 
 
+def _pending_roles(source: Path, target: Path) -> list:
+    """Role ids present in the checkout but missing from the target."""
+    if not source.is_dir():
+        return []
+    return [
+        role_dir.name
+        for role_dir in sorted(source.iterdir())
+        if role_dir.is_dir() and not (target / role_dir.name).exists()
+    ]
+
+
+def _seed_roles(source: Path, target: Path) -> list:
+    """Copy missing role packages; never copy worklogs or lock files."""
+    if not source.is_dir():
+        return []
+    target.mkdir(parents=True, exist_ok=True)
+    seeded = []
+    for role_id in _pending_roles(source, target):
+        role_dir = source / role_id
+        dest = target / role_id
+        dest.mkdir()
+        for name in ROLE_FILES:
+            file = role_dir / name
+            if file.is_file():
+                shutil.copy2(file, dest / name)
+        (dest / "worklog.jsonl").write_text("", encoding="utf-8")
+        seeded.append(role_id)
+    return seeded
+
+
 def install(target, repo=None, dry_run=False, hooks=True, git_hooks=True,
             seed_roles=True) -> dict:
     repo = Path(repo or ROOT).resolve()
@@ -258,10 +290,15 @@ def install(target, repo=None, dry_run=False, hooks=True, git_hooks=True,
     plan = {"target": str(target), "repo": str(repo), "actions": [],
             "git_hooks": [], "dry_run": bool(dry_run)}
 
-    if seed_roles and not (target / "roles").is_dir():
-        plan["actions"].append("seed roles/ from the OSP checkout")
+    if seed_roles:
+        source_roles = repo / ".osp" / "roles"
+        target_roles = target / ".osp" / "roles"
+        pending = _pending_roles(source_roles, target_roles)
+        plan["actions"].append(
+            "seed missing roles under .osp/roles/ (%d)" % len(pending))
+        plan["seeded_roles"] = pending
         if not dry_run:
-            shutil.copytree(repo / "roles", target / "roles")
+            _seed_roles(source_roles, target_roles)
 
     command = hook_command(repo)
     if hooks:

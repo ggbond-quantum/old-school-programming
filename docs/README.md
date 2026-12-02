@@ -30,7 +30,7 @@ word budget).
 
 ## Read-on-demand — who reads what
 
-Role packages in [`roles/`](../roles/) define each role's Mission / Reads /
+Role packages in [.osp/roles/](../.osp/roles/) define each role's Mission / Reads /
 Produces / Checklist (`role.toml` + `SKILL.md`); the matrix below is derived from
 them. Menu actions point at local skills in [`skills/osp-*`](../skills/).
 
@@ -100,21 +100,22 @@ A missing hook means the gate is offline; `python scripts/osp_install.py
 
 ## Work logs
 
-Canonical ledger: `roles/<id>/worklog.jsonl`, append-only:
+Canonical ledger: `.osp/roles/<id>/worklog.jsonl`, append-only:
 
 ```json
 {"date":"YYYY-MM-DD","summary":"...","files":["a"],"commit_hash":"<hash>","session":"docs/specs/<file>.md"}
 ```
 
-`.osp/roles/` and `.osp/roles.db` are frozen legacy data.
+`.osp/roles/` is canonical; `.osp/roles.db` is frozen legacy data.
 
 ## Kanban
 
 `.osp/kanban.md` is the canonical cross-session board
-(`id | task | status | spec | updated | note`). Edit it directly. A move to
-`done` is allowed only when the row's Spec has every `- [ ]` criterion checked;
-otherwise list the missing items and leave the row unchanged. Board mutations
-reach git only through the commit gate.
+(`id | task | type | status | primary_doc | updated | note`). Edit it directly.
+A move to `done` is allowed only when the row's primary document has every
+`- [ ]` criterion checked (architecture/algorithm rows require an accepted
+status); otherwise list the missing items and leave the row unchanged. Board
+mutations reach git only through the commit gate.
 
 ## Skills and hooks
 

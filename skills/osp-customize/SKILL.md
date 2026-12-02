@@ -1,6 +1,6 @@
 ---
 name: osp-customize
-description: 'Change how an OSP role behaves by editing roles/<id>/role.toml or roles/<id>/SKILL.md, then verifying by re-reading the package. Use when the user says "customize a role", "change a role persona or menu", "override role behavior", or "add a menu item".'
+description: 'Change how an OSP role behaves by editing .osp/roles/<id>/role.toml or .osp/roles/<id>/SKILL.md, then verifying by re-reading the package. Use when the user says "customize a role", "change a role persona or menu", "override role behavior", or "add a menu item".'
 ---
 
 # OSP Customize
@@ -9,14 +9,14 @@ Translate a request into the smallest edit to one role package, show the diff, w
 
 ## When to use / when not
 
-Use for persona, activation, menu, and procedure changes to one of the roles under `roles/`.
+Use for persona, activation, menu, and procedure changes to one of the roles under `.osp/roles/`.
 
 Do not use to scaffold a new role (use the `builder` role), to change a role id (that is an explicit manual migration, never implicit), or to edit shared skills under `skills/osp-*/`. If the behavior the user wants lives in a shared skill, say so and offer a `prompt` menu item in the role instead.
 
 ## Preflight
 
-1. List the folders under `roles/`; each folder is a role, and `role.toml` + `SKILL.md` are the canonical package.
-2. Read `roles/<id>/role.toml` and `roles/<id>/SKILL.md` in full. The folder name is the role id; there is no database index to reconcile.
+1. List the folders under `.osp/roles/`; each folder is a role, and `role.toml` + `SKILL.md` are the canonical package.
+2. Read `.osp/roles/<id>/role.toml` and `.osp/roles/<id>/SKILL.md` in full. The folder name is the role id; there is no database index to reconcile.
 3. Confirm the target package exists; an id with no folder is not an edit target.
 
 ## Step 1: Classify the intent
@@ -30,17 +30,17 @@ Do not use to scaffold a new role (use the `builder` role), to change a role id 
 
 ## Step 2: Discovery
 
-List each `roles/<id>/` package and show its id, `name`, `title`, and current menu codes from `role.toml`. For an audit, lead with the role the user named and quote the current field before proposing anything.
+List each `.osp/roles/<id>/` package and show its id, `name`, `title`, and current menu codes from `role.toml`. For an audit, lead with the role the user named and quote the current field before proposing anything.
 
 ## Step 3: Choose the surface
 
 | Surface | File | Fields | Use for |
 |---|---|---|---|
-| Persona | `roles/<id>/role.toml` `[role]` | `role`, `identity`, `communication_style`, `principles` | A rule that must hold in every capability |
-| Activation | `roles/<id>/role.toml` `[activation]` | `prepend`, `append`, `persistent_facts` | Setup steps and standing context |
-| Menu | `roles/<id>/role.toml` `[[menu]]` | `code`, `description`, plus exactly one of `skill`, `prompt`, `capability` | Entry points |
-| Procedure | `roles/<id>/SKILL.md` | activation order, menu behavior, checklist | One step, one place |
-| New role | `roles/<new-id>/` | scaffold then fill | No existing role fits |
+| Persona | `.osp/roles/<id>/role.toml` `[role]` | `role`, `identity`, `communication_style`, `principles` | A rule that must hold in every capability |
+| Activation | `.osp/roles/<id>/role.toml` `[activation]` | `prepend`, `append`, `persistent_facts` | Setup steps and standing context |
+| Menu | `.osp/roles/<id>/role.toml` `[[menu]]` | `code`, `description`, plus exactly one of `skill`, `prompt`, `capability` | Entry points |
+| Procedure | `.osp/roles/<id>/SKILL.md` | activation order, menu behavior, checklist | One step, one place |
+| New role | `.osp/roles/<new-id>/` | scaffold then fill | No existing role fits |
 
 Field rules:
 
@@ -80,14 +80,14 @@ Before writing a `skill` action, confirm `skills/<name>/SKILL.md` exists. If it 
 
 ## Step 5: Show, confirm, write
 
-1. Show the full TOML block or the exact `SKILL.md` section, and a diff when the file already exists (`git diff -- roles/<id>/role.toml`).
+1. Show the full TOML block or the exact `SKILL.md` section, and a diff when the file already exists (`git diff -- .osp/roles/<id>/role.toml`).
 2. Wait for an explicit yes. Never overwrite silently.
 3. Edit only the chosen surface. A persona edit does not silently retarget a menu item, and a menu edit does not rewrite the persona.
 
 ## Step 6: Verify
 
-1. Re-read `roles/<id>/role.toml`; the changed value or menu code must be present and the TOML must stay valid.
-2. Re-read `roles/<id>/SKILL.md` for a procedure change.
+1. Re-read `.osp/roles/<id>/role.toml`; the changed value or menu code must be present and the TOML must stay valid.
+2. Re-read `.osp/roles/<id>/SKILL.md` for a procedure change.
 3. Check that the folder name and `[role].id` still match and that menu codes are unique.
 4. If the change is missing, the wrong package was edited or the field name is wrong. Re-enter Step 4; never create a second source of truth.
 

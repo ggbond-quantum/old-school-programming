@@ -74,11 +74,25 @@ def test_install_skips_git_hooks_without_a_repository(tmp_path):
     assert not (target / ".git").exists()
 
 
+def test_install_seeds_missing_roles_without_copying_worklogs(tmp_path):
+    target = git_repo(tmp_path / "project")
+
+    result = osp_install.install(target, repo=REPO, seed_roles=True)
+
+    engineer = target / ".osp" / "roles" / "engineer"
+    assert (engineer / "role.toml").is_file()
+    assert (engineer / "SKILL.md").is_file()
+    assert (engineer / "worklog.jsonl").read_text(encoding="utf-8") == ""
+    assert "engineer" in result["seeded_roles"]
+    source_worklog = REPO / ".osp" / "roles" / "engineer" / "worklog.jsonl"
+    assert source_worklog.stat().st_size > 0
+
+
 def test_uninstall_keeps_roles_docs_and_board(tmp_path):
     target = git_repo(tmp_path / "project")
     osp_install.install(target, repo=REPO, seed_roles=False)
-    (target / "roles").mkdir()
-    (target / "roles" / "worklog.jsonl").write_text("{}\n", encoding="utf-8")
+    (target / ".osp" / "roles").mkdir(parents=True)
+    (target / ".osp" / "roles" / "worklog.jsonl").write_text("{}\n", encoding="utf-8")
     (target / "docs").mkdir()
     (target / "docs" / "spec.md").write_text("# spec\n", encoding="utf-8")
     (target / ".osp" / "kanban.md").write_text("# board\n", encoding="utf-8")
@@ -86,7 +100,7 @@ def test_uninstall_keeps_roles_docs_and_board(tmp_path):
     result = osp_install.uninstall(target, repo=REPO)
 
     assert result["removed"]
-    assert (target / "roles" / "worklog.jsonl").is_file()
+    assert (target / ".osp" / "roles" / "worklog.jsonl").is_file()
     assert (target / "docs" / "spec.md").is_file()
     assert (target / ".osp" / "kanban.md").is_file()
     hooks = json.loads((target / ".trae" / "hooks.json").read_text(encoding="utf-8"))

@@ -90,6 +90,15 @@ def test_package_builds_both_manifests_and_the_full_payload(tmp_path):
     assert packaged == source
 
 
+def test_package_excludes_role_worklogs(tmp_path):
+    out = tmp_path / "plugin"
+    assert build(out) == 0
+
+    assert (out / "roles").is_dir()
+    assert not list((out / "roles").rglob("worklog.jsonl"))
+    assert not list((out / "roles").rglob("worklog.lock"))
+
+
 def test_converted_skills_keep_name_and_description_and_commands_are_gone():
     for name in CONVERTED:
         skill = REPO / "skills" / name / "SKILL.md"
@@ -110,6 +119,7 @@ def test_build_rejects_unsafe_output_before_recursive_delete(
     repo.mkdir()
     for name in osp_package.PAYLOAD_DIRS:
         (repo / name).mkdir()
+    (repo / ".osp" / "roles").mkdir(parents=True)
     if output_name == "ancestor":
         out = tmp_path
     elif output_name == "repo":

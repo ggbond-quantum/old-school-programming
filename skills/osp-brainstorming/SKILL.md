@@ -149,4 +149,4 @@ Evidence to show the user: the note path, the count of `idea:` lines, the number
 - Research skills/MCP own evidence gathering; hand factual gaps to `osp-deep-recon` or a web-research MCP.
 - Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.
 
-If the analyst persona is active, read `roles/b-analyst/` before greeting.
+If the analyst persona is active, read `.osp/roles/b-analyst/` before greeting.

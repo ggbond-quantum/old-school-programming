@@ -33,7 +33,7 @@ Every finding carries a source: a file and line, a commit hash, a command output
 | Last test output | the command actually run, with its exit code | yes |
 | Decisions | `docs/adr/` | optional |
 | Prior lessons | retrospective sections in earlier Specs | optional |
-| Work logs | `roles/<id>/worklog.jsonl` (last records for the reviewed roles) | optional |
+| Work logs | `.osp/roles/<id>/worklog.jsonl` (last records for the reviewed roles) | optional |
 
 ## Procedure
 
@@ -43,11 +43,11 @@ Every finding carries a source: a file and line, a commit hash, a command output
 4. **Review across boundaries.** Read the full diff and the commits, weighting the seams between increments, where no single session saw both sides. Look for duplication, dead code, pattern divergence, scope creep, and Spec drift. Report only what the diff shows. For the code lenses, invoke the `osp-code-review` skill on the Spec's diff and fold its verified findings in; do not reimplement review. If that skill is unavailable, run the same lenses inline and record the narrowing.
 5. **Check behavior when runtime behavior changed.** Run the actual flow or command and record what you observed. Passing tests do not substitute for running the system. If it cannot be run, mark the finding unverifiable and say why.
 6. **Review the process.** Reconstruct the sequence from `.osp/plan.md`, board moves, and commit timestamps: were criteria checked before a done move, what was blocked and for how long, did the plan churn? Each process finding needs a trace, not an impression.
-7. **Offer a peer discussion (optional).** If the user asks for a multi-role discussion, seed it with the sourced findings only. Read the relevant packages — `roles/pm/`, `roles/architect/`, `roles/engineer/` — and let each speak to evidence. Unsourced opinions are not findings.
+7. **Offer a peer discussion (optional).** If the user asks for a multi-role discussion, seed it with the sourced findings only. Read the relevant packages — `.osp/roles/pm/`, `.osp/roles/architect/`, `.osp/roles/engineer/` — and let each speak to evidence. Unsourced opinions are not findings.
 8. **Decide.** Turn findings into action items with an owner, evidence, and target path. Give each finding a disposition: fix now, new Spec, ADR, TRD update, or no action. State one verdict, spelled one way everywhere: `accepted`, `accepted-with-open-items`, or `rejected`. Any unchecked Spec criterion forces `rejected` unless a human override is recorded.
 9. **Persist the lessons.** Append a dated `## Retrospective <yyyy-mm-dd>` section to the Spec with findings, sources, verdict, and action items. If a durable decision or changed standard came out of it, scaffold an ADR with `/osp-doc adr` and fill Context / Decision / Alternatives / Consequences. If conventions or architecture changed, update `docs/trd/.../conventions.md` or `architecture.md`. Never rewrite a decided ADR; supersede it. Create no new dashboard or retrospective files.
 10. **Close the session record.** Update the Write-back items in `.osp/plan.md` if the session is still live. Set the board row to `done` only when every `- [ ]` criterion in its Spec is checked; never hand-wave or bypass the gate.
-11. **Append a work log.** Append one JSON line to `roles/reviewer/worklog.jsonl` with `{"date":"<date>","summary":"<one line>","files":["<changed paths>"],"commit_hash":"<short hash or null>","session":"<active Spec path or task:<slug>>"}`. If the append fails, report `work log not written: <reason>` and include the intended JSON.
+11. **Append a work log.** Append one JSON line to `.osp/roles/reviewer/worklog.jsonl` with `{"date":"<date>","summary":"<one line>","files":["<changed paths>"],"commit_hash":"<short hash or null>","session":"<active Spec path or task:<slug>>"}`. If the append fails, report `work log not written: <reason>` and include the intended JSON.
 12. **Report on one screen.** Spec path, evidence gaps, verdict and the rule that produced it, the findings table, persisted paths, and the work-log status.
 
 ## Decision points

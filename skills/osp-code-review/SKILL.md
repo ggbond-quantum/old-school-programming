@@ -153,7 +153,7 @@ fixed, deferred, and rejected.
 
 ## Step 7: Write back and close
 
-Read the reviewer package (`roles/reviewer/role.toml` + `SKILL.md`), then:
+Read the reviewer package (`.osp/roles/reviewer/role.toml` + `SKILL.md`), then:
 
 1. Check that every Spec criterion has observable evidence; a patch alone never satisfies one.
 2. Run the Spec's Write-back check: new decision → ADR; conventions or architecture

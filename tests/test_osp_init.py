@@ -67,7 +67,7 @@ def test_existing_board_is_never_overwritten(tmp_path, monkeypatch):
     _run_init(monkeypatch, project, home, appdata)
 
     assert board.read_bytes() == before
-    assert "| K1 | keep me | backlog |" in board.read_text(encoding="utf-8")
+    assert "| K1 | keep me | feature | backlog |" in board.read_text(encoding="utf-8")
 
 
 def test_capability_table_is_rescanned_on_every_run(tmp_path, monkeypatch):
