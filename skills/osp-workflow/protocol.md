@@ -92,7 +92,7 @@ Every commit goes through `.osp/commit-request.json`:
   requirement.
 - Two writers must not touch the same file on the branch at the same time.
 
-## Handoff
+## Stage handoff
 
 - The AM's `@` message plus the primary-document path, the stage checklist, and
   the next role's task brief is the handoff.

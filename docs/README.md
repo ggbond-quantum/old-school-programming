@@ -143,6 +143,12 @@ The Feature route lives in `skills/osp-workflow/routes/feature-agile.md` and
 the size rubric in `triage.md`. The architecture lane runs a full-repository
 scan before design.
 
+The problem-definition stage runs before the Feature PRD/Spec:
+`osp-problem-definition` orchestrates `osp-advanced-elicitation` (Socratic),
+`osp-brainstorming`, `osp-deep-recon`, and `osp-grill`; the PM and r-analyst use
+the shared `docs/research/<date>-<theme>/` note. The grill is the framing gate:
+one round is one framing ticket and one touch, with at most four questions.
+
 ## Execution transport — L1 and L0
 
 **L1** dispatches each task to an Orca worker in its own worktree. The brief is

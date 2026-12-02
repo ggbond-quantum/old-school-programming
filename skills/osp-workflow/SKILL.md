@@ -27,7 +27,9 @@ Perform the following **in English**:
 2. **Framing** — route to the specialist: `r-analyst` for feature/bug/experiment,
    `architect` for architecture, `algo-designer` for algorithm. The client
    confirms the problem, boundaries, and acceptance criteria at the framing gate.
-   Never skip it; record the confirmed framing in the primary document.
+   Never skip it; record the confirmed framing in the primary document. For a
+   Feature, the route's problem-definition stage owns this gate:
+   `osp-problem-definition` and `osp-grill` replace a separate framing step.
 
 3. **Specify** — the specialist writes the primary document:
    - Spec for feature / bug / experiment;

@@ -10,22 +10,20 @@ defines the sequence, the artifacts, the gates, and the human decisions.
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | Parent work item `K<n>`, size T-large, route architecture | intake | No |
-| 2 | product definition | PM | Update the living PRD `features.md` + `roadmap.md` | commit | No |
-| 3 | requirement analysis | r-analyst | Parent Spec: problem, goals, acceptance themes, child index, integration criteria | commit | No |
-| 4 | framing | AM + client | Framing ticket: problem, boundaries, acceptance themes | framing | Yes, once |
-| 5 | full-repo scan | architect | `.osp/context/architecture-scan.md` + scan receipt | scan | No |
-| 6 | architecture design | architect | ADR(s) + living TRD `architecture.md` / `conventions.md` + module design | commit | No |
-| 7 | review ADR/TRD | reviewer | `## Review` section in the ADR/TRD + worklog | review | No |
-| 8 | decision | client | One-way-door ticket; ADR accepted | decision | Yes |
-| 9 | decomposition | AM + architect | Child Feature Ks + child Specs + board `parent` + parent Spec child index | commit | No |
-| 10 | child delivery | each child's roles | Child runs `feature-agile.md` (T-small / T-medium only) | per child | Child acceptance, batchable |
-| 11 | propagation | architect / reviewer | TRD / ADR / docs index / module map updated | commit | No |
-| 12 | integrated acceptance | AM + client | One merge+accept ticket; parent integration criteria | merge+accept | Yes |
-| 13 | writeback + close | AM / reviewer | Parent done gate | done | No |
+| 2 | problem definition | PM + r-analyst | `osp-problem-definition`: PM Socratic + brainstorming/deep-recon; r-analyst grill up to 10 rounds; parent Spec + PRD | commit + framing tickets | Up to 10 rounds (<=4 questions each) |
+| 3 | full-repo scan | architect | `.osp/context/architecture-scan.md` + scan receipt | scan | No |
+| 4 | architecture design | architect | ADR(s) + living TRD `architecture.md` / `conventions.md` + module design | commit | No |
+| 5 | review ADR/TRD | reviewer | `## Review` section in the ADR/TRD + worklog | review | No |
+| 6 | decision | client | One-way-door ticket; ADR accepted | decision | Yes |
+| 7 | decomposition | AM + architect | Child Feature Ks + child Specs + board `parent` + parent Spec child index | commit | No |
+| 8 | child delivery | each child's roles | Child runs `feature-agile.md` (T-small / T-medium only) | per child | Child acceptance, batchable |
+| 9 | propagation | architect / reviewer | TRD / ADR / docs index / module map updated | commit | No |
+| 10 | integrated acceptance | AM + client | One merge+accept ticket; parent integration criteria | merge+accept | Yes |
+| 11 | writeback + close | AM / reviewer | Parent done gate | done | No |
 
 ## Full-repo scan gate
 
-The scan is mandatory and runs **after framing, before architecture design**.
+The scan is mandatory and runs **after the problem-definition stage, before architecture design**.
 
 - **Scope**: repository tree, module boundaries, imports/coupling, data pipelines
   (entry -> transform -> store/output), schemas/config, entry points, tests, and
@@ -75,7 +73,8 @@ The scan is mandatory and runs **after framing, before architecture design**.
 - [ ] Triage recorded T-large, the architecture lane, budget, links, and
       capabilities.
 - [ ] Parent Spec exists with integration criteria and an empty child index.
-- [ ] Framing answer is recorded before the scan.
+- [ ] Grill answers are recorded in the shared note before the scan; at most 10
+      rounds, each with at most 4 questions.
 - [ ] The full-repo scan artifact exists, cites `file:line` evidence, and is
       referenced by the ADR/TRD.
 - [ ] ADR/TRD reviewed before the client decision.
