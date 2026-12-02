@@ -102,13 +102,17 @@ The core is the **two-gate model**: the reviewer owns evidence, the human owns v
 
 | Type | Framing | Decision | Merge | Acceptance | Total |
 |---|---|---|---|---|---|
-| Feature | 1 | 0–2 | 1 | 1 | 3–5 |
+| Feature | 1–3 / 1–5 / 1–10 (by tier) | 0–2 | 1 | 1 | T-small 3–5; T-medium 3–9; T-large 3–14 |
 | Bug | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
 | Experiment | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
 | Architecture | 1 | 1 (decision is acceptance) | 0 | 0 | 2 |
 | Algorithm | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
 
 Over budget triggers a retrospective, not silent overtime. This table is also the basis for the attention slot limit.
+
+Feature framing is tiered: T-small 1–3, T-medium 1–5, T-large 1–10 round. The
+caps are ceilings, not targets; the grill stops on the done checklist. One
+framing round is one touch.
 
 ## Kanban State Machine
 

@@ -20,11 +20,12 @@ to consume it.
 | Field | Meaning |
 |---|---|
 | `id` / `item` | `D<n>` / `K<n>` |
-| `type` | product / architecture / algorithm / acceptance / merge / risk / scope |
+| `type` | product / architecture / algorithm / acceptance / merge / risk / scope / framing |
 | `human_required` | true → default action must be `block` |
 | `reversibility` | two-way / one-way |
 | `question` | one sentence |
 | `options` | label / summary / consequence |
+| `questions` | for a framing ticket: up to four objects with `id` / `question` / `options` / `recommendation` / `blocking` |
 | `recommendation` / `why` | recommendation and rationale, at most two lines |
 | `evidence` | docs, commits, test output |
 | `blast_radius` | what is affected if the call is wrong |
@@ -35,9 +36,13 @@ to consume it.
 Lifecycle: `opened → answered | expired | withdrawn | superseded`. Tickets are
 append-only; current state is the last event for the same `id`.
 
+A **framing ticket** carries up to four question objects in `questions`. One
+grill round is one framing ticket and one touch; the next round supersedes the
+previous, so at most one framing ticket is open at a time.
+
 ## Mandatory vs consultation
 
-- **Mandatory** (`human_required=true`): three-domain decisions, merge,
+- **Mandatory** (`human_required=true`): three-domain decisions, framing, merge,
   acceptance, risk, scope. Default `block`.
 - **Consultation** (`human_required=false`): a reversible choice the agent is
   confident about but wants a second opinion on. Default

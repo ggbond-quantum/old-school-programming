@@ -27,11 +27,12 @@ The attention protocol answers four questions: what deserves to become a ticket,
 | Field | Meaning |
 |---|---|
 | `id` / `item` | `D<n>` / `K<n>` |
-| `type` | product / architecture / algorithm / acceptance / merge / risk / scope |
+| `type` | product / architecture / algorithm / acceptance / merge / risk / scope / framing |
 | `human_required` | when true, the only default action is `block`; no auto-execution |
 | `reversibility` | two-way / one-way |
 | `question` | one sentence |
 | `options` | each with label / summary / consequence |
+| `questions` | for a framing ticket: up to four objects with `id` / `question` / `options` / `recommendation` / `blocking` |
 | `recommendation` / `why` | recommendation and rationale, at most two lines |
 | `evidence` | links to documents, commits, test output |
 | `blast_radius` | what is affected if the call is wrong |
@@ -50,9 +51,13 @@ opened ──> answered
 
 Tickets are append-only, never deleted; current state = the last event for the same `id`.
 
+A **framing ticket** carries up to four question objects in `questions`. One
+grill round is one framing ticket and one touch; the next round supersedes the
+previous, so at most one framing ticket is open at a time.
+
 ### Mandatory vs Consultation Tickets
 
-- **Mandatory** (`human_required=true`): three-domain decisions, merge, acceptance, risk, scope. Default action `block`.
+- **Mandatory** (`human_required=true`): three-domain decisions, framing, merge, acceptance, risk, scope. Default action `block`.
 - **Consultation** (`human_required=false`): a reversible choice the agent is confident about but wants a second opinion on. Default `proceed_with_recommendation`, auto-executed and recorded after 24 hours.
 - A reversible execution choice the agent is fully confident about **does not become a ticket**; the decision is recorded directly in the worklog. Filing tickets is not diligence; it is attention cost.
 
