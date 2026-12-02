@@ -36,7 +36,8 @@ else:
 
 STATUSES = ("backlog", "doing", "blocked", "parked", "done")
 TYPES = ("feature", "bug", "experiment", "architecture", "algorithm", "legacy")
-COLUMNS = ("id", "task", "type", "status", "primary_doc", "updated", "note")
+COLUMNS = ("id", "task", "type", "status", "primary_doc", "updated", "note", "parent")
+OLD_COLUMNS = ("id", "task", "type", "status", "primary_doc", "updated", "note")
 LEGACY_COLUMNS = ("id", "task", "status", "spec", "updated", "note")
 HEADER = (
     "# Kanban — cross-session task pool",
@@ -68,7 +69,7 @@ def _split_cells(line):
 
 
 def parse_kanban(text):
-    """Parse kanban content (new 7-column or legacy 6-column) into row dicts."""
+    """Parse kanban content (8-column, pre-parent 7-column, or legacy 6-column)."""
     rows = []
     for line in text.splitlines():
         s = line.strip()
@@ -78,13 +79,27 @@ def parse_kanban(text):
             continue  # separator row
         cells = _split_cells(s)[1:]  # drop the empty cell before the leading pipe
         if cells[:len(COLUMNS)] == list(COLUMNS):
-            continue  # new column header row
+            continue  # new 8-column header row
+        if cells[:len(OLD_COLUMNS)] == list(OLD_COLUMNS):
+            continue  # pre-parent 7-column header row
         if cells[:len(LEGACY_COLUMNS)] == list(LEGACY_COLUMNS):
             continue  # legacy column header row
         if len(cells) == len(COLUMNS):
             row = {c: cells[i] for i, c in enumerate(COLUMNS)}
             row["type"] = row.get("type") or "legacy"
             rows.append(row)
+        elif len(cells) == len(OLD_COLUMNS):
+            old = {c: cells[i] for i, c in enumerate(OLD_COLUMNS)}
+            rows.append({
+                "id": old["id"],
+                "task": old["task"],
+                "type": old.get("type") or "legacy",
+                "status": old["status"],
+                "primary_doc": old["primary_doc"],
+                "updated": old["updated"],
+                "note": old["note"],
+                "parent": "",
+            })
         elif len(cells) == len(LEGACY_COLUMNS):
             old = {c: cells[i] for i, c in enumerate(LEGACY_COLUMNS)}
             rows.append({
@@ -95,12 +110,13 @@ def parse_kanban(text):
                 "primary_doc": old["spec"],
                 "updated": old["updated"],
                 "note": old["note"],
+                "parent": "",
             })
     return rows
 
 
 def render(rows):
-    """Render row dicts back to canonical 7-column kanban content."""
+    """Render row dicts back to canonical 8-column kanban content."""
     lines = list(HEADER)
     lines.append("| " + " | ".join(COLUMNS) + " |")
     lines.append("|" + "---|" * len(COLUMNS))
@@ -113,6 +129,7 @@ def render(rows):
             "primary_doc": r.get("primary_doc") or r.get("spec", ""),
             "updated": r.get("updated", ""),
             "note": r.get("note", ""),
+            "parent": r.get("parent", ""),
         }
         cells = [str(normalized.get(c, "")).replace("|", "\\|") for c in COLUMNS]
         lines.append("| " + " | ".join(cells) + " |")
@@ -191,7 +208,7 @@ def next_id(rows):
     return "K%d" % (max_n + 1)
 
 
-def add(root, task, primary_doc="", type_="feature"):
+def add(root, task, primary_doc="", type_="feature", parent=""):
     """Append a backlog row; returns (row, None) or (None, refusal reason)."""
     if not task.strip():
         return None, "REFUSED: empty task text"
@@ -200,11 +217,16 @@ def add(root, task, primary_doc="", type_="feature"):
                       % (type_, " | ".join(t for t in TYPES if t != "legacy")))
     if any(char in task + (primary_doc or "") for char in "\r\n"):
         return None, "REFUSED: multiline task text or primary document path"
+    parent = (parent or "").strip()
+    if parent and not re.match(r"^K\d+$", parent):
+        return None, "REFUSED: parent must look like K<n>"
     with _mutation_lock(root):
         rows = load(root)
+        if parent and not any(r.get("id") == parent for r in rows):
+            return None, "REFUSED: parent %r is not on the board" % parent
         row = {"id": next_id(rows), "task": task.strip(), "type": type_,
                "status": "backlog", "primary_doc": (primary_doc or "").strip(),
-               "updated": _now(), "note": ""}
+               "updated": _now(), "note": "", "parent": parent}
         rows.append(row)
         save(root, rows)
     return row, None
@@ -267,6 +289,14 @@ def move(root, id_, status):
             return None, "REFUSED: no task %r on the board" % id_
         if status == "done":
             missing = _done_blockers(root, row)
+            if not missing:
+                open_children = [r["id"] for r in rows
+                                 if r.get("parent") == id_ and r.get("status") != "done"]
+                if open_children:
+                    return None, (
+                        "REFUSED: %s has unfinished child work items: %s "
+                        "(finish the children, then move the parent; never "
+                        "hand-edit the board)" % (id_, ", ".join(open_children)))
             if missing:
                 primary = row.get("primary_doc") or row.get("spec") or "(none)"
                 listing = "; ".join(missing[:5]) + ("…" if len(missing) > 5 else "")
@@ -280,7 +310,7 @@ def move(root, id_, status):
 
 
 def migrate(root):
-    """Rewrite the board into the 7-column schema (idempotent)."""
+    """Rewrite the board into the current 8-column schema (adds parent; idempotent)."""
     with _mutation_lock(root):
         rows = load(root)
         save(root, rows)
@@ -301,11 +331,11 @@ def main():
         root = os.environ.get("TRAE_PROJECT_DIR") or os.getcwd()
         argv = sys.argv[1:]
         if not argv or argv[0] not in ("add", "move", "migrate", "list"):
-            print("usage: osp_board.py add \"task text\" [--spec path] [--type type] | "
-                  "move K1 <status> | migrate | list")
+            print("usage: osp_board.py add \"task text\" [--spec path] [--type type] "
+                  "[--parent K<n>] | move K1 <status> | migrate | list")
             sys.exit(0)
         if argv[0] == "add":
-            words, spec, type_, i = [], "", "feature", 1
+            words, spec, type_, parent, i = [], "", "feature", "", 1
             while i < len(argv):
                 if argv[i] == "--spec" and i + 1 < len(argv):
                     spec = argv[i + 1]
@@ -313,10 +343,13 @@ def main():
                 elif argv[i] == "--type" and i + 1 < len(argv):
                     type_ = argv[i + 1]
                     i += 2
+                elif argv[i] == "--parent" and i + 1 < len(argv):
+                    parent = argv[i + 1]
+                    i += 2
                 else:
                     words.append(argv[i])
                     i += 1
-            row, err = add(root, " ".join(words), spec, type_)
+            row, err = add(root, " ".join(words), spec, type_, parent)
             if err:
                 print(err)
                 sys.exit(1)  # deliberate gate refusal
@@ -332,7 +365,7 @@ def main():
             print("moved %s -> %s" % (row["id"], row["status"]))
         elif argv[0] == "migrate":
             rows = migrate(root)
-            print("migrated %d row(s) to the 7-column schema" % len(rows))
+            print("migrated %d row(s) to the 8-column schema" % len(rows))
         elif argv[0] == "list":
             rows = load(root)
             if "--json" in argv[1:]:

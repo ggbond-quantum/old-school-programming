@@ -124,7 +124,7 @@ def test_save_atomically_replaces_and_preserves_original_on_failure(
     assert not replacements[0].exists()
 
 
-def test_legacy_board_migrates_to_seven_columns(tmp_path):
+def test_legacy_board_migrates_to_eight_columns(tmp_path):
     board = tmp_path / ".osp" / "kanban.md"
     board.parent.mkdir(parents=True)
     board.write_text(
@@ -137,10 +137,30 @@ def test_legacy_board_migrates_to_seven_columns(tmp_path):
     rows = osp_board.load(tmp_path)
     assert rows[0]["type"] == "legacy"
     assert rows[0]["primary_doc"] == "docs/specs/old.md"
+    assert rows[0]["parent"] == ""
     osp_board.migrate(tmp_path)
     text = board.read_text(encoding="utf-8")
-    assert "| id | task | type | status | primary_doc | updated | note |" in text
+    assert "| id | task | type | status | primary_doc | updated | note | parent |" in text
     assert "| K1 | Legacy task | legacy | done | docs/specs/old.md |" in text
+
+
+def test_pre_parent_seven_column_board_parses_with_empty_parent(tmp_path):
+    board = tmp_path / ".osp" / "kanban.md"
+    board.parent.mkdir(parents=True)
+    board.write_text(
+        "# Kanban\n\n"
+        "| id | task | type | status | primary_doc | updated | note |\n"
+        "|---|---|---|---|---|---|---|\n"
+        "| K1 | Old new | feature | doing | docs/specs/old.md | 2026-01-01T00:00:00 |  |\n",
+        encoding="utf-8",
+    )
+    rows = osp_board.load(tmp_path)
+    assert rows[0]["parent"] == ""
+    assert rows[0]["type"] == "feature"
+    osp_board.migrate(tmp_path)
+    assert "| id | task | type | status | primary_doc | updated | note | parent |" in board.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_add_supports_type_and_primary_doc(tmp_path):
@@ -180,5 +200,37 @@ def test_done_gate_for_feature_checks_unchecked_spec_items(tmp_path):
     assert error and "unchecked" in error
     doc.write_text("- [x] done\n", encoding="utf-8")
     row, error = osp_board.move(tmp_path, "K1", "done")
+    assert error is None
+    assert row["status"] == "done"
+
+
+def test_add_supports_parent_and_rejects_orphans(tmp_path):
+    parent, error = osp_board.add(tmp_path, "Parent")
+    assert error is None
+    child, error = osp_board.add(tmp_path, "Child", parent=parent["id"])
+    assert error is None
+    assert child["parent"] == "K1"
+
+    _, error = osp_board.add(tmp_path, "Orphan", parent="K99")
+    assert error and "not on the board" in error
+    _, error = osp_board.add(tmp_path, "Bad", parent="nope")
+    assert error and "must look like" in error
+
+
+def test_parent_done_requires_children_done(tmp_path):
+    docs = tmp_path / "docs" / "specs"
+    docs.mkdir(parents=True)
+    (docs / "parent.md").write_text("- [x] done\n", encoding="utf-8")
+    (docs / "child.md").write_text("- [x] done\n", encoding="utf-8")
+    parent, _ = osp_board.add(tmp_path, "Parent", "docs/specs/parent.md", "feature")
+    child, _ = osp_board.add(
+        tmp_path, "Child", "docs/specs/child.md", "feature", parent["id"]
+    )
+
+    _, error = osp_board.move(tmp_path, parent["id"], "done")
+    assert error and "unfinished child" in error
+    _, error = osp_board.move(tmp_path, child["id"], "done")
+    assert error is None
+    row, error = osp_board.move(tmp_path, parent["id"], "done")
     assert error is None
     assert row["status"] == "done"
