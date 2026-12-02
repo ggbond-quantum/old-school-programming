@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-12-02T15:59:06)
+# Project architecture (L0 structural analysis · 2026-12-02T16:12:18)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. For an import-level graph, use the external TopoCodology CLI (`topo graph --root .`).
 
@@ -10,7 +10,7 @@ graph TD
   ROOT --> docs["docs (9 items)"]
   ROOT --> evals["evals (4 items)"]
   ROOT --> plugin["plugin (11 items)"]
-  ROOT --> roles["roles (10 items)"]
+  ROOT --> roles["roles (12 items)"]
   ROOT --> rules["rules (1 items)"]
   ROOT --> scripts["scripts (11 items)"]
   ROOT --> skills["skills (30 items)"]
@@ -26,7 +26,7 @@ graph TD
 - `docs/` (9 entries): README.md, adr/, handoff/, intent/, plans/, prd/, research/, specs/, trd/
 - `evals/` (4 entries): README.md, cases/, run_evals.py, test_osp_board.py
 - `plugin/` (11 entries): .claude-plugin/, .trae-plugin/, AGENTS.md, README.md, assets/, hooks/, roles/, rules/, scripts/, skills/, templates/
-- `roles/` (10 entries): architect/, b-analyst/, builder/, dev/, engineer/, osp-architect/, pm/, r-analyst/, reviewer/, ux-designer/
+- `roles/` (12 entries): algo-designer/, am/, architect/, b-analyst/, builder/, dev/, engineer/, osp-architect/, pm/, r-analyst/, reviewer/, ux-designer/
 - `rules/` (1 entries): osp-core.md
 - `scripts/` (11 entries): __init__.py, osp_board.py, osp_bootstrap.py, osp_capabilities.py, osp_commit_gate.py, osp_docs_index.py, osp_hook.py, osp_init.py, osp_install.py, osp_package.py, version.py
 - `skills/` (30 entries): old-school-programming/, osp-advanced-elicitation/, osp-architecture/, osp-arm/, osp-attention/, osp-board/, osp-bootstrap/, osp-brainstorming/, osp-build/, osp-code-review/, osp-correct-course/, osp-create-epics-and-stories/…

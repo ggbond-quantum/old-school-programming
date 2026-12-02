@@ -1,5 +1,7 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `7d7488f` (2026-12-02) chore(context): refresh the digest after Phase 2
+- `6505a25` (2026-12-02) docs(phase-2): record Phase 2 completion and worklog
 - `60768e3` (2026-12-02) docs(adr): accept the Account Manager and attention protocol
 - `a86518b` (2026-12-02) fix(roles): point role self-references at .osp/roles
 - `eddc154` (2026-12-02) feat(skills): add triage and attention; rewrite the workflow as the AM playbook
@@ -18,7 +20,5 @@
 - `4b2cf43` (2026-12-01) docs: close the governance scope decision and update the board
 - `2e652c7` (2026-12-01) Update skills and docs for the governance scope
 - `5ca4c6f` (2026-12-01) docs(skills): document the project parameter on work-log API calls
-- `e881259` (2026-12-01) docs(skills): correct the role server port to 6677
-- `a2cb75b` (2026-12-01) docs(skills): use the osp CLI verbs instead of repo script paths
 
-> Total commits: 155. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 157. This file is a pointer-style digest; it does not replace git itself.
