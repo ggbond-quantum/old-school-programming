@@ -2,7 +2,7 @@
 id: spec-2026-12-02-problem-definition-stage-design
 type: spec
 work_item: K45
-status: active
+status: satisfied
 supersedes: null
 owner: r-analyst
 created: 2026-12-02
@@ -11,7 +11,7 @@ created: 2026-12-02
 # Spec: Problem Definition Stage — PM + r-analyst Design
 
 - Date: 2026-12-02
-- Status: active
+- Status: satisfied
 - traces_to: ADR [Feature route structure](../adr/2026-12-02-feature-route-structure.md); TRD [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md) / [03](../trd/2026-12-02-super-agent-workflow/03-attention-protocol.md); Feature routes
 - Tech refs: `skills/osp-problem-definition/`, `skills/osp-grill/`, `skills/osp-attention/`, `skills/osp-workflow/routes/feature-agile.md`, `skills/osp-workflow/routes/feature-architecture.md`
 
@@ -140,14 +140,14 @@ The agent answers what the files and the codebase can answer. Only the unresolve
 
 ### Done checklist
 
-- [ ] A one-sentence problem statement: who, in what situation, with what cost or friction.
-- [ ] Current alternatives and why they are insufficient.
-- [ ] Goals and non-goals.
-- [ ] Scope boundaries: in / out, affected users and modules.
-- [ ] Environment and constraints: language, libraries, OS, deployment, performance, security, compliance (explicit for a new project; inferred with evidence for an existing one).
-- [ ] Evidence: codebase claims carry `file:line`; external claims carry a source; unverified items are open questions.
-- [ ] Success signals / acceptance themes (not detailed criteria; those go to the Spec).
-- [ ] Open questions with owners, and client confirmation of the problem statement.
+- A one-sentence problem statement: who, in what situation, with what cost or friction.
+- Current alternatives and why they are insufficient.
+- Goals and non-goals.
+- Scope boundaries: in / out, affected users and modules.
+- Environment and constraints: language, libraries, OS, deployment, performance, security, compliance (explicit for a new project; inferred with evidence for an existing one).
+- Evidence: codebase claims carry `file:line`; external claims carry a source; unverified items are open questions.
+- Success signals / acceptance themes (not detailed criteria; those go to the Spec).
+- Open questions with owners, and client confirmation of the problem statement.
 
 ### Failure and stop rules
 
@@ -406,14 +406,22 @@ PM runs the full Socratic pass plus brainstorming and deep recon (codebase / tec
 
 ## Design acceptance criteria
 
-- [ ] The `osp-problem-definition` and `osp-grill` structures are complete and unambiguous.
-- [ ] The PM / r-analyst / AM ownership and the Step 0–6 table are explicit.
-- [ ] The working-note layout and the done checklist are explicit.
-- [ ] The `osp-grill` card, round, ticket, and answer schemas are explicit.
-- [ ] The four existing-skill seams and the eight Handoff deletions are listed.
-- [ ] The attention schema, `framing` type, and per-tier touch budget are listed with the Phase 4 coordination note.
-- [ ] All skill text is English.
-- [ ] Out of scope and open questions are explicit.
+- [x] The `osp-problem-definition` and `osp-grill` structures are complete and unambiguous.
+- [x] The PM / r-analyst / AM ownership and the Step 0–6 table are explicit.
+- [x] The working-note layout and the done checklist are explicit.
+- [x] The `osp-grill` card, round, ticket, and answer schemas are explicit.
+- [x] The four existing-skill seams and the eight Handoff deletions are listed.
+- [x] The attention schema, `framing` type, and per-tier touch budget are listed with the Phase 4 coordination note.
+- [x] All skill text is English.
+- [x] Out of scope and open questions are explicit.
+
+## Implementation evidence
+
+- Commits: `0035c04` (problem-definition + grill skills), `bcb9d11` (four seams + eight Handoff removals + routing test), `b49997d` (framing tickets + tiered touch budget), `af0b37f` (Feature routes + README wiring).
+- Tests: `uv run pytest -q` -> 109 passed.
+- Docs index: rebuilt and checked (93 entries).
+- Handoff: eight sections removed; `protocol.md` now has `## Stage handoff`; no `## Handoff` remains.
+- Skills: English; the two new skills have valid front-matter and no Handoff section.
 
 ## Out of scope
 
