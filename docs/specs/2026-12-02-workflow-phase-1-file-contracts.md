@@ -15,9 +15,12 @@ created: 2026-12-02
 - traces_to: TRD [05 State Layout and File Contracts](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md), [07 Rollout](../trd/2026-12-02-super-agent-workflow/07-metrics-rollout-and-out-of-scope.md)
 - Tech refs: TRD 05 (file contracts); TRD 07 Phase 1
 
+> Path correction (2026-12-02): role definitions live in `roles/`; `.osp/roles/`
+> holds only the worklog and its lock.
+
 ## Background
 
-Phase 0 froze the top-level design. Phase 1 makes the file contracts real **without changing workflow behavior**: role packages move under `.osp/roles/`, documents gain front-matter, the kanban gains `type` / `parked` / `primary_doc`, and the inbox, docs-index, and attention-ledger contracts become concrete. AM behavior, the attention protocol, and Orca dispatch stay out of scope.
+Phase 0 froze the top-level design. Phase 1 makes the file contracts real **without changing workflow behavior**: role packages move under `roles/`, documents gain front-matter, the kanban gains `type` / `parked` / `primary_doc`, and the inbox, docs-index, and attention-ledger contracts become concrete. AM behavior, the attention protocol, and Orca dispatch stay out of scope.
 
 ## Scope
 
@@ -40,7 +43,7 @@ Phase 0 froze the top-level design. Phase 1 makes the file contracts real **with
 
 | # | Work | Concrete changes |
 |---|---|---|
-| 1 | Role path migration | `git mv roles/<id>/{role.toml,SKILL.md,SOUL.md}` → `.osp/roles/<id>/`; merge with the 6 existing legacy worklog directories; create an empty `worklog.jsonl` where missing; never rewrite legacy lines |
+| 1 | Role layout | Role definitions live in `roles/<id>/` (`role.toml`, `SKILL.md`, `SOUL.md`); worklogs live in `.osp/roles/<id>/worklog.jsonl`; never rewrite legacy lines |
 | 2 | Document front-matter | Add the block to all document templates (`spec`, `adr`, `plan`, and the PRD/TRD section templates); apply it to the 8 Phase 0 TRD chapters and this Spec; legacy documents unchanged |
 | 3 | Kanban schema | `scripts/osp_board.py`: add `parked` to `STATUSES`; `COLUMNS` → `id/task/type/status/primary_doc/updated/note`; one-time K1–K36 migration (`type=legacy`, `primary_doc` from `spec`); update `tests/test_osp_board.py` |
 | 4 | New file contracts | Document `.osp/inbox.jsonl`, `.osp/docs/index.jsonl`, `~/.osp/attention.jsonl`; add the `health` block to `state.md`, the metadata block to `plan.md`, and the `item` field to `commit-request.json` (validation deferred) |
@@ -50,20 +53,20 @@ Phase 0 froze the top-level design. Phase 1 makes the file contracts real **with
 
 ## Acceptance criteria
 
-- [x] Role packages live under `.osp/roles/<id>/`; `git ls-files 'roles/*'` is empty; `.osp/roles/` contains the 10 existing role directories, each with `role.toml`, `SKILL.md`, and `worklog.jsonl`. Evidence: command output.
+- [x] Role definitions live in `roles/<id>/` (`role.toml`, `SKILL.md`, `SOUL.md`); `.osp/roles/<id>/worklog.jsonl` holds the ledger; `git ls-files 'roles/*'` is non-empty. Evidence: command output.
 - [x] Legacy worklogs are preserved: the six existing `.osp/roles/<id>/worklog.jsonl` files have the same line counts and SHA-256 hashes as the pre-migration snapshot. Evidence: before/after hashes.
-- [x] `.gitignore` tracks `.osp/roles/**` and ignores `.osp/roles/**/worklog.lock`; `git check-ignore` returns the lock file and not `role.toml`. Evidence: command output.
+- [x] `.gitignore` tracks `roles/**` and `.osp/roles/**/worklog.jsonl`, ignores `.osp/roles/**/worklog.lock`; `git check-ignore` returns the lock file and not `role.toml`. Evidence: command output.
 - [x] All document templates and the 8 Phase 0 TRD chapters carry front-matter with `id / type / work_item / status / supersedes / owner / created`; legacy documents are unchanged. Evidence: template diff + `git status docs/`.
 - [x] The kanban header is `id | task | type | status | primary_doc | updated | note`; K1–K36 have `type=legacy` and their old `spec` value in `primary_doc`; the parser accepts `parked`. Evidence: board fixture test.
 - [x] `python scripts/osp_docs_index.py rebuild` twice produces byte-identical `.osp/docs/index.jsonl`; docs without front-matter are indexed as `legacy`. Evidence: two rebuilds + diff.
 - [x] Schema fixtures for inbox, docs index, and attention ledger validate; `state.md`, `plan.md`, and `commit-request.json` accept the new fields. Evidence: schema tests.
-- [x] No source reference points at the old root `roles/`; a repo scan finds only `.osp/roles/` or explicit migration notes. Evidence: reference-scan output.
+- [x] No source reference points at `.osp/roles/<id>/role.toml` (definitions) or root `roles/<id>/worklog.jsonl` (worklogs); a repo scan finds the corrected split. Evidence: reference-scan output.
 - [x] The existing test suite passes: `uv run pytest -q` green. Evidence: test output.
 - [x] No workflow behavior changes: `.osp/state.md` still reports OBSERVING; no dispatch or attention code is added. Evidence: state line + diff review.
 
 ## Evidence
 
-- Role migration: `git ls-files 'roles/*'` -> 0; `.osp/roles/` has 10 role directories, each with `role.toml`, `SKILL.md`, and `worklog.jsonl`.
+- Role layout: `roles/` has 12 role directories with `role.toml` + `SKILL.md` (+ `SOUL.md`); `.osp/roles/` has 12 worklogs; `git ls-files 'roles/*'` is non-empty.
 - Legacy worklogs: architect 7/`8393F732...`, b-analyst 1/`715BD589...`, builder 2/`0FC2C151...`, dev 13/`7A316BF1...`, engineer 60/`4A32D002...`, reviewer 19/`72679FB0...` — unchanged before/after.
 - `.gitignore`: `git check-ignore` -> `.osp/roles/engineer/worklog.lock`; `role.toml` is not ignored.
 - Front-matter: 12 templates + 8 TRD chapters + this Spec; `git status docs/` shows only intended changes.

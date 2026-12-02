@@ -10,8 +10,8 @@ Perform the following **in English**:
 > **Rule:** OSP governs process, not domain knowledge. Domain work belongs to the
 > domain skill/plugin/MCP; OSP records the handoff and the evidence.
 
-0. **Load the AM role** — read `.osp/roles/am/role.toml` and
-   `.osp/roles/am/SKILL.md`. The AM is the client's only account entry. Do not
+0. **Load the AM role** — read `roles/am/role.toml` and
+   `roles/am/SKILL.md`. The AM is the client's only account entry. Do not
    start work before it is loaded.
 
 1. **Intake** — run `/osp-triage`: type, family, size, decision class, attention
@@ -34,10 +34,10 @@ Perform the following **in English**:
    Board / Stage / Type / Owner / Attention budget, and mirror the Spec criteria.
    Keep the board row `doing`; update `.osp/state.md`.
 
-5. **Role cast** — read `.osp/roles/<id>/role.toml` and `SKILL.md` for the 1–4
+5. **Role cast** — read `roles/<id>/role.toml` and `SKILL.md` for the 1–4
    roles you are considering. Do not load a role you have not read. `am` and
    `algo-designer` are active; `dev` and `osp-architect` are retired. If no role
-   fits, create `.osp/roles/<new-id>/` with `role.toml`, `SKILL.md`, and an empty
+   fits, create `roles/<new-id>/` with `role.toml`, `SKILL.md`, and an empty
    `worklog.jsonl`.
 
 6. **Capability routing** — read `.osp/capabilities.md`; record Required and
@@ -80,7 +80,7 @@ Perform the following **in English**:
     wrap-up, finish the unchecked criteria or mark stale ones updated; never
     bypass.
 
-Role packages live in `.osp/roles/<id>/`. The AM schedules and records;
+Role packages live in `roles/<id>/`. The AM schedules and records;
 specialists own content; the client owns product, architecture, algorithm, merge,
 and acceptance. Attention tickets, slots, and checkpoints live in
 `/osp-attention`.

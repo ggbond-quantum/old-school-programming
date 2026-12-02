@@ -22,7 +22,7 @@ If the user's stated intent contradicts what the files show, surface the conflic
 ## Inputs and target
 
 - **Target:** `.osp/context/project-context.md` (committed; it is not runtime state). Its managed block sits between `<!-- osp:project-context:start -->` and `<!-- osp:project-context:end -->`.
-- **Repository sources:** `README.md`, `pyproject.toml`, `scripts/`, `docs/README.md`, `.osp/roles/`, `skills/`, `.trae/rules/osp-core.md`, `.trae/hooks.json`.
+- **Repository sources:** `README.md`, `pyproject.toml`, `scripts/`, `docs/README.md`, `roles/`, `skills/`, `.trae/rules/osp-core.md`, `.trae/hooks.json`.
 - **User sources:** policies, security rules, coding standards, frozen areas, handbooks, wikis, MCP knowledge bases. Note paths; read them after the scan.
 - **Generated context:** reflect structure, not assumptions.
 
@@ -50,7 +50,7 @@ Prefer a hook, lint rule, or CI check over prose: `.trae/hooks.json` enforces bo
 ## Running and verifying
 - `python evals/run_evals.py` — hook policy cases pass (run <yyyy-mm-dd>).
 - `uv run pytest -q` — the Python suite passes (run <yyyy-mm-dd>).
-- Read `.osp/roles/<id>/role.toml` and `SKILL.md` directly; there is no role server to start.
+- Read `roles/<id>/role.toml` and `SKILL.md` directly; there is no role server to start.
 - Read `.osp/kanban.md` for the board; there is no board command.
 - Git commits are gated by `.git/hooks/pre-commit` and `.osp/commit-request.json`.
 
@@ -61,7 +61,7 @@ Prefer a hook, lint rule, or CI check over prose: `.trae/hooks.json` enforces bo
 
 ## Conventions
 - Durable docs: single files for Plan, ADR, and Spec; date-named directories for PRD and TRD; tiers in `docs/README.md`.
-- Roles: `.osp/roles/<id>/role.toml`, `SKILL.md`, and `worklog.jsonl`; there is no database index.
+- Roles: `roles/<id>/role.toml`, `SKILL.md`, and `worklog.jsonl`; there is no database index.
 - Skills: `skills/osp-*/SKILL.md` with `name: osp-*` frontmatter.
 
 ## Pitfalls

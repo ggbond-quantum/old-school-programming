@@ -21,15 +21,15 @@ When this skill completes, the user:
 
 | Need | Source |
 |---|---|
-| Role catalog | folders under `.osp/roles/`, each with `role.toml` |
-| Role detail | `.osp/roles/<id>/role.toml`, `.osp/roles/<id>/SKILL.md`, and the last records in `.osp/roles/<id>/worklog.jsonl` |
+| Role catalog | folders under `roles/`, each with `role.toml` |
+| Role detail | `roles/<id>/role.toml`, `roles/<id>/SKILL.md`, and the last records in `.osp/roles/<id>/worklog.jsonl` |
 | Session state | `.osp/state.md` (current task, last action, next), `.osp/plan.md` (criteria), `.osp/contract.json` (OBSERVING or ARMED) |
 | Task pool | `.osp/kanban.md` |
 | Commit gate | `.osp/commit-request.json` and the installed Git hooks |
 | Documents | `docs/prd/`, `docs/trd/`, `docs/specs/`, `docs/plans/`, `docs/adr/`; tier rules in `docs/README.md` |
 | Project digest | `.osp/context/architecture.md`, `.osp/context/project-context.md` when present |
 
-Never paraphrase a menu code you did not read from `.osp/roles/<id>/role.toml`: codes are role-local and can repeat across roles.
+Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes are role-local and can repeat across roles.
 
 ## Completion detection
 

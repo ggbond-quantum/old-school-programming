@@ -30,7 +30,7 @@ word budget).
 
 ## Read-on-demand — who reads what
 
-Role packages in [.osp/roles/](../.osp/roles/) define each role's Mission / Reads /
+Role packages in [roles/](../roles/) define each role's Mission / Reads /
 Produces / Checklist (`role.toml` + `SKILL.md`); the matrix below is derived from
 them. Menu actions point at local skills in [`skills/osp-*`](../skills/).
 
@@ -108,7 +108,7 @@ Canonical ledger: `.osp/roles/<id>/worklog.jsonl`, append-only:
 {"date":"YYYY-MM-DD","summary":"...","files":["a"],"commit_hash":"<hash>","session":"docs/specs/<file>.md"}
 ```
 
-`.osp/roles/` is canonical; `.osp/roles.db` is frozen legacy data.
+Role definitions live in `roles/`; worklogs live in `.osp/roles/`. `.osp/roles.db` is frozen legacy data.
 
 ## Kanban
 

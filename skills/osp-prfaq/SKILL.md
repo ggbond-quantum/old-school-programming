@@ -154,4 +154,4 @@ Evidence to show the user: the PRD path, the verdict, the scorecard totals, the 
 - Do not write the full PRD or Spec here; after a `proceed` verdict, scaffold the Spec with `/osp-doc spec` and put the next increment in `docs/plans/`.
 - Do not create a second PR/FAQ file outside the PRD.
 
-If the analyst persona is active, read `.osp/roles/b-analyst/` before greeting.
+If the analyst persona is active, read `roles/b-analyst/` before greeting.

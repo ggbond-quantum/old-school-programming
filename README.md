@@ -7,7 +7,7 @@ what happened, gates what counts as done, and keeps the teaching discipline.
 
 ## What remains
 
-- `.osp/roles/<id>/` — `role.toml` (persona + menu), `SKILL.md`, append-only `worklog.jsonl`.
+- `roles/<id>/` — `role.toml` (persona + menu) and `SKILL.md`; worklogs live in `.osp/roles/<id>/worklog.jsonl`.
 - `skills/` — the old-school coding skill, the workflow skill, and 27 `osp-*` skills.
 - `.trae/hooks.json` — host hooks calling `scripts/osp_hook.py` by absolute path.
 - `.osp/commit-request.json` + Git hooks — the file-based commit gate.
@@ -25,8 +25,8 @@ python scripts/osp_install.py --target <project>
 This merges the OSP entries into the project's `.trae/hooks.json`, installs
 `.git/hooks/pre-commit`, `commit-msg`, and `post-commit`, writes
 `.osp/config.json` and `.osp/install.json`, and seeds missing role packages
-under `.osp/roles/` (worklogs stay empty). It never starts a server, creates a
-venv, edits PATH, or opens a port.
+under `roles/` plus empty worklogs under `.osp/roles/`. It never starts a server,
+creates a venv, edits PATH, or opens a port.
 `--uninstall` removes managed hooks and keeps roles, docs, the board, and work
 logs.
 
@@ -38,7 +38,7 @@ logs.
 
 - `/osp-init` builds `.osp/` state, the directory structure map, the capability
   table, and the receipt.
-- `/osp-workflow` selects roles by reading `.osp/roles/<id>/role.toml` and `SKILL.md`,
+- `/osp-workflow` selects roles by reading `roles/<id>/role.toml` and `SKILL.md`,
   writes `.osp/plan.md`, and records the session.
 - Work is committed only through `.osp/commit-request.json` plus the Git hooks.
 - After the commit, append one JSON line to `.osp/roles/<id>/worklog.jsonl`.
@@ -51,10 +51,13 @@ no browser console.
 Every role is a directory:
 
 ```text
-.osp/roles/<id>/
+roles/<id>/
 ├── role.toml          # persona, activation, menu
-├── SKILL.md           # activation and procedure
-└── worklog.jsonl      # append-only ledger
+└── SKILL.md           # activation and procedure
+
+.osp/roles/<id>/
+├── worklog.jsonl      # append-only ledger
+└── worklog.lock       # ignored
 ```
 
 Read the files directly. The folder name and `[role].id` must match. A display
@@ -69,7 +72,7 @@ never an implicit edit.
 {"date":"YYYY-MM-DD","summary":"what changed","files":["a","b"],"commit_hash":"<hash>","session":"docs/specs/<file>.md"}
 ```
 
-The canonical role packages and worklogs live under `.osp/roles/`; `.osp/roles.db`
+Role definitions live in `roles/`; worklogs live in `.osp/roles/`. `.osp/roles.db`
 is frozen legacy data and is no longer written.
 
 ## Commit and evidence gates
@@ -113,7 +116,7 @@ The Node/console/server/runtime suites are gone with the runtime.
 ## Repository layout
 
 ```text
-.osp/roles/                    # canonical role packages + JSONL work logs
+roles/                         # role definitions (role.toml, SKILL.md, SOUL.md)
 skills/                        # 27 osp-* skills + old-school-programming
 scripts/
 ├── osp_hook.py                # standalone host hook dispatcher
@@ -129,6 +132,7 @@ rules/osp-core.md              # always-on standing orders
 docs/                          # durable documents
 evals/                         # hook policy cases
 .osp/                          # state, board, docs context, commit requests
+.osp/roles/                    # JSONL work logs
 ```
 
 ## Removed with the runtime

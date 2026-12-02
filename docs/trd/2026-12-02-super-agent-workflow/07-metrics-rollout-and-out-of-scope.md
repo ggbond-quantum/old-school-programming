@@ -43,7 +43,7 @@ created: 2026-12-02
 | Phase | Content | Pass condition |
 |---|---|---|
 | Phase 0 | Freeze this design: TRD + selection record; update docs/README and the glossary | You approve; no behavior change |
-| Phase 1 | File contracts and migration: move roles into `.osp/roles/`, add front-matter to templates, new kanban schema, inbox/index/attention ledgers, path reference updates | Index rebuild matches; no broken links; old 36 rows marked legacy; schema tests pass |
+| Phase 1 | File contracts and migration: keep role definitions in `roles/` and worklogs in `.osp/roles/`, add front-matter to templates, new kanban schema, inbox/index/attention ledgers, path reference updates | Index rebuild matches; no broken links; old 36 rows marked legacy; schema tests pass |
 | Phase 2 | AM and attention protocol, single-host L0 first: add `am` / `algo-designer`, retire dev/osp-architect, rewrite `osp-workflow`, add triage/attention skills | One Feature, one Bug, and one Architecture item complete; touches within budget; zero bypasses |
 | Phase 3 | Orca execution L1: role blueprint export, worker dispatch, PR/merge gate, event write-back | One Feature + one Bug complete; both commit/merge gates pass; AM restart recovers |
 | Phase 4 | Algorithm/Experiment and the global attention ledger | One Algorithm item with a child Experiment; 2 projects share 3 slots without overload; ledger rebuilds |
@@ -53,7 +53,7 @@ Each phase runs in `OBSERVING`; `ARMED` only after the pass condition. No behavi
 
 ## Existing-Asset Migration Order
 
-1. **Roles**: `git mv` the root `roles/` into `.osp/roles/`, merge with legacy worklogs; add `am`, `algo-designer`; mark `dev`, `osp-architect` inactive.
+1. **Roles**: `git mv` the root `roles/` into `roles/`, merge with legacy worklogs; add `am`, `algo-designer`; mark `dev`, `osp-architect` inactive.
 2. **Documents**: add front-matter to new templates; do not rewrite legacy documents; mark them `legacy` in the index.
 3. **Kanban**: mark K1–K36 `type=legacy`, `status=done`; do not backfill types/links; K37 onward uses the new schema.
 4. **Skills**:
@@ -61,7 +61,7 @@ Each phase runs in `OBSERVING`; `ARMED` only after the pass condition. No behavi
    - rewrite: `osp-workflow` → AM playbook;
    - new: `osp-triage`, `osp-attention`, `osp-merge`, `osp-algorithm`, `osp-watchdog`;
    - other document/research/review skills stay unchanged.
-5. **Plugin**: the packager ships `.osp/roles/` templates and skills; the installer only seeds missing roles, never overwriting customized ones.
+5. **Plugin**: the packager ships `roles/` templates and skills; the installer only seeds missing roles, never overwriting customized ones.
 
 ## Out of Scope
 

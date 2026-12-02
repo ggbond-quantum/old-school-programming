@@ -24,7 +24,7 @@ created: 2026-12-02
 | Decision gate | `ask` / `reply` (immediate only) + inbox | Tickets are the truth |
 | Merge gate | PR + AM first pass + human approval + AM merge | The second gate, independent of the commit gate |
 
-Roles are decoupled from agents: `.osp/roles/<id>/` defines persona and responsibility; the Orca agent id is only an execution engine. A role can switch agents while its work log stays attributed to the same `role_id`.
+Roles are decoupled from agents: `roles/<id>/` defines persona and responsibility; the Orca agent id is only an execution engine. A role can switch agents while its work log stays attributed to the same `role_id`.
 
 ## The Three Layers
 
@@ -47,7 +47,7 @@ Retired: `dev` (merged into `engineer`) and `osp-architect` (split into `archite
 
 Before dispatch, the AM reads files and assembles three things:
 
-1. **Role package**: `.osp/roles/<id>/role.toml` + `SKILL.md` + the last five worklog entries;
+1. **Role package**: `roles/<id>/role.toml` + `SKILL.md` + the last five worklog entries;
 2. **Work item context**: primary document path, related ADR/Algorithm Note, `.osp/context/` digest;
 3. **Task brief**: target, change, constraints, editable scope, done evidence, context references, execution machine.
 

@@ -19,11 +19,12 @@ created: 2026-12-02
 ├─ docs/                          # truth: durable documents
 │  ├─ prd/ trd/ specs/ adr/ algorithms/ plans/
 │  └─ README.md
+├─ roles/<id>/                    # truth: role definitions
+│  ├─ role.toml
+│  ├─ SKILL.md
+│  └─ SOUL.md
 └─ .osp/
    ├─ roles/<id>/
-   │  ├─ role.toml
-   │  ├─ SKILL.md
-   │  ├─ SOUL.md
    │  ├─ worklog.jsonl            # truth: activity and decision ledger (committed)
    │  └─ worklog.lock             # ignored
    ├─ kanban.md                   # truth: coarse work-item status
@@ -39,7 +40,8 @@ created: 2026-12-02
 ~/.osp/attention.jsonl             # the only cross-project state: attention slot ledger
 ```
 
-The repository root no longer has `roles/`.
+Role definitions live in `roles/<id>/`; `.osp/roles/<id>/` holds only the worklog
+and its lock.
 
 ## Truth Hierarchy
 
@@ -150,7 +152,7 @@ Principle: **one writer per file**. `.osp/` state belongs to the AM, `docs/` to 
 
 ## Migration Strategy
 
-- **Legacy role data**: `.osp/roles/` currently has 6 legacy directories (architect / b-analyst / builder / dev / engineer / reviewer) containing only `worklog.jsonl` and `worklog.lock`. Migration is a **merge**, not an overwrite: `git mv` the root `roles/<id>/` `role.toml`, `SKILL.md`, and `SOUL.md` into the matching directory; create directories for missing roles (pm, r-analyst, ux-designer, osp-architect); keep legacy worklogs unchanged—no deletion, no rewrite.
+- **Role layout**: role definitions live in `roles/<id>/` (`role.toml`, `SKILL.md`, `SOUL.md`); worklogs live in `.osp/roles/<id>/worklog.jsonl`. The Phase 0/1 migration moved definitions under `.osp/roles/`; the corrected contract moves them back and keeps only worklogs under `.osp/roles/`. Never rewrite legacy worklog lines.
 - **Legacy documents**: do not rewrite; mark `legacy` in the index; new documents require front-matter.
 - **Legacy kanban**: mark K1–K36 `type=legacy`, `status=done`; do not backfill types or links; K37 onward uses the new schema.
 - **Legacy roles**: add `am` and `algo-designer`; mark `dev` and `osp-architect` inactive; keep all worklogs.
@@ -159,6 +161,6 @@ Principle: **one writer per file**. `.osp/` state belongs to the AM, `docs/` to 
 
 ## `.gitignore` Changes
 
-- Track `.osp/roles/**`; ignore `.osp/roles/**/worklog.lock`.
+- Track `roles/**` and `.osp/roles/**/worklog.jsonl`; ignore `.osp/roles/**/worklog.lock`.
 - Keep ignoring `.osp/roles.db` / `-wal` / `-shm`.
 - Keep ignoring `.osp/state.md`, `.osp/plan.md`, `.osp/inbox.jsonl`, `.osp/docs/index.jsonl`.

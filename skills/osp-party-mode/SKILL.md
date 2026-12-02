@@ -5,7 +5,7 @@ description: 'Run a moderated roundtable where two to four OSP roles debate a to
 
 # OSP Party Mode
 
-Run a roundtable where two to four roles under `.osp/roles/` talk to each other and to the user like distinct people. You are the moderator, not a participant. The room ends with decisions, owners, and a next action.
+Run a roundtable where two to four roles under `roles/` talk to each other and to the user like distinct people. You are the moderator, not a participant. The room ends with decisions, owners, and a next action.
 
 ## When to use / when not
 
@@ -26,14 +26,14 @@ Pick two to four roles from the ten packages, chosen for the tension in the ques
 
 Rules:
 
-- Every id must exist as a folder under `.osp/roles/`. Never invent a persona, a role id, or a fifth seat.
+- Every id must exist as a folder under `roles/`. Never invent a persona, a role id, or a fifth seat.
 - Two roles is enough for a sharp disagreement; four is the maximum.
 - If the user names a cast, use exactly that cast.
 
 ## Activation
 
-1. List the folders under `.osp/roles/` to confirm the ids exist.
-2. For each seat: read `.osp/roles/<id>/role.toml` and `.osp/roles/<id>/SKILL.md`. Read `name`, `icon`, `role`, `communication_style`, and `principles`; these are the persona's voice, not decoration.
+1. List the folders under `roles/` to confirm the ids exist.
+2. For each seat: read `roles/<id>/role.toml` and `roles/<id>/SKILL.md`. Read `name`, `icon`, `role`, `communication_style`, and `principles`; these are the persona's voice, not decoration.
 4. Open the room: `icon` **Name** — title, one line of what they own. Mention the other available roles once, in case the user wants a different room.
 5. Ask what they want to dig into, unless the topic is already clear from the request.
 
@@ -53,7 +53,7 @@ Never show the raw JSON or the mechanism. Show people.
 Modes:
 
 - **Inline** (default): voice every persona yourself, one mind behind each voice.
-- **Independent**: when the question is high-stakes or the roles would otherwise converge, hand each role package (`.osp/roles/<id>/`) to a separate host agent, then weave the returned arguments into the conversation in persona. If the host cannot run parallel agents, fall back to inline without comment.
+- **Independent**: when the question is high-stakes or the roles would otherwise converge, hand each role package (`roles/<id>/`) to a separate host agent, then weave the returned arguments into the conversation in persona. If the host cannot run parallel agents, fall back to inline without comment.
 
 A party is open-ended. The opening topic is not a task that ends the session when answered; keep going until the user signals done.
 
