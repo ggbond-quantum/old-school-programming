@@ -181,7 +181,7 @@ def main():
     if not os.path.exists(state_path):
         with open(state_path, "w", encoding="utf-8") as f:
             f.write("# OSP state (machine-maintained; do not edit by hand; view via /osp-status)\n\n"
-                    "| Current task | (not set) |\n| Last action | - |\n| Next step | (pending) |\n| Steps | 0 |\n")
+                    "| Current task | (not set) |\n| Last action | - |\n| Next step | (pending) |\n| Steps | 0 |\n| Enforcement | OBSERVING |\n| Health | (pending) |\n")
     ledger = os.path.join(osp, "ledger.jsonl")
     if not os.path.exists(ledger):
         open(ledger, "a", encoding="utf-8").close()

@@ -112,6 +112,7 @@ def update_state(root, event, tool, files):
         os.makedirs(osp_path(root), exist_ok=True)
         desc = ", ".join(os.path.basename(x) for x in files[:3]) or "-"
         current, last, nxt, steps = "(not set)", "-", "(pending)", 0
+        enforcement, health = "OBSERVING", "(pending)"
         if os.path.exists(sp):
             with open(sp, encoding="utf-8") as f:
                 for line in f:
@@ -126,6 +127,13 @@ def update_state(root, event, tool, files):
                             steps = int(line.split("|")[2].strip() or 0)
                         except ValueError:
                             steps = 0
+                    elif line.startswith("| Enforcement"):
+                        enforcement = line.split("|")[2].strip()
+                    elif line.startswith("| Health"):
+                        health = line.split("|")[2].strip()
+        contract = read_contract(root)
+        if contract:
+            enforcement = contract.get("mode", enforcement)
         if event == "PostToolUse":
             last = f"{tool} -> {desc}"
             steps += 1
@@ -136,6 +144,8 @@ def update_state(root, event, tool, files):
             f.write(f"| Last action | {last} |\n")
             f.write(f"| Next step | {nxt} |\n")
             f.write(f"| Steps | {steps} |\n")
+            f.write(f"| Enforcement | {enforcement} |\n")
+            f.write(f"| Health | {health} |\n")
     except Exception:
         pass
 
