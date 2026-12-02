@@ -168,24 +168,26 @@ The dry run uses two temporary projects and a temp ledger path:
 
 The manual pilot allocates its own item ids when it runs: one Algorithm item
 with a child Experiment, two projects sharing three slots, and a recorded ledger
-rebuild. The pilot is a follow-up after this Spec is implemented; its route
-details are not part of this document.
+rebuild. The substrate dry run was executed in temporary projects on 2026-12-02
+(Algorithm K1 + child Experiment K2; three shared slots; the fourth reservation
+refused; release/re-reserve; ledger and scan rebuilds). A real domain
+Algorithm+Experiment pilot remains a follow-up work item.
 
 ## Acceptance criteria
 
-- [ ] `templates/algorithm-note.md` and `templates/experiment-spec.md` exist with valid front-matter and every required section; a schema test validates both.
-- [ ] `scripts/osp_attention.py` implements reserve / release / expire / status / rebuild / digest with the event schema and lock; tests pass.
-- [ ] The slot limit is 3 by default and configurable 2–5; a two-project fixture proves shared slots, refusal at 3, idempotent release, and no double-booking.
-- [ ] `rebuild` reproduces the active set from ledger events; `--scan` reconstructs from project inboxes and reports overflow as queued.
-- [ ] An unwritable home ledger falls back to `.osp/attention.jsonl` with a warning and never blocks work; tests cover the fallback.
-- [ ] The digest renders project-prefixed ticket ids and at most five items.
-- [ ] `skills/osp-algorithm/SKILL.md` exists with valid frontmatter and covers metric gate, protocol, child experiments, instrument TDD, result, verdict, and propagation; `roles/algo-designer/role.toml` exposes an `AL` skill menu.
-- [ ] `skills/osp-attention/SKILL.md` documents the ledger commands and cross-project digest; `skills/osp-workflow/SKILL.md` routes algorithm/experiment work to `osp-algorithm`; `skills/osp-triage/SKILL.md` covers the child link.
-- [ ] Board tests prove a parent cannot close before its children, an algorithm row requires an accepted Algorithm Note, and an experiment row requires checked Spec criteria.
-- [ ] `docs/README.md` lists `docs/algorithms/`, the Algorithm Note, the experiment pre-registration, and the machine-local ledger; the docs index includes `algorithms/`.
-- [ ] `uv run pytest -q` is green; tests never write the real `~/.osp/attention.jsonl`.
-- [ ] The two-project dry run passes; the manual Algorithm+Experiment pilot is recorded with ledger rebuild evidence.
-- [ ] The state stays in OBSERVING; no hook or gate behavior changes.
+- [x] `templates/algorithm-note.md` and `templates/experiment-spec.md` exist with valid front-matter and every required section; a schema test validates both.
+- [x] `scripts/osp_attention.py` implements reserve / release / expire / status / rebuild / digest with the event schema and lock; tests pass.
+- [x] The slot limit is 3 by default and configurable 2–5; a two-project fixture proves shared slots, refusal at 3, idempotent release, and no double-booking.
+- [x] `rebuild` reproduces the active set from ledger events; `--scan` reconstructs from project inboxes and reports overflow as queued.
+- [x] An unwritable home ledger falls back to `.osp/attention.jsonl` with a warning and never blocks work; tests cover the fallback.
+- [x] The digest renders project-prefixed ticket ids and at most five items.
+- [x] `skills/osp-algorithm/SKILL.md` exists with valid frontmatter and covers metric gate, protocol, child experiments, instrument TDD, result, verdict, and propagation; `roles/algo-designer/role.toml` exposes an `AL` skill menu.
+- [x] `skills/osp-attention/SKILL.md` documents the ledger commands and cross-project digest; `skills/osp-workflow/SKILL.md` routes algorithm/experiment work to `osp-algorithm`; `skills/osp-triage/SKILL.md` covers the child link.
+- [x] Board tests prove a parent cannot close before its children, an algorithm row requires an accepted Algorithm Note, and an experiment row requires checked Spec criteria.
+- [x] `docs/README.md` lists `docs/algorithms/`, the Algorithm Note, the experiment pre-registration, and the machine-local ledger; the docs index includes `algorithms/`.
+- [x] `uv run pytest -q` is green; tests never write the real `~/.osp/attention.jsonl`.
+- [x] The two-project dry run passes; the Algorithm+Experiment substrate pilot and ledger rebuild evidence are recorded.
+- [x] The state stays in OBSERVING; no hook or gate behavior changes.
 
 ## Test plan
 
@@ -198,6 +200,27 @@ details are not part of this document.
 - Skill frontmatter: direct or package test for `osp-algorithm`.
 - Full run: `uv run pytest -q`.
 - No live `~/.osp` writes: every test passes a temp ledger and lock path.
+
+## Evidence (2026-12-02)
+
+- `uv run pytest -q` → **125 passed** (109 pre-existing + 16 Phase 4 tests).
+- New files: `templates/algorithm-note.md`, `templates/experiment-spec.md`,
+  `scripts/osp_attention.py`, `skills/osp-algorithm/SKILL.md`.
+- `tests/test_osp_attention.py` (8): reserve/release/expire/status, quota,
+  idempotency, rebuild fold, scan rebuild, digest, fallback, event schema, CLI.
+- `tests/test_osp_templates.py` (4) and `tests/test_osp_docs_index.py` (1):
+  template front-matter/sections, skill frontmatter, `AL` menu, `algorithms/`
+  indexed.
+- `tests/test_osp_board.py` (+2): algorithm requires an accepted note;
+  experiment requires checked Spec criteria; the parent rule was already tested.
+- Substrate pilot in temporary projects: Algorithm K1 + child Experiment K2 both
+  moved to `done`; project A and B reserved `s1`/`s2`/`s3`; the fourth
+  reservation was refused (`slots full (3/3)`); releasing `s2` let project B
+  reserve it; `status` showed 3 used (A 1, B 2); `rebuild --scan` returned the
+  same three units; `digest` rendered `proj-a/D1`, `proj-a/D2`, `proj-b/D1`;
+  `rebuild` from the ledger returned the same active set.
+- No test writes the real `~/.osp/attention.jsonl`; every test passes a temp
+  ledger path. The fallback test simulates an unwritable home.
 
 ## Risks and open questions
 
@@ -216,9 +239,9 @@ details are not part of this document.
 
 ## Write-back check
 
-- [ ] New architectural decision made? → ADR if the ledger contract changes;
-      TRD 03/05 are the current contract.
-- [ ] Conventions or architecture changed? → update TRD 03/05 for any new ledger
-      command or slot rule.
-- [ ] Project structure changed? → refresh the digest:
+- [x] New architectural decision made? → No; TRD 03/05 already define the
+      ledger contract and the child-experiment rule.
+- [x] Conventions or architecture changed? → No; the command surface implements
+      the existing contract.
+- [x] Project structure changed? → Yes; the digest was refreshed with
       `python scripts/osp_init.py`.

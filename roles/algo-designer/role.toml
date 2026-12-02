@@ -26,3 +26,8 @@ prompt = "Draft the algorithm question, metric, baseline, candidates, and experi
 code = "AV"
 description = "Review an experiment result and record the verdict"
 prompt = "Review the recorded experiment result against the pre-registered metric and propose adopt/reject/iterate with evidence."
+
+[[menu]]
+code = "AL"
+description = "Write the Algorithm Note, create child experiments, and record the verdict"
+skill = "osp-algorithm"

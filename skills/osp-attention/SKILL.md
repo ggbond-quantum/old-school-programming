@@ -63,6 +63,33 @@ previous, so at most one framing ticket is open at a time.
 - Unresponsive for **48 hours**: two-way items move to `parked`; one-way items
   stay `blocked`; never infer consent.
 
+## Global ledger
+
+The limit is shared across projects through `~/.osp/attention.jsonl`; only
+scheduling metadata is stored:
+
+```
+python scripts/osp_attention.py reserve --project <id> --item K<n> --ticket D<n>
+python scripts/osp_attention.py release --slot s1 --reason "..."
+python scripts/osp_attention.py expire
+python scripts/osp_attention.py status
+python scripts/osp_attention.py rebuild --scan <project-root> --scan <project-root>
+python scripts/osp_attention.py digest --scan <project-root> --scan <project-root>
+```
+
+- `reserve` refuses at 3 active slots; the item is queued/parked, never
+  overbooked. It is idempotent for the same project + item + ticket.
+- `release` is idempotent; release when the ticket is answered, accepted, parked,
+  or the item closes.
+- `expire` frees reservations past their `expires_at` (default 48h).
+- `rebuild` folds the ledger events; with `--scan` it reconstructs one unit per
+  project + item from open inbox tickets and reports overflow as queued.
+- `digest` renders `project_id/D<n>` (for example `proj-a/D12`), at most five
+  items; ticket ids stay project-local.
+- If the home ledger is unwritable, the script falls back to
+  `.osp/attention.jsonl` with a warning and work continues.
+- Never put project prompts or content in the ledger; ids only.
+
 ## Who may interrupt
 
 | Trigger | Situation | Mode |

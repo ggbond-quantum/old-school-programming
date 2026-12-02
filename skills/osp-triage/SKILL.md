@@ -45,12 +45,15 @@ have to decide?**
 
 5. **Links**: add `blocked_by` or `informed_by` only. Reject cycles and
    self-links. A hard dependency on an unaccepted architecture/algorithm item
-   blocks execution.
+   blocks execution. An Experiment is a child of its Algorithm item: set
+   `--parent K<n>` on the board row and record `blocked_by` the protocol
+   approval.
 6. **Capabilities**: map the task to `.osp/capabilities.md`. If a required
    capability is missing, report `BLOCKED: missing <capability>` and stop.
 7. **Create the work item**:
-   `python scripts/osp_board.py add "<task>" --spec <primary_doc> --type <type>`
-   then `python scripts/osp_board.py move K<n> doing`. Update `.osp/plan.md` and
+   `python scripts/osp_board.py add "<task>" --spec <primary_doc> --type <type>
+   [--parent K<n>]` then `python scripts/osp_board.py move K<n> doing`.
+   An Experiment uses `--parent K<algorithm>`. Update `.osp/plan.md` and
    `.osp/state.md`.
 8. **Route the framing conversation** to the specialist in the table. The client
    confirms at the framing gate; the AM never skips it.

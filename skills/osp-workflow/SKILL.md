@@ -21,8 +21,10 @@ Perform the following **in English**:
 1a. **Route selection** — for a Feature, read `triage.md` for the five-signal
     size: T-small / T-medium -> `routes/feature-agile.md`; T-large ->
     `routes/feature-architecture.md`. The route's stage table defines the order;
-    `protocol.md` carries the shared gates. Other types use the generic sequence
-    below until their route file lands.
+    `protocol.md` carries the shared gates. For an algorithm or experiment, read
+    `skills/osp-algorithm/SKILL.md`: the Algorithm Note is the primary document,
+    and experiments are child rows created with `--parent K<n>`. Other types use
+    the generic sequence below until their route file lands.
 
 2. **Framing** — route to the specialist: `r-analyst` for feature/bug/experiment,
    `architect` for architecture, `algo-designer` for algorithm. The client
@@ -32,9 +34,11 @@ Perform the following **in English**:
    `osp-problem-definition` and `osp-grill` replace a separate framing step.
 
 3. **Specify** — the specialist writes the primary document:
-   - Spec for feature / bug / experiment;
+   - Spec for feature / bug / experiment (the Experiment Spec is
+     `templates/experiment-spec.md` and its row carries `parent`);
    - ADR + TRD for architecture;
-   - Algorithm Note for algorithm.
+   - Algorithm Note for algorithm (`templates/algorithm-note.md`; experiments
+     are child rows, not stages inside the note).
    Specs use checkable `- [ ]` criteria; an ADR or Algorithm Note needs an
    accepted status and a recorded decision.
 

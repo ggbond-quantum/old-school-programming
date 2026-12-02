@@ -15,10 +15,14 @@ regenerable `.osp/context/` digests. Personal research and design inputs live in
 | Spec | `docs/specs/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | PRD | `docs/prd/` | `<yyyy-mm-dd>-<title>/` | directory: index / business / features / user-flows / roadmap / structure |
 | TRD | `docs/trd/` | `<yyyy-mm-dd>-<title>/` | directory: index / architecture / conventions |
+| Algorithm Note | `docs/algorithms/` | `<yyyy-mm-dd>-<title>.md` | single file |
 
 Titles: lowercase ASCII slugs, hyphenated. Scaffold any type with the `/osp-doc`
 skill; canonical templates live in [`templates/`](../templates/) (each carries a
-word budget).
+word budget). An **Experiment** uses the Spec type in `docs/specs/` and is a
+child work item (`parent=K<n>`); its Spec is pre-registered before the run. An
+**Algorithm Note** is the primary document for an algorithm item and is accepted
+by the client.
 
 ## Size tiers — right-size the process
 
@@ -132,8 +136,9 @@ leave the row unchanged. Board mutations reach git only through the commit gate.
 request and `/osp-attention` owns the ticket queue, slots, and checkpoints.
 `/osp-dispatch` builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
 events back to files (`scripts/osp_events.py`); `/osp-merge` enforces the local
-branch merge gate (`scripts/osp_merge_gate.py`). The other `osp-*` skills cover
-documents, research, review, and role work.
+branch merge gate (`scripts/osp_merge_gate.py`). `/osp-algorithm` runs an
+Algorithm Note with child Experiments and the pre-registered protocol. The other
+`osp-*` skills cover documents, research, review, and role work.
 `scripts/osp_hook.py` handles SessionStart,
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
@@ -159,6 +164,17 @@ reference only. **L0** runs the same protocol sequentially without Orca
 (sub-agent or the same agent) and records the degradation. Merge is always a
 local branch: AM first pass, mandatory human ticket, `--no-ff` merge; there is
 no PR path and no auto-merge.
+
+## Global attention ledger
+
+The three-slot attention limit is per human, not per project:
+`~/.osp/attention.jsonl` stores `reserve` / `release` / `expire` events
+(`scripts/osp_attention.py`). It is machine-local scheduling metadata; project
+content stays in each `.osp/`. `reserve` refuses at the limit and queues the
+item; `expire` frees past-due slots; `rebuild --scan <project-root>` reconstructs
+the active set from project inboxes and reports overflow as queued; `digest`
+renders `project/D<n>` references. If the home ledger is unwritable, the script
+falls back to `.osp/attention.jsonl` with a warning and work continues.
 
 ## Bootstrap contract (Phase 3)
 

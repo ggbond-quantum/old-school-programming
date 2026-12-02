@@ -204,6 +204,33 @@ def test_done_gate_for_feature_checks_unchecked_spec_items(tmp_path):
     assert row["status"] == "done"
 
 
+def test_done_gate_for_algorithm_requires_an_accepted_note(tmp_path):
+    doc = tmp_path / "docs" / "algorithms" / "x.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text("---\nstatus: draft\n---\n\n# Note\n", encoding="utf-8")
+    osp_board.add(tmp_path, "Algorithm", "docs/algorithms/x.md", "algorithm")
+    _, error = osp_board.move(tmp_path, "K1", "done")
+    assert error and "not accepted" in error
+    doc.write_text("---\nstatus: accepted\n---\n\n# Note\n", encoding="utf-8")
+    row, error = osp_board.move(tmp_path, "K1", "done")
+    assert error is None
+    assert row["status"] == "done"
+
+
+def test_done_gate_for_experiment_checks_spec_items(tmp_path):
+    doc = tmp_path / "docs" / "specs" / "experiment.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text("- [ ] run and measure\n", encoding="utf-8")
+    osp_board.add(tmp_path, "Experiment", "docs/specs/experiment.md",
+                  "experiment")
+    _, error = osp_board.move(tmp_path, "K1", "done")
+    assert error and "unchecked" in error
+    doc.write_text("- [x] run and measure\n", encoding="utf-8")
+    row, error = osp_board.move(tmp_path, "K1", "done")
+    assert error is None
+    assert row["status"] == "done"
+
+
 def test_add_supports_parent_and_rejects_orphans(tmp_path):
     parent, error = osp_board.add(tmp_path, "Parent")
     assert error is None

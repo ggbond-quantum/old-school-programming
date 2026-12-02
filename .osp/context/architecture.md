@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-12-02T16:59:20)
+# Project architecture (L0 structural analysis · 2026-12-02T19:35:51)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. For an import-level graph, use the external TopoCodology CLI (`topo graph --root .`).
 
@@ -12,10 +12,10 @@ graph TD
   ROOT --> plugin["plugin (11 items)"]
   ROOT --> roles["roles (12 items)"]
   ROOT --> rules["rules (1 items)"]
-  ROOT --> scripts["scripts (14 items)"]
-  ROOT --> skills["skills (32 items)"]
-  ROOT --> templates["templates (5 items)"]
-  ROOT --> tests["tests (15 items)"]
+  ROOT --> scripts["scripts (15 items)"]
+  ROOT --> skills["skills (35 items)"]
+  ROOT --> templates["templates (7 items)"]
+  ROOT --> tests["tests (17 items)"]
 ```
 
 ## Directory details (evidence inventory)
@@ -28,7 +28,7 @@ graph TD
 - `plugin/` (11 entries): .claude-plugin/, .trae-plugin/, AGENTS.md, README.md, assets/, hooks/, roles/, rules/, scripts/, skills/, templates/
 - `roles/` (12 entries): algo-designer/, am/, architect/, b-analyst/, builder/, dev/, engineer/, osp-architect/, pm/, r-analyst/, reviewer/, ux-designer/
 - `rules/` (1 entries): osp-core.md
-- `scripts/` (14 entries): __init__.py, osp_board.py, osp_bootstrap.py, osp_brief.py, osp_capabilities.py, osp_commit_gate.py, osp_docs_index.py, osp_events.py, osp_hook.py, osp_init.py, osp_install.py, osp_merge_gate.py…
-- `skills/` (32 entries): old-school-programming/, osp-advanced-elicitation/, osp-architecture/, osp-arm/, osp-attention/, osp-board/, osp-bootstrap/, osp-brainstorming/, osp-build/, osp-code-review/, osp-correct-course/, osp-create-epics-and-stories/…
-- `templates/` (5 entries): adr.md, plan.md, prd/, spec.md, trd/
-- `tests/` (15 entries): test_commit_gate.py, test_eval_runner.py, test_hook_errors.py, test_install.py, test_osp_board.py, test_osp_brief.py, test_osp_docs_index.py, test_osp_events.py, test_osp_init.py, test_osp_merge_gate.py, test_osp_package.py, test_osp_routing.py…
+- `scripts/` (15 entries): __init__.py, osp_attention.py, osp_board.py, osp_bootstrap.py, osp_brief.py, osp_capabilities.py, osp_commit_gate.py, osp_docs_index.py, osp_events.py, osp_hook.py, osp_init.py, osp_install.py…
+- `skills/` (35 entries): old-school-programming/, osp-advanced-elicitation/, osp-algorithm/, osp-architecture/, osp-arm/, osp-attention/, osp-board/, osp-bootstrap/, osp-brainstorming/, osp-build/, osp-code-review/, osp-correct-course/…
+- `templates/` (7 entries): adr.md, algorithm-note.md, experiment-spec.md, plan.md, prd/, spec.md, trd/
+- `tests/` (17 entries): test_commit_gate.py, test_eval_runner.py, test_hook_errors.py, test_install.py, test_osp_attention.py, test_osp_board.py, test_osp_brief.py, test_osp_docs_index.py, test_osp_events.py, test_osp_init.py, test_osp_merge_gate.py, test_osp_package.py…

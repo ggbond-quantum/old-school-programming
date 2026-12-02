@@ -31,6 +31,19 @@ def test_rebuild_is_deterministic_and_indexes_legacy_docs(tmp_path):
     assert '"type":"legacy"' in first
 
 
+def test_algorithms_directory_is_indexed(tmp_path):
+    algorithms = tmp_path / "docs" / "algorithms"
+    algorithms.mkdir(parents=True)
+    (algorithms / "note.md").write_text(
+        "---\nid: algorithm-x\ntype: algorithm\nwork_item: K1\n"
+        "status: draft\n---\n\n# Note\n",
+        encoding="utf-8",
+    )
+    entries = osp_docs_index.scan_docs(tmp_path)
+    assert [entry["doc"] for entry in entries] == ["docs/algorithms/note.md"]
+    assert entries[0]["type"] == "algorithm"
+
+
 def test_check_detects_drift(tmp_path):
     specs = tmp_path / "docs" / "specs"
     specs.mkdir(parents=True)
