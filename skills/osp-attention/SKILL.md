@@ -1,0 +1,110 @@
+---
+name: osp-attention
+description: 'The attention protocol: create decision tickets, apply mandatory vs consultation rules, schedule the three attention slots, present checkpoint digests, and enforce the silence defaults. Use when the AM opens, answers, expires, or presents attention tickets.'
+---
+
+# OSP Attention
+
+Human attention is the scarce resource. This skill owns the only queue allowed
+to consume it.
+
+## Files
+
+- `.osp/inbox.jsonl` — append-only ticket events; **the AM is the sole writer**.
+- `~/.osp/attention.jsonl` — cross-project slot ledger (metadata only).
+- `.osp/state.md` — `Enforcement` and `Health` rows.
+- `.osp/plan.md` — the active session checklist.
+
+## Ticket schema
+
+| Field | Meaning |
+|---|---|
+| `id` / `item` | `D<n>` / `K<n>` |
+| `type` | product / architecture / algorithm / acceptance / merge / risk / scope |
+| `human_required` | true → default action must be `block` |
+| `reversibility` | two-way / one-way |
+| `question` | one sentence |
+| `options` | label / summary / consequence |
+| `recommendation` / `why` | recommendation and rationale, at most two lines |
+| `evidence` | docs, commits, test output |
+| `blast_radius` | what is affected if the call is wrong |
+| `deadline` / `default_action` | deadline; what happens on silence |
+| `requester` / `channel` | who opened it; where the conversation happens |
+| `status` | open / answered / expired / withdrawn / superseded |
+
+Lifecycle: `opened → answered | expired | withdrawn | superseded`. Tickets are
+append-only; current state is the last event for the same `id`.
+
+## Mandatory vs consultation
+
+- **Mandatory** (`human_required=true`): three-domain decisions, merge,
+  acceptance, risk, scope. Default `block`.
+- **Consultation** (`human_required=false`): a reversible choice the agent is
+  confident about but wants a second opinion on. Default
+  `proceed_with_recommendation` after 24 hours.
+- A reversible choice the agent is fully confident about does **not** become a
+  ticket; record it in the worklog.
+
+## Slots
+
+- Limit **3**, configurable 2–5; counted per human, not per agent.
+- An attention unit is a work item in `framing`, `awaiting_decision`,
+  `awaiting_merge`, or `awaiting_acceptance`. Batched T-small items share one
+  slot. Agent-only execution does not hold a slot.
+- When slots are full, the item enters `ready_for_attention`, ordered by
+  `human_required` > deadline > age > value.
+- When the acceptance queue exceeds **6**, stop dispatching new work.
+- One item may have at most **3 open tickets**; consolidate beyond that.
+- Unresponsive for **48 hours**: two-way items move to `parked`; one-way items
+  stay `blocked`; never infer consent.
+
+## Who may interrupt
+
+| Trigger | Situation | Mode |
+|---|---|---|
+| AM | Red mainline, data-loss risk, gate offline, security | Immediate |
+| AM | PR/branch merge decision | Immediate or checkpoint |
+| r-analyst | Requirement deepening | Scheduled |
+| architect | Architecture decision | Scheduled; immediate when blocked |
+| algo-designer | Algorithm decision, protocol approval | Scheduled; immediate when blocked |
+| Anyone | Consultation ticket | Queue, 24-hour default |
+
+## Checkpoint digest
+
+```
+Checkpoint 17:30 · 3 slots full · 2 items queued
+1. K37 requirement framing (D12) — recommend narrowing scope to X; about 5 minutes
+2. K38 architecture one-way door (D13) — recommend option B; irreversible; due today 20:00
+3. K39 Bug acceptance (D14) — evidence green; recommend accept
+Reply: D12 agree, D13 choose B, D14 accept
+```
+
+Show at most 5 items; the rest are "N more not shown". Batch answers and
+"all recommendations except D13" are supported.
+
+## Silence
+
+| Ticket | Silence result |
+|---|---|
+| Two-way consultation | Execute the recommendation at the deadline; record the assumption |
+| One-way mandatory | Blocks indefinitely; never auto-executes |
+| Acceptance | Blocks indefinitely; never auto-accepts |
+| Merge | Blocks indefinitely; never auto-merges |
+
+**Reversible work proceeds on silence; irreversible work blocks on silence.**
+
+## Failure handling
+
+- Ambiguous answer → open a clarification ticket; do not guess.
+- Stale ticket → `withdrawn` with a reason; release the slot if no other open
+  ticket remains.
+- Specialist floods → throttle and consolidate.
+- AM restart → rebuild slots from the board, inbox, and worklogs; no chat history
+  is required.
+
+## Checklist
+
+- [ ] Every ticket has a reversibility and a default action.
+- [ ] Mandatory tickets never auto-execute.
+- [ ] The slot count matches the global ledger.
+- [ ] The checkpoint digest is at most 5 items and supports batch answers.

@@ -34,9 +34,11 @@ Role packages in [.osp/roles/](../.osp/roles/) define each role's Mission / Read
 Produces / Checklist (`role.toml` + `SKILL.md`); the matrix below is derived from
 them. Menu actions point at local skills in [`skills/osp-*`](../skills/).
 
+- Account Manager → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md`
 - Requirement analyst → PRD `business.md` + `features.md`
 - Engineer → TRD `conventions.md` + the active Spec (+ `features.md` for flows)
 - Architect → ADRs + TRD `architecture.md`
+- Algorithm designer → the Algorithm Note + the metric/baseline section
 - Reviewer → the active Spec's acceptance criteria
 
 Role packages, work logs, and the board are files; there is no role server,
@@ -120,8 +122,10 @@ mutations reach git only through the commit gate.
 ## Skills and hooks
 
 `skills/old-school-programming` carries the execution discipline;
-`/osp-workflow` is the entry point; the other `osp-*` skills cover documents,
-research, review, and role work. `scripts/osp_hook.py` handles SessionStart,
+`/osp-workflow` is the AM playbook entry point; `/osp-triage` classifies a
+request and `/osp-attention` owns the ticket queue, slots, and checkpoints. The
+other `osp-*` skills cover documents, research, review, and role work.
+`scripts/osp_hook.py` handles SessionStart,
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
 

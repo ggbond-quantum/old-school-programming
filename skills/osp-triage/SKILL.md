@@ -1,0 +1,76 @@
+---
+name: osp-triage
+description: 'Account Manager intake triage: classify a request into one of the five work types, set family, size, decision class, attention budget, links, and capabilities, then create the work item. Use when the AM receives a new request, a proposal, or a P0 signal.'
+---
+
+# OSP Triage
+
+The AM runs triage before any specialist starts. It answers one question: **what
+kind of work item is this, who owns the next stage, and what does the client
+have to decide?**
+
+## Inputs
+
+- The request, verbatim
+- `.osp/kanban.md`, `.osp/inbox.jsonl`, `.osp/state.md`
+- `.osp/capabilities.md`
+- Existing primary documents and links
+
+## Steps
+
+1. **Classify the type** (one of five):
+
+| Type | Family | Default primary doc | Framing specialist |
+|---|---|---|---|
+| feature | delivery | Spec | r-analyst |
+| bug | delivery | Spec (T-small: `.osp/plan.md`) | r-analyst |
+| experiment | evidence | Spec | r-analyst |
+| architecture | decision | ADR + TRD | architect |
+| algorithm | decision | Algorithm Note | algo-designer |
+
+2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`.
+3. **Set the decision class**:
+   - one-way: schema/migration, deletion, public API, new dependency, security,
+     scope change.
+   - two-way: implementation choices, internal refactors, test structure.
+4. **Set the attention budget**:
+
+| Type | Framing | Decision | Merge | Acceptance | Total |
+|---|---|---|---|---|---|
+| feature | 1 | 0–2 | 1 | 1 | 3–5 |
+| bug | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
+| experiment | 1 | 1 | 0 | 1 | 3 |
+| architecture | 1 | 1 | 0 | 0 | 2 |
+| algorithm | 1 | 1 | 0 | 1 | 3 |
+
+5. **Links**: add `blocked_by` or `informed_by` only. Reject cycles and
+   self-links. A hard dependency on an unaccepted architecture/algorithm item
+   blocks execution.
+6. **Capabilities**: map the task to `.osp/capabilities.md`. If a required
+   capability is missing, report `BLOCKED: missing <capability>` and stop.
+7. **Create the work item**:
+   `python scripts/osp_board.py add "<task>" --spec <primary_doc> --type <type>`
+   then `python scripts/osp_board.py move K<n> doing`. Update `.osp/plan.md` and
+   `.osp/state.md`.
+8. **Route the framing conversation** to the specialist in the table. The client
+   confirms at the framing gate; the AM never skips it.
+9. **Record** the triage in `.osp/roles/am/worklog.jsonl` with the item, type,
+   size, budget, links, and next owner.
+
+## Rules
+
+- P0 (red mainline, data-loss risk, gate offline, security) may open `doing`
+  immediately; framing is deferred but must be recorded before close.
+- A request that creates new product scope is not triaged into delivery; it needs
+  a product decision ticket first.
+- T-small compresses ceremony, not gates: framing may be batched, merge and
+  accept may share one checkpoint.
+- The AM does not answer the specialist's domain question during triage.
+
+## Checklist
+
+- [ ] Type, family, size, decision class, and attention budget are recorded.
+- [ ] Links are acyclic and use only `blocked_by` / `informed_by`.
+- [ ] Required capabilities are present or the item is blocked.
+- [ ] The framing specialist is named and the client has a framing gate.
+- [ ] The board row, plan, state, and worklog agree on the item id.
