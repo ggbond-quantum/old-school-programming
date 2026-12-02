@@ -31,7 +31,7 @@ created: 2026-12-02
    ├─ inbox.jsonl                 # queue: attention tickets (transient)
    ├─ docs/index.jsonl            # derived: document index
    ├─ state.md                    # derived: current AM state
-   ├─ plan.md                     # session checklist (T-small)
+   ├─ plan.md                     # session checklist (mirrors the active Spec)
    ├─ capabilities.md             # generated: capability table
    ├─ context/                    # rebuildable: digests
    ├─ commit-request.json         # gate input
@@ -59,13 +59,15 @@ When the same fact conflicts, the higher layer wins. For example, docs index dis
 ### `kanban.md` (AM writes, committed)
 
 ```
-| id | task | type | status | primary_doc | updated | note |
+| id | task | type | status | primary_doc | updated | note | parent |
 ```
 
 - `type`: feature / bug / experiment / architecture / algorithm / legacy
 - `status`: backlog / doing / blocked / parked / done
 - `primary_doc`: path to the Spec, ADR, or Algorithm Note
-- The done gate is type-aware, not a checkbox count.
+- `parent`: the parent `K<n>` for a child Feature; empty for a top-level item
+- The done gate is type-aware, not a checkbox count. A parent row cannot move to
+  `done` while any child row is not `done`.
 
 ### `inbox.jsonl` (AM writes, not committed)
 

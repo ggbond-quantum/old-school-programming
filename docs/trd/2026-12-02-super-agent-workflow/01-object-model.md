@@ -57,10 +57,11 @@ There are only two link types:
 
 Fields live in two places, avoiding a third index:
 
-1. **Kanban row**: `id / task / type / status / primary_doc / updated / note`.
+1. **Kanban row**: `id / task / type / status / primary_doc / updated / note / parent`.
 2. **Primary document front-matter**: `id / type / work_item / status / supersedes / owner / created`.
 
-For T-small work without a durable primary document, fields live in the metadata block of `.osp/plan.md`.
+A Bug T-small without a durable primary document keeps its fields in the
+metadata block of `.osp/plan.md`; a Feature T-small always has a small Spec.
 
 Logical fields:
 
@@ -73,6 +74,7 @@ Logical fields:
 | `account_owner` | always the AM |
 | `stage_owner` | the role responsible for the current stage; at most one |
 | `links` | `blocked_by` / `informed_by` |
+| `parent` | parent `K<n>` for a child Feature; empty for a top-level item |
 | `attention` | `budget` / `used` / `slot_state` |
 | `session_refs` | Orca run / dispatch / chat id list |
 
@@ -82,10 +84,10 @@ Logical fields:
 2. Every durable document has front-matter: `id / type / work_item / status / supersedes`. This is the precondition for rebuilding `.osp/docs/index.jsonl`.
 3. Every non-automatically-resolved ticket has `reversibility` and `default_action`; tickets are append-only, never deleted, only `withdrawn` or `superseded`.
 4. Every execution task must leave a dispatch id in the worklog so the log can locate the session.
-5. A work item is done = reviewer evidence gate + human acceptance gate; the AM may sign neither.
+5. A work item is done = reviewer evidence gate + human acceptance gate; the AM may sign neither. Feature-route exception: when review is skipped for a reversible change, the AM signs the evidence gate; one-way doors and T-large never skip review (ADR 2026-12-02-feature-route-structure).
 6. `.osp/docs/index.jsonl` is a derived cache; `kanban + docs + worklog` are the truth.
 
 ## Two Implementation Consequences
 
-- **Work item metadata lives in the primary document's front-matter, not a third index.** Feature/Bug/Experiment use the Spec; Architecture uses ADR/TRD; Algorithm uses the Algorithm Note; T-small uses the `.osp/plan.md` metadata block.
+- **Work item metadata lives in the primary document's front-matter, not a third index.** Feature/Bug/Experiment use the Spec; Architecture uses ADR/TRD; Algorithm uses the Algorithm Note. A Feature T-small also uses a small Spec; a Bug T-small may keep its fields in the `.osp/plan.md` metadata block.
 - **The kanban `primary_doc` field means "primary document"**, which may be a Spec, ADR, or Algorithm Note. The done gate must be type-aware, not a checkbox count.

@@ -85,18 +85,18 @@ Three hard rules:
 
 | Type | Agent-side evidence gate (reviewer) | Human acceptance gate | Done criterion |
 |---|---|---|---|
-| Feature | All Spec acceptance criteria green, tests pass, writeback complete | Does the result solve the stated need? | Both gates pass |
+| Feature | All Spec acceptance criteria green, tests pass, writeback complete; review is risk-based and mandatory for cross-module or public-interface changes; if skipped for a reversible change, the AM signs the evidence gate | Does the result solve the stated need? | Both gates pass |
 | Bug | RED reproduction + GREEN regression + root cause + no unrelated changes | Is the observed behavior fixed? (T-small may be batch-confirmed) | Both gates pass |
 | Experiment | Instrument TDD evidence + pre-registration + reproducible result | Does the verdict (adopt/reject/iterate) hold? | Both gates pass |
 | Architecture | ADR written, invariants falsifiable, downstream Specs updated or marked unaffected | The decision itself (human chooses) | ADR accepted + downstream closed |
 | Algorithm | Problem formalized, human-defined metric, baseline, candidates, protocol, reproducible results | Protocol approved + verdict (human chooses) | Protocol and verdict recorded |
 
-The core is the **two-gate model**: the reviewer owns evidence, the human owns value; the AM may sign neither.
+The core is the **two-gate model**: the reviewer owns evidence, the human owns value; the AM may sign neither. Feature-route exception: when review is skipped for a reversible change, the AM signs the evidence gate; one-way doors and T-large never skip review (ADR [2026-12-02-feature-route-structure](../../adr/2026-12-02-feature-route-structure.md)).
 
 ## Two Exceptions
 
 1. **P0**: the AM may open `doing` and dispatch immediately; framing is deferred but must be recorded before close; review and acceptance are not skipped.
-2. **T-small**: framing may be batched; merge and accept may be combined into one checkpoint; the Spec lives in `.osp/plan.md`. Compress the ceremony, not the gates.
+2. **T-small**: framing may be batched; merge and accept may be combined into one checkpoint. A Feature T-small uses a small durable Spec in `docs/specs/`; `.osp/plan.md` mirrors it. A Bug T-small may use `.osp/plan.md` as its primary document. Compress the ceremony, not the gates.
 
 ## Human Touch Budget
 
