@@ -1,0 +1,171 @@
+---
+name: osp-problem-definition
+description: 'Define the problem before a PRD or Spec. Run a Socratic problem-space exploration, conditionally call brainstorming and deep-recon, grill the remaining frontier with osp-grill, then hand a confirmed problem definition to osp-product-brief and the Spec. PM and r-analyst modes; T-small compressed mode.'
+---
+
+# OSP Problem Definition
+
+## Overview
+
+This skill is the principles and orchestration layer for the Feature
+problem-definition stage. It does not re-implement the five tools it uses:
+
+- `osp-advanced-elicitation` — the direct Socratic pass.
+- `osp-brainstorming` — divergent problem framing when the framing is ambiguous.
+- `osp-deep-recon` — evidence for a codebase, technical, or domain gap.
+- `osp-grill` — bounded frontier questioning with the client.
+- `osp-product-brief` — consume the confirmed definition and write the PRD.
+
+The PM owns the product problem and the living PRD. The r-analyst owns
+requirement precision, the grill, and the Spec. The T-small mode is a compressed
+r-analyst path with no PM.
+
+## Principles
+
+1. Problem before solution.
+2. Evidence before assumption.
+3. The client owns the decisions; the agent owns question quality.
+4. One stage, one working note, one problem-definition draft.
+5. Right-size by tier; the method set is conditional, not ceremonial.
+6. No silent assumptions; every open question has an owner.
+7. Do not re-implement external capabilities; use the role preflight and
+   `.osp/capabilities.md`.
+
+## When / When not
+
+Use at the start of a Feature (T-medium or T-large), at a new-project kickoff, or
+when a request is too vague to specify. T-small uses the compressed r-analyst
+mode.
+
+Do not use for bug reproduction, architecture decisions, algorithm protocols, or
+pure fact lookup; route those to their own work types.
+
+## Inputs
+
+- The request, verbatim, and the work item `K<n>`.
+- The tier and the Feature route.
+- The project-level living PRD, TRD, ADRs, and `.osp/context/` digests.
+- `.osp/capabilities.md`.
+- For a new project: explicit environment questions (language, libraries,
+  target OS, deployment, performance/security/compliance). For an existing
+  project: infer those from the repository and cite the evidence.
+
+## Modes and stage table
+
+| Step | Owner | Action | Output |
+|---|---|---|---|
+| 0 | AM / r-analyst | Bind `K<n>`, create `docs/research/<date>-<theme>/note.md` and `problem-definition.md`, read the context | Note directory |
+| 1 | PM | Run `osp-advanced-elicitation` in direct `socratic` mode | Note + draft sections |
+| 2 | PM | Conditionally run `osp-brainstorming` (problem-framing preset) and `osp-deep-recon` (codebase / technical / domain) | Note, optional `recon.md` |
+| 3 | r-analyst | Run `osp-grill` rounds; log answers to `note.md` / `grill.md`; update the draft | Confirmed frontier |
+| 4 | PM | Run `osp-product-brief` in `consume` mode; write the PRD `index.md`, `business.md`, and `features.md` entry | PRD commit |
+| 5 | r-analyst | Write the Spec (`osp-doc spec`) and run the done checklist | Spec commit |
+| 6 | AM | Close the framing ticket, append the worklog, continue the route | State update |
+
+- T-small: the r-analyst runs a compressed Socratic pass and up to three grill
+  rounds, then writes the small Spec; the PM and Step 4 are skipped. The PRD
+  changes only if the work touches product scope.
+- The grill is the framing gate; there is no separate framing confirmation after
+  it.
+- `osp-product-brief` no longer runs its own Discovery; it consumes the
+  confirmed problem definition and records gaps as open questions.
+
+## Socratic ladder
+
+The internal exploration covers eight categories:
+
+1. **Problem definition and non-goals** — what it is, and what it is not.
+2. **Evidence and impact** — how we know it is real, and what happens if we do
+   nothing.
+3. **Users and scenarios** — who feels it, when, and where.
+4. **Goal and success signal** — what outcome we want, and how it is observed.
+5. **Scope and affected modules** — what is in, what is out, and what it touches.
+6. **Environment and constraints** — language, libraries, operating system,
+   deployment, performance, security, compliance.
+7. **Alternatives and prior attempts** — what was tried, and why it was not
+   enough.
+8. **Assumptions and risks** — what must be true, and what would falsify it.
+
+The agent answers what the files and the codebase can answer. Only the
+unresolved frontier goes to `osp-grill`, filtered by:
+
+- the answer changes the problem definition, scope, or acceptance;
+- the file or codebase cannot answer it;
+- the client can answer it.
+
+## Method selection by tier
+
+| Tier | Socratic | Brainstorming | Deep recon | Grill rounds |
+|---|---|---|---|---|
+| T-small | Yes | Only if the framing is ambiguous | Only if evidence is missing | Up to 3 |
+| T-medium | Yes | If the framing is ambiguous or multiple directions exist | Targeted (affected modules; technical/domain as needed) | Up to 5 |
+| T-large | Yes | Yes | Full codebase + technical/domain | Up to 10 |
+
+- Brainstorming is for a problem-framing fork, not for generating features.
+- Deep recon is for an evidence gap, a new project, or a codebase/technical/
+  domain claim; never fabricate evidence.
+- The grill caps are ceilings, not targets; the stop condition is the done
+  checklist.
+
+## Working note
+
+```
+docs/research/<date>-<theme>/
+  note.md                  # append-only process log
+  problem-definition.md    # the living structured draft
+  grill.md                 # optional: answer tables when they outgrow note.md
+  recon.md                 # optional: deep-recon evidence digest
+```
+
+`docs/research/` is gitignored. The durable output is the PRD and the Spec; the
+note is process memory, not a deliverable. `note.md` is append-only;
+`problem-definition.md` is updated in place.
+
+## Done checklist
+
+- [ ] A one-sentence problem statement: who, in what situation, with what cost
+      or friction.
+- [ ] Current alternatives and why they are insufficient.
+- [ ] Goals and non-goals.
+- [ ] Scope boundaries: in / out, affected users and modules.
+- [ ] Environment and constraints (explicit for a new project; inferred with
+      evidence for an existing one).
+- [ ] Evidence: codebase claims carry `file:line`; external claims carry a
+      source; unverified items are open questions.
+- [ ] Success signals / acceptance themes (detailed criteria go to the Spec).
+- [ ] Open questions with owners, and client confirmation of the problem
+      statement.
+
+## Failure and stop rules
+
+- Out of scope → re-triage and route to the correct work type or external skill.
+- Evidence gap → `osp-deep-recon`; mark unverified claims as open questions,
+  never as facts.
+- Client silence → blocking questions keep the stage `blocked`; reversible
+  sub-questions may proceed with a recorded assumption.
+- Tier cap reached with a blocking frontier → stage `blocked` with the remaining
+  frontier recorded; never fake done.
+- A client answer conflicts with a file or codebase fact → verify with the file,
+  code, or deep recon before accepting; record the conflict.
+- The working directory already exists → resume it instead of creating a
+  duplicate.
+
+## Boundaries
+
+- The PM mode does not write the Spec, code, or architecture decisions; the
+  r-analyst mode does not write the PRD.
+- No more than four questions per grill round; no question without options and a
+  recommendation.
+- No Handoff section; external routing belongs to the role preflight and
+  `.osp/capabilities.md`.
+- No invented evidence, personas, market facts, or user quotes.
+- No durable document is written before the framing answer is recorded.
+
+## References
+
+- `osp-advanced-elicitation` — direct Socratic mode.
+- `osp-brainstorming` — problem-framing preset and shared note.
+- `osp-deep-recon` — codebase / technical / domain evidence.
+- `osp-grill` — bounded frontier questioning.
+- `osp-product-brief` — consume the confirmed definition and write the PRD.
+- `osp-doc` — write the Spec.

@@ -1,0 +1,132 @@
+---
+name: osp-grill
+description: "Bounded frontier questioning for problem definition. Print each round's questions and options in chat, use the host structured Q&A box (up to four questions), log the answers to the shared note, and update the problem-definition draft. One round is one framing ticket and one attention touch; stop on the done checklist, not on the cap."
+---
+
+# OSP Grill
+
+## Overview and invariants
+
+`osp-grill` turns the unresolved frontier of a problem definition into a small
+number of decision-grade questions for the client.
+
+- One round = one framing ticket = one attention touch.
+- At most one open framing ticket at a time; the next round supersedes the
+  previous.
+- At most four questions per round; the tier caps are T-small 3, T-medium 5,
+  T-large 10.
+- The client owns the decisions; the agent owns question selection, options,
+  recommendations, and logging.
+- This skill writes the note and the problem-definition draft, never the PRD or
+  the Spec.
+
+## When / When not
+
+Use from `osp-problem-definition` Step 3, or standalone when a request has an
+unresolved frontier.
+
+Do not use for fact lookup (`osp-deep-recon`), open-ended ideation
+(`osp-brainstorming`), or architecture/implementation decisions; route those to
+the architect or engineer.
+
+## Inputs
+
+- `K<n>`, tier, the shared note directory, the problem-definition draft, prior
+  answers, and evidence.
+- The unresolved frontier from the Socratic ladder.
+
+## Frontier selection
+
+Keep only questions where:
+
+- the answer changes the problem definition, scope, or acceptance;
+- the file or codebase cannot answer it;
+- the client can answer it.
+
+Drop nice-to-know questions, questions already answered by a file, and
+architecture/implementation questions.
+
+Order by blocking → impact → dependency. Ask 1–4 questions per round; prefer 3;
+never pad to four.
+
+## Question format
+
+Chat block, one block per question:
+
+```
+Q1 — <title>
+<2–3 sentences: why this matters, and which part of the problem definition changes>
+A. <label> — <consequence>
+B. <label> — <consequence>
+C. <label> — <consequence>
+Recommendation: <label> — <one-sentence rationale>
+```
+
+Host card:
+
+- Question: the short title plus one background sentence.
+- Options: two to four labels with consequences; the recommended option first
+  and marked `(Recommended)`.
+- The `Other` option is provided by the host; do not add it to the option list.
+- Default single-select; `multiSelect` only when the question is genuinely
+  multi-valued.
+- If the host has no structured Q&A box, fall back to numbered chat options
+  (`1A`, `1B`).
+- Every question has exactly one recommendation. If the agent cannot recommend,
+  the question is not ready for the card; return to exploration.
+
+## Round lifecycle
+
+```
+draft -> round_open(D<n>) -> answered -> evaluated
+                                      |-> next_round (supersede D<n>)
+                                      |-> done
+                                      |-> blocked (open questions)
+```
+
+- Each round opens one framing ticket `D<n>` with a `questions` array.
+- The next round supersedes the previous ticket; never leave more than one open
+  framing ticket.
+- Record the answers in `note.md` or `grill.md` before updating the
+  problem-definition draft.
+- `Other`: record the free text; if it changes a load-bearing assumption and the
+  tier cap allows, ask one targeted follow-up in the next round; if it conflicts
+  with a file fact, verify before accepting.
+- Unanswered questions become open questions with an owner; if they block the
+  definition, the stage is `blocked`, never silently assumed.
+- Silence: the framing gate is mandatory; reversible sub-questions may proceed
+  with a recorded assumption; blocking questions keep the stage `blocked`.
+
+## Answer table
+
+Use `note.md` or `grill.md`:
+
+```
+| Q | Question | Options | Answer | Answer type | Rationale | Effect | Follow-up |
+```
+
+## Tier caps and stop
+
+- T-small: up to 3 rounds; T-medium: up to 5; T-large: up to 10.
+- Each round: at most 4 questions.
+- Stop when the done checklist is satisfied, no new blocking frontier exists,
+  the client says enough, or the cap is reached.
+- If the cap is reached with a blocking frontier, mark the stage `blocked` and
+  record the remaining frontier.
+
+## Output and evidence
+
+- Appended `note.md` / `grill.md`, updated `problem-definition.md`, open
+  questions, and the touch count.
+- No durable document and no Handoff section; return to
+  `osp-problem-definition`.
+- Evidence: each round has a ticket, each answer is logged, and the draft
+  reflects the answer.
+
+## Boundaries
+
+- No more than four questions per round; no general interview.
+- No answering for the client; no silent assumptions.
+- No architecture or implementation decisions; route them.
+- No independent attention ticket per question; the round is one framing ticket.
+- No PRD or Spec writing.
