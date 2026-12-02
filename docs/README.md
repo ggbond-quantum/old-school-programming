@@ -22,11 +22,16 @@ word budget).
 
 ## Size tiers — right-size the process
 
-- **T-small** (bug fixes, tiny changes): no durable docs — use the session
-  checklist `.osp/plan.md`. Add an ADR only if a real architectural decision was
-  made.
-- **T-medium** (a small feature): Plan + Spec.
-- **T-large** (feature sets / product changes): PRD + TRD + Spec + Plan.
+- **T-small** (tiny Feature or bug fix): a Feature gets a small durable Spec in
+  `docs/specs/<date>-<slug>.md` (canonical template, aim <=400 words); a Bug may
+  use `.osp/plan.md`. `.osp/plan.md` always mirrors the Spec's `- [ ]` criteria.
+  Add an ADR only if a real architectural decision was made.
+- **T-medium** (a normal Feature): update the project-level living PRD and TRD;
+  add a Spec. Product and technical design documents are project-level living
+  documents; do not create per-feature copies.
+- **T-large** (a Feature that changes module boundaries, data flow, or public
+  contracts): update the living PRD/TRD; add ADR(s), a parent Spec, and child
+  Specs. The architecture lane runs a full-repository scan before design.
 
 ## Read-on-demand — who reads what
 
@@ -56,7 +61,7 @@ no hook changes needed.
 # Session checklist
 
 - Task: <one line>
-- Spec: docs/specs/<yyyy-mm-dd>-<title>.md (or "none — T-small")
+- Spec: docs/specs/<yyyy-mm-dd>-<title>.md (a Bug T-small may use .osp/plan.md)
 - Stage: requirement | spec | dev | write-back
 
 ## Completion criteria (mirrored from the active Spec)
@@ -113,11 +118,12 @@ Role definitions live in `roles/`; worklogs live in `.osp/roles/`. `.osp/roles.d
 ## Kanban
 
 `.osp/kanban.md` is the canonical cross-session board
-(`id | task | type | status | primary_doc | updated | note`). Edit it directly.
-A move to `done` is allowed only when the row's primary document has every
-`- [ ]` criterion checked (architecture/algorithm rows require an accepted
-status); otherwise list the missing items and leave the row unchanged. Board
-mutations reach git only through the commit gate.
+(`id | task | type | status | primary_doc | updated | note | parent`). Edit it
+directly. `parent` links a child Feature to its parent work item. A move to
+`done` is allowed only when the row's primary document has every `- [ ]`
+criterion checked (architecture/algorithm rows require an accepted status) and,
+for a parent row, every child is `done`; otherwise list the missing items and
+leave the row unchanged. Board mutations reach git only through the commit gate.
 
 ## Skills and hooks
 
@@ -128,6 +134,11 @@ other `osp-*` skills cover documents, research, review, and role work.
 `scripts/osp_hook.py` handles SessionStart,
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
+
+The Feature route lives in `skills/osp-workflow/routes/feature-agile.md` and
+`feature-architecture.md`; shared gates live in `osp-workflow/protocol.md` and
+the size rubric in `triage.md`. The architecture lane runs a full-repository
+scan before design.
 
 ## Bootstrap contract (Phase 3)
 

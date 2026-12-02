@@ -18,6 +18,12 @@ Perform the following **in English**:
    budget, links, capabilities. Create `K<n>` and move it to `doing`. The five
    types are feature / bug / experiment / architecture / algorithm.
 
+1a. **Route selection** — for a Feature, read `triage.md` for the five-signal
+    size: T-small / T-medium -> `routes/feature-agile.md`; T-large ->
+    `routes/feature-architecture.md`. The route's stage table defines the order;
+    `protocol.md` carries the shared gates. Other types use the generic sequence
+    below until their route file lands.
+
 2. **Framing** — route to the specialist: `r-analyst` for feature/bug/experiment,
    `architect` for architecture, `algo-designer` for algorithm. The client
    confirms the problem, boundaries, and acceptance criteria at the framing gate.
@@ -66,7 +72,9 @@ Perform the following **in English**:
     local branch (L0 or L1). Never auto-merge.
 
 11. **Accept** — the reviewer evidence gate plus the client acceptance gate, per
-    the type matrix. The AM signs neither gate.
+    the type matrix. The AM signs neither gate, except the Feature route's
+    reversible small changes when review is skipped; one-way doors and T-large
+    never skip review.
 
 12. **Writeback and close** — update the primary document, append the docs index
     event, append the worklog, refresh the digest if the structure changed,
@@ -83,4 +91,5 @@ Perform the following **in English**:
 Role packages live in `roles/<id>/`. The AM schedules and records;
 specialists own content; the client owns product, architecture, algorithm, merge,
 and acceptance. Attention tickets, slots, and checkpoints live in
-`/osp-attention`.
+`/osp-attention`. Shared contracts live in `protocol.md` and `triage.md`; the
+Feature lanes live under `routes/`.
