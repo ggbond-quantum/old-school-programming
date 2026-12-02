@@ -19,7 +19,11 @@ regenerable `.osp/context/` digests. Personal research and design inputs live in
 
 Titles: lowercase ASCII slugs, hyphenated. Scaffold any type with the `/osp-doc`
 skill; canonical templates live in [`templates/`](../templates/) (each carries a
-word budget). An **Experiment** uses the Spec type in `docs/specs/` and is a
+word budget).
+
+The domain glossary lives at `docs/CONTEXT.md` (template:
+`templates/context.md`). It is a glossary, not a dated document; create it when
+the first term is resolved. An **Experiment** uses the Spec type in `docs/specs/` and is a
 child work item (`parent=K<n>`); its Spec is pre-registered before the run. An
 **Algorithm Note** is the primary document for an algorithm item and is accepted
 by the client.
@@ -46,7 +50,7 @@ them. Menu actions point at local skills in [`skills/osp-*`](../skills/).
 - Account Manager → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md`
 - Requirement analyst → PRD `business.md` + `features.md`
 - Engineer → TRD `conventions.md` + the active Spec (+ `features.md` for flows)
-- Architect → ADRs + TRD `architecture.md`
+- Architect → ADRs + TRD `architecture.md` + `docs/CONTEXT.md`; `osp-architecture-design` / `osp-codebase-design` / `osp-domain-modeling` / `osp-prototype`
 - Algorithm designer → the Algorithm Note + the metric/baseline section
 - Reviewer → the active Spec's acceptance criteria
 
@@ -153,6 +157,12 @@ The problem-definition stage runs before the Feature PRD/Spec:
 `osp-brainstorming`, `osp-deep-recon`, and `osp-grill`; the PM and r-analyst use
 the shared `docs/research/<date>-<theme>/` note. The grill is the framing gate:
 one round is one framing ticket and one touch, with at most four questions.
+
+The architecture design stage splits the old `osp-architecture` into
+`osp-codebase-design`, `osp-domain-modeling`, and `osp-architecture-design`;
+`osp-ux` and `osp-prototype` complete the stage. The architect is the sole TRD
+writer and merges each skill's TRD delta; `docs/CONTEXT.md` holds the domain
+glossary.
 
 ## Execution transport — L1 and L0
 

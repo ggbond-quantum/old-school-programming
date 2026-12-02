@@ -33,7 +33,7 @@ Rules:
 |---|---|---|---|---|---|
 | 1 | intake | AM | Work item `K<n>`, size T-medium, route agile | intake | No |
 | 2 | problem definition | PM + r-analyst | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; r-analyst grill up to 5 rounds; PM writes the living PRD, r-analyst writes the Spec | commit + framing tickets | Up to 5 rounds (<=4 questions each) |
-| 3 | module design | architect | Update the living TRD `architecture.md` / `conventions.md`; targeted scan of affected modules | commit | No |
+| 3 | architecture design | architect + ux-designer | `osp-ux` if user-visible; `osp-domain-modeling`; `osp-codebase-design`; `osp-architecture-design`; merge TRD deltas | commit + review | One-way doors only |
 | 4 | implement | engineer | Code + tests, RED -> GREEN; one commit request per commit | commit | No |
 | 5 | review | reviewer (conditional) | `## Review` section + worklog | review | No |
 | 6 | merge + accept | AM + client | One combined merge+accept ticket | merge+accept | Yes, once |
@@ -46,8 +46,10 @@ Rules:
 - The grill inside `osp-problem-definition` is the framing gate; it sits before
   module design. The client confirms the problem, boundaries, and acceptance
   through the grill rounds.
-- The architect does a targeted scan of the affected modules; the full-repo scan
-  belongs to the architecture lane.
+- The architecture stage uses the living TRD: `osp-ux` (if user-visible),
+  `osp-domain-modeling`, `osp-codebase-design`, and `osp-architecture-design`.
+  Each produces a TRD delta; the architect merges them and is the only TRD
+  writer. A targeted module scan replaces the full-repo scan at this tier.
 - Review is mandatory when the code crosses more than one module or changes a
   public interface; otherwise the AM decides. The client may request one.
 - Every stage follows the commit and worklog timing in `../protocol.md`.
@@ -61,8 +63,10 @@ Rules:
 - [ ] T-small: PM/architect skipped or the item re-graded.
 - [ ] T-small: at most 3 grill rounds; T-medium: at most 5 rounds; each round
       has at most 4 questions.
-- [ ] T-medium: grill answers are recorded in the shared note before module
-      design.
+- [ ] T-medium: grill answers are recorded in the shared note before the
+      architecture stage.
+- [ ] T-medium: UX/domain/codebase/architecture deltas are merged into the TRD;
+      one writer; the NFR sweep and component map are present.
 - [ ] Review decision follows `../protocol.md`; a skipped review records why and
       signs evidence only for reversible changes.
 - [ ] One merge+accept ticket; the client approved both; the AM merged.

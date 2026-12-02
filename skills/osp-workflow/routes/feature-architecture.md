@@ -12,14 +12,18 @@ defines the sequence, the artifacts, the gates, and the human decisions.
 | 1 | intake | AM | Parent work item `K<n>`, size T-large, route architecture | intake | No |
 | 2 | problem definition | PM + r-analyst | `osp-problem-definition`: PM Socratic + brainstorming/deep-recon; r-analyst grill up to 10 rounds; parent Spec + PRD | commit + framing tickets | Up to 10 rounds (<=4 questions each) |
 | 3 | full-repo scan | architect | `.osp/context/architecture-scan.md` + scan receipt | scan | No |
-| 4 | architecture design | architect | ADR(s) + living TRD `architecture.md` / `conventions.md` + module design | commit | No |
-| 5 | review ADR/TRD | reviewer | `## Review` section in the ADR/TRD + worklog | review | No |
-| 6 | decision | client | One-way-door ticket; ADR accepted | decision | Yes |
-| 7 | decomposition | AM + architect | Child Feature Ks + child Specs + board `parent` + parent Spec child index | commit | No |
-| 8 | child delivery | each child's roles | Child runs `feature-agile.md` (T-small / T-medium only) | per child | Child acceptance, batchable |
-| 9 | propagation | architect / reviewer | TRD / ADR / docs index / module map updated | commit | No |
-| 10 | integrated acceptance | AM + client | One merge+accept ticket; parent integration criteria | merge+accept | Yes |
-| 11 | writeback + close | AM / reviewer | Parent done gate | done | No |
+| 4 | UX contract | ux-designer | `osp-ux`: PRD `user-flows.md` / `features.md`; TRD delta proposals | commit | No |
+| 5 | domain model | architect | `osp-domain-modeling`: `docs/CONTEXT.md` + TRD glossary delta | commit | No |
+| 6 | codebase design | architect | `osp-codebase-design`: TRD module/seam map + conventions delta | commit | No |
+| 7 | architecture design | architect | `osp-architecture-design`: TRD spine + NFR sweep + component map + ADR(s) | commit | No |
+| 8 | prototype (conditional) | engineer / architect | `osp-prototype`: throwaway branch + validated decision in TRD/ADR | decision captured | No |
+| 9 | review | reviewer | review verdict on ADR/TRD/UX/domain/codebase consistency | review | No |
+| 10 | decision | client | One-way-door ticket; ADR accepted | decision | Yes |
+| 11 | decomposition | AM + architect | Child Feature Ks + child Specs + board `parent` + parent Spec child index | commit | No |
+| 12 | child delivery | each child's roles | Child runs `feature-agile.md` (T-small / T-medium only) | per child | Child acceptance, batchable |
+| 13 | propagation | architect / reviewer | TRD / ADR / docs index / module map updated | commit | No |
+| 14 | integrated acceptance | AM + client | One merge+accept ticket; parent integration criteria | merge+accept | Yes |
+| 15 | writeback + close | AM / reviewer | Parent done gate | done | No |
 
 ## Full-repo scan gate
 
@@ -39,12 +43,15 @@ The scan is mandatory and runs **after the problem-definition stage, before arch
 
 ## Architecture design and decision
 
-- The architect produces one or more ADRs and updates the living TRD. The
-  reviewer checks the decision and the document before the client sees it.
-- One-way doors are decided by the client in a decision ticket. If rejected,
-  return to design; do not decompose.
-- The design procedure (options, invariants, trade-offs) belongs to the external
-  architecture skill. This route only requires the artifacts and the gates.
+- `osp-ux` produces the UX contract (when user-visible); `osp-domain-modeling`
+  produces `docs/CONTEXT.md` and the glossary delta; `osp-codebase-design`
+  produces the module/seam delta; `osp-architecture-design` is the sole TRD
+  writer and produces the spine, the NFR sweep, the component map, and the ADRs.
+- `osp-prototype` runs only when a design question cannot be settled on paper;
+  the validated decision goes to the TRD/ADR and the prototype stays on
+  `prototype/<K>-<slug>`.
+- The reviewer checks the decision and the documents before the client sees
+  them. One-way doors are decided by the client; if rejected, return to design.
 
 ## Parent and child
 
@@ -77,6 +84,10 @@ The scan is mandatory and runs **after the problem-definition stage, before arch
       rounds, each with at most 4 questions.
 - [ ] The full-repo scan artifact exists, cites `file:line` evidence, and is
       referenced by the ADR/TRD.
+- [ ] UX/domain/codebase/architecture deltas are merged; the NFR sweep and the
+      component map are present.
+- [ ] If a prototype ran, its validated decision is in the TRD/ADR and its
+      branch pointer is recorded.
 - [ ] ADR/TRD reviewed before the client decision.
 - [ ] One-way-door decision recorded; rejected decisions return to design.
 - [ ] Child Ks are T-small/T-medium, carry `parent`, and have Specs.
