@@ -1,5 +1,6 @@
 [role]
 id = "dev"
+status = "inactive"
 name = "Amelia"
 title = "Senior Software Engineer"
 icon = "💻"

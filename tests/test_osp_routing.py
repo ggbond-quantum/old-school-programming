@@ -251,7 +251,7 @@ def test_workflow_routes_capabilities_before_dispatch():
 
 def test_all_roles_carry_preflight_and_routing_gap():
     role_files = sorted((REPO / ".osp" / "roles").glob("*/SKILL.md"))
-    assert len(role_files) == 10
+    assert len(role_files) == 12
     for path in role_files:
         text = path.read_text(encoding="utf-8")
         assert "## Preflight (required)" in text, path

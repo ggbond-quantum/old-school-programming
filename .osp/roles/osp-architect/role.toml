@@ -1,5 +1,6 @@
 [role]
 id = "osp-architect"
+status = "inactive"
 name = "Architect"
 title = "Architect"
 icon = "🧭"
