@@ -122,3 +122,63 @@ def test_save_atomically_replaces_and_preserves_original_on_failure(
     assert len(replacements) == 1
     assert path.read_bytes() == original
     assert not replacements[0].exists()
+
+
+def test_legacy_board_migrates_to_seven_columns(tmp_path):
+    board = tmp_path / ".osp" / "kanban.md"
+    board.parent.mkdir(parents=True)
+    board.write_text(
+        "# Kanban\n\n"
+        "| id | task | status | spec | updated | note |\n"
+        "|---|---|---|---|---|---|\n"
+        "| K1 | Legacy task | done | docs/specs/old.md | 2026-01-01T00:00:00 |  |\n",
+        encoding="utf-8",
+    )
+    rows = osp_board.load(tmp_path)
+    assert rows[0]["type"] == "legacy"
+    assert rows[0]["primary_doc"] == "docs/specs/old.md"
+    osp_board.migrate(tmp_path)
+    text = board.read_text(encoding="utf-8")
+    assert "| id | task | type | status | primary_doc | updated | note |" in text
+    assert "| K1 | Legacy task | legacy | done | docs/specs/old.md |" in text
+
+
+def test_add_supports_type_and_primary_doc(tmp_path):
+    row, error = osp_board.add(tmp_path, "Fix", "docs/specs/fix.md", "bug")
+    assert error is None
+    assert row["type"] == "bug"
+    assert row["primary_doc"] == "docs/specs/fix.md"
+    assert row["status"] == "backlog"
+
+
+def test_parked_status_is_accepted(tmp_path):
+    osp_board.add(tmp_path, "Park me")
+    row, error = osp_board.move(tmp_path, "K1", "parked")
+    assert error is None
+    assert row["status"] == "parked"
+
+
+def test_done_gate_for_architecture_requires_an_accepted_doc(tmp_path):
+    doc = tmp_path / "docs" / "adr" / "x.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text("---\nstatus: proposed\n---\n\n# ADR\n", encoding="utf-8")
+    osp_board.add(tmp_path, "ADR", "docs/adr/x.md", "architecture")
+    _, error = osp_board.move(tmp_path, "K1", "done")
+    assert error and "not accepted" in error
+    doc.write_text("---\nstatus: accepted\n---\n\n# ADR\n", encoding="utf-8")
+    row, error = osp_board.move(tmp_path, "K1", "done")
+    assert error is None
+    assert row["status"] == "done"
+
+
+def test_done_gate_for_feature_checks_unchecked_spec_items(tmp_path):
+    doc = tmp_path / "docs" / "specs" / "x.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text("- [ ] still open\n", encoding="utf-8")
+    osp_board.add(tmp_path, "Feature", "docs/specs/x.md", "feature")
+    _, error = osp_board.move(tmp_path, "K1", "done")
+    assert error and "unchecked" in error
+    doc.write_text("- [x] done\n", encoding="utf-8")
+    row, error = osp_board.move(tmp_path, "K1", "done")
+    assert error is None
+    assert row["status"] == "done"
