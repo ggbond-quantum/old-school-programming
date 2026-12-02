@@ -1,0 +1,117 @@
+# 02 Lifecycle and Stage Gates
+
+> Up: [index.md](index.md) · Previous: [01 Object Model](01-object-model.md) · Next: [03 Attention Protocol](03-attention-protocol.md)
+
+## Common Spine
+
+All work items share one spine:
+
+```
+intake → framing → specify → dispatch → execute → review → accept → writeback → close
+```
+
+Types do not change the spine; they insert or replace stages.
+
+## Five Lifecycles
+
+| Type | Lifecycle | Type-specific gate |
+|---|---|---|
+| Feature | intake → framing → specify → dispatch → **RED** → implement → **GREEN** → review → accept → writeback → close | Spec readiness; merge gate |
+| Bug | intake → framing → **RED (reproduce)** → fix → **GREEN (regression)** → review → accept → writeback → close | Reproduction evidence; no unrelated changes |
+| Experiment | intake → framing → protocol → **instrument RED→GREEN** → run → measure → analyze → verdict → writeback → close | Pre-registration; reproducible results |
+| Architecture | intake → framing → design (ADR/TRD) → decide → propagate → close | One-way-door decision; downstream consistency |
+| Algorithm | intake → framing → protocol → experiments (child `K`) → analyze → verdict → propagate → close | Human-defined metric; protocol approved before running |
+
+Architecture and Algorithm have no `execute/review` code segment; their "execution" is decision and propagation. Algorithm experiments are **child work items** linked to the parent via `blocked_by`, not stuffed into the parent's execution stage.
+
+## Stages, Owners, Outputs
+
+| Stage | Owner | Output | Gate | Human involvement |
+|---|---|---|---|---|
+| intake | AM | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
+| framing | r-analyst / architect / algo-designer | Confirmed framing record | framing gate | **Yes (mandatory)** |
+| specify | Same | Primary document: Spec / ADR+TRD / Algorithm Note | readiness gate | One-way doors only |
+| dispatch | AM | Tasks + self-contained briefs | readiness gate | No |
+| execute | engineer | Branch + commits + evidence | commit gate | No |
+| review | reviewer + AM | Review verdict + PR first-pass opinion | merge gate | **Yes (final merge)** |
+| accept | Human | Acceptance record | acceptance gate | **Yes** |
+| writeback | reviewer | Updated docs + docs index + worklog | writeback gate | No |
+| close | AM | Kanban done + closing log | done gate | No |
+
+## TDD Is the Execution Discipline for All Delivery/Evidence Types
+
+| Type | RED | GREEN |
+|---|---|---|
+| Feature | The smallest failing test expressing the acceptance criterion | The same test passes; the full suite does not regress |
+| Bug | A failing test that reproduces the defect | The same test passes; the regression test stays |
+| Experiment | A failing test for the evaluation tool/data pipeline (**instrument correctness**) | The instrument test passes; the hypothesis is judged by the verdict, not by GREEN |
+
+Three hard rules:
+
+1. **RED must precede implementation**; the failure output goes into the commit's `evidence` field; no RED evidence, no review.
+2. **Experiment TDD targets the instrument, not the hypothesis.** An experiment that rejects the hypothesis is still a successful experiment; only an untrustworthy instrument (irreproducible results, wrong metrics) is a failure. This goes into the Algorithm Note template.
+3. **Do not write a second TDD spec**: every delivery task loads the existing `old-school-programming` skill; the workflow only requires it and checks its evidence.
+
+## Three Gate Groups
+
+### Definition gates (get the work right)
+
+- **intake gate**: type, family, size, decision class, touch budget, links, required capabilities. Within AM authority; no human needed.
+- **framing gate**: the human confirms the problem, boundaries, and acceptance criteria; one-way-door items also settle the decision question. This is the mandatory framing conversation; skipping it is a violation.
+- **readiness gate**: acceptance criteria are checkable, `blocked_by` is closed or a provisional decision is recorded, capabilities are present, front-matter is valid.
+
+### Execution gates (make the work safe)
+
+- **commit gate**: the existing file-based request + Git hooks, per commit.
+- **merge gate**: the AM does a first-pass review on the PR (scope, evidence, conflicts, CI) and hands the opinion to the human; the human approves, then the AM merges. This is the second gate after the integration unit moves from commit to PR.
+
+### Completion gates (prove the work)
+
+- **acceptance gate**: reviewer evidence gate + human value gate, per the matrix below.
+- **writeback gate**: documents updated, docs index appended, worklog recorded, no stale references.
+- **done gate**: kanban `done` only after all of the above; the board skill must be type-aware.
+
+## Acceptance Matrix
+
+| Type | Agent-side evidence gate (reviewer) | Human acceptance gate | Done criterion |
+|---|---|---|---|
+| Feature | All Spec acceptance criteria green, tests pass, writeback complete | Does the result solve the stated need? | Both gates pass |
+| Bug | RED reproduction + GREEN regression + root cause + no unrelated changes | Is the observed behavior fixed? (T-small may be batch-confirmed) | Both gates pass |
+| Experiment | Instrument TDD evidence + pre-registration + reproducible result | Does the verdict (adopt/reject/iterate) hold? | Both gates pass |
+| Architecture | ADR written, invariants falsifiable, downstream Specs updated or marked unaffected | The decision itself (human chooses) | ADR accepted + downstream closed |
+| Algorithm | Problem formalized, human-defined metric, baseline, candidates, protocol, reproducible results | Protocol approved + verdict (human chooses) | Protocol and verdict recorded |
+
+The core is the **two-gate model**: the reviewer owns evidence, the human owns value; the AM may sign neither.
+
+## Two Exceptions
+
+1. **P0**: the AM may open `doing` and dispatch immediately; framing is deferred but must be recorded before close; review and acceptance are not skipped.
+2. **T-small**: framing may be batched; merge and accept may be combined into one checkpoint; the Spec lives in `.osp/plan.md`. Compress the ceremony, not the gates.
+
+## Human Touch Budget
+
+| Type | Framing | Decision | Merge | Acceptance | Total |
+|---|---|---|---|---|---|
+| Feature | 1 | 0–2 | 1 | 1 | 3–5 |
+| Bug | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
+| Experiment | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
+| Architecture | 1 | 1 (decision is acceptance) | 0 | 0 | 2 |
+| Algorithm | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
+
+Over budget triggers a retrospective, not silent overtime. This table is also the basis for the attention slot limit.
+
+## Kanban State Machine
+
+Coarse status lives in [kanban.md](../../../.osp/kanban.md); the fine-grained stage lives in the primary document front-matter or `.osp/plan.md`:
+
+```
+backlog ──> doing ⇄ blocked
+              │  ⇅
+           parked
+              │
+            done
+```
+
+- Add `parked` for attention overflow parking; `blocked` must record a wake condition.
+- `backlog → done` is not allowed.
+- `doing` means any active stage; the exact stage is in the front-matter `stage`.
