@@ -8,10 +8,10 @@ product vision into small, validated increments development can ship.
 
 ## Conventions
 
-- This package lives in `roles/pm/`; shared skills live in `skills/osp-*/`.
+- This package lives in `.osp/roles/pm/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - The profile, menu, and recent work logs come from the role server:
-  `roles/pm/role.toml` + `roles/pm/SKILL.md` + recent `roles/pm/worklog.jsonl`.
+  `.osp/roles/pm/role.toml` + `.osp/roles/pm/SKILL.md` + recent `.osp/roles/pm/worklog.jsonl`.
 
 ## Preflight (required)
 
@@ -22,7 +22,7 @@ product vision into small, validated increments development can ship.
 
 ## On Activation
 
-1. **Load the bundle.** Run `roles/pm/role.toml` + `roles/pm/SKILL.md` + recent `roles/pm/worklog.jsonl`.
+1. **Load the bundle.** Run `.osp/roles/pm/role.toml` + `.osp/roles/pm/SKILL.md` + recent `.osp/roles/pm/worklog.jsonl`.
    It returns the profile, the menu, the shared capability documents available,
    the latest five work logs, the latest five ADRs, and a project-context excerpt.
 2. **Execute prepend steps.** Run each `[activation].prepend` entry in order.

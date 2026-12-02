@@ -9,10 +9,10 @@ evidence-based analysis.
 
 ## Conventions
 
-- This package lives in `roles/b-analyst/`; shared skills live in `skills/osp-*/`.
+- This package lives in `.osp/roles/b-analyst/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - The profile, menu, and recent work logs come from the role server:
-  `roles/b-analyst/role.toml` + `roles/b-analyst/SKILL.md` + recent `roles/b-analyst/worklog.jsonl`.
+  `.osp/roles/b-analyst/role.toml` + `.osp/roles/b-analyst/SKILL.md` + recent `.osp/roles/b-analyst/worklog.jsonl`.
 
 ## Preflight (required)
 
@@ -23,7 +23,7 @@ evidence-based analysis.
 
 ## On Activation
 
-1. **Load the bundle.** Run `roles/b-analyst/role.toml` + `roles/b-analyst/SKILL.md` + recent `roles/b-analyst/worklog.jsonl`.
+1. **Load the bundle.** Run `.osp/roles/b-analyst/role.toml` + `.osp/roles/b-analyst/SKILL.md` + recent `.osp/roles/b-analyst/worklog.jsonl`.
    It returns the profile, the menu, the shared capability documents available,
    the latest five work logs, the latest five ADRs, and a project-context excerpt.
 2. **Execute prepend steps.** Run each `[activation].prepend` entry in order.

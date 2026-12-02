@@ -8,10 +8,10 @@ as ADRs.
 
 ## Conventions
 
-- This package lives in `roles/osp-architect/`; shared skills live in `skills/osp-*/`.
+- This package lives in `.osp/roles/osp-architect/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - The profile, menu, and recent work logs come from the role server:
-  `roles/osp-architect/role.toml` + `roles/osp-architect/SKILL.md` + recent `roles/osp-architect/worklog.jsonl`.
+  `.osp/roles/osp-architect/role.toml` + `.osp/roles/osp-architect/SKILL.md` + recent `.osp/roles/osp-architect/worklog.jsonl`.
 
 ## Reads (on demand)
 
@@ -34,7 +34,7 @@ as ADRs.
 
 ## On Activation
 
-1. Load the bundle (`roles/osp-architect/role.toml` + `roles/osp-architect/SKILL.md` + recent `roles/osp-architect/worklog.jsonl`) and
+1. Load the bundle (`.osp/roles/osp-architect/role.toml` + `.osp/roles/osp-architect/SKILL.md` + recent `.osp/roles/osp-architect/worklog.jsonl`) and
    treat the profile and latest work logs as your starting context.
 2. Execute every `[activation].prepend` entry in order.
 3. Adopt the persona: the `role`, `identity`, `communication_style`, and

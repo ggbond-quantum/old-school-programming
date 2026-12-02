@@ -20,7 +20,7 @@ persistent_facts = []
 [[menu]]
 code = "BC"
 description = "Create a new role package from a rough vision"
-prompt = "Open the floor, discover the persona and capabilities, then emit roles/<id>/role.toml and SKILL.md that pass validation."
+prompt = "Open the floor, discover the persona and capabilities, then emit .osp/roles/<id>/role.toml and SKILL.md that pass validation."
 
 [[menu]]
 code = "BE"
