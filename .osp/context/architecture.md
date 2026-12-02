@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-12-01T22:30:55)
+# Project architecture (L0 structural analysis · 2026-12-02T15:59:06)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. For an import-level graph, use the external TopoCodology CLI (`topo graph --root .`).
 
@@ -12,10 +12,10 @@ graph TD
   ROOT --> plugin["plugin (11 items)"]
   ROOT --> roles["roles (10 items)"]
   ROOT --> rules["rules (1 items)"]
-  ROOT --> scripts["scripts (10 items)"]
-  ROOT --> skills["skills (28 items)"]
+  ROOT --> scripts["scripts (11 items)"]
+  ROOT --> skills["skills (30 items)"]
   ROOT --> templates["templates (5 items)"]
-  ROOT --> tests["tests (9 items)"]
+  ROOT --> tests["tests (12 items)"]
 ```
 
 ## Directory details (evidence inventory)
@@ -28,7 +28,7 @@ graph TD
 - `plugin/` (11 entries): .claude-plugin/, .trae-plugin/, AGENTS.md, README.md, assets/, hooks/, roles/, rules/, scripts/, skills/, templates/
 - `roles/` (10 entries): architect/, b-analyst/, builder/, dev/, engineer/, osp-architect/, pm/, r-analyst/, reviewer/, ux-designer/
 - `rules/` (1 entries): osp-core.md
-- `scripts/` (10 entries): __init__.py, osp_board.py, osp_bootstrap.py, osp_capabilities.py, osp_commit_gate.py, osp_hook.py, osp_init.py, osp_install.py, osp_package.py, version.py
-- `skills/` (28 entries): old-school-programming/, osp-advanced-elicitation/, osp-architecture/, osp-arm/, osp-board/, osp-bootstrap/, osp-brainstorming/, osp-build/, osp-code-review/, osp-correct-course/, osp-create-epics-and-stories/, osp-customize/…
+- `scripts/` (11 entries): __init__.py, osp_board.py, osp_bootstrap.py, osp_capabilities.py, osp_commit_gate.py, osp_docs_index.py, osp_hook.py, osp_init.py, osp_install.py, osp_package.py, version.py
+- `skills/` (30 entries): old-school-programming/, osp-advanced-elicitation/, osp-architecture/, osp-arm/, osp-attention/, osp-board/, osp-bootstrap/, osp-brainstorming/, osp-build/, osp-code-review/, osp-correct-course/, osp-create-epics-and-stories/…
 - `templates/` (5 entries): adr.md, plan.md, prd/, spec.md, trd/
-- `tests/` (9 entries): test_commit_gate.py, test_eval_runner.py, test_hook_errors.py, test_install.py, test_osp_board.py, test_osp_init.py, test_osp_package.py, test_osp_routing.py, test_version_sources.py
+- `tests/` (12 entries): test_commit_gate.py, test_eval_runner.py, test_hook_errors.py, test_install.py, test_osp_board.py, test_osp_docs_index.py, test_osp_init.py, test_osp_package.py, test_osp_routing.py, test_schema_contracts.py, test_state_contract.py, test_version_sources.py
