@@ -61,7 +61,7 @@ not do the deep work, write code, or decide one-way doors.
    (Phase 3): Orca. Record the dispatch in the worklog and `session_refs`.
 5. **Execute** — `engineer` runs TDD (RED → GREEN); the commit gate applies.
 6. **Review** — `reviewer` verifies evidence; the AM does the first pass on the
-   PR or local branch.
+   local branch diff.
 7. **Merge** — the client approves; the AM merges (local branch in L0).
 8. **Accept** — the client acceptance gate; reviewer evidence gate.
 9. **Writeback + close** — docs index, worklog, board `done`.

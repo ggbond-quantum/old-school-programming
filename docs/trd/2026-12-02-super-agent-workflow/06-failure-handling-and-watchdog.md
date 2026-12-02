@@ -22,7 +22,7 @@ created: 2026-12-02
 | Attention | Attention queue > 6 | Stop dispatching; clear the queue | AM |
 | Execution | Worker stalled | `worker-show` → `send` a nudge → stop or retry | AM |
 | Execution | Worker lost / exited | Distinguish first; silence is not proof of exit | AM |
-| Execution | Out-of-scope changes | Commit gate rejects; reviewer blocks; AM rejects the PR | gate / reviewer / AM |
+| Execution | Out-of-scope changes | Commit gate rejects; reviewer blocks; AM rejects the branch | gate / reviewer / AM |
 | Execution | Self-acceptance or gate bypass | Hard block; open a risk ticket; human decides | AM |
 | Execution | Role overreach | Refuse dispatch or commit; retrospective | AM |
 | State | Docs index drift | Rebuild the index | AM |

@@ -63,7 +63,7 @@ append-only; current state is the last event for the same `id`.
 | Trigger | Situation | Mode |
 |---|---|---|
 | AM | Red mainline, data-loss risk, gate offline, security | Immediate |
-| AM | PR/branch merge decision | Immediate or checkpoint |
+| AM | Branch merge decision | Immediate or checkpoint |
 | r-analyst | Requirement deepening | Scheduled |
 | architect | Architecture decision | Scheduled; immediate when blocked |
 | algo-designer | Algorithm decision, protocol approval | Scheduled; immediate when blocked |

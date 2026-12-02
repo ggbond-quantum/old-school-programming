@@ -23,8 +23,8 @@ human entry and a protocol for what may consume attention.
 ## Decision
 
 1. The **Account Manager** (AM, role id `am`) is the client's only account entry
-   and the Router: triage, scheduling, state, attention queue, PR first pass, and
-   merge execution.
+   and the Router: triage, scheduling, state, attention queue, branch first pass,
+   and merge execution.
 2. The **counsel layer** (`pm`, `r-analyst`, `architect`, `algo-designer`,
    `ux-designer`, `b-analyst`, `builder`) talks to the client directly in its own
    channel; the **execution layer** (`engineer`, `reviewer`) never does.
@@ -52,6 +52,6 @@ human entry and a protocol for what may consume attention.
   attention only on product, architecture, algorithm, merge, and acceptance.
 - Negative / costs: the AM must be disciplined about triage and state; a weak AM
   model misroutes work.
-- Follow-ups: Phase 3 adds Orca dispatch and the PR merge gate; Phase 4 adds
+- Follow-ups: Phase 3 adds Orca dispatch and the local branch merge gate; Phase 4 adds
   Algorithm Notes and the Experiment lifecycle; the pilot measures touches per
   work item.

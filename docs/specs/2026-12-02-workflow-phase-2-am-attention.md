@@ -20,7 +20,7 @@ created: 2026-12-02
 
 ## Background
 
-Phase 1 made the file contracts real. Phase 2 adds the human-facing account manager and the attention protocol in **single-host L0**: the AM is the only account entry, triage routes work to specialists, and the inbox/slots/checkpoints govern human attention. Orca dispatch and the PR merge gate stay in Phase 3.
+Phase 1 made the file contracts real. Phase 2 adds the human-facing account manager and the attention protocol in **single-host L0**: the AM is the only account entry, triage routes work to specialists, and the inbox/slots/checkpoints govern human attention. Orca dispatch and the local branch merge gate stay in Phase 3.
 
 ## Scope
 
@@ -36,7 +36,7 @@ Phase 1 made the file contracts real. Phase 2 adds the human-facing account mana
 
 **Out of scope**
 
-- Orca worker dispatch, PR/merge gate, and event write-back (Phase 3).
+- Orca worker dispatch, local branch merge gate, and event write-back (Phase 3).
 - Algorithm Note template and the Experiment lifecycle (Phase 4).
 - Hook, commit gate, or evidence gate behavior changes.
 
@@ -44,7 +44,7 @@ Phase 1 made the file contracts real. Phase 2 adds the human-facing account mana
 
 | # | Work | Concrete changes |
 |---|---|---|
-| 1 | AM role | `roles/am/role.toml` + `SKILL.md`; empty `.osp/roles/am/worklog.jsonl`; single account entry, triage, scheduling, attention queue, PR first pass, merge |
+| 1 | AM role | `roles/am/role.toml` + `SKILL.md`; empty `.osp/roles/am/worklog.jsonl`; single account entry, triage, scheduling, attention queue, branch first pass, merge |
 | 2 | Algorithm role | `roles/algo-designer/role.toml` + `SKILL.md`; empty `.osp/roles/algo-designer/worklog.jsonl`; metric, baseline, candidates, protocol, verdict |
 | 3 | Retire roles | `dev` and `osp-architect`: `status = "inactive"` in `role.toml`; keep directories and worklogs |
 | 4 | Triage skill | `skills/osp-triage/SKILL.md`: type/family/size/decision class/attention budget/links/capabilities; create the work item |
@@ -65,7 +65,7 @@ Phase 1 made the file contracts real. Phase 2 adds the human-facing account mana
 ## Acceptance criteria
 
 - [x] `am` and `algo-designer` packages exist in `roles/` with `role.toml` and `SKILL.md`; `.osp/roles/<id>/worklog.jsonl` exists; both pass the role preflight test.
-- [x] `am/SKILL.md` defines the single account entry, triage, scheduling, attention queue, PR first pass, merge, and the prohibitions.
+- [x] `am/SKILL.md` defines the single account entry, triage, scheduling, attention queue, branch first pass, merge, and the prohibitions.
 - [x] `dev` and `osp-architect` have `status = "inactive"` and keep their directories and worklogs.
 - [x] `osp-triage` and `osp-attention` exist with valid skill frontmatter and the required sections (ticket schema, slots, checkpoints, silence).
 - [x] `osp-workflow` is the AM playbook: intake → framing → specify → execute (TDD) → review → merge → accept → writeback; no server or terminal CLI.

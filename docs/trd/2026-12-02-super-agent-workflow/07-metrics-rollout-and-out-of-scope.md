@@ -45,7 +45,7 @@ created: 2026-12-02
 | Phase 0 | Freeze this design: TRD + selection record; update docs/README and the glossary | You approve; no behavior change |
 | Phase 1 | File contracts and migration: keep role definitions in `roles/` and worklogs in `.osp/roles/`, add front-matter to templates, new kanban schema, inbox/index/attention ledgers, path reference updates | Index rebuild matches; no broken links; old 36 rows marked legacy; schema tests pass |
 | Phase 2 | AM and attention protocol, single-host L0 first: add `am` / `algo-designer`, retire dev/osp-architect, rewrite `osp-workflow`, add triage/attention skills | One Feature, one Bug, and one Architecture item complete; touches within budget; zero bypasses |
-| Phase 3 | Orca execution L1: role blueprint export, worker dispatch, PR/merge gate, event write-back | One Feature + one Bug complete; both commit/merge gates pass; AM restart recovers |
+| Phase 3 | Orca execution L1: role blueprint export, worker dispatch, local branch merge gate, event write-back | One Feature + one Bug complete; both commit/merge gates pass; AM restart recovers |
 | Phase 4 | Algorithm/Experiment and the global attention ledger | One Algorithm item with a child Experiment; 2 projects share 3 slots without overload; ledger rebuilds |
 | Phase 5 | Watchdog automation, metrics, cleanup | Weekly review runs; failure classes recorded; legacy paths removed; plugin reinstalled |
 

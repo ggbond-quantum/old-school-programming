@@ -61,7 +61,7 @@ Tickets are append-only, never deleted; current state = the last event for the s
 | Trigger | Situation | Mode |
 |---|---|---|
 | AM | Red mainline, data-loss risk, gate offline, security | Immediate interruption |
-| AM | PR / branch merge decision | Immediate or checkpoint |
+| AM | Branch merge decision | Immediate or checkpoint |
 | r-analyst | Requirement deepening (grilling) | Scheduled conversation |
 | architect | Architecture decision | Scheduled; immediate when blocked |
 | algo-designer | Algorithm decision, protocol approval | Scheduled; immediate when blocked |

@@ -48,7 +48,7 @@ This workflow is an **attention scheduler**: human attention is routed only to p
 | 8 | Decision types produce ADR/TRD/Algorithm Note; delivery/evidence types produce a Spec |
 | 9 | Two-gate model: reviewer evidence gate + human acceptance gate |
 | 10 | Option C: work-item-centric; files are state, Orca is the trigger |
-| 11 | Commit gate on the branch, merge gate on the PR; human approves, AM merges |
+| 11 | Commit gate on the branch, merge gate on the local branch; human approves, AM merges |
 | 12 | Agents may open backlog proposals; P0 may open doing; no self-awarded done |
 
 ## Glossary

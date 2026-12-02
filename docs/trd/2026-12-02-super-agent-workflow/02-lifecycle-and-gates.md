@@ -43,7 +43,7 @@ Architecture and Algorithm have no `execute/review` code segment; their "executi
 | specify | Same | Primary document: Spec / ADR+TRD / Algorithm Note | readiness gate | One-way doors only |
 | dispatch | AM | Tasks + self-contained briefs | readiness gate | No |
 | execute | engineer | Branch + commits + evidence | commit gate | No |
-| review | reviewer + AM | Review verdict + PR first-pass opinion | merge gate | **Yes (final merge)** |
+| review | reviewer + AM | Review verdict + branch first-pass opinion | merge gate | **Yes (final merge)** |
 | accept | Human | Acceptance record | acceptance gate | **Yes** |
 | writeback | reviewer | Updated docs + docs index + worklog | writeback gate | No |
 | close | AM | Kanban done + closing log | done gate | No |
@@ -73,7 +73,7 @@ Three hard rules:
 ### Execution gates (make the work safe)
 
 - **commit gate**: the existing file-based request + Git hooks, per commit.
-- **merge gate**: the AM does a first-pass review on the PR (scope, evidence, conflicts, CI) and hands the opinion to the human; the human approves, then the AM merges. This is the second gate after the integration unit moves from commit to PR.
+- **merge gate**: the AM does a first-pass review on the branch diff (scope, evidence, conflicts, local checks) and hands the opinion to the human; the human approves, then the AM merges. This is the second gate after the integration unit moves from commit to branch.
 
 ### Completion gates (prove the work)
 

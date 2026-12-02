@@ -22,7 +22,7 @@ created: 2026-12-02
 | Work item | One or more Runs | A Run is an execution episode, not the truth |
 | Task | Orca Task + dispatch | `task-create` + `worker-start` |
 | Decision gate | `ask` / `reply` (immediate only) + inbox | Tickets are the truth |
-| Merge gate | PR + AM first pass + human approval + AM merge | The second gate, independent of the commit gate |
+| Merge gate | Local branch + AM first pass + human approval + AM merge | The second gate, independent of the commit gate |
 
 Roles are decoupled from agents: `roles/<id>/` defines persona and responsibility; the Orca agent id is only an execution engine. A role can switch agents while its work log stays attributed to the same `role_id`.
 
@@ -30,7 +30,7 @@ Roles are decoupled from agents: `roles/<id>/` defines persona and responsibilit
 
 | Layer | Role | Human-visible | Responsibility |
 |---|---|---|---|
-| Manager | `am` Account Manager | Yes (home) | Entry, triage, state, scheduling, attention queue, P0 watch, PR first pass, merge execution |
+| Manager | `am` Account Manager | Yes (home) | Entry, triage, state, scheduling, attention queue, P0 watch, branch first pass, merge execution |
 | Counsel | `pm` Product Manager | Yes | Product scope, priorities, PRD |
 | Counsel | `r-analyst` Requirement Analyst | Yes | Per-item requirement grilling, acceptance criteria, Spec |
 | Counsel | `architect` Architect | Yes | Architecture decisions, invariants, ADR/TRD |
@@ -61,11 +61,11 @@ AM                  intake triage → work item K<n>
 AM → Specialist     framing conversation (human participates)
 Specialist → AM     framing conclusion + primary document
 AM → Orca           run-create → task-create → worker-start
-worker              RED → GREEN → commit gate → PR
+worker              RED → GREEN → commit gate → branch
 worker → AM         worker_done + evidence
 AM → reviewer       independent review
 reviewer → AM       verdict + evidence
-AM                  PR first pass → human (merge ticket)
+AM                  branch first pass → human (merge ticket)
 Human → AM          approval
 AM                  merge + worklog + docs index + close task
 ```
@@ -102,13 +102,13 @@ Non-P0 events are written within one checkpoint; P0 immediately. If the AM crash
 
 ## Merge Gate
 
-1. The worker passes the commit gate on its branch and opens a PR.
-2. The AM does a first pass: scope, files, evidence, conflicts, CI. The first pass only decides "is this ready for the human"; it is not a deep code review.
+1. The worker passes the commit gate on its branch and leaves the branch for integration.
+2. The AM does a first pass on `git diff <main>...<branch>`: scope, files, evidence, conflicts, and local checks. The first pass only decides "is this ready for the human"; it is not a deep code review.
 3. The AM opens a merge ticket and hands the first-pass opinion to the human.
-4. After human approval, the AM merges (squash/rebase per repository convention).
+4. After human approval, the AM merges the branch into the main branch (no-ff by default; conflicts resolved before the ticket).
 5. The AM records the merge commit, worklog, docs index, and closes the task.
 
-The merge ticket is mandatory; silence blocks; never auto-merge.
+The merge ticket is mandatory; silence blocks; never auto-merge. PR-hosted merge is out of scope for this project.
 
 ## Single-Host Degradation Without Orca
 
@@ -116,7 +116,7 @@ The merge ticket is mandatory; silence blocks; never auto-merge.
 |---|---|---|
 | Execution | worker + worktree | Sequential sub-agents or the same agent |
 | Parallelism | Multiple worktrees | Serial or limited parallelism |
-| Merge gate | PR + AM first pass + human approval | Local branch + AM first pass + human approval |
+| Merge gate | Local branch + AM first pass + human approval | Local branch + AM first pass + human approval (sequential) |
 | Counsel channel | Separate bot chat | Role hat / skill |
 | Attention protocol | inbox | **Exactly the same** |
 | Truth source | Files | **Files** |

@@ -60,10 +60,10 @@ Perform the following **in English**:
 
 9. **Review** — the reviewer independently verifies the diff, the Spec criteria,
    and the evidence, then records the verdict in the worklog. The AM does the
-   first pass on the PR or local branch: scope, files, evidence, conflicts.
+   first pass on the local branch diff: scope, files, evidence, conflicts.
 
 10. **Merge** — the client approves the merge ticket; the AM merges the local
-    branch (L0) or the Orca PR (L1). Never auto-merge.
+    local branch (L0 or L1). Never auto-merge.
 
 11. **Accept** — the reviewer evidence gate plus the client acceptance gate, per
     the type matrix. The AM signs neither gate.
