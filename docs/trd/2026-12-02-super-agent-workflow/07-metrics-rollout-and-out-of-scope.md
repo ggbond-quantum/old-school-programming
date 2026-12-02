@@ -1,3 +1,13 @@
+---
+id: trd-super-agent-workflow-07-metrics-rollout-and-out-of-scope
+type: trd
+work_item: K37
+status: draft
+supersedes: null
+owner: architect
+created: 2026-12-02
+---
+
 # 07 Metrics, Rollout, and Out of Scope
 
 > Up: [index.md](index.md) · Previous: [06 Failure Handling and Watchdog](06-failure-handling-and-watchdog.md)

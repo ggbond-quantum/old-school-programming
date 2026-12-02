@@ -1,3 +1,13 @@
+---
+id: trd-super-agent-workflow-06-failure-handling-and-watchdog
+type: trd
+work_item: K37
+status: draft
+supersedes: null
+owner: architect
+created: 2026-12-02
+---
+
 # 06 Failure Handling and Watchdog
 
 > Up: [index.md](index.md) · Previous: [05 State Layout and File Contracts](05-state-layout-and-file-contracts.md) · Next: [07 Metrics, Rollout, and Out of Scope](07-metrics-rollout-and-out-of-scope.md)

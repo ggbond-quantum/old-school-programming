@@ -1,3 +1,13 @@
+---
+id: prd-<yyyy-mm-dd>-<title-slug>-features
+type: prd
+work_item: <K<n>>
+status: draft
+supersedes: null
+owner: <role-id>
+created: <yyyy-mm-dd>
+---
+
 <!--
 Template: PRD/features | Word budget: aim <= 600 words; one subsection per feature.
 -->

@@ -1,3 +1,13 @@
+---
+id: prd-<yyyy-mm-dd>-<title-slug>-index
+type: prd
+work_item: <K<n>>
+status: draft
+supersedes: null
+owner: <role-id>
+created: <yyyy-mm-dd>
+---
+
 <!--
 Template: PRD index | Word budget: aim <= 150 words.
 Naming: docs/prd/<yyyy-mm-dd>-<title>/ — one directory per PRD; each section is its own file

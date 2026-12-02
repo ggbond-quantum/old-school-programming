@@ -1,3 +1,13 @@
+---
+id: trd-super-agent-workflow-04-execution-and-orca
+type: trd
+work_item: K37
+status: draft
+supersedes: null
+owner: architect
+created: 2026-12-02
+---
+
 # 04 Execution Protocol and Orca Mapping
 
 > Up: [index.md](index.md) · Previous: [03 Attention Protocol](03-attention-protocol.md) · Next: [05 State Layout and File Contracts](05-state-layout-and-file-contracts.md)

@@ -1,3 +1,13 @@
+---
+id: spec-<yyyy-mm-dd>-<title-slug>
+type: spec
+work_item: <K<n>>
+status: draft
+supersedes: null
+owner: <role-id>
+created: <yyyy-mm-dd>
+---
+
 <!--
 Template: Spec | Word budget: aim <= 400 words.
 Naming: docs/specs/<yyyy-mm-dd>-<title>.md.

@@ -1,3 +1,13 @@
+---
+id: trd-super-agent-workflow-02-lifecycle-and-gates
+type: trd
+work_item: K37
+status: draft
+supersedes: null
+owner: architect
+created: 2026-12-02
+---
+
 # 02 Lifecycle and Stage Gates
 
 > Up: [index.md](index.md) · Previous: [01 Object Model](01-object-model.md) · Next: [03 Attention Protocol](03-attention-protocol.md)

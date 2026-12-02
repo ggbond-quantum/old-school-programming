@@ -1,3 +1,13 @@
+---
+id: prd-<yyyy-mm-dd>-<title-slug>-user-flows
+type: prd
+work_item: <K<n>>
+status: draft
+supersedes: null
+owner: <role-id>
+created: <yyyy-mm-dd>
+---
+
 <!--
 Template: PRD/user-flows | Word budget: aim <= 500 words.
 -->

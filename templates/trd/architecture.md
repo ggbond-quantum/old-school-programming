@@ -1,3 +1,13 @@
+---
+id: trd-<yyyy-mm-dd>-<title-slug>-architecture
+type: trd
+work_item: <K<n>>
+status: draft
+supersedes: null
+owner: <role-id>
+created: <yyyy-mm-dd>
+---
+
 <!--
 Template: TRD/architecture | Word budget: aim <= 600 words.
 -->

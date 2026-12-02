@@ -1,3 +1,13 @@
+---
+id: trd-<yyyy-mm-dd>-<title-slug>-conventions
+type: trd
+work_item: <K<n>>
+status: draft
+supersedes: null
+owner: <role-id>
+created: <yyyy-mm-dd>
+---
+
 <!--
 Template: TRD/conventions (code-writing rules) | Standing rules <= 300 words; use examples, not prose.
 Engineers read this before writing code; hooks and reviews treat it as the baseline.

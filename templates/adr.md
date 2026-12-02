@@ -1,3 +1,13 @@
+---
+id: adr-<yyyy-mm-dd>-<title-slug>
+type: adr
+work_item: <K<n>>
+status: proposed
+supersedes: null
+owner: <role-id>
+created: <yyyy-mm-dd>
+---
+
 <!--
 Template: ADR (Architecture Decision Record) | Word budget: aim <= 500 words. One decision per file.
 Naming: docs/adr/<yyyy-mm-dd>-<title>.md.

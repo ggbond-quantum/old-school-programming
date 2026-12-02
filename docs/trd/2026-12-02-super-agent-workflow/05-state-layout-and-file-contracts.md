@@ -1,3 +1,13 @@
+---
+id: trd-super-agent-workflow-05-state-layout-and-file-contracts
+type: trd
+work_item: K37
+status: draft
+supersedes: null
+owner: architect
+created: 2026-12-02
+---
+
 # 05 State Layout and File Contracts
 
 > Up: [index.md](index.md) · Previous: [04 Execution Protocol and Orca Mapping](04-execution-and-orca.md) · Next: [06 Failure Handling and Watchdog](06-failure-handling-and-watchdog.md)

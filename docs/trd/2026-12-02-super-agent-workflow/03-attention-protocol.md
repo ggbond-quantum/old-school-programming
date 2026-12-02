@@ -1,3 +1,13 @@
+---
+id: trd-super-agent-workflow-03-attention-protocol
+type: trd
+work_item: K37
+status: draft
+supersedes: null
+owner: architect
+created: 2026-12-02
+---
+
 # 03 Attention Protocol
 
 > Up: [index.md](index.md) · Previous: [02 Lifecycle and Stage Gates](02-lifecycle-and-gates.md) · Next: [04 Execution Protocol and Orca Mapping](04-execution-and-orca.md)

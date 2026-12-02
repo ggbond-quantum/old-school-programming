@@ -1,3 +1,13 @@
+---
+id: trd-<yyyy-mm-dd>-<title-slug>-index
+type: trd
+work_item: <K<n>>
+status: draft
+supersedes: null
+owner: <role-id>
+created: <yyyy-mm-dd>
+---
+
 <!--
 Template: TRD index | Word budget: aim <= 150 words.
 Naming: docs/trd/<yyyy-mm-dd>-<title>/ — one directory per TRD; sections are separate files.

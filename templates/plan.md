@@ -1,3 +1,13 @@
+---
+id: plan-<yyyy-mm-dd>-<title-slug>
+type: plan
+work_item: <K<n>>
+status: draft
+supersedes: null
+owner: <role-id>
+created: <yyyy-mm-dd>
+---
+
 <!--
 Template: Plan | Word budget: aim <= 400 words. T-small tasks skip this file (use .osp/plan.md).
 Naming: docs/plans/<yyyy-mm-dd>-<title>.md (lowercase ASCII hyphenated slug).

@@ -1,3 +1,13 @@
+---
+id: trd-super-agent-workflow-01-object-model
+type: trd
+work_item: K37
+status: draft
+supersedes: null
+owner: architect
+created: 2026-12-02
+---
+
 # 01 Object Model
 
 > Up: [index.md](index.md) · Next: [02 Lifecycle and Stage Gates](02-lifecycle-and-gates.md)

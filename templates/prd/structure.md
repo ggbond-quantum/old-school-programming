@@ -1,3 +1,13 @@
+---
+id: prd-<yyyy-mm-dd>-<title-slug>-structure
+type: prd
+work_item: <K<n>>
+status: draft
+supersedes: null
+owner: <role-id>
+created: <yyyy-mm-dd>
+---
+
 <!--
 Template: PRD/structure | Word budget: aim <= 400 words.
 -->
