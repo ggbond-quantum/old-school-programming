@@ -2,7 +2,7 @@
 id: spec-2026-12-02-workflow-phase-1-file-contracts
 type: spec
 work_item: K37
-status: draft
+status: satisfied
 supersedes: null
 owner: r-analyst
 created: 2026-12-02
@@ -11,7 +11,7 @@ created: 2026-12-02
 # Spec: Workflow Phase 1 — File Contracts and Migration
 
 - Date: 2026-12-02
-- Status: draft
+- Status: satisfied
 - traces_to: TRD [05 State Layout and File Contracts](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md), [07 Rollout](../trd/2026-12-02-super-agent-workflow/07-metrics-rollout-and-out-of-scope.md)
 - Tech refs: TRD 05 (file contracts); TRD 07 Phase 1
 
@@ -50,16 +50,30 @@ Phase 0 froze the top-level design. Phase 1 makes the file contracts real **with
 
 ## Acceptance criteria
 
-- [ ] Role packages live under `.osp/roles/<id>/`; `git ls-files 'roles/*'` is empty; `.osp/roles/` contains the 10 existing role directories, each with `role.toml`, `SKILL.md`, and `worklog.jsonl`. Evidence: command output.
-- [ ] Legacy worklogs are preserved: the six existing `.osp/roles/<id>/worklog.jsonl` files have the same line counts and SHA-256 hashes as the pre-migration snapshot. Evidence: before/after hashes.
-- [ ] `.gitignore` tracks `.osp/roles/**` and ignores `.osp/roles/**/worklog.lock`; `git check-ignore` returns the lock file and not `role.toml`. Evidence: command output.
-- [ ] All document templates and the 8 Phase 0 TRD chapters carry front-matter with `id / type / work_item / status / supersedes / owner / created`; legacy documents are unchanged. Evidence: template diff + `git status docs/`.
-- [ ] The kanban header is `id | task | type | status | primary_doc | updated | note`; K1–K36 have `type=legacy` and their old `spec` value in `primary_doc`; the parser accepts `parked`. Evidence: board fixture test.
-- [ ] `python scripts/osp_docs_index.py rebuild` twice produces byte-identical `.osp/docs/index.jsonl`; docs without front-matter are indexed as `legacy`. Evidence: two rebuilds + diff.
-- [ ] Schema fixtures for inbox, docs index, and attention ledger validate; `state.md`, `plan.md`, and `commit-request.json` accept the new fields. Evidence: schema tests.
-- [ ] No source reference points at the old root `roles/`; a repo scan finds only `.osp/roles/` or explicit migration notes. Evidence: reference-scan output.
-- [ ] The existing test suite passes: `uv run pytest -q` green. Evidence: test output.
-- [ ] No workflow behavior changes: `.osp/state.md` still reports OBSERVING; no dispatch or attention code is added. Evidence: state line + diff review.
+- [x] Role packages live under `.osp/roles/<id>/`; `git ls-files 'roles/*'` is empty; `.osp/roles/` contains the 10 existing role directories, each with `role.toml`, `SKILL.md`, and `worklog.jsonl`. Evidence: command output.
+- [x] Legacy worklogs are preserved: the six existing `.osp/roles/<id>/worklog.jsonl` files have the same line counts and SHA-256 hashes as the pre-migration snapshot. Evidence: before/after hashes.
+- [x] `.gitignore` tracks `.osp/roles/**` and ignores `.osp/roles/**/worklog.lock`; `git check-ignore` returns the lock file and not `role.toml`. Evidence: command output.
+- [x] All document templates and the 8 Phase 0 TRD chapters carry front-matter with `id / type / work_item / status / supersedes / owner / created`; legacy documents are unchanged. Evidence: template diff + `git status docs/`.
+- [x] The kanban header is `id | task | type | status | primary_doc | updated | note`; K1–K36 have `type=legacy` and their old `spec` value in `primary_doc`; the parser accepts `parked`. Evidence: board fixture test.
+- [x] `python scripts/osp_docs_index.py rebuild` twice produces byte-identical `.osp/docs/index.jsonl`; docs without front-matter are indexed as `legacy`. Evidence: two rebuilds + diff.
+- [x] Schema fixtures for inbox, docs index, and attention ledger validate; `state.md`, `plan.md`, and `commit-request.json` accept the new fields. Evidence: schema tests.
+- [x] No source reference points at the old root `roles/`; a repo scan finds only `.osp/roles/` or explicit migration notes. Evidence: reference-scan output.
+- [x] The existing test suite passes: `uv run pytest -q` green. Evidence: test output.
+- [x] No workflow behavior changes: `.osp/state.md` still reports OBSERVING; no dispatch or attention code is added. Evidence: state line + diff review.
+
+## Evidence
+
+- Role migration: `git ls-files 'roles/*'` -> 0; `.osp/roles/` has 10 role directories, each with `role.toml`, `SKILL.md`, and `worklog.jsonl`.
+- Legacy worklogs: architect 7/`8393F732...`, b-analyst 1/`715BD589...`, builder 2/`0FC2C151...`, dev 13/`7A316BF1...`, engineer 60/`4A32D002...`, reviewer 19/`72679FB0...` — unchanged before/after.
+- `.gitignore`: `git check-ignore` -> `.osp/roles/engineer/worklog.lock`; `role.toml` is not ignored.
+- Front-matter: 12 templates + 8 TRD chapters + this Spec; `git status docs/` shows only intended changes.
+- Kanban: `python scripts/osp_board.py migrate` -> 37 rows; K1–K36 `type=legacy`; K37 `feature/doing`.
+- Docs index: two rebuilds -> identical SHA-256 `02AF7053...`; `check` -> OK (86 entries).
+- Schema tests: `test_schema_contracts.py` + `test_osp_docs_index.py` -> 6 passed.
+- Reference scan: 0 old root `roles/` references; 0 `.osp/.osp` double prefixes.
+- Tests: `uv run pytest -q` -> 80 passed in 81.35s.
+- State contract: `tests/test_state_contract.py` -> 1 passed; the hook preserves `Enforcement` and `Health` rows.
+- Behavior: `.osp/state.md` Enforcement = OBSERVING; no dispatch or attention code added.
 
 ## Test plan
 
@@ -95,6 +109,6 @@ Phase 0 froze the top-level design. Phase 1 makes the file contracts real **with
 
 ## Write-back check
 
-- [ ] New architectural decision made? → write an ADR (none expected; the TRD is the design source)
-- [ ] Conventions or architecture changed? → update TRD 05 if a contract changes during implementation
-- [ ] Project structure changed? → refresh the digest: `python scripts/osp_init.py`
+- [x] New architectural decision made? → no ADR needed; the TRD is the design source
+- [x] Conventions or architecture changed? → no TRD change; TRD 05 already requires front-matter for durable documents
+- [x] Project structure changed? → refreshed the digest: `python scripts/osp_init.py` (107 files, 11 directories)

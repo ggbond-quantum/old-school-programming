@@ -42,4 +42,4 @@
 | K34 | Split module analysis into TopoCodology (graph/eval, Modules view, API, skills) | legacy | done | docs/specs/2026-12-01-module-analysis-split.md | 2026-12-01T21:00:32 |  |
 | K35 | Remove the OSP console; keep roles, skills, work logs, gates, and docs pipeline | legacy | done | docs/specs/2026-12-01-remove-console.md | 2026-12-01T21:24:58 |  |
 | K36 | Remove the OSP runtime and terminal CLI; move gates to hooks | legacy | done | docs/specs/2026-12-01-remove-runtime-cli.md | 2026-12-01T22:02:55 |  |
-| K37 | Workflow Phase 1 - file contracts and migration | feature | doing | docs/specs/2026-12-02-workflow-phase-1-file-contracts.md | 2026-12-02T15:26:03 |  |
+| K37 | Workflow Phase 1 - file contracts and migration | feature | done | docs/specs/2026-12-02-workflow-phase-1-file-contracts.md | 2026-12-02T15:42:20 |  |
