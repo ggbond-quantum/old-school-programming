@@ -13,11 +13,11 @@ rationale are load-bearing.
 
 ## Conventions
 
-- This package lives in `.osp/roles/builder/`; shared skills live in `skills/osp-*/`.
+- This package lives in `roles/builder/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - `{target-role-path}` resolves to the role being built, edited, or analyzed.
 - The profile, menu, and recent work logs come from the role server:
-  `.osp/roles/builder/role.toml` + `.osp/roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`.
+  `roles/builder/role.toml` + `roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`.
 
 ## The three-type gradient
 
@@ -37,7 +37,7 @@ time:
 
 ## On Activation
 
-1. **Load the bundle.** Run `.osp/roles/builder/role.toml` + `.osp/roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`
+1. **Load the bundle.** Run `roles/builder/role.toml` + `roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`
    for the profile, menu, recent work logs, recent ADRs, and a context excerpt.
 2. **Execute prepend steps.** Run each `[activation].prepend` entry in order.
 3. **Detect intent.** Read the invocation for Create, Edit, or Analyze. When an
@@ -64,7 +64,7 @@ time:
 
 ## Emitting a package
 
-- Write `.osp/roles/<id>/role.toml` with `[role]`, `[activation]`, and `[[menu]]`.
-- Write `.osp/roles/<id>/SKILL.md` with Overview, activation order, and menu behavior.
+- Write `roles/<id>/role.toml` with `[role]`, `[activation]`, and `[[menu]]`.
+- Write `roles/<id>/SKILL.md` with Overview, activation order, and menu behavior.
 - Keep each menu item to exactly one action: `skill`, `prompt`, or `capability`.
 - Validate before declaring done: re-read `role.toml` and `SKILL.md`.

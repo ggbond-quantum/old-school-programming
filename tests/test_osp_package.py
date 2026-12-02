@@ -119,7 +119,6 @@ def test_build_rejects_unsafe_output_before_recursive_delete(
     repo.mkdir()
     for name in osp_package.PAYLOAD_DIRS:
         (repo / name).mkdir()
-    (repo / ".osp" / "roles").mkdir(parents=True)
     if output_name == "ancestor":
         out = tmp_path
     elif output_name == "repo":

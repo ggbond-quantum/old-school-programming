@@ -22,9 +22,7 @@ if str(ROOT) not in sys.path:
 from scripts.version import VERSION  # noqa: E402
 
 PLUGIN_NAME = "old-school-programming"
-PAYLOAD_DIRS = ("skills", "templates", "rules", "scripts")
-ROLE_SOURCE = ".osp/roles"
-ROLE_EXCLUDE = {"worklog.jsonl", "worklog.lock"}
+PAYLOAD_DIRS = ("skills", "roles", "templates", "rules", "scripts")
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 SKIP_SUFFIXES = (".pyc", ".tmp")
 DESCRIPTION = (
@@ -56,7 +54,7 @@ AGENTS = """# OSP — Old-School Programming
 
 - Read `skills/old-school-programming/SKILL.md` before coding.
 - Read `skills/osp-workflow/SKILL.md` for structured tasks.
-- Read role bundles from the project's `.osp/roles/<id>/role.toml` + `SKILL.md`.
+- Read role bundles from `roles/<id>/role.toml` + `SKILL.md`; worklogs live in `.osp/roles/<id>/worklog.jsonl`.
 - Wire hooks and the Git commit gate with `python scripts/osp_install.py --target <project>`.
 """
 README = """# Old-School Programming
@@ -66,7 +64,7 @@ One portable package for Trae, Claude Code, and Codex.
 - `skills/` — the old-school coding skill, the workflow skill, role skills,
   and the documented skills (init / status / why / arm / doc / board /
   bootstrap).
-- `roles/` (packaged templates, seeded into `.osp/roles/` in a project),
+- `roles/` (role definitions; worklogs live in `.osp/roles/`),
   `templates/`, `rules/`, `scripts/` — the full OSP payload.
 - `.trae-plugin/plugin.json` — Trae manifest; `.claude-plugin/plugin.json` —
   Claude Code manifest. Both point `skills` at `./skills/`.
@@ -98,24 +96,6 @@ def _copy_tree(source, destination) -> list:
     written = []
     for path in sorted(source.rglob("*")):
         if _skip(path):
-            continue
-        target = destination / path.relative_to(source)
-        if path.is_dir():
-            target.mkdir(parents=True, exist_ok=True)
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(path, target)
-        written.append(target)
-    return written
-
-
-def _copy_roles(source, destination) -> list:
-    """Copy role packages, excluding per-project worklogs and locks."""
-    source = Path(source)
-    destination = Path(destination)
-    written = []
-    for path in sorted(source.rglob("*")):
-        if _skip(path) or path.name in ROLE_EXCLUDE:
             continue
         target = destination / path.relative_to(source)
         if path.is_dir():
@@ -173,7 +153,7 @@ def build(out, version=VERSION, repo=None) -> dict:
     out = Path(out).expanduser().resolve()
     if repo.is_relative_to(out):
         raise PackageError(f"output directory is the repo root or its ancestor: {out}")
-    for name in PAYLOAD_DIRS + (ROLE_SOURCE,):
+    for name in PAYLOAD_DIRS:
         source = (repo / name).resolve()
         if out.is_relative_to(source) or source.is_relative_to(out):
             raise PackageError(f"output directory overlaps payload source: {out}")
@@ -189,11 +169,6 @@ def build(out, version=VERSION, repo=None) -> dict:
         if not source.is_dir():
             raise PackageError(f"missing payload directory: {source}")
         _copy_tree(source, out / name)
-
-    role_source = repo / ROLE_SOURCE
-    if not role_source.is_dir():
-        raise PackageError(f"missing role source: {role_source}")
-    _copy_roles(role_source, out / "roles")
 
     from scripts import osp_install
 

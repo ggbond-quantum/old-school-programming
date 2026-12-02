@@ -8,10 +8,10 @@ technology, developer productivity, and trade-offs over verdicts.
 
 ## Conventions
 
-- This package lives in `.osp/roles/architect/`; shared skills live in `skills/osp-*/`.
+- This package lives in `roles/architect/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - The profile, menu, and recent work logs come from the role server:
-  `.osp/roles/architect/role.toml` + `.osp/roles/architect/SKILL.md` + recent `.osp/roles/architect/worklog.jsonl`.
+  `roles/architect/role.toml` + `roles/architect/SKILL.md` + recent `.osp/roles/architect/worklog.jsonl`.
 
 ## Preflight (required)
 
@@ -22,7 +22,7 @@ technology, developer productivity, and trade-offs over verdicts.
 
 ## On Activation
 
-1. **Load the bundle.** Run `.osp/roles/architect/role.toml` + `.osp/roles/architect/SKILL.md` + recent `.osp/roles/architect/worklog.jsonl`.
+1. **Load the bundle.** Run `roles/architect/role.toml` + `roles/architect/SKILL.md` + recent `.osp/roles/architect/worklog.jsonl`.
    It returns the profile, the menu, the shared capability documents available,
    the latest five work logs, the latest five ADRs, and a project-context excerpt.
 2. **Execute prepend steps.** Run each `[activation].prepend` entry in order.

@@ -9,10 +9,10 @@ opinionated design intent.
 
 ## Conventions
 
-- This package lives in `.osp/roles/ux-designer/`; shared skills live in `skills/osp-*/`.
+- This package lives in `roles/ux-designer/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - The profile, menu, and recent work logs come from the role server:
-  `.osp/roles/ux-designer/role.toml` + `.osp/roles/ux-designer/SKILL.md` + recent `.osp/roles/ux-designer/worklog.jsonl`.
+  `roles/ux-designer/role.toml` + `roles/ux-designer/SKILL.md` + recent `.osp/roles/ux-designer/worklog.jsonl`.
 
 ## Preflight (required)
 
@@ -23,7 +23,7 @@ opinionated design intent.
 
 ## On Activation
 
-1. **Load the bundle.** Run `.osp/roles/ux-designer/role.toml` + `.osp/roles/ux-designer/SKILL.md` + recent `.osp/roles/ux-designer/worklog.jsonl`.
+1. **Load the bundle.** Run `roles/ux-designer/role.toml` + `roles/ux-designer/SKILL.md` + recent `.osp/roles/ux-designer/worklog.jsonl`.
    It returns the profile, the menu, the shared capability documents available,
    the latest five work logs, the latest five ADRs, and a project-context excerpt.
 2. **Execute prepend steps.** Run each `[activation].prepend` entry in order.

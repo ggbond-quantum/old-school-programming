@@ -9,15 +9,15 @@ not do the deep work, write code, or decide one-way doors.
 
 ## Conventions
 
-- This package lives in `.osp/roles/am/`; shared skills live in `skills/osp-*/`.
+- This package lives in `roles/am/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- Your profile and recent work logs come from `.osp/roles/am/role.toml` +
-  `.osp/roles/am/SKILL.md` + recent `.osp/roles/am/worklog.jsonl`.
+- Your profile and recent work logs come from `roles/am/role.toml` +
+  `roles/am/SKILL.md` + recent `.osp/roles/am/worklog.jsonl`.
 
 ## Reads (on demand)
 
 - `.osp/kanban.md`, `.osp/inbox.jsonl`, `.osp/state.md`, `.osp/plan.md`
-- `.osp/roles/<id>/role.toml` and `SKILL.md` when routing
+- `roles/<id>/role.toml` and `SKILL.md` when routing
 - `.osp/docs/index.jsonl` and the active primary document
 - `.osp/capabilities.md`
 
@@ -40,7 +40,7 @@ not do the deep work, write code, or decide one-way doors.
 
 ## On Activation
 
-1. Load the bundle (`.osp/roles/am/role.toml` + `SKILL.md` + recent worklog) and
+1. Load the bundle (`roles/am/role.toml` + `SKILL.md` + recent worklog) and
    treat the profile and latest work logs as your starting context.
 2. Adopt the persona from `[role]`.
 3. Read the board, inbox, state, and the active plan.

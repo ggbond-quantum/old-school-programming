@@ -8,7 +8,8 @@ The installer is intentionally small:
 - install ``pre-commit`` / ``commit-msg`` / ``post-commit`` Git hooks that call
   ``scripts/osp_commit_gate.py``;
 - write ``.osp/config.json`` and ``.osp/install.json``;
-- optionally seed missing role packages under ``.osp/roles/`` (worklogs stay empty).
+- optionally seed missing role packages under ``roles/`` and empty worklogs
+  under ``.osp/roles/``.
 
 Standard library only. It never starts a server, creates a venv, edits PATH, or
 writes outside the target project (except the target's own ``.git/hooks``).
@@ -262,8 +263,8 @@ def _pending_roles(source: Path, target: Path) -> list:
     ]
 
 
-def _seed_roles(source: Path, target: Path) -> list:
-    """Copy missing role packages; never copy worklogs or lock files."""
+def _seed_roles(source: Path, target: Path, worklog_root: Path) -> list:
+    """Copy missing role packages; create empty worklogs under .osp/roles/."""
     if not source.is_dir():
         return []
     target.mkdir(parents=True, exist_ok=True)
@@ -276,7 +277,9 @@ def _seed_roles(source: Path, target: Path) -> list:
             file = role_dir / name
             if file.is_file():
                 shutil.copy2(file, dest / name)
-        (dest / "worklog.jsonl").write_text("", encoding="utf-8")
+        log_dir = worklog_root / role_id
+        log_dir.mkdir(parents=True, exist_ok=True)
+        (log_dir / "worklog.jsonl").write_text("", encoding="utf-8")
         seeded.append(role_id)
     return seeded
 
@@ -291,14 +294,16 @@ def install(target, repo=None, dry_run=False, hooks=True, git_hooks=True,
             "git_hooks": [], "dry_run": bool(dry_run)}
 
     if seed_roles:
-        source_roles = repo / ".osp" / "roles"
-        target_roles = target / ".osp" / "roles"
+        source_roles = repo / "roles"
+        target_roles = target / "roles"
+        worklog_roles = target / ".osp" / "roles"
         pending = _pending_roles(source_roles, target_roles)
         plan["actions"].append(
-            "seed missing roles under .osp/roles/ (%d)" % len(pending))
+            "seed missing role packages under roles/ and empty worklogs "
+            "under .osp/roles/ (%d)" % len(pending))
         plan["seeded_roles"] = pending
         if not dry_run:
-            _seed_roles(source_roles, target_roles)
+            _seed_roles(source_roles, target_roles, worklog_roles)
 
     command = hook_command(repo)
     if hooks:
