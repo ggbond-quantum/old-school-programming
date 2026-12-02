@@ -12,7 +12,10 @@ DOMAIN_SKILLS = (
     "osp-code-review",
     "osp-ux",
     "osp-qa-generate-e2e-tests",
-    "osp-architecture",
+    "osp-architecture-design",
+    "osp-codebase-design",
+    "osp-domain-modeling",
+    "osp-prototype",
     "osp-prd",
     "osp-product-brief",
     "osp-brainstorming",
@@ -234,7 +237,7 @@ def test_disabled_plugin_contributes_no_advertised_capabilities(tmp_path):
     ) == (["demo"], False, [], True)
 
 
-def test_eight_domain_skills_have_no_handoff_sections():
+def test_domain_skills_have_no_handoff_sections():
     for name in DOMAIN_SKILLS:
         text = (REPO / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
         assert "## Handoff" not in text, name

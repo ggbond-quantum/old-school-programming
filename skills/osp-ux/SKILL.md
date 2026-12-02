@@ -20,7 +20,7 @@ OSP has no separate design-token document. The durable UX surface is the PRD: `u
 - No PRD exists: scaffold one with `/osp-doc prd` or run `osp-prd` first.
 - The work is only visual branding with no behavior: there is no durable OSP artifact for it; record any code-relevant values in TRD `conventions.md`.
 - The user wants UI implementation: write Specs and hand off to `osp-build`.
-- The request is system design without user-visible behavior: use `osp-architecture`.
+- The request is system design without user-visible behavior: use `osp-architecture-design`.
 
 ## Inputs
 
@@ -52,6 +52,13 @@ OSP has no separate design-token document. The durable UX surface is the PRD: `u
 - Accessibility conflicts with a visual choice: state the trade-off and let the user decide; never drop the floor silently.
 - No prototype exists: "none" is a valid answer; never fake one.
 - A decision changes architecture: record it in the TRD or an ADR, not in a flow file alone.
+
+## TRD delta
+
+UX decisions that affect architecture are proposed, not written directly:
+state ownership, boundaries, and fixed visual/accessibility values go to the
+architect as a TRD delta. The architect merges them in
+`osp-architecture-design`; one writer per TRD file.
 
 ## Done when
 

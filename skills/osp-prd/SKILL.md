@@ -16,7 +16,7 @@ A PRD is a T-large artifact (`docs/README.md`): PRD + TRD + Spec + Plan. If the 
 - **Validate** — critique only; change no file.
 - **Unattended draft** — batch every gap, tag inferences `[ASSUMPTION]`, and list them in `index.md` Open questions. Never fill a gap silently.
 
-If the request is really a one-page concept, use `osp-product-brief`; if it is idea validation, use `osp-prfaq`; if it is system design without product scope, use `osp-architecture`.
+If the request is really a one-page concept, use `osp-product-brief`; if it is idea validation, use `osp-prfaq`; if it is system design without product scope, use `osp-architecture-design`.
 
 ## Inputs
 

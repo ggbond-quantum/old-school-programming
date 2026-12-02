@@ -20,7 +20,22 @@ persistent_facts = []
 [[menu]]
 code = "CA"
 description = "Produce the architecture spine: the invariants that keep independently-built units consistent"
-skill = "osp-architecture"
+skill = "osp-architecture-design"
+
+[[menu]]
+code = "CD"
+description = "Design deep modules and the module/seam map"
+skill = "osp-codebase-design"
+
+[[menu]]
+code = "DM"
+description = "Sharpen the domain glossary and bounded contexts"
+skill = "osp-domain-modeling"
+
+[[menu]]
+code = "PT"
+description = "Build a throwaway prototype to answer one design question"
+skill = "osp-prototype"
 
 [[menu]]
 code = "IR"

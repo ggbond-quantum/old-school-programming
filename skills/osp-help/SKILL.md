@@ -76,7 +76,10 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 | `osp-create-epics-and-stories` | break a PRD into buildable work | `pm` CE |
 | `osp-sprint-planning` | readiness gate, board seeding, status | `pm` IR, `architect` IR, `dev` SP |
 | `osp-correct-course` | decide how to proceed after a mid-build discovery | `pm` CC |
-| `osp-architecture` | architecture invariants and decisions | `architect` CA |
+| `osp-architecture-design` | architecture spine, NFR sweep, component map, ADRs | `architect` CA |
+| `osp-codebase-design` | deep-module design and the module/seam map | `architect` CD |
+| `osp-domain-modeling` | domain glossary and bounded contexts | `architect` DM |
+| `osp-prototype` | throwaway prototype for one design question | `architect` PT |
 | `osp-ux` | UX plan that informs architecture | `ux-designer` CU |
 | `osp-build` | implement a feature, fix, or story | `dev` BD |
 | `osp-qa-generate-e2e-tests` | API and end-to-end tests | `dev` QA |

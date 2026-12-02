@@ -64,7 +64,7 @@ When the user signals done, or the room has clearly exhausted the question:
 1. **Decisions.** What the room actually settled, and what it only surfaced.
 2. **Owners.** One role id per decision. Never assign work to a role that was not in the room unless the user agrees.
 3. **Unresolved conflicts.** Name them plainly; do not pretend consensus.
-4. **Next action.** One concrete step with its invocation (`osp-prd`, `osp-architecture`, `osp-build`, or a board row).
+4. **Next action.** One concrete step with its invocation (`osp-prd`, `osp-architecture-design`, `osp-build`, or a board row).
 5. **Optional record.** Offer a short Markdown recap in the conversation, or offer to append a board row to `.osp/kanban.md` (with the Spec path when one exists). Wait for approval; never write unasked.
 6. **Drop back.** Return to the active role and normal mode.
 
