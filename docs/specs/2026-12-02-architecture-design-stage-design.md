@@ -2,7 +2,7 @@
 id: spec-2026-12-02-architecture-design-stage-design
 type: spec
 work_item: K47
-status: draft
+status: satisfied
 supersedes: null
 owner: architect
 created: 2026-12-02
@@ -11,7 +11,7 @@ created: 2026-12-02
 # Spec: Architecture Design Stage — Codebase, Domain, Architecture, UX, Prototype
 
 - Date: 2026-12-02
-- Status: draft
+- Status: satisfied
 - traces_to: TRD [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md) / [05](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md); ADR [Feature route structure](../adr/2026-12-02-feature-route-structure.md)
 - Tech refs: `skills/osp-architecture/`, `skills/osp-ux/`, `skills/osp-workflow/routes/feature-*.md`
 
@@ -257,19 +257,27 @@ what would settle it.
 
 ## Design acceptance criteria
 
-- [ ] The 12 architecture principles are recorded with their sources.
-- [ ] The split of `osp-architecture` into three skills is explicit, including
+- [x] The 12 architecture principles are recorded with their sources.
+- [x] The split of `osp-architecture` into three skills is explicit, including
       what each owns and what it must not do.
-- [ ] `osp-ux` and `osp-prototype` responsibilities are explicit.
-- [ ] The stage table (scan → UX → domain → codebase → architecture → prototype
+- [x] `osp-ux` and `osp-prototype` responsibilities are explicit.
+- [x] The stage table (scan → UX → domain → codebase → architecture → prototype
       → review → decision) is explicit, including the tier behavior.
-- [ ] The TRD touch matrix names every section each method changes and the
+- [x] The TRD touch matrix names every section each method changes and the
       single-writer rule.
-- [ ] `docs/CONTEXT.md` path and format are explicit.
-- [ ] The NFR sweep and component-boundary map are explicit.
-- [ ] The old `osp-architecture` retirement and reference migration are listed.
-- [ ] Failure/stop rules and out-of-scope items are explicit.
-- [ ] All skill text will be English.
+- [x] `docs/CONTEXT.md` path and format are explicit.
+- [x] The NFR sweep and component-boundary map are explicit.
+- [x] The old `osp-architecture` retirement and reference migration are listed.
+- [x] Failure/stop rules and out-of-scope items are explicit.
+- [x] All skill text will be English.
+
+## Implementation evidence
+
+- Commits: `413436d` (four architecture skills + CONTEXT template), `ee0aa70` (retire `osp-architecture` + reference updates), `31abba8` (Feature routes + README wiring).
+- Tests: `uv run pytest -q` -> 143 passed.
+- Skills: `osp-codebase-design`, `osp-domain-modeling`, `osp-architecture-design`, `osp-prototype` are English and have no Handoff section; `osp-ux` carries the TRD-delta rule.
+- Retirement: `skills/osp-architecture/SKILL.md` deleted; architect menu, help, PRD, party-mode, UX, and routing test point at the new skills.
+- Routes: T-medium runs the combined architecture stage; T-large runs UX → domain → codebase → architecture → prototype → review → decision after the scan gate.
 
 ## Out of scope
 

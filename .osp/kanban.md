@@ -52,4 +52,4 @@
 | K44 | Workflow Phase 4 - Algorithm, experiment, and global attention ledger | feature | done | docs/specs/2026-12-02-workflow-phase-4-algorithm-experiment-attention-ledger.md | 2026-12-02T19:36:31 |  |  |
 | K45 | Problem definition stage design | feature | done | docs/specs/2026-12-02-problem-definition-stage-design.md | 2026-12-02T19:31:25 |  |  |
 | K46 | Workflow Phase 5 - watchdog, metrics, and cleanup | feature | done | docs/specs/2026-12-02-workflow-phase-5-watchdog-metrics-cleanup.md | 2026-12-02T20:02:57 |  |  |
-| K47 | Architecture design stage design | feature | doing | docs/specs/2026-12-02-architecture-design-stage-design.md | 2026-12-02T20:01:40 |  |  |
+| K47 | Architecture design stage design | feature | done | docs/specs/2026-12-02-architecture-design-stage-design.md | 2026-12-02T20:11:28 |  |  |
