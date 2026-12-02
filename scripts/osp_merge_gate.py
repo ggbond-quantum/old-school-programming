@@ -88,7 +88,21 @@ def _in_scope(path, prefixes):
     return False
 
 
-def check(root, item, branch, commit, ticket, message, scope, main="main"):
+def _resolve_main(root, main):
+    """Use the requested branch, else main, else master, else the current branch."""
+    if main:
+        return main
+    for candidate in ("main", "master"):
+        found = _git(root, "rev-parse", "--verify", candidate + "^{commit}")
+        if found.returncode == 0:
+            return candidate
+    current = _git(root, "symbolic-ref", "--short", "-q", "HEAD")
+    if current.returncode == 0 and current.stdout.strip():
+        return current.stdout.strip()
+    return ""
+
+
+def check(root, item, branch, commit, ticket, message, scope, main=""):
     """Run the first pass; return (report, None) or (None, refusal)."""
     root = Path(root).resolve()
     for name, value in (("item", item), ("branch", branch), ("commit", commit),
@@ -98,12 +112,15 @@ def check(root, item, branch, commit, ticket, message, scope, main="main"):
     if not scope:
         return None, ("REFUSED: merge gate needs at least one --scope prefix "
                       "from the brief")
-    if branch == main:
-        return None, "REFUSED: cannot merge %s into itself" % main
 
     repo = _git(root, "rev-parse", "--git-dir")
     if repo.returncode != 0:
         return None, "REFUSED: %s is not a Git repository" % root
+    main = _resolve_main(root, main)
+    if not main:
+        return None, "REFUSED: cannot resolve the integration branch; pass --main"
+    if branch == main:
+        return None, "REFUSED: cannot merge %s into itself" % main
     main_sha = _git(root, "rev-parse", "--verify", main + "^{commit}")
     if main_sha.returncode != 0:
         return None, "REFUSED: main branch %r not found" % main
@@ -179,13 +196,14 @@ def check(root, item, branch, commit, ticket, message, scope, main="main"):
     return report, None
 
 
-def merge(root, item, branch, commit, ticket, message, scope, main="main"):
+def merge(root, item, branch, commit, ticket, message, scope, main=""):
     """Check, merge with --no-ff, then record the merge event."""
     report, error = check(root, item, branch, commit, ticket, message, scope,
                           main=main)
     if error:
         return None, error
     root = Path(root).resolve()
+    main = report["main"]
     row = osp_events.board_item(root, item) or {}
     request_path = root / ".osp" / "commit-request.json"
     previous = request_path.read_bytes() if request_path.is_file() else None
@@ -236,7 +254,8 @@ def main(argv=None):
     parser.add_argument("--ticket", required=True)
     parser.add_argument("--message", required=True)
     parser.add_argument("--scope", action="append", required=True)
-    parser.add_argument("--main", default="main")
+    parser.add_argument("--main", default="",
+                        help="integration branch (default: main, else master)")
     parser.add_argument("--root", default=os.environ.get("TRAE_PROJECT_DIR") or ".")
     args = parser.parse_args(argv)
 

@@ -1,5 +1,6 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `9e90272` (2026-12-02) feat(workflow): add Orca dispatch and local branch merge gate (K41)
 - `0d95b4f` (2026-12-02) docs(spec): record the Feature route implementation evidence
 - `ed78201` (2026-12-02) feat(workflow): wire the Feature routes into the AM entry and docs
 - `c283591` (2026-12-02) docs(trd): update Feature-specific document and review contracts
@@ -19,6 +20,5 @@
 - `a86518b` (2026-12-02) fix(roles): point role self-references at .osp/roles
 - `eddc154` (2026-12-02) feat(skills): add triage and attention; rewrite the workflow as the AM playbook
 - `321de6f` (2026-12-02) feat(roles): add am and algo-designer; retire dev and osp-architect
-- `fb6dac7` (2026-12-02) docs(spec): add the Phase 2 AM and attention spec
 
-> Total commits: 170. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 171. This file is a pointer-style digest; it does not replace git itself.

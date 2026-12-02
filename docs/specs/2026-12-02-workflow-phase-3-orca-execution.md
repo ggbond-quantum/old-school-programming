@@ -164,7 +164,7 @@ Both routes consume `roles/r-analyst` for framing, `roles/engineer` for TDD,
 
 ## Evidence (2026-12-02)
 
-- `uv run pytest -q` → **108 passed** (80 pre-existing + 25 Phase 3 tests +
+- `uv run pytest -q` → **109 passed** (80 pre-existing + 26 Phase 3 tests +
   3 board tests from the in-flight Feature route work).
 - New scripts: `scripts/osp_brief.py`, `scripts/osp_events.py`,
   `scripts/osp_merge_gate.py`; new tests: `tests/test_osp_brief.py` (8),
@@ -176,7 +176,9 @@ Both routes consume `roles/r-analyst` for framing, `roles/engineer` for TDD,
   repositories and local JSON files only.
 - Merge gate refusal paths proven: missing ticket, mismatched message/mismatch
   approval, offline hooks, out-of-scope files, merge conflicts, and a merge
-  attempt without approval leaving `main` unchanged.
+  attempt without approval leaving the integration branch unchanged.
+- The integration branch resolves as `main`, else `master`, else the current
+  branch; this repository uses `master`, and a fixture covers that fallback.
 - Recovery fixture: `osp_events.py recover` rehydrates `session_refs`, open
   tickets, and orphans; `--orca-unavailable` records an AM `L0` worklog line.
 - The Feature and Bug route Specs, and their pilot items, remain separate

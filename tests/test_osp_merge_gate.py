@@ -135,6 +135,15 @@ def test_check_passes_for_an_approved_ticket(tmp_path):
     assert report["checks"][0] == "commit-gate"
 
 
+def test_defaults_to_master_when_main_is_absent(tmp_path):
+    root, commit = make_repo(tmp_path)
+    git(root, "branch", "-m", "main", "master")
+    report, error = gate.check(root, "K41", "feat/x", commit, "D3",
+                               MESSAGE, ["a.py"])
+    assert error is None, error
+    assert report["main"] == "master"
+
+
 def test_missing_ticket_is_refused(tmp_path):
     root, commit = make_repo(tmp_path)
     report, error = gate.check(root, "K41", "feat/x", commit, "D9",

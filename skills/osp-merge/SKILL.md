@@ -21,13 +21,16 @@ and no auto-merge. The merge ticket is mandatory; silence blocks.
 ```
 python scripts/osp_merge_gate.py check --item K<n> --branch <branch> \
   --commit <hash> --ticket D<n> --message "<merge message>" \
-  --scope <brief May edit path> [--scope <path>] [--main main]
+  --scope <brief May edit path> [--scope <path>] \
+  [--main <integration-branch>]
 ```
 
-The first pass checks branch-ahead, commit-on-branch, the hooks, worklog
-evidence, the diff scope, merge conflicts, and a clean `main`. It only decides
-"ready for the human"; it is not a deep code review. Every file must fall inside
-the brief's May edit paths; anything else is refused.
+`--main` is optional: the gate uses `main`, then `master`, then the current
+branch, and refuses when none resolves. The first pass checks branch-ahead,
+commit-on-branch, the hooks, worklog evidence, the diff scope, merge conflicts,
+and a clean integration branch. It only decides "ready for the human"; it is not
+a deep code review. Every file must fall inside the brief's May edit paths;
+anything else is refused.
 
 ## 2. Open the mandatory merge ticket
 
@@ -58,7 +61,7 @@ infer approval from silence; `default_action` is `block`.
 ```
 python scripts/osp_merge_gate.py merge --item K<n> --branch <branch> \
   --commit <hash> --ticket D<n> --message "<the ticket message>" \
-  --scope <path> [--scope <path>] [--main main]
+  --scope <path> [--scope <path>] [--main <integration-branch>]
 ```
 
 The command re-runs the first pass, merges with `--no-ff`, then records the
@@ -84,6 +87,7 @@ alone does not close the item.
 | `merge conflicts` | resolve on the branch, then open the ticket |
 | `worktree has uncommitted` | commit or discard tracked changes on main |
 | `is not ahead` | nothing to merge |
+| `cannot resolve the integration branch` | pass `--main` explicitly |
 
 ## Prohibitions
 
