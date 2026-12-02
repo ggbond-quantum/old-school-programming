@@ -1,0 +1,219 @@
+"""Orca event write-back tests for scripts/osp_events.py."""
+
+import json
+
+from scripts import osp_board, osp_events
+
+
+def make_project(tmp_path):
+    root = tmp_path / "project"
+    role = root / "roles" / "engineer"
+    role.mkdir(parents=True)
+    (role / "role.toml").write_text(
+        '[role]\nid = "engineer"\nname = "Engineer"\n', encoding="utf-8")
+    (root / ".osp").mkdir()
+    osp_board.save(root, [{
+        "id": "K41", "task": "Phase 3", "type": "feature", "status": "doing",
+        "primary_doc": "docs/specs/spec.md", "updated": "2026-12-02",
+        "note": "",
+    }])
+    doc = root / "docs" / "specs" / "spec.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text(
+        "---\nid: spec-x\ntype: spec\nwork_item: K41\nstatus: draft\n"
+        "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Spec\n",
+        encoding="utf-8")
+    (root / ".osp" / "roles" / "engineer").mkdir(parents=True)
+    return root
+
+
+def records(root, role="engineer"):
+    path = root / ".osp" / "roles" / role / "worklog.jsonl"
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()]
+
+
+def inbox(root):
+    path = root / ".osp" / "inbox.jsonl"
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()]
+
+
+def test_worker_start_writes_worklog_and_board_note(tmp_path):
+    root = make_project(tmp_path)
+    result, error = osp_events.apply(
+        root, "worker-start", item="K41", role="engineer", run="R1",
+        dispatch="w1", summary="build the module")
+    assert error is None
+    assert result["session_ref"] == "orca:run/R1/dispatch/w1"
+    line = records(root)[-1]
+    assert line["item"] == "K41"
+    assert line["summary"] == "worker-start: build the module"
+    assert line["session_ref"] == "orca:run/R1/dispatch/w1"
+    row = osp_events.board_item(root, "K41")
+    assert "dispatch=orca:run/R1/dispatch/w1" in row["note"]
+
+    again, error = osp_events.apply(
+        root, "worker-start", item="K41", role="engineer", run="R1",
+        dispatch="w1", summary="build the module")
+    assert error is None
+    assert again["status"] == "already-recorded"
+    assert len(records(root)) == 1
+
+
+def test_worker_done_records_summary_files_commit_and_evidence(tmp_path):
+    root = make_project(tmp_path)
+    osp_events.apply(root, "worker-start", item="K41", role="engineer",
+                     run="R1", dispatch="w1")
+    result, error = osp_events.apply(
+        root, "worker-done", item="K41", role="engineer", run="R1",
+        dispatch="w1", summary="module built", files=["scripts/x.py"],
+        commit="abc1234", evidence="pytest -q -> 5 passed")
+    assert error is None
+    line = records(root)[-1]
+    assert line["summary"] == "worker-done: module built"
+    assert line["files"] == ["scripts/x.py"]
+    assert line["commit_hash"] == "abc1234"
+    assert line["evidence"] == "pytest -q -> 5 passed"
+    assert "done=abc1234" in osp_events.board_item(root, "K41")["note"]
+
+
+def test_ask_within_authority_is_recorded_as_a_decision(tmp_path):
+    root = make_project(tmp_path)
+    result, error = osp_events.apply(
+        root, "ask", item="K41", role="engineer",
+        question="Use the existing helper?", authority="within",
+        answer="yes, reuse it")
+    assert error is None
+    assert result["ticket"] is None
+    line = records(root)[-1]
+    assert line["summary"] == "ask (within authority): Use the existing helper?"
+    assert line["decision"] == "yes, reuse it"
+    assert inbox(root) == []
+
+
+def test_ask_outside_authority_opens_one_ticket(tmp_path):
+    root = make_project(tmp_path)
+    result, error = osp_events.apply(
+        root, "ask", item="K41", role="engineer",
+        question="Which scope?", authority="outside",
+        options=["core", "docs"], recommendation="core")
+    assert error is None
+    assert result["ticket"] == "D1"
+    ticket = osp_events.load_tickets(root)["D1"]
+    assert ticket["type"] == "decision"
+    assert ticket["status"] == "open"
+    assert ticket["requester"] == "engineer"
+    assert [option["label"] for option in ticket["options"]] == ["core", "docs"]
+
+    again, error = osp_events.apply(
+        root, "ask", item="K41", role="engineer",
+        question="Which scope?", authority="outside",
+        options=["core", "docs"], recommendation="core")
+    assert error is None
+    assert again["status"] == "already-open"
+    assert len(inbox(root)) == 1
+
+
+def test_escalation_blocks_the_item_and_opens_one_incident(tmp_path):
+    root = make_project(tmp_path)
+    result, error = osp_events.apply(
+        root, "escalation", item="K41", role="engineer",
+        summary="missing credentials")
+    assert error is None
+    assert result["blocked"] is True
+    assert osp_events.board_item(root, "K41")["status"] == "blocked"
+    assert osp_events.load_tickets(root)["D1"]["type"] == "incident"
+    assert records(root)[-1]["decision"] == "escalation"
+
+    again, error = osp_events.apply(
+        root, "escalation", item="K41", role="engineer",
+        summary="missing credentials")
+    assert error is None
+    assert len(inbox(root)) == 1
+    assert len(records(root)) == 1
+
+
+def test_merge_requires_an_approved_ticket_and_records_once(tmp_path):
+    root = make_project(tmp_path)
+    inbox_path = root / ".osp" / "inbox.jsonl"
+    opened = {
+        "ts": "2026-12-02T18:00:00+08:00", "event": "opened", "id": "D3",
+        "item": "K41", "type": "merge", "human_required": True,
+        "reversibility": "two-way", "question": "Merge feat/x?",
+        "options": [{"label": "approve", "summary": "merge",
+                     "consequence": "main moves"}],
+        "recommendation": "approve", "evidence": ["commit:abc"],
+        "blast_radius": "main branch", "deadline": None,
+        "default_action": "block", "requester": "am", "channel": "am_chat",
+        "status": "open", "merge_branch": "feat/x",
+        "merge_message": "merge: K41",
+    }
+    answered = {
+        "ts": "2026-12-02T18:05:00+08:00", "event": "answered", "id": "D3",
+        "item": "K41", "answer": "approve", "status": "answered",
+    }
+    inbox_path.write_text(
+        json.dumps(opened) + "\n" + json.dumps(answered) + "\n",
+        encoding="utf-8")
+
+    result, error = osp_events.apply(
+        root, "merge", item="K41", role="am", branch="feat/x", main="main",
+        merge_commit="deadbeef", ticket="D3")
+    assert error is None
+    assert result["status"] == "recorded"
+    line = records(root, "am")[-1]
+    assert line["commit_hash"] == "deadbeef"
+    assert line["decision"] == "merge"
+    assert "merge=deadbeef" in osp_events.board_item(root, "K41")["note"]
+    index = root / ".osp" / "docs" / "index.jsonl"
+    assert index.is_file()
+    assert "docs/specs/spec.md" in index.read_text(encoding="utf-8")
+
+    again, error = osp_events.apply(
+        root, "merge", item="K41", role="am", branch="feat/x", main="main",
+        merge_commit="deadbeef", ticket="D3")
+    assert error is None
+    assert again["status"] == "already-recorded"
+    assert len(records(root, "am")) == 1
+
+
+def test_merge_without_a_ticket_is_refused(tmp_path):
+    root = make_project(tmp_path)
+    result, error = osp_events.apply(
+        root, "merge", item="K41", role="am", branch="feat/x",
+        merge_commit="deadbeef", ticket="")
+    assert result is None
+    assert "merge ticket" in error
+
+
+def test_unknown_event_is_refused_and_exits_nonzero(tmp_path):
+    root = make_project(tmp_path)
+    result, error = osp_events.apply(root, "bogus", item="K41")
+    assert result is None
+    assert "unknown event" in error
+    assert osp_events.main(["bogus", "--root", str(root)]) == 2
+
+
+def test_recover_rehydrates_refs_tickets_and_orphans(tmp_path):
+    root = make_project(tmp_path)
+    osp_events.apply(root, "worker-start", item="K41", role="engineer",
+                     run="R1", dispatch="w1")
+    osp_events.apply(root, "ask", item="K41", role="engineer",
+                     question="Which scope?", authority="outside",
+                     options=["core", "docs"])
+    result = osp_events.recover(root)
+    assert result["mode"] == "L1"
+    assert result["session_refs"] == [{
+        "item": "K41", "session_ref": "orca:run/R1/dispatch/w1"}]
+    assert result["slots"] == {"used": 1, "open_tickets": ["D1"]}
+    assert result["orphans"] == result["session_refs"]
+
+    degraded = osp_events.recover(root, orca_unavailable=True,
+                                  note="Orca stopped")
+    assert degraded["mode"] == "L0"
+    assert records(root, "am")[-1]["decision"] == "L0"

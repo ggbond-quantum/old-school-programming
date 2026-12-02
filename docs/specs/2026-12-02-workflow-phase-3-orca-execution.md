@@ -109,17 +109,14 @@ PR-hosted merge is out of scope for this project; a future phase may add it.
 
 ## Pilot
 
-K42 and K43 are **route-definition placeholders**. Their detailed lifecycles,
-framing questions, TDD/evidence gates, and acceptance criteria are specified in
-separate sessions. This Spec fixes only the execution substrate they run on.
+The two pilot items are **allocated in separate sessions** together with their
+Feature and Bug route Specs; this Spec reserves no pilot ids. The `K42` and `K43`
+rows on the board belong to the Feature route work, not to this pilot. This Spec
+fixes only the execution substrate the pilots will run on: brief, dispatch
+events, local branch merge gate, and recovery.
 
-| Item | Type | Scope | Evidence |
-|---|---|---|---|
-| K42 | Feature | a small real Feature (T-small/T-medium) | worker_done + branch + merge |
-| K43 | Bug | a real defect found during the pilot | RED/GREEN + branch + merge |
-
-The pilot uses actual Orca workers and worktrees. The Phase 3 implementation
-itself is K41; K42 and K43 are separate work items.
+The pilot will use actual Orca workers and worktrees once those route Specs
+exist. The Phase 3 implementation itself is K41.
 
 ## Route handoff
 
@@ -144,16 +141,16 @@ Both routes consume `roles/r-analyst` for framing, `roles/engineer` for TDD,
 
 ## Acceptance criteria
 
-- [ ] `skills/osp-dispatch/SKILL.md` and `skills/osp-merge/SKILL.md` exist with valid frontmatter and the required sections.
-- [ ] `scripts/osp_brief.py` builds a self-contained brief from the role package, primary document, and last five worklog records; it refuses missing role/doc/not-doing; tests pass.
-- [ ] `scripts/osp_events.py` maps `worker-start` / `worker-done` / `ask` / `escalation` / `merge` to the expected writes; an unknown event exits non-zero; tests pass.
-- [ ] `roles/am/role.toml` exposes `DP` and `MG`; `osp-workflow` steps 7 and 10 reference the new skills; `docs/README.md` lists them.
-- [ ] The brief is bounded: a test proves it does not copy the whole repository and refuses an oversized context.
-- [ ] The merge gate covers commit gate → branch → AM first pass → human ticket → AM merge; no auto-merge; fixtures prove the refusal paths.
-- [ ] AM restart rehydrates slots and `session_refs`; Orca unavailable falls back to L0 and records it.
-- [ ] `uv run pytest -q` is green; CI never calls a live Orca.
-- [ ] The execution substrate passes fixture and dry-run verification; K42/K43 route Specs are deferred to separate sessions, and their completion is tracked there.
-- [ ] The state stays in OBSERVING; no hook or gate behavior changes.
+- [x] `skills/osp-dispatch/SKILL.md` and `skills/osp-merge/SKILL.md` exist with valid frontmatter and the required sections.
+- [x] `scripts/osp_brief.py` builds a self-contained brief from the role package, primary document, and last five worklog records; it refuses missing role/doc/not-doing; tests pass.
+- [x] `scripts/osp_events.py` maps `worker-start` / `worker-done` / `ask` / `escalation` / `merge` to the expected writes; an unknown event exits non-zero; tests pass.
+- [x] `roles/am/role.toml` exposes `DP` and `MG`; `osp-workflow` steps 7 and 10 reference the new skills; `docs/README.md` lists them.
+- [x] The brief is bounded: a test proves it does not copy the whole repository and refuses an oversized context.
+- [x] The merge gate covers commit gate → branch → AM first pass → human ticket → AM merge; no auto-merge; fixtures prove the refusal paths.
+- [x] AM restart rehydrates slots and `session_refs`; Orca unavailable falls back to L0 and records it.
+- [x] `uv run pytest -q` is green; CI never calls a live Orca.
+- [x] The execution substrate passes fixture and dry-run verification; the Feature/Bug route Specs and their pilot items are deferred to separate sessions.
+- [x] The state stays in OBSERVING; no hook or gate behavior changes.
 
 ## Test plan
 
@@ -165,6 +162,26 @@ Both routes consume `roles/r-analyst` for framing, `roles/engineer` for TDD,
 - Full run: `uv run pytest -q`.
 - The K42/K43 pilot is a manual follow-up after the Feature/Bug route Specs exist.
 
+## Evidence (2026-12-02)
+
+- `uv run pytest -q` → **108 passed** (80 pre-existing + 25 Phase 3 tests +
+  3 board tests from the in-flight Feature route work).
+- New scripts: `scripts/osp_brief.py`, `scripts/osp_events.py`,
+  `scripts/osp_merge_gate.py`; new tests: `tests/test_osp_brief.py` (8),
+  `tests/test_osp_events.py` (9), `tests/test_osp_merge_gate.py` (8).
+- Orca surface verified against the installed CLI: `orca --version` = 1.4.286;
+  `run-create`, `task-create`, `worker-start`, `worker-show`, `worker-read`,
+  `send`, and `task-update` help captured in `/osp-dispatch`.
+- No test calls a live Orca: merge-gate and event fixtures use temporary Git
+  repositories and local JSON files only.
+- Merge gate refusal paths proven: missing ticket, mismatched message/mismatch
+  approval, offline hooks, out-of-scope files, merge conflicts, and a merge
+  attempt without approval leaving `main` unchanged.
+- Recovery fixture: `osp_events.py recover` rehydrates `session_refs`, open
+  tickets, and orphans; `--orca-unavailable` records an AM `L0` worklog line.
+- The Feature and Bug route Specs, and their pilot items, remain separate
+  sessions; K42/K43 on the board are Feature route work.
+
 ## Risks and open questions
 
 - Orca CLI drift: pin the commands in `osp-dispatch`; validate against the installed version before the pilot.
@@ -175,6 +192,9 @@ Both routes consume `roles/r-analyst` for framing, `roles/engineer` for TDD,
 
 ## Write-back check
 
-- [ ] New architectural decision made? → ADR if the merge/event contract changes
-- [ ] Conventions or architecture changed? → update TRD 04/05
-- [ ] Project structure changed? → refresh the digest: `python scripts/osp_init.py`
+- [x] New architectural decision made? → No; TRD 04/05 already define the
+      merge/event contract.
+- [x] Conventions or architecture changed? → No; this Spec implements the
+      existing contract.
+- [x] Project structure changed? → Yes; the digest was refreshed with
+      `python scripts/osp_init.py`.

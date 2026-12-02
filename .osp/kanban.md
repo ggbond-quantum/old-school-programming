@@ -46,6 +46,6 @@
 | K38 | Workflow Phase 2 - AM and attention protocol (L0) | feature | done | docs/specs/2026-12-02-workflow-phase-2-am-attention.md | 2026-12-02T15:59:45 |  |  |
 | K39 | AM account-manager and attention protocol decision | architecture | done | docs/adr/2026-12-02-am-account-manager.md | 2026-12-02T15:59:06 |  |  |
 | K40 | Role package self-references use .osp/roles | bug | done |  | 2026-12-02T15:59:05 |  |  |
-| K41 | Workflow Phase 3 - Orca execution L1 | feature | doing | docs/specs/2026-12-02-workflow-phase-3-orca-execution.md | 2026-12-02T16:45:04 |  |  |
+| K41 | Workflow Phase 3 - Orca execution L1 | feature | done | docs/specs/2026-12-02-workflow-phase-3-orca-execution.md | 2026-12-02T16:58:02 |  |  |
 | K42 | Feature route structure decision | architecture | done | docs/adr/2026-12-02-feature-route-structure.md | 2026-12-02T16:40:18 |  |  |
 | K43 | Feature route implementation | feature | done | docs/specs/2026-12-02-feature-route-implementation.md | 2026-12-02T16:55:14 |  |  |

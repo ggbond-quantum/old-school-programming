@@ -51,12 +51,13 @@ Perform the following **in English**:
    `BLOCKED: missing <capability>` and stop. Never substitute an OSP
    re-implementation.
 
-7. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1
-   (Phase 3): Orca. The brief names the target, change, constraints, editable
-   scope, done evidence, context references, and execution machine. Record the
-   dispatch id in the worklog and the item's `session_refs`. The executor must
-   not run `git add`, `git commit`, `git push`, `reset`, `checkout`, or
-   `--no-verify`.
+7. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1:
+   run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers. The brief
+   names the target, change, constraints, editable scope, done evidence,
+   context references, and execution machine. Record the dispatch with
+   `scripts/osp_events.py worker-start` (worklog + board `dispatch=<session_ref>`).
+   The executor must not run `git add`, `git commit`, `git push`, `reset`,
+   `checkout`, or `--no-verify`.
 
 8. **Execute** — the engineer runs TDD (RED → GREEN) using the
    `old-school-programming` skill. The commit gate: write
@@ -68,8 +69,10 @@ Perform the following **in English**:
    and the evidence, then records the verdict in the worklog. The AM does the
    first pass on the local branch diff: scope, files, evidence, conflicts.
 
-10. **Merge** — the client approves the merge ticket; the AM merges the local
-    local branch (L0 or L1). Never auto-merge.
+10. **Merge** — run `/osp-merge`: `scripts/osp_merge_gate.py check` (branch,
+    evidence, scope, conflicts, clean main), then the mandatory merge ticket;
+    the client approves; the AM merges locally with `--no-ff` and records it.
+    Local branches only — no PR, never auto-merge.
 
 11. **Accept** — the reviewer evidence gate plus the client acceptance gate, per
     the type matrix. The AM signs neither gate, except the Feature route's

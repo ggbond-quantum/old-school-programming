@@ -1,5 +1,18 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `0d95b4f` (2026-12-02) docs(spec): record the Feature route implementation evidence
+- `ed78201` (2026-12-02) feat(workflow): wire the Feature routes into the AM entry and docs
+- `c283591` (2026-12-02) docs(trd): update Feature-specific document and review contracts
+- `5664930` (2026-12-02) feat(board): add the parent column
+- `d09b318` (2026-12-02) feat(workflow): add the Feature architecture lane
+- `5f59469` (2026-12-02) feat(workflow): add the Feature agile lane
+- `410cee1` (2026-12-02) feat(workflow): add the shared protocol and size rubric
+- `dc8b1b5` (2026-12-02) docs(feature-route): record the structure decision and implementation spec
+- `afaaebd` (2026-12-02) docs(workflow): use local branch merges instead of PRs
+- `54eec7e` (2026-12-02) docs(spec): add the Phase 3 Orca execution spec
+- `8e50c2c` (2026-12-02) chore(context): refresh the digest after the role layout correction
+- `9c46b9b` (2026-12-02) docs(roles): align references with the definitions/worklogs split
+- `c66d45a` (2026-12-02) refactor(roles): separate role definitions from worklogs
 - `7d7488f` (2026-12-02) chore(context): refresh the digest after Phase 2
 - `6505a25` (2026-12-02) docs(phase-2): record Phase 2 completion and worklog
 - `60768e3` (2026-12-02) docs(adr): accept the Account Manager and attention protocol
@@ -7,18 +20,5 @@
 - `eddc154` (2026-12-02) feat(skills): add triage and attention; rewrite the workflow as the AM playbook
 - `321de6f` (2026-12-02) feat(roles): add am and algo-designer; retire dev and osp-architect
 - `fb6dac7` (2026-12-02) docs(spec): add the Phase 2 AM and attention spec
-- `a2a6650` (2026-12-02) docs(phase-1): record Phase 1 completion and worklog
-- `76c1cb2` (2026-12-02) fix(state): preserve enforcement and health in state.md
-- `e78de2e` (2026-12-02) chore(gitignore): ignore transient workflow state
-- `1d9290a` (2026-12-02) chore(paths): update role path references and gitignore
-- `7020c2f` (2026-12-02) feat(schema): define inbox, docs index, and attention ledger contracts
-- `5893d0b` (2026-12-02) feat(board): add type, parked, and primary_doc
-- `409bb14` (2026-12-02) docs(templates): add front-matter to document templates
-- `dbe26c5` (2026-12-02) refactor(roles): move role packages under .osp/roles
-- `5f7e3b7` (2026-12-02) docs(trd): add the super-agent workflow top-level design
-- `3bc54f3` (2026-12-01) refactor: move OSP to a file-based governance layer
-- `4b2cf43` (2026-12-01) docs: close the governance scope decision and update the board
-- `2e652c7` (2026-12-01) Update skills and docs for the governance scope
-- `5ca4c6f` (2026-12-01) docs(skills): document the project parameter on work-log API calls
 
-> Total commits: 157. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 170. This file is a pointer-style digest; it does not replace git itself.

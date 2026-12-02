@@ -57,12 +57,16 @@ not do the deep work, write code, or decide one-way doors.
    (architecture), or `algo-designer` (algorithm). The client confirms at the
    framing gate. Never skip it.
 3. **Specify** — the specialist writes the primary document; check readiness.
-4. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1
-   (Phase 3): Orca. Record the dispatch in the worklog and `session_refs`.
+4. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1:
+   `/osp-dispatch` with `scripts/osp_brief.py`, Orca workers, and
+   `scripts/osp_events.py` write-back. Record the dispatch in the worklog and
+   the board note (`dispatch=<session_ref>`).
 5. **Execute** — `engineer` runs TDD (RED → GREEN); the commit gate applies.
 6. **Review** — `reviewer` verifies evidence; the AM does the first pass on the
    local branch diff.
-7. **Merge** — the client approves; the AM merges (local branch in L0).
+7. **Merge** — `/osp-merge`: `scripts/osp_merge_gate.py check` first, then a
+   mandatory merge ticket; the client approves; the AM merges with `--no-ff`.
+   Local branches only, never a PR.
 8. **Accept** — the client acceptance gate; reviewer evidence gate.
 9. **Writeback + close** — docs index, worklog, board `done`.
 

@@ -31,3 +31,13 @@ skill = "osp-attention"
 code = "WF"
 description = "Run a work item through the AM playbook"
 skill = "osp-workflow"
+
+[[menu]]
+code = "DP"
+description = "Dispatch a work item to an Orca worker"
+skill = "osp-dispatch"
+
+[[menu]]
+code = "MG"
+description = "Run the local branch merge gate"
+skill = "osp-merge"

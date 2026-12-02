@@ -1,0 +1,121 @@
+---
+name: osp-dispatch
+description: 'Dispatch a work item to an Orca worker in L1: build a bounded brief, create a run and task, place a worktree, start the worker, and write every event back to files. Use when the AM is ready to send an approved brief to an execution role.'
+---
+
+# OSP Dispatch (L1)
+
+The AM remains the scheduler; Orca is the transport, never the truth source.
+Every Orca event is written back to `.osp/` files by the AM.
+
+## Preconditions
+
+- The item is `doing` on `.osp/kanban.md` with a primary document.
+- The framing gate passed; the primary document has checkable criteria.
+- The role package exists at `roles/<id>/`; its worklog is
+  `.osp/roles/<id>/worklog.jsonl`.
+- One writer per worktree; never dispatch two tasks that touch the same file.
+- Validate the installed Orca surface with `orca orchestration --help` before the
+  first dispatch of a session; the command shapes below are pinned to 1.4.x.
+
+## 1. Build the brief
+
+```
+python scripts/osp_brief.py --item K<n> --role <id> \
+  --target "<one sentence>" --change "<specific behavior>" \
+  --constraints "<conventions, prohibitions>" \
+  --may-edit <path> [--may-edit <path>] \
+  --evidence "<command + expected result>" \
+  [--context .osp/context/<file>.md] \
+  [--placement "worktree:<path>"] [--size T-small|T-medium|T-large] \
+  --out .osp/briefs/K<n>-<id>.md
+```
+
+The builder refuses a missing role, a missing primary document (except T-small),
+a non-`doing` item, an out-of-`.osp/context/` excerpt, and an oversized context.
+Never hand-write a brief that skips these checks.
+
+## 2. Create the run and task
+
+```
+orca orchestration run-create --objective "<item + goal>" --json
+orca orchestration task-create --run <run> --spec-file <brief> \
+  --task-title "<item> <role>" --json
+```
+
+One Run may host several tasks of the same work item. Record the returned
+`run` and `task` ids; they are the keys for every later command.
+
+## 3. Start the worker in its worktree
+
+```
+orca orchestration worker-start --task <task> \
+  --worktree new-child --name <item>-<role> --base-branch main \
+  --agent <enabled-agent> --item <n> --json
+```
+
+Use an existing worktree with `--worktree path:<path>` only when it is clean and
+dedicated to this task. Never reuse a terminal that still owns another task.
+The receipt returns the dispatch id; keep it.
+
+## 4. Write back worker-start
+
+```
+python scripts/osp_events.py worker-start --item K<n> --role <role> \
+  --run <run> --dispatch <dispatch> --summary "<task goal>" \
+  --session <primary-doc>
+```
+
+This appends the `session_ref` to the role worklog and writes
+`dispatch=orca:run/<run>/dispatch/<dispatch>` into the board note.
+
+## 5. Monitor
+
+- `orca orchestration worker-show --dispatch <dispatch> --json` — state and
+  `observation.agentWait`; a waiting worker is healthy, not failed.
+- `orca orchestration worker-read --dispatch <dispatch> --source auto --limit <n>`
+  — bounded output; store the cursor with the dispatch id.
+- `orca orchestration send --to dispatch:<dispatch> --subject "..." --body "..."` —
+  handoff or question; never more than the worker asked for.
+- A worker `ask` follows the AM authority boundary: within authority answer with
+  `orca orchestration reply` and record it (`osp_events.py ask --authority within`);
+  outside authority open a ticket (`--authority outside`).
+- Silence and elapsed time are not proof of exit; use `worker-show` to
+  distinguish `lost` from `exited` before any retry. Never auto-retry an
+  irreversible operation.
+
+## 6. Write back worker-done
+
+```
+python scripts/osp_events.py worker-done --item K<n> --role <role> \
+  --run <run> --dispatch <dispatch> --summary "<result>" \
+  --commit <hash> --evidence "<real command output>" \
+  --file <path> [--file <path>]
+```
+
+The line carries summary/files/commit/evidence; the board note records the
+commit. A worker that stops without `worker_done` is an orphan, not a success.
+
+## Parallel limits
+
+- About four workers per work item; start the rest as others return.
+- Across work items, the attention slots are the limit, not the agent count.
+- The document line and the coding line may run in parallel; inside one module,
+  one writer.
+
+## Recovery
+
+- On AM restart run `python scripts/osp_events.py recover`, then
+  `orca orchestration run-list` / `worker-list`; adopt or close every orphan and
+  correct `session_refs` and slots from files.
+- If Orca is unavailable run
+  `python scripts/osp_events.py recover --orca-unavailable --note "<reason>"`,
+  mark `L0` in `.osp/state.md`, run sequentially, and reconcile when Orca
+  returns. The attention protocol is unchanged.
+
+## Prohibitions
+
+- No client contact from a worker; no dispatch without a brief.
+- No worker `git add`, `commit`, `push`, `reset`, `checkout`, or `--no-verify`.
+- No merging here — that is `/osp-merge`.
+- No treating Orca history as truth; files win.

@@ -129,8 +129,11 @@ leave the row unchanged. Board mutations reach git only through the commit gate.
 
 `skills/old-school-programming` carries the execution discipline;
 `/osp-workflow` is the AM playbook entry point; `/osp-triage` classifies a
-request and `/osp-attention` owns the ticket queue, slots, and checkpoints. The
-other `osp-*` skills cover documents, research, review, and role work.
+request and `/osp-attention` owns the ticket queue, slots, and checkpoints.
+`/osp-dispatch` builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
+events back to files (`scripts/osp_events.py`); `/osp-merge` enforces the local
+branch merge gate (`scripts/osp_merge_gate.py`). The other `osp-*` skills cover
+documents, research, review, and role work.
 `scripts/osp_hook.py` handles SessionStart,
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
@@ -139,6 +142,17 @@ The Feature route lives in `skills/osp-workflow/routes/feature-agile.md` and
 `feature-architecture.md`; shared gates live in `osp-workflow/protocol.md` and
 the size rubric in `triage.md`. The architecture lane runs a full-repository
 scan before design.
+
+## Execution transport — L1 and L0
+
+**L1** dispatches each task to an Orca worker in its own worktree. The brief is
+bounded to the role package, the primary document, the last five worklog
+records, and an optional `.osp/context/` excerpt. The AM records `worker-start`,
+`worker-done`, `ask`, `escalation`, and `merge` in `.osp/`; Orca history is
+reference only. **L0** runs the same protocol sequentially without Orca
+(sub-agent or the same agent) and records the degradation. Merge is always a
+local branch: AM first pass, mandatory human ticket, `--no-ff` merge; there is
+no PR path and no auto-merge.
 
 ## Bootstrap contract (Phase 3)
 
