@@ -1,5 +1,7 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `2aa0545` (2026-12-02) docs(worklog): record Phase 4 implementation (K44)
+- `b791795` (2026-12-02) feat(workflow): add algorithm, experiment, and global attention ledger (K44)
 - `5675569` (2026-12-02) docs(spec): record the problem definition stage evidence
 - `af0b37f` (2026-12-02) feat(workflow): wire problem definition into the Feature routes
 - `b49997d` (2026-12-02) feat(attention): add framing tickets and the tiered touch budget
@@ -18,7 +20,5 @@
 - `d09b318` (2026-12-02) feat(workflow): add the Feature architecture lane
 - `5f59469` (2026-12-02) feat(workflow): add the Feature agile lane
 - `410cee1` (2026-12-02) feat(workflow): add the shared protocol and size rubric
-- `dc8b1b5` (2026-12-02) docs(feature-route): record the structure decision and implementation spec
-- `afaaebd` (2026-12-02) docs(workflow): use local branch merges instead of PRs
 
-> Total commits: 181. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 183. This file is a pointer-style digest; it does not replace git itself.

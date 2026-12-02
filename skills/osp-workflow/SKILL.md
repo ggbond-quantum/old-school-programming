@@ -14,6 +14,10 @@ Perform the following **in English**:
    `roles/am/SKILL.md`. The AM is the client's only account entry. Do not
    start work before it is loaded.
 
+0a. **Watchdog** — run `/osp-watchdog` before dispatch and at each checkpoint.
+    `normal` continues; `degraded` starts no new dispatch; `frozen` stops for a
+    human ticket. The weekly review uses `scripts/osp_metrics.py weekly`.
+
 1. **Intake** — run `/osp-triage`: type, family, size, decision class, attention
    budget, links, capabilities. Create `K<n>` and move it to `doing`. The five
    types are feature / bug / experiment / architecture / algorithm.

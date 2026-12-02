@@ -176,6 +176,25 @@ the active set from project inboxes and reports overflow as queued; `digest`
 renders `project/D<n>` references. If the home ledger is unwritable, the script
 falls back to `.osp/attention.jsonl` with a warning and work continues.
 
+## Watchdog, weekly review, and cleanup
+
+The watchdog is an AM duty, not a daemon: run it before dispatch, at every
+checkpoint, and on session start. `scripts/osp_watchdog.py check` verifies the
+Git hooks, docs index, front-matter, board, attention queue, a gate-bypass
+heuristic, and the worktree; it writes one `Health` row and derives the circuit:
+`normal`, `degraded` (finish in flight, start no new dispatch), or `frozen`
+(P0 and human work only). `--repair` rebuilds only the docs index;
+`--record-failures` appends `.osp/failures.jsonl` with the failure class,
+owner, and first response.
+
+`scripts/osp_metrics.py weekly` reports attention, flow, and quality counts and
+the three retro prompts; the monthly review picks one process change.
+`scripts/osp_cleanup.py` removes only generated legacy paths
+(`.osp/context/graphs/`, `.osp/context/metrics/`, `build/`, `plugin/`, old
+server logs and screenshots), never docs, roles, worklogs, the board, or the
+inbox; the frozen `roles.db` needs `--include-frozen-db`. Rebuild and reinstall
+the plugin with `python scripts/osp_package.py --install`.
+
 ## Bootstrap contract (Phase 3)
 
 `/osp-bootstrap` skill (or `python scripts/osp_bootstrap.py`) distills repo setup

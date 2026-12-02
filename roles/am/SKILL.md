@@ -70,6 +70,18 @@ not do the deep work, write code, or decide one-way doors.
 8. **Accept** — the client acceptance gate; reviewer evidence gate.
 9. **Writeback + close** — docs index, worklog, board `done`.
 
+## Watchdog duty
+
+- Run `/osp-watchdog` before every dispatch (light) and at every checkpoint
+  (full). It is a duty, not a daemon.
+- `normal`: continue. `degraded`: finish in flight, start no new dispatch.
+  `frozen`: only P0 and human-initiated work; open a ticket.
+- Deterministic repairs (docs index, expired slots) are done and recorded;
+  gate bypass, overreach, and scope violations go to the human.
+- Run the weekly review with `scripts/osp_metrics.py weekly`; record failure
+  classes in `.osp/failures.jsonl` via the watchdog or `record-failure`.
+- Cleanup and plugin reinstall are explicit steps, never silent.
+
 ## Attention rules
 
 - Use `osp-attention` for ticket creation, slots, checkpoints, and silence.

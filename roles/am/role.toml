@@ -41,3 +41,8 @@ skill = "osp-dispatch"
 code = "MG"
 description = "Run the local branch merge gate"
 skill = "osp-merge"
+
+[[menu]]
+code = "WD"
+description = "Run the watchdog, weekly review, and cleanup"
+skill = "osp-watchdog"

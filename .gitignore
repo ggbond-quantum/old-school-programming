@@ -11,6 +11,9 @@
 .osp/inbox.jsonl
 .osp/inbox.archive.jsonl
 .osp/docs/index.jsonl
+.osp/failures.jsonl
+.osp/attention.jsonl
+.osp/attention.lock
 .osp/roles/**/worklog.lock
 
 # 角色服务器运行时（可重建；工作日志 JSONL 不在忽略之列）

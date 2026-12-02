@@ -90,6 +90,14 @@ python scripts/osp_attention.py digest --scan <project-root> --scan <project-roo
   `.osp/attention.jsonl` with a warning and work continues.
 - Never put project prompts or content in the ledger; ids only.
 
+## Health and circuit
+
+`/osp-watchdog` checks the attention queue, the ledger, and the rest of the
+state. `degraded` (queue > 6, index drift, ledger fallback) means finish in
+flight and start no new dispatch; `frozen` (gate offline, one-way ticket > 48h,
+two bypass suspects) means stop and open a P0 ticket. Deterministic repairs are
+recorded; the rest go to the human.
+
 ## Who may interrupt
 
 | Trigger | Situation | Mode |

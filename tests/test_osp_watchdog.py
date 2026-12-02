@@ -1,0 +1,200 @@
+"""Watchdog checks, circuit, health, and failure-recording tests."""
+
+import json
+import subprocess
+
+from scripts import osp_attention, osp_board, osp_docs_index, osp_watchdog
+
+NOW = "2026-12-03T12:00:00+08:00"
+
+
+def git(root, *args, check=True):
+    return subprocess.run(["git", *args], cwd=root, check=check,
+                          capture_output=True, text=True)
+
+
+def commit_without_hooks(root, message):
+    empty = root.parent / "empty-hooks"
+    empty.mkdir(exist_ok=True)
+    git(root, "-c", "core.hooksPath=" + empty.as_posix(), "commit", "-m",
+        message)
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def ticket(ticket_id, item, ts="2026-12-02T10:00:00+08:00",
+           reversibility="two-way", status="open"):
+    return {
+        "ts": ts, "event": "opened", "id": ticket_id, "item": item,
+        "type": "product", "human_required": True,
+        "reversibility": reversibility, "question": "Question?",
+        "options": [], "recommendation": "answer", "evidence": [],
+        "blast_radius": "none", "deadline": None, "default_action": "block",
+        "requester": "am", "channel": "am_chat", "status": status,
+    }
+
+
+def make_repo(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    git(root, "init", "-b", "main")
+    git(root, "config", "user.name", "Test")
+    git(root, "config", "user.email", "test@example.com")
+    git(root, "config", "commit.gpgsign", "false")
+    write(root / "docs" / "specs" / "note.md",
+          "---\nid: spec-note\ntype: spec\nwork_item: K1\nstatus: draft\n"
+          "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Note\n")
+    osp_board.save(root, [
+        {"id": "K1", "task": "Done", "type": "feature", "status": "done",
+         "primary_doc": "docs/specs/note.md", "updated": "2026-12-02T11:00:00",
+         "note": "", "parent": ""},
+        {"id": "K2", "task": "Doing", "type": "feature", "status": "doing",
+         "primary_doc": "docs/specs/note.md", "updated": "2026-12-02T11:00:00",
+         "note": "", "parent": ""},
+    ])
+    write(root / ".osp" / "inbox.jsonl", json.dumps(ticket("D1", "K1")) + "\n")
+    write(root / ".osp" / "state.md",
+          "# OSP state\n\n| Current task | K1 custom |\n"
+          "| Last action | custom |\n| Next step | custom |\n"
+          "| Steps | 7 |\n| Enforcement | OBSERVING |\n"
+          "| Health | old |\n")
+    osp_docs_index.rebuild(root)
+    git(root, "add", "-A")
+    commit_without_hooks(root, "init")
+    hooks = root / ".git" / "hooks"
+    for name in ("pre-commit", "commit-msg", "post-commit"):
+        write(hooks / name,
+              "#!/bin/sh\npython scripts/osp_commit_gate.py --stage %s\n" % name)
+    write(root / ".osp" / "commit-history" / "20261202T100000Z-engineer.json",
+          "{}")
+    ledger = tmp_path / "attention.jsonl"
+    _, error = osp_attention.reserve(root, "proj-a", "K1", "D1",
+                                     ledger=str(ledger))
+    assert error is None
+    return root, ledger
+
+
+def check(root, ledger, **kwargs):
+    return osp_watchdog.check(root, now=NOW, ledger=str(ledger), **kwargs)
+
+
+def test_report_shape_and_clean_checks(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    report = check(root, ledger)
+    assert report["circuit"] == "normal"
+    assert report["summary"] == {"ok": 7, "warn": 0, "fail": 0}
+    assert [item["name"] for item in report["checks"]] == [
+        "gate", "docs_index", "front_matter", "kanban", "attention",
+        "gate_bypass", "mainline"]
+
+
+def test_gate_offline_freezes_and_strict_exits_one(tmp_path, capsys):
+    root, ledger = make_repo(tmp_path)
+    (root / ".git" / "hooks" / "pre-commit").unlink()
+    report = check(root, ledger)
+    assert report["circuit"] == "frozen"
+    assert next(item for item in report["checks"]
+                if item["name"] == "gate")["status"] == "fail"
+    code = osp_watchdog.main([
+        "check", "--strict", "--json", "--now", NOW, "--ledger", str(ledger),
+        "--root", str(root),
+    ])
+    assert code == 1
+    assert "frozen" in capsys.readouterr().out
+
+
+def test_docs_drift_degrades_and_repair_writes_health(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    write(root / "docs" / "specs" / "note.md",
+          "---\nid: spec-note\ntype: spec\nwork_item: K1\nstatus: draft\n"
+          "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Changed\n")
+    report = check(root, ledger)
+    assert report["circuit"] == "degraded"
+    assert next(item for item in report["checks"]
+                if item["name"] == "docs_index")["status"] == "fail"
+
+    report = check(root, ledger, repair=True, write=True)
+    assert report["repairs"] == ["docs index rebuilt"]
+    assert report["circuit"] == "normal"
+    state = (root / ".osp" / "state.md").read_text(encoding="utf-8")
+    assert "| Current task | K1 custom |" in state
+    assert "| Enforcement | OBSERVING |" in state
+    assert "watchdog: normal" in state
+
+
+def test_queue_over_six_degrades(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    events = [ticket("D%d" % number, "K%d" % number) for number in range(1, 8)]
+    write(root / ".osp" / "inbox.jsonl",
+          "\n".join(json.dumps(event) for event in events) + "\n")
+    report = check(root, ledger)
+    attention = next(item for item in report["checks"]
+                     if item["name"] == "attention")
+    assert attention["status"] == "warn"
+    assert report["circuit"] == "degraded"
+
+
+def test_one_way_ticket_older_than_48h_freezes(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    write(root / ".osp" / "inbox.jsonl",
+          json.dumps(ticket("D1", "K1", ts="2026-11-29T10:00:00+08:00",
+                            reversibility="one-way")) + "\n")
+    report = check(root, ledger)
+    assert report["circuit"] == "frozen"
+
+
+def test_record_failures_appends_once_per_day(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    write(root / "docs" / "specs" / "note.md",
+          "---\nid: spec-note\ntype: spec\nwork_item: K1\nstatus: draft\n"
+          "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Changed\n")
+    first = check(root, ledger, record=True)
+    assert first["recorded"]
+    path = root / ".osp" / "failures.jsonl"
+    lines = [json.loads(line) for line in path.read_text(
+        encoding="utf-8").splitlines() if line.strip()]
+    assert lines[0]["class"] == "docs_index_drift"
+    assert lines[0]["owner"] == "am"
+    check(root, ledger, record=True)
+    again = [line for line in path.read_text(encoding="utf-8").splitlines()
+             if line.strip()]
+    assert len(again) == len(lines)
+
+
+def test_gate_bypass_warns_without_archives(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    (root / ".osp" / "commit-history" / "20261202T100000Z-engineer.json").unlink()
+    report = check(root, ledger)
+    bypass = next(item for item in report["checks"]
+                  if item["name"] == "gate_bypass")
+    assert bypass["status"] == "warn"
+    assert report["circuit"] == "normal"
+
+
+def test_attention_fallback_records_ledger_unwritable(tmp_path):
+    root, _ = make_repo(tmp_path)
+    report = {
+        "ts": NOW,
+        "checks": [{
+            "name": "attention", "status": "warn",
+            "detail": "attention ledger is using the project-local fallback",
+            "data": {"queue": 1, "oldest_hours": 1.0, "fallback": True},
+        }],
+    }
+    events = osp_watchdog.record_failures(root, report)
+    assert [event["class"] for event in events] == ["ledger_unwritable"]
+
+
+def test_two_confirmed_bypasses_freeze(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    write(root / ".osp" / "failures.jsonl",
+          "\n".join(json.dumps({
+              "ts": "2026-12-03T08:00:00+08:00", "class": "gate_bypass",
+              "item": "", "detail": "confirmed", "owner": "am",
+              "response": "audit",
+          }) for _ in range(2)) + "\n")
+    report = check(root, ledger)
+    assert report["circuit"] == "frozen"
