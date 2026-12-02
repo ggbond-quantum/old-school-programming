@@ -66,6 +66,10 @@ All work lands in `docs/research/<yyyy-mm-dd>-<slug>.md` (gitignored). Create it
 ## Open questions
 ```
 
+When called by `osp-problem-definition`, write the digest to the shared note
+path (`docs/research/<date>-<theme>/recon.md` or the provided `note.md`) instead
+of creating a new working note.
+
 ## Procedure
 
 1. **Name the decision.** Ask what choice this research serves and what the user already has. If the ask is bare research, put the Run-versus-Draft choice up front once, with the honest trade: tokens and minutes here versus one manual round-trip in a tool they already pay for. Their call holds for the session.
@@ -130,13 +134,5 @@ Evidence to show the user: the note path, claims by status (verified, single-sou
 - No Run without web access; degrade to Draft or Process.
 - Do not write PRD sections here; hand the evidence to `osp-product-brief`.
 - If a source is paywalled or unreachable, record that; do not guess its contents.
-
-## Handoff
-
-- Zotero (library search, BibTeX, citations) owns bibliography lookups; hand them over and consume the returned citations.
-- NVIDIA skills/plugins own NVIDIA-specific execution (CUDA, Omniverse, NIM); hand those tasks over.
-- Web-research skills and MCP servers own external evidence retrieval; consume the returned report.
-- Browser MCP/skills own live page interaction; hand scraping and navigation to them.
-- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.
 
 If the analyst persona is active, read `roles/b-analyst/` before greeting.

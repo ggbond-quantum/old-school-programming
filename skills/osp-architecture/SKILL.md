@@ -179,8 +179,3 @@ Show the file paths, the ADR list, and the reviewer findings with their resoluti
 - Do not invent versions, benchmarks, or rationale; verify or mark unknown.
 - No extra decks or explainers the user did not ask for.
 
-## Handoff
-
-- Trae's native codebase index owns repo-wide code understanding; query it instead of re-deriving the structure.
-- improve-codebase-architecture owns structural refactor proposals; consume its output rather than duplicating the analysis.
-- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.

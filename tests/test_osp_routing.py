@@ -7,7 +7,7 @@ from scripts import osp_capabilities, osp_init
 
 REPO = Path(__file__).resolve().parents[1]
 
-HANDOFF_SKILLS = (
+DOMAIN_SKILLS = (
     "osp-deep-recon",
     "osp-code-review",
     "osp-ux",
@@ -234,11 +234,11 @@ def test_disabled_plugin_contributes_no_advertised_capabilities(tmp_path):
     ) == (["demo"], False, [], True)
 
 
-def test_eight_domain_skills_carry_handoff_sections():
-    for name in HANDOFF_SKILLS:
+def test_eight_domain_skills_have_no_handoff_sections():
+    for name in DOMAIN_SKILLS:
         text = (REPO / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
-        assert "## Handoff" in text, name
-        assert "BLOCKED: missing" in text, name
+        assert "## Handoff" not in text, name
+        assert "## Stage handoff" not in text, name
         assert "Not for" in _frontmatter(text)["description"], name
 
 

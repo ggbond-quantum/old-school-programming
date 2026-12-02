@@ -151,8 +151,3 @@ criterion coverage numbers. A claim that "tests pass" without output is not evid
 - Do not change production code to make a test easier; report the conflict instead.
 - Do not bypass the suite by skipping, filtering, or marking tests.
 
-## Handoff
-
-- webapp-testing / browser MCP own live browser automation; hand page-driving and scraping to them.
-- Playwright owns end-to-end browser execution; reuse the existing harness instead of inventing one.
-- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.

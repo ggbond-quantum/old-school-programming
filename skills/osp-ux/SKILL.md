@@ -82,8 +82,3 @@ OSP has no separate design-token document. The durable UX surface is the PRD: `u
 - No invented research, personas, or visual authority.
 - No silent assumptions; every inference is tagged and owned.
 
-## Handoff
-
-- The design plugin / Figma MCP owns design files, tokens, and visual assets; hand screenshot and Figma work over, then consume the returned artifacts.
-- frontend-design owns production UI implementation direction; hand visual build decisions over.
-- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.

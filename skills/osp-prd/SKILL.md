@@ -84,8 +84,3 @@ If the request is really a one-page concept, use `osp-product-brief`; if it is i
 - No invented market facts, personas, or evidence.
 - No silent assumptions and no success metric without evidence.
 
-## Handoff
-
-- The prd-authoring plugin owns PRD authoring workflows and templates; hand it the authoring run and consume its draft.
-- Office/doc skills own DOCX/PDF/XLSX/PPTX rendering and conversion; hand exports to them.
-- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.

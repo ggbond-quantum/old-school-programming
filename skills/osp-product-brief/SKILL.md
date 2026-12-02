@@ -37,6 +37,14 @@ Do not use when the concept is chosen and needs adversarial stress testing (`osp
 - **Update.** Read the brief, `index.md`, `features.md` if present, and the working note before proposing changes. Run the Discovery posture against the change signal: a patch applied without context becomes drift. Surface conflicts with prior decisions before editing. If the change is fundamental, offer Create instead of patching.
 - **Validate.** Read everything first; a validation that ignores prior decisions or rejected ideas is shallow. Cite the section or line. Caveat what cannot be judged from the document alone. Always offer to roll the findings into an Update.
 
+## Consume mode
+
+When `osp-problem-definition` hands off a confirmed problem definition, skip the
+Discovery interview. Read `docs/research/<date>-<theme>/problem-definition.md`
+and `note.md`, then fill `index.md` and `business.md` (and the `features.md`
+entry when the PM owns it). Record gaps as open questions; do not start a second
+interview.
+
 ## Discovery
 
 1. Invite a brain dump: what the product is, who it is for, and why this brief exists now. Ask up front for any material they already have (memo, deck, transcript, prior brief, chat thread), and read what exists before asking anything it already answers.
@@ -118,11 +126,5 @@ Evidence to show the user: both file paths, the status value, the list of `[ASSU
 - Do not fill `features.md` or `user-flows.md` as decoration; they are filled when the work reaches them.
 - Do not merge the PRD sections into one file or rename the directory scheme.
 - Do not call a brief validated when the user has not confirmed its load-bearing assumptions.
-
-## Handoff
-
-- Office/doc skills own DOCX/PDF/XLSX/PPTX rendering and conversion; hand exports to them.
-- PRD tooling (the prd-authoring plugin) owns structured PRD production; consume its artifact instead of re-writing it here.
-- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.
 
 If the analyst persona is active, read `roles/b-analyst/` before greeting.

@@ -30,6 +30,15 @@ Do not use when the gap is factual (use `osp-deep-recon`), the concept is chosen
 - Any material the user already has (notes, memo, prior brainstorm). Read it before asking.
 - Time and energy available, and any hard constraints.
 
+## Problem framing preset
+
+When `osp-problem-definition` calls this skill for problem framing, run a batch
+of: first principles, question storming, reverse brainstorming, and pre-mortem.
+The goal is a sharper problem frame, not a feature list. If a shared note path is
+provided (`docs/research/<date>-<theme>/note.md`), append ideas, insights, and
+technique switches there instead of creating a separate session log; otherwise
+use the normal session log. Keep the stance and technique flow unchanged.
+
 ## Choose the stance and the batch
 
 Ask for both in one step, because both are process choices. Never offer a menu about content: one prompt per message while in dialogue, no stacked questions, no pick-one lists that invite lazy answers. "How to run" is theirs; "what to ideate" never is.
@@ -142,11 +151,5 @@ Evidence to show the user: the note path, the count of `idea:` lines, the number
 - Do not write the PRD or the product brief here; that is `osp-product-brief`.
 - Do not fabricate ideas in Facilitator stance, and do not decide for the user.
 - Do not edit or reorder the session log to make the story cleaner.
-
-## Handoff
-
-- gstack office-hours owns demand-reality interviews; hand customer-demand validation there.
-- Research skills/MCP own evidence gathering; hand factual gaps to `osp-deep-recon` or a web-research MCP.
-- Do not re-implement these capabilities inside OSP. If a required capability is unavailable, report `BLOCKED: missing <capability>`.
 
 If the analyst persona is active, read `roles/b-analyst/` before greeting.
