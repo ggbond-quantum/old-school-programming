@@ -1,0 +1,51 @@
+# OSP 运行时状态（可重建）
+.osp/state.md
+.osp/ledger.jsonl
+.osp/plan.md
+.osp/bootstrap/trajectory.jsonl
+.osp/context/graphs/
+.osp/context/metrics/
+.osp/capabilities.md
+
+# Workflow state (transient / derived)
+.osp/inbox.jsonl
+.osp/inbox.archive.jsonl
+.osp/docs/index.jsonl
+.osp/roles/**/worklog.lock
+
+# 角色服务器运行时（可重建；工作日志 JSONL 不在忽略之列）
+.venv/
+.osp/roles.db
+.osp/roles.db-wal
+.osp/roles.db-shm
+.osp/role-server.pid
+.osp/role-server.log
+
+# Python
+__pycache__/
+*.pyc
+
+# Console
+console/node_modules/
+
+# Verification screenshots
+.screenshots/
+
+# Installer build output (generated, never committed)
+build/
+plugin/
+
+.gitignore
+
+.trae/
+docs/intent/
+docs/research/
+# >>> OSP machine runtime (managed by scripts/osp_install.py)
+.osp/roles.db
+.osp/roles.db-wal
+.osp/roles.db-shm
+.osp/role-server.pid
+.osp/role-server.log
+.osp/config.json
+.osp/install.json
+# <<< OSP machine runtime
