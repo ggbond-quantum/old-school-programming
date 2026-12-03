@@ -69,8 +69,11 @@ python scripts/osp_board.py move K<child> doing
 ```
 
 Write the child Spec from `templates/experiment-spec.md` and record
-`blocked_by` the parent's protocol approval. The parent cannot close until every
-child is `done`.
+`blocked_by` the parent's protocol approval. Record
+`protocol_source: K<algorithm>` in the child Spec. If the child stays within the
+approved metric, direction, threshold, stopping rule, and budget, it adds no
+human protocol touch; a change opens a new protocol ticket. The parent cannot
+close until every child is `done`.
 
 ## 7. Instrument TDD
 

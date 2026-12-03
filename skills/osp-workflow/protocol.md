@@ -32,6 +32,23 @@ defines the gates and the artifacts they touch.
 - A Bug Spec is a Spec variant (`type: spec`); it is not a new artifact type.
 - Root cause is written before GREEN; the regression test stays.
 
+## Document tiers (Experiment)
+
+| Tier | Durable artifact | Evidence | Session mirror |
+|---|---|---|---|
+| T-small | `docs/specs/<date>-<slug>.md` (a diagnostic aims <=500 words) | `experiments/K<n>-<slug>/` plus `evidence.json` | `.osp/plan.md` mirrors the criteria |
+| T-medium | `docs/specs/<date>-<slug>.md` from `templates/experiment-spec.md` | Same | Mirror |
+| T-large | Full Spec plus a reviewer protocol design review before the run | Same | Mirror |
+
+- Every size gets a durable Spec; `.osp/plan.md` is never the Experiment's
+  primary document because the frozen pre-registration must be committed.
+- The Spec is `type: spec`; additive front-matter keys are `mode`, `frozen_at`,
+  and `protocol_source`.
+- The `## Pre-registration` section is committed before the first run; a later
+  change is a new Experiment child.
+- A standalone Experiment uses `docs/specs/`; a child Experiment uses the same
+  location and records `protocol_source: K<parent>`.
+
 ## Review matrix (Feature)
 
 | Tier | Default | Mandatory review | If review is skipped |
@@ -63,6 +80,21 @@ defines the gates and the artifacts they touch.
   test exercises the root cause, and the diff contains only root-cause files,
   the test, and necessary writeback.
 - The AM never signs the Bug evidence gate.
+
+## Review matrix (Experiment)
+
+| Tier | Default | Mandatory | If skipped |
+|---|---|---|---|
+| T-small | Reviewer evidence check | Always | Never skipped |
+| T-medium | Reviewer evidence check | Always | Never skipped |
+| T-large | Reviewer evidence check plus a protocol design review before the run | Always | Never skipped |
+
+- The evidence check verifies the frozen pre-registration commit, instrument
+  RED/GREEN, candidate sanity, a reproducible run record, analysis adherence,
+  no cherry-picked runs, and no product code.
+- The AM never signs the Experiment evidence gate. Deep code review is not part
+  of the route; promoting an instrument to the product test suite creates a
+  Feature child.
 
 ## Review timing and depth
 
@@ -172,6 +204,13 @@ Every commit goes through `.osp/commit-request.json`:
   with sequential child commits and one merge.
 - Up to three T-small Bugs in the same subsystem may share one merge+accept
   checkpoint; each keeps its own commits and regression test.
+- One Algorithm parent uses `algo/K<n>-<slug>`; its child Experiments commit
+  sequentially on that branch and the parent merges once at close.
+- A standalone Experiment uses `exp/K<n>-<slug>` and merges once at close,
+  folded into the verdict/writeback; the verdict ticket authorizes the merge.
+- A child Experiment never opens its own branch; it commits on the parent's
+  single branch and never merges separately.
+- Every working branch is based on `main`/`master`, never on `main` itself.
 
 ## Handoffs (Bug children)
 
@@ -186,6 +225,34 @@ Every commit goes through `.osp/commit-request.json`:
   scope.
 - A duplicate links `informed_by` the canonical Bug and closes with
   `duplicate-of K<n>`.
+
+## Handoffs (Experiment children)
+
+- An Algorithm validation child records `protocol_source: K<algorithm>`; if it
+  stays within the parent's approved protocol envelope (metric, direction,
+  threshold, stopping rule, budget), it adds no human protocol touch. A change
+  opens a new protocol ticket.
+- A Feature spike child records `parent=K<feature>`; its result returns to the
+  Feature's decision; a scope change follows the Feature's size/architecture
+  path.
+- A Bug diagnostic child is capped at T-medium; a T-large diagnosis re-grades
+  the parent Bug to T-large and enters the Bug architecture lane. The diagnostic
+  finding is reviewer-signed; the Bug acceptance is the human gate.
+- A standalone Experiment is its own parent and carries its own 2–3 touches.
+
+## Experiment freeze and evidence
+
+- The validation lane commits the Spec with `## Pre-registration` before the
+  first run; front-matter records `frozen_at: <commit>`.
+- Instrument evidence is three-layered: a known-answer RED/GREEN test, a
+  determinism check, and a candidate-implementation sanity check.
+- `experiments/K<n>-<slug>/` holds the instrument, analysis, results, and
+  `evidence.json`; large or sensitive raw data lives in
+  `.osp/experiments/K<n>/runs/` (gitignored) with hashes in the manifest.
+- `experiments/` is excluded from the product build; product dependency
+  manifests are unchanged.
+- A diagnostic finding enum is `cause-found | signature-found | not-reproduced`;
+  a validation verdict enum is `adopt | reject | iterate | inconclusive`.
 
 ## P0 containment (Bug)
 
@@ -251,7 +318,9 @@ Every commit goes through `.osp/commit-request.json`:
 
 - Type-aware: a Feature checks its Spec criteria; a Bug checks RED reproduction,
   GREEN regression, root cause, and no unrelated changes (a T-large Bug also
-  checks the mainline baseline and integrated acceptance); an
+  checks the mainline baseline and integrated acceptance); an Experiment checks
+  the frozen pre-registration, instrument evidence, a reproducible result, and
+  the recorded verdict/finding (a child also updates its parent document); an
   Architecture/Algorithm row checks its accepted document; legacy keeps the old
   rule.
 - Parent done = all children done + parent Spec's integration criteria checked +
@@ -264,5 +333,5 @@ Every commit goes through `.osp/commit-request.json`:
 
 `intake -> framing -> specify -> dispatch -> execute (TDD) -> review -> merge ->
 accept -> writeback -> close`, with the primary document and specialist from
-`osp-triage`. This keeps Experiment / Architecture / Algorithm working until
-their route files land.
+`osp-triage`. This keeps Architecture / Algorithm working until their route
+files land.

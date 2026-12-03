@@ -34,6 +34,13 @@ A T-large Feature keeps the Feature type; it does not switch to
 `osp-architecture`. The architecture lane calls the architecture design skills
 internally.
 
+## Experiment spike
+
+A Feature spike creates a validation Experiment child (`osp-experiment`,
+`--parent K<feature>`, `blocked_by` the spike decision). The Feature's framing
+covers the spike question; the result returns to the Feature's decision, and a
+scope change follows the Feature's size/architecture path.
+
 ## Shared gates
 
 - `../osp-workflow/protocol.md` — commit requests, worklog timing, review
