@@ -27,3 +27,18 @@ prompt = "Prove the current step runs, report what it does, what the new code do
 code = "BUG"
 description = "Reproduce a defect first, then fix it smallest-change-first"
 prompt = "Write a failing test or minimal repro before touching the fix, then show the red-to-green evidence."
+
+[[menu]]
+code = "SPEC"
+description = "Implement a multi-ticket Spec as a frontier"
+skill = "osp-implement-spec"
+
+[[menu]]
+code = "TDD"
+description = "Use the TDD reference at pre-agreed public seams"
+skill = "osp-tdd"
+
+[[menu]]
+code = "WIZ"
+description = "Generate a wizard for human-only setup or migration steps"
+skill = "osp-wizard"

@@ -10,7 +10,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 |---|---|---|---|---|---|
 | 1 | intake | AM | Work item `K<n>`, size T-small, route agile | intake | No |
 | 2 | problem definition | r-analyst | `osp-problem-definition` compressed mode: Socratic + up to 3 grill rounds; then `docs/specs/<date>-<slug>.md` | framing + commit | Up to 3 rounds (<=4 questions each) |
-| 3 | implement | engineer | Code + tests, RED -> GREEN; one commit request per commit | commit | No |
+| 3 | implement | engineer | `osp-build` (one-shot allowed) + `osp-tdd`; one commit request per commit | commit | No |
 | 4 | review | reviewer (optional) | `## Review` section in the Spec + worklog | review | No |
 | 5 | merge + accept | AM + client | One combined merge+accept ticket | merge+accept | Yes, once |
 | 6 | writeback + close | AM / reviewer | Docs index, worklog, Spec criteria checked, board `done` | done | No |
@@ -34,7 +34,7 @@ Rules:
 | 1 | intake | AM | Work item `K<n>`, size T-medium, route agile | intake | No |
 | 2 | problem definition | PM + r-analyst | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; r-analyst grill up to 5 rounds; PM writes the living PRD, r-analyst writes the Spec | commit + framing tickets | Up to 5 rounds (<=4 questions each) |
 | 3 | architecture design | architect + ux-designer | `osp-ux` if user-visible; `osp-domain-modeling`; `osp-codebase-design`; `osp-architecture-design`; merge TRD deltas | commit + review | One-way doors only |
-| 4 | implement | engineer | Code + tests, RED -> GREEN; one commit request per commit | commit | No |
+| 4 | implement | engineer | `osp-build` (full plan if over the threshold) + `osp-tdd`; one commit request per commit | commit | No |
 | 5 | review | reviewer (conditional) | `## Review` section + worklog | review | No |
 | 6 | merge + accept | AM + client | One combined merge+accept ticket | merge+accept | Yes, once |
 | 7 | writeback + close | AM / reviewer | Docs index, worklog, board `done` | done | No |

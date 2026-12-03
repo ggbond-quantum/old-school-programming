@@ -81,9 +81,12 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 | `osp-domain-modeling` | domain glossary and bounded contexts | `architect` DM |
 | `osp-prototype` | throwaway prototype for one design question | `architect` PT |
 | `osp-ux` | UX plan that informs architecture | `ux-designer` CU |
-| `osp-build` | implement a feature, fix, or story | `dev` BD |
-| `osp-qa-generate-e2e-tests` | API and end-to-end tests | `dev` QA |
-| `osp-code-review` | multi-facet code review | `dev` CR |
+| `osp-build` | implement one feature, fix, or story; stop at built/review | `engineer` STEP |
+| `osp-implement-spec` | multi-ticket Spec frontier and implementers | `engineer` SPEC |
+| `osp-tdd` | TDD seam reference and anti-patterns | `engineer` TDD |
+| `osp-wizard` | human-only setup or migration wizard | `engineer` WIZ |
+| `osp-qa-generate-e2e-tests` | API and end-to-end tests | `engineer` QA |
+| `osp-code-review` | multi-facet code review | `reviewer` CR |
 | `osp-retrospective` | evidence-based epic review | `dev` ER |
 | `osp-customize` | change a role's persona, menu, or procedure | `builder` BE |
 | `osp-help` | this orientation skill | any role |
@@ -96,7 +99,7 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 - Idea, market, or user research → `b-analyst` [BP] or [MR]; no artifact yet.
 - Product requirements → `pm` [PRD] (`osp-prd`). T-small work skips PRDs per `docs/README.md`.
 - System shape or a frozen decision → `architect` [CA] or `osp-architect` [DOC]/[ADR].
-- Implementation → `dev` [BD] (`osp-build`); one-step teaching mode → `engineer` [STEP].
+- Implementation → `engineer` [BD] (`osp-build`; multi-ticket Spec → `osp-implement-spec`); one-step teaching mode → `engineer` [STEP].
 - A defect → `engineer` [BUG] (reproduce first), then `dev` [BD].
 - Finish and prove a task → `reviewer` [WB]; then write-back.
 - A new or reshaped role package → `builder` [BC]/[BE]/[BA]; a tweak to an existing role → `osp-customize`.

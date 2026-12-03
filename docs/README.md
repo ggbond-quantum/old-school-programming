@@ -49,7 +49,7 @@ them. Menu actions point at local skills in [`skills/osp-*`](../skills/).
 
 - Account Manager → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md`
 - Requirement analyst → PRD `business.md` + `features.md`
-- Engineer → TRD `conventions.md` + the active Spec (+ `features.md` for flows)
+- Engineer → TRD `conventions.md` + the active Spec (+ `features.md` for flows); `osp-build` / `osp-implement-spec` / `osp-tdd` / `osp-wizard`
 - Architect → ADRs + TRD `architecture.md` + `docs/CONTEXT.md`; `osp-architecture-design` / `osp-codebase-design` / `osp-domain-modeling` / `osp-prototype`
 - Algorithm designer → the Algorithm Note + the metric/baseline section
 - Reviewer → the active Spec's acceptance criteria
@@ -163,6 +163,11 @@ The architecture design stage splits the old `osp-architecture` into
 `osp-ux` and `osp-prototype` complete the stage. The architect is the sole TRD
 writer and merges each skill's TRD delta; `docs/CONTEXT.md` holds the domain
 glossary.
+
+The implementation stage keeps `osp-build` for one Spec/change and adds
+`osp-implement-spec` for a ticket frontier, `osp-tdd` for the test contract, and
+`osp-wizard` for human-only steps. Implementation stops at `built`/`review`;
+merge and acceptance are separate gates.
 
 ## Execution transport — L1 and L0
 

@@ -20,7 +20,7 @@ defines the sequence, the artifacts, the gates, and the human decisions.
 | 9 | review | reviewer | review verdict on ADR/TRD/UX/domain/codebase consistency | review | No |
 | 10 | decision | client | One-way-door ticket; ADR accepted | decision | Yes |
 | 11 | decomposition | AM + architect | Child Feature Ks + child Specs + board `parent` + parent Spec child index | commit | No |
-| 12 | child delivery | each child's roles | Child runs `feature-agile.md` (T-small / T-medium only) | per child | Child acceptance, batchable |
+| 12 | child delivery | each child's roles | Child runs `feature-agile.md` (T-small / T-medium only); multi-ticket child Specs use `osp-implement-spec` | per child | Child acceptance, batchable |
 | 13 | propagation | architect / reviewer | TRD / ADR / docs index / module map updated | commit | No |
 | 14 | integrated acceptance | AM + client | One merge+accept ticket; parent integration criteria | merge+accept | Yes |
 | 15 | writeback + close | AM / reviewer | Parent done gate | done | No |

@@ -1,32 +1,42 @@
 ---
 name: osp-build
-description: 'Turn a Spec into working, verified code in small runnable steps, with a failing test first, then review and write-back. Use when the user delegates a feature, bug fix, or meaningful change and a Spec exists or should be created.'
+description: 'Turn a Spec into working, verified code in small runnable steps, with a failing test first and an independent review, then stop at built/review for the separate merge and acceptance gates. Use when the user delegates one feature, bug fix, or meaningful change and a Spec exists or should be created.'
 ---
 
 # OSP Build
 
 ## Purpose
 
-Turn a Spec into a hardened, reviewable result. The Spec is the sole source of truth
-for scope and acceptance; `skills/old-school-programming/SKILL.md` governs every code
-step. Nothing here overrides the old-school rules.
+Turn one Spec into a hardened, reviewable result. The Spec is the sole source of
+truth for scope and acceptance; `skills/old-school-programming/SKILL.md` governs
+every code step. Nothing here overrides the old-school rules.
+
+The implementation stage stops at **`built` / `review`**. Review, merge, and
+acceptance are separate gates; this skill never marks the work `done` and never
+pushes.
 
 ## When to use / when not
 
-Use when the user delegates a feature, a feature-sized slice, a bug fix, or a behavior
-change, including a bare issue link.
+Use when the user delegates one feature, a feature-sized slice, a bug fix, or a
+behavior change, including a bare issue link.
 
-Do not use for obvious, low-risk mechanical work: ignore-file edits, typo-only,
-formatting-only, or configuration hygiene. Do not take over the user's own interactive
-edits or version-control operations that only record existing work.
+For a Spec split into multiple tickets, use `osp-implement-spec`; it can call
+this skill per ticket. Do not use `osp-build` for obvious, low-risk mechanical
+work: ignore-file edits, typo-only, formatting-only, or configuration hygiene. Do
+not take over the user's own interactive edits or version-control operations
+that only record existing work.
 
 ## Inputs
 
 - The active Spec: `docs/specs/<yyyy-mm-dd>-<slug>.md`.
-- `docs/trd/<...>/conventions.md` — binding for naming, formatting, and prohibitions.
+- `docs/trd/<...>/conventions.md` — binding for naming, formatting, and
+  prohibitions.
 - `docs/trd/<...>/architecture.md` and the ADRs it cites — binding invariants.
+- `docs/CONTEXT.md` if it exists — domain vocabulary for test and interface
+  names.
 - `docs/prd/<...>/features.md` when the Spec traces to a PRD.
 - `.osp/plan.md` and the board row in `.osp/kanban.md`.
+- `.osp/capabilities.md` for subagent capability.
 
 ## Ready for development standard
 
@@ -39,8 +49,21 @@ A Spec is ready when every criterion is:
 - **Sufficient** — no unresolved requirement, dependency, or implementation gap.
 - **Coherent** — no internal contradiction or unresolved ambiguity.
 
-If it is not ready, stop and run `skills/osp-sprint-planning/SKILL.md`; do not guess
-missing criteria.
+If it is not ready, stop and run `skills/osp-sprint-planning/SKILL.md`; do not
+guess missing criteria.
+
+## Route sizing
+
+Choose the smallest safe route after the readiness gate:
+
+| Route | Trigger | Behavior |
+|---|---|---|
+| One-shot | ≤100 LOC and ≤5 simple files | Compact plan in `.osp/plan.md`; implement in the same session; no separate plan-approval gate; review afterward |
+| Full | >100 LOC, >5 non-mechanical files, or a cross-module change | Written plan with a code map, design notes, and acceptance; approval before code; implementation may run in a clean subagent |
+
+The Spec readiness gate applies to both routes. One-shot never skips the Spec or
+the evidence gate. If the work grows past the threshold, switch to full and ask
+for approval before continuing.
 
 ## Procedure
 
@@ -51,8 +74,8 @@ Work through these in order; stop at the first that identifies the target:
 1. An explicit Spec path in the request.
 2. A clear reference in recent conversation.
 3. An active `doing` row in `.osp/kanban.md`; confirm it is the intended task.
-4. Active Specs with `Status: draft` or `active`; list them and ask which to resume or
-   whether to start new work.
+4. Active Specs with `Status: draft` or `active`; list them and ask which to
+   resume or whether to start new work.
 
 If no Spec exists, scaffold one with `/osp-doc spec` and fill its criteria before
 writing code. Freeform intent is not permission to skip the Spec.
@@ -60,41 +83,49 @@ writing code. Freeform intent is not permission to skip the Spec.
 ### 2. Check scope and baseline
 
 Run the single-goal test: would two parts ship, be reviewed, and be merged
-independently? If yes, present the split and let the user choose split or keep all.
-Never split cross-layer details of one user goal.
+independently? If yes, present the split and let the user choose split or keep
+all. Never split cross-layer details of one user goal.
 
-Record the starting point exactly: `git rev-parse HEAD`. Report the full hash and keep
-it verbatim. Do not run version-control operations beyond reading state.
+Record the starting point exactly: `git rev-parse HEAD`. Report the full hash and
+keep it verbatim. Do not run version-control operations beyond reading state.
 
 ### 3. Plan the steps
 
-- Read the conventions and architecture before opening an editor.
-- Investigate the code and write down the files, symbols, what to reuse, and what must
-  not change. Do not ask the user what the repository can answer.
-- Break the work into steps that each add one runnable capability and map to one or
-  more criteria.
-- Write the step list and the mirrored criteria into `.osp/plan.md`.
-- Ensure the board row exists in `.osp/kanban.md` and its status is `doing`;
-  append a backlog row when missing, then change the status cell.
-- Present the plan and wait for approval. No intermediate approvals after that.
+- Read the conventions, architecture, `docs/CONTEXT.md`, and the relevant ADRs
+  before opening an editor.
+- Investigate the code and write down the files, symbols, what to reuse, and what
+  must not change. Do not ask the user what the repository can answer.
+- Break the work into steps that each add one runnable capability and map to one
+  or more criteria.
+- Write the step list and the mirrored criteria into `.osp/plan.md`. On the full
+  route, add a code map, design notes, and acceptance to the plan.
+- Ensure the board row exists and its status is `doing`; append a backlog row
+  when missing, then change the status cell.
+- On the full route, present the plan and wait for approval. On the one-shot
+  route, present the compact plan and proceed; no intermediate approvals after
+  the plan.
 
 ### 4. Implement, one step at a time
+
+Use `osp-tdd` as the test reference. Before writing tests, write down the seams
+under test and confirm them with the client; no test at an unconfirmed seam.
 
 For each step deliver only that step, with the three essentials:
 
 1. **What this step does** — one sentence.
-2. **What the new code does** — block by block, in plain language; one sentence for
-   every new term.
+2. **What the new code does** — block by block, in plain language; one sentence
+   for every new term.
 3. **What a successful run should show** — the observable result.
 
 Rules for the loop:
 
-- Red first: write or run the failing test that proves the missing behavior. Show the
-  failure.
-- Green: make the smallest change that passes. No extra features, no drive-by cleanup.
+- Red first: write or run the failing test that proves the missing behavior. Show
+  the failure.
+- Green: make the smallest change that passes. No extra features, no drive-by
+  cleanup.
 - One error at a time: when the run fails, fix that error before adding anything.
-- Never refactor while red, and never rewrite working code or rename used variables
-  without cause.
+- Never refactor while red, and never rewrite working code or rename used
+  variables without cause.
 - Basic readable syntax first; understandability beats brevity.
 - Stop before the next step and let the user confirm the run.
 
@@ -102,38 +133,61 @@ Keep a criterion open until you can show the evidence that closes it.
 
 ### 5. Verify against the Spec
 
-- Run the full suite: `uv run pytest` and `node --test` (or the project's documented
+- Run typechecking regularly, single test files regularly, and the full suite at
+  the end: `uv run pytest` and `node --test` (or the project's documented
   commands, unchanged).
-- Build a criterion-to-evidence table: each criterion, the command or observation, and
-  the result.
-- Audit behavior coverage: every branch, input case, or edge case the Spec lists must
-  be covered by a test that ran and passed. A test that exists but was skipped,
-  filtered, or did not run counts as missing.
-- If a test and the Spec disagree, never edit the expectation to match the code. Fix
-  the code, or stop and ask the user when the Spec itself is ambiguous.
+- Build a criterion-to-evidence table: each criterion, the command or
+  observation, and the result.
+- Audit behavior coverage: every branch, input case, or edge case the Spec lists
+  must be covered by a test that ran and passed. A test that exists but was
+  skipped, filtered, or did not run counts as missing.
+- If a test and the Spec disagree, never edit the expectation to match the code.
+  Fix the code, or stop and ask the user when the Spec itself is ambiguous.
 - Do not claim done on the strength of "it should work".
 
-### 6. Review
+### 6. Review and triage
 
-Run `skills/osp-code-review/SKILL.md` against the change, with the Spec as the claims
-input. Apply triage outcomes:
+Run self-review plus `skills/osp-code-review/SKILL.md` with the Spec as the claims
+input. When a subagent is available, use an independent review subagent so the
+implementer does not review its own diff.
+
+Apply triage:
 
 - Decision-needed findings: the user decides.
-- Patch findings: apply the smallest correct fix.
-- Defer findings: they leave this task, recorded on the board.
+- In-change findings: apply the smallest correct fix.
+- Pre-existing or out-of-scope findings: defer to the board backlog or the Spec's
+  deferred list; do not fix them here.
+- A finding that exposes a flaw in the plan or a missing requirement: return to
+  the plan and fix it there, not with a diff patch.
 - At most five review loops; beyond that, stop and escalate to the user.
 
-After patches, re-run the affected tests and rebuild the criterion-to-evidence table.
+After patches, re-run the affected tests and rebuild the criterion-to-evidence
+table.
 
 ### 7. Close out
 
-1. Check off every criterion in the Spec and in `.osp/plan.md`.
+1. Check off every criterion in the Spec and in `.osp/plan.md` that is actually
+   verified.
 2. Execute the Spec's Write-back check: new decision → ADR; conventions or
    architecture changed → TRD; structure changed → `/osp-init`.
-3. Set the board row to `done` only when its Spec has no unchecked criterion;
-   if criteria remain, finish them first.
-4. Report one short summary: what changed, the verification result, review outcome,
-   and any deferred items. Offer a commit; do not create one or push unless asked.
+3. Set the board row to `review` (or the plan's `built` state). Do not set
+   `done`; review, merge, and acceptance close the work item.
+4. If a human-only step blocks completion (credentials, CI secrets, a third-party
+   dashboard, a one-off migration), invoke `osp-wizard`; do not fake the step.
+5. Report one short summary: what changed, the verification result, the review
+   outcome, deferred items, and the `built`/`review` state. Offer a commit; do
+   not create one or push unless asked.
+
+## Execution model
+
+- L0 with subagents: exploration and independent review use subagents; a
+  bounded implementation subagent may implement one sequential step, one writer
+  per workspace.
+- L0 without subagents: the main engineer implements; the gates stay the same.
+- L1: `osp-dispatch` owns the worktree and remote branch; `osp-merge` integrates.
+- Subagent briefs are bounded: what to read, what to change, the acceptance, and
+  the forbidden actions. Communicate through pointers to the Spec, plan, and
+  commits.
 
 ## Hook blocks
 
@@ -144,28 +198,36 @@ bypass a block silently.
 
 ## Failure strategies
 
-- Missing or thin Spec: say what is missing and route to readiness; do not invent.
+- Missing or thin Spec: say what is missing and route to readiness; do not
+  invent.
 - Test cannot go green after a genuine attempt: report the failing output and the
   cause, not a workaround.
-- Task too large to split: carve out the first independently runnable slice and say
-  why.
-- User insists on everything at once: state the trade-off once, respect the choice.
+- Review does not converge after five loops: stop and escalate.
+- Pre-existing bug outside the change: defer to the board; do not fix it here.
+- Task too large to split: carve out the first independently runnable slice and
+  say why.
+- User insists on everything at once: state the trade-off once, respect the
+  choice.
 
 ## Done and evidence
 
-Done means the Spec criteria are all checked and the row is `done`.
+Done for this stage means the Spec criteria are verified and the board row is
+`review` / the plan is `built`; the work item is not `done`.
 
 Evidence to show:
 
 - The red output for each behavior that needed a new test.
-- The green run for `uv run pytest`, with counts.
+- The green run, with counts.
 - The criterion-to-evidence table.
-- The review findings and their resolution.
-- The final `.osp/kanban.md` row state.
+- The review findings and their resolution; deferred items.
+- The final `.osp/kanban.md` row state (`review`) and the plan state (`built`).
 
 ## Boundaries
 
-- No commits, pushes, or remote operations unless the user asks.
+- No `done`, no push, no remote operations unless the user asks; acceptance is a
+  separate gate.
 - No speculative refactors, abstractions, or files outside the Spec's scope.
 - No new dependency without approval (`OSP_DEPS_NEED_APPROVAL`).
 - No advanced constructs when plain code does the job.
+- No Handoff section; external routing belongs to the role preflight and
+  `.osp/capabilities.md`.
