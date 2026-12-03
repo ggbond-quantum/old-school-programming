@@ -24,6 +24,20 @@ Use after implementation, before declaring a Spec satisfied. Not for generating 
 | Edge-case hunter | Traces changed paths, removed behavior, and falsifies the change's claims | always |
 | Verification gap | Checks whether claimed verification exists and asserts the behavior | always |
 | Acceptance auditor | Checks the diff against the Spec's criteria and constraints | with a Spec |
+| Standards | Checks the repo's documented rules plus the Fowler smell baseline; the repo standard overrides the baseline; smells are judgement calls | thorough |
+| Structure | Checks module dependencies, cycles, layer violations, public interfaces, and data flow (source -> transform -> store/output), ownership, validation, error paths, and side effects | thorough |
+
+## Depth and timing
+
+| Depth | Lenses | When |
+|---|---|---|
+| `quick` | Blind + Acceptance (+ Spec) | After a green slice; optional and non-blocking |
+| `thorough` | All six | After implementation and tests are green, before merge; mandatory for cross-module, public-interface, security, data-loss, or T-large work |
+
+- ADR/TRD review runs before the architecture decision.
+- The gate review happens after tests are green; never review a red tree as the
+  merge gate.
+- T-large child and integrated review details are owned by a separate session.
 
 ## Step 1: Gather context
 
@@ -88,18 +102,23 @@ Normalize every finding: `id`, `source` layer, `title`, `detail`, `location`. Di
 any severity a layer assigned. Render exactly one verdict per finding after checking the
 cited location and enough surrounding code to answer yes or no.
 
-- `high` / `medium` / `low` — the bad outcome is real. Grade by harm to users or
-  developers; for developer-only harm, name which caller diverges or which rule breaks.
-  When harm is real but the size is unclear, take the higher grade.
+- `blocker` — correctness, security, data loss, public-interface break, missing
+  verification, or a one-way-door violation. The bad outcome is real and blocks
+  merge and acceptance.
+- `high` — a module boundary/coupling violation, data-flow error, missing
+  required Spec behavior, or a critical test gap. The bad outcome is real and
+  blocks acceptance.
+- `medium` — maintainability, an edge case, a performance risk, or a convention
+  violation. Fix or defer with an owner.
+- `low` — naming, style, minor duplication, or an optional improvement. Record
+  or defer.
 - `false` — the bad outcome does not happen at the cited location. Write what disproves
   this specific claim.
 - `maybe-false` — the code leaves it genuinely open. Write what would settle it.
 
 Verification-gap findings skip verification; trust them as filed.
 
-Reject `false` findings on their refutation. Reject `low` findings when everyday users
-or developers are unlikely to meet the defect and the fix is more than a direct
-correction or deletion. Reject any finding whose fix is to edit the Spec under review.
+Reject `false` findings on their refutation. Reject `low` findings when everyday users or developers are unlikely to meet the defect and the fix is more than a direct correction or deletion. Reject any finding whose fix is to edit the Spec under review.
 
 Group survivors only by shared root cause — never by shared location or shared fix. An
 entry carries all members' bad outcomes and the highest verdict; its source joins the
@@ -127,7 +146,7 @@ If a Spec is in use, append `## Review findings` before offering actions:
 End with a `Rejected` appendix: one line per rejected finding — `false` with its
 refutation, `low` with why it is not worth fixing. Never silently drop a finding.
 
-Announce counts: decision-needed, patch, deferred, rejected. If a layer failed, say so
+Announce counts by severity (blocker/high/medium/low) and by bucket (decision-needed, patch, deferred, rejected). If a layer failed, say so
 before the counts; with zero findings and a failed layer, warn that the review may be
 incomplete rather than announcing a clean review. If nothing survives, say "Clean
 review — all layers passed" and go to Step 7.
@@ -158,9 +177,10 @@ Read the reviewer package (`roles/reviewer/role.toml` + `SKILL.md`), then:
 1. Check that every Spec criterion has observable evidence; a patch alone never satisfies one.
 2. Run the Spec's Write-back check: new decision → ADR; conventions or architecture
    changed → TRD; structure changed → `/osp-init`.
-3. If all decision and patch findings are resolved and no `high` or `medium` finding is
-   open, set the Spec `Status: satisfied` and set the board row to `done` only when
-   every criterion is checked; otherwise list the remaining criteria.
+3. If all decision and patch findings are resolved and no `blocker` or `high` finding is
+   open, and every `medium` is fixed or deferred with an owner, set the Spec
+   `Status: satisfied` and set the board row to `done` only when every criterion is
+   checked; otherwise list the remaining criteria.
 4. Otherwise leave the Spec `active` and the row `doing`, and list what remains.
 
 End with a short summary: status, issues fixed, action items created, deferred,
@@ -172,6 +192,13 @@ Done means every finding has a verdict and a resolution, and the Spec and board 
 the real state. Show the diff statistics, each layer's status (including failures), the
 verdict lines, the patch test output, the `## Review findings` path, and the final board
 output.
+
+## Response
+
+The producing role follows `osp-receive-review`: read, restate, verify at
+`file:line`, evaluate, respond technically, then fix one item at a time with
+tests. The reviewer does not edit code; findings go back to the producer, who
+fixes them and asks for a re-check.
 
 ## Boundaries
 
