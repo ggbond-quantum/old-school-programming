@@ -1,0 +1,140 @@
+"""Bug workflow route: entry, lanes, rubric, protocol, and template contracts."""
+
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def read(rel):
+    return (REPO / rel).read_text(encoding="utf-8")
+
+
+def frontmatter(text):
+    lines = text.splitlines()
+    assert lines[0].strip() == "---"
+    fields = {}
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        key, _, value = line.partition(":")
+        fields[key.strip()] = value.strip().strip("'")
+    return fields
+
+
+def test_bug_entry_is_the_full_workflow():
+    text = read("skills/osp-bug/SKILL.md")
+    assert "Interface only" not in text
+    assert "routes/bug-agile.md" in text
+    assert "routes/bug-architecture.md" in text
+    assert "severity" in text.lower()
+    assert "Experiment child" in text
+    assert "Feature child" in text
+    assert "../osp-workflow/protocol.md" in text
+    assert "../osp-triage/triage.md" in text
+    assert "## Handoff" not in text
+    assert "## Stage handoff" not in text
+    fields = frontmatter(text)
+    assert fields["name"] == "osp-bug"
+    assert "Not for" in fields["description"]
+
+
+def test_bug_agile_lane_has_both_tiers_and_gates():
+    text = read("skills/osp-bug/routes/bug-agile.md")
+    for token in (
+        "T-small",
+        "T-medium",
+        "RED",
+        "GREEN",
+        "Root cause",
+        "merge+accept",
+        "osp-tdd",
+        "fix/",
+        "AM checklist",
+    ):
+        assert token in text, token
+    assert "../../osp-workflow/protocol.md" in text
+    assert "../../osp-triage/triage.md" in text
+
+
+def test_bug_architecture_lane_has_the_tlarge_gates():
+    text = read("skills/osp-bug/routes/bug-architecture.md")
+    for token in (
+        "T-large",
+        "impact.md",
+        "architecture-scan.md",
+        "Mainline baseline",
+        "P0 containment",
+        "child Bug",
+        "osp-architecture-design",
+        "integrated acceptance",
+        "AM checklist",
+    ):
+        assert token in text, token
+    assert "Feature child" in text
+
+
+def test_triage_has_the_bug_rubric_and_budget():
+    rubric = read("skills/osp-triage/triage.md")
+    for token in (
+        "Bug rubric",
+        "Deviation source",
+        "Root-cause locality",
+        "Blast radius",
+        "Fix reversibility",
+        "Reproducibility",
+        "Classification",
+        "bug-agile.md",
+        "bug-architecture.md",
+    ):
+        assert token in rubric, token
+    skill = read("skills/osp-triage/SKILL.md")
+    assert "bug (T-small / T-medium)" in skill
+    assert "bug (T-large)" in skill
+    assert "3–4" in skill
+    assert "severity" in skill.lower()
+
+
+def test_protocol_has_bug_contracts_and_no_bug_in_generic_sequence():
+    text = read("skills/osp-workflow/protocol.md")
+    for token in (
+        "Document tiers (Bug)",
+        "Review matrix (Bug)",
+        "Handoffs (Bug children)",
+        "P0 containment (Bug)",
+        "fix/K<n>",
+        "duplicate-of",
+    ):
+        assert token in text, token
+    generic = text.split("## Generic gate sequence", 1)[1]
+    assert "Bug / Experiment" not in generic
+    assert "Experiment / Architecture / Algorithm" in generic
+
+
+def test_bug_spec_template_has_required_sections_and_frontmatter():
+    text = read("templates/bug-spec.md")
+    fields = frontmatter(text)
+    for key in ("severity", "size", "size_history"):
+        assert key in fields, key
+    for heading in (
+        "## Observed vs expected",
+        "## Impact",
+        "## Reproduction (RED)",
+        "## Root cause",
+        "## Fix scope",
+        "## Regression (GREEN)",
+        "## Mainline baseline (T-large only)",
+        "## Acceptance criteria",
+        "## Review",
+        "## Write-back check",
+    ):
+        assert heading in text, heading
+    assert text.index("## Root cause") < text.index("## Regression (GREEN)")
+
+
+def test_help_and_readme_reference_the_bug_routes():
+    help_text = read("skills/osp-help/SKILL.md")
+    assert "Bug workflow; repro first" in help_text
+    assert "Bug workflow interface" not in help_text
+    readme = read("docs/README.md")
+    assert "skills/osp-bug/routes/bug-agile.md" in readme
+    assert "P0" in readme

@@ -32,14 +32,23 @@ by the client.
 
 - **T-small** (tiny Feature or bug fix): a Feature gets a small durable Spec in
   `docs/specs/<date>-<slug>.md` (canonical template, aim <=400 words); a Bug may
-  use `.osp/plan.md`. `.osp/plan.md` always mirrors the Spec's `- [ ]` criteria.
-  Add an ADR only if a real architectural decision was made.
-- **T-medium** (a normal Feature): update the project-level living PRD and TRD;
-  add a Spec. Product and technical design documents are project-level living
-  documents; do not create per-feature copies.
-- **T-large** (a Feature that changes module boundaries, data flow, or public
-  contracts): update the living PRD/TRD; add ADR(s), a parent Spec, and child
-  Specs. The architecture lane runs a full-repository scan before design.
+  use `.osp/plan.md` with the RED evidence and a one-line root cause.
+  `.osp/plan.md` always mirrors the Spec's `- [ ]` criteria. Add an ADR only if a
+  real architectural decision was made.
+- **T-medium** (a normal Feature or Bug): update the project-level living PRD and
+  TRD when the change is real; add a Spec. A Bug uses
+  `templates/bug-spec.md`; a Feature uses the canonical Spec. Product and
+  technical design documents are project-level living documents; do not create
+  per-feature copies.
+- **T-large** (a Feature or Bug that changes module boundaries, data flow, or
+  public contracts): update the living PRD/TRD; add ADR(s), a parent Spec, and
+  child Specs. The architecture lane runs a full-repository scan before design; a
+  T-large Bug adds a targeted impact analysis and a minimal mainline baseline.
+
+Bug severity is a separate axis from size: **P0** (red mainline/build, data loss,
+security, gate offline), **P1** (wrong behavior, no workaround or high
+frequency), **P2** (annoyance with a workaround). Severity drives urgency; size
+drives ceremony. The Bug lanes live in `skills/osp-bug/routes/`.
 
 ## Read-on-demand — who reads what
 
@@ -127,7 +136,8 @@ Role definitions live in `roles/`; worklogs live in `.osp/roles/`. `.osp/roles.d
 
 `.osp/kanban.md` is the canonical cross-session board
 (`id | task | type | status | primary_doc | updated | note | parent`). Edit it
-directly. `parent` links a child Feature to its parent work item. A move to
+directly. `parent` links a child work item (Feature, Bug, or Experiment) to its
+parent work item. A move to
 `done` is allowed only when the row's primary document has every `- [ ]`
 criterion checked (architecture/algorithm rows require an accepted status) and,
 for a parent row, every child is `done`; otherwise list the missing items and
@@ -152,10 +162,11 @@ reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
 The five user-facing workflows are `osp-feature`, `osp-bug`,
 `osp-experiment`, `osp-architecture`, and `osp-algorithm`; `osp-workflow` is the
 internal core. The Feature routes live in
-`skills/osp-feature/routes/feature-agile.md` and `feature-architecture.md`;
-shared gates live in `osp-workflow/protocol.md` and the size rubric in
-`osp-triage/triage.md`. The architecture lane runs a full-repository scan before
-design.
+`skills/osp-feature/routes/feature-agile.md` and `feature-architecture.md`; the
+Bug routes live in `skills/osp-bug/routes/bug-agile.md` and
+`bug-architecture.md`; shared gates live in `osp-workflow/protocol.md` and the
+size rubrics in `osp-triage/triage.md`. The architecture lane runs a
+full-repository scan before design.
 
 The problem-definition stage runs before the Feature PRD/Spec:
 `osp-problem-definition` orchestrates `osp-advanced-elicitation` (Socratic),

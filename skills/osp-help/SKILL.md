@@ -77,7 +77,7 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 | `osp-sprint-planning` | readiness gate, board seeding, status | `pm` IR, `architect` IR, `dev` SP |
 | `osp-correct-course` | decide how to proceed after a mid-build discovery | `pm` CC |
 | `osp-feature` | Feature workflow; size route and lanes | `am` FT |
-| `osp-bug` | Bug workflow interface (repro first) | `am` BG |
+| `osp-bug` | Bug workflow; repro first, agile and architecture lanes | `am` BG |
 | `osp-experiment` | Experiment workflow (hypothesis/protocol) | `am` EX |
 | `osp-architecture` | Architecture work item (ADR/TRD) | `am` AR |
 | `osp-algorithm` | Algorithm work item (metric/experiments) | `am` AL |

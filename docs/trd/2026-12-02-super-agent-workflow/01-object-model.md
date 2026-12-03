@@ -45,7 +45,7 @@ Roles are not part of the object model—they are executors, not work state; see
 | Decision | Architecture | ADR + TRD | owner + acceptor |
 | Decision | Algorithm | Algorithm Note (protocol + conclusion) | owner + acceptor |
 | Delivery/evidence | Feature | Spec | requirement owner + acceptor |
-| Delivery/evidence | Bug | Spec (`.osp/plan.md` for T-small) | problem reporter + acceptor |
+| Delivery/evidence | Bug | Bug Spec from `templates/bug-spec.md` (`.osp/plan.md` for T-small) | problem reporter + acceptor |
 | Delivery/evidence | Experiment | Spec (pre-registration + results) | metric definer + verdict acceptor |
 
 There are only two link types:
@@ -70,11 +70,12 @@ Logical fields:
 | `type` | feature / bug / experiment / architecture / algorithm |
 | `family` | decision / delivery (derived from type; not stored separately) |
 | `size` | T-small / T-medium / T-large |
+| `severity` | Bug only: P0 / P1 / P2; drives urgency and interruption, not ceremony |
 | `stage` | intake / framing / specify / dispatch / execute / review / accept / writeback / close |
 | `account_owner` | always the AM |
 | `stage_owner` | the role responsible for the current stage; at most one |
 | `links` | `blocked_by` / `informed_by` |
-| `parent` | parent `K<n>` for a child Feature; empty for a top-level item |
+| `parent` | parent `K<n>` for a child work item (Feature, Bug, Experiment); empty for a top-level item |
 | `attention` | `budget` / `used` / `slot_state` |
 | `session_refs` | Orca run / dispatch / chat id list |
 
@@ -89,5 +90,5 @@ Logical fields:
 
 ## Two Implementation Consequences
 
-- **Work item metadata lives in the primary document's front-matter, not a third index.** Feature/Bug/Experiment use the Spec; Architecture uses ADR/TRD; Algorithm uses the Algorithm Note. A Feature T-small also uses a small Spec; a Bug T-small may keep its fields in the `.osp/plan.md` metadata block.
+- **Work item metadata lives in the primary document's front-matter, not a third index.** Feature/Bug/Experiment use the Spec; Architecture uses ADR/TRD; Algorithm uses the Algorithm Note. A Feature T-small also uses a small Spec; a Bug T-small may keep its fields in the `.osp/plan.md` metadata block. T-medium/T-large Bugs use the Bug Spec variant (`templates/bug-spec.md`).
 - **The kanban `primary_doc` field means "primary document"**, which may be a Spec, ADR, or Algorithm Note. The done gate must be type-aware, not a checkbox count.

@@ -33,7 +33,8 @@ created: 2026-12-02
    ├─ state.md                    # derived: current AM state
    ├─ plan.md                     # session checklist (mirrors the active Spec)
    ├─ capabilities.md             # generated: capability table
-   ├─ context/                    # rebuildable: digests
+   ├─ context/                    # rebuildable: digests and per-item scans
+   │  └─ scans/K<n>-*.md          # impact and architecture scans (Bug T-large)
    ├─ commit-request.json         # gate input
    └─ commit-history/             # gate archive
 
@@ -65,7 +66,7 @@ When the same fact conflicts, the higher layer wins. For example, docs index dis
 - `type`: feature / bug / experiment / architecture / algorithm / legacy
 - `status`: backlog / doing / blocked / parked / done
 - `primary_doc`: path to the Spec, ADR, or Algorithm Note
-- `parent`: the parent `K<n>` for a child Feature; empty for a top-level item
+- `parent`: the parent `K<n>` for a child work item (Feature, Bug, Experiment); empty for a top-level item
 - The done gate is type-aware, not a checkbox count. A parent row cannot move to
   `done` while any child row is not `done`.
 
@@ -105,7 +106,7 @@ created: 2026-12-02
 ---
 ```
 
-This is the precondition for rebuilding the docs index. Legacy documents are not rewritten; the index marks them `status: legacy`.
+This is the precondition for rebuilding the docs index. Legacy documents are not rewritten; the index marks them `status: legacy`. A Bug Spec adds the additive keys `severity`, `size`, and `size_history`; no other artifact type uses them.
 
 ### `state.md` (AM writes, not committed)
 
@@ -113,7 +114,9 @@ Keep the three-line status; add `checkpoint` (last checkpoint time), `slots` (cu
 
 ### `plan.md` (AM writes, not committed)
 
-Keep the existing format; add a metadata block: `item / type / owner / attention_budget`. The Stop hook continues to read only this file.
+Keep the existing format; add a metadata block: `item / type / owner /
+attention_budget` (plus `severity` and `route` for a Bug). The Stop hook
+continues to read only this file.
 
 ### `~/.osp/attention.jsonl` (all AMs write, cross-project)
 
@@ -147,6 +150,7 @@ Principle: **one writer per file**. `.osp/` state belongs to the AM, `docs/` to 
 | File | Rebuildable? | How |
 |---|---|---|
 | docs index | Yes | Scan front-matter + git log |
+| `.osp/context/scans/` | Yes | Re-run the impact analysis or full-repo scan |
 | state.md | Yes | kanban + recent worklog + inbox |
 | attention ledger | Yes | Fold events; if lost, rebuild from work items in human-facing stages across projects |
 | inbox | No | Losing it only loses open tickets; re-open from `blocked` work items; no wrong decisions result |
