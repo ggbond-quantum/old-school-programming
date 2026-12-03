@@ -2,7 +2,7 @@
 id: spec-2026-12-03-implementation-stage-design
 type: spec
 work_item: K48
-status: draft
+status: satisfied
 supersedes: null
 owner: engineer
 created: 2026-12-03
@@ -11,7 +11,7 @@ created: 2026-12-03
 # Spec: Implementation Stage — Build, Spec Frontier, TDD, Wizard
 
 - Date: 2026-12-03
-- Status: draft
+- Status: satisfied
 - traces_to: TRD [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md) / [04](../trd/2026-12-02-super-agent-workflow/04-execution-and-orca.md); ADR [Feature route structure](../adr/2026-12-02-feature-route-structure.md)
 - Tech refs: `skills/osp-build/`, `skills/osp-dispatch/`, `skills/osp-merge/`, `skills/osp-workflow/routes/feature-*.md`
 
@@ -213,17 +213,25 @@ Spec or the evidence gate.
 
 ## Design acceptance criteria
 
-- [ ] The 12 implementation principles are recorded with their sources.
-- [ ] The `osp-build` / `osp-implement-spec` / `osp-tdd` / `osp-wizard` split is
+- [x] The 12 implementation principles are recorded with their sources.
+- [x] The `osp-build` / `osp-implement-spec` / `osp-tdd` / `osp-wizard` split is
       explicit, including what each must not do.
-- [ ] The stage table and the one-shot/full plan routes are explicit.
-- [ ] The L0/L1/fallback execution model is explicit.
-- [ ] The TDD contract and anti-patterns are explicit.
-- [ ] The `built`/`review` terminal state and the no-`done` rule are explicit.
-- [ ] The wizard trigger and artifact rules are explicit.
-- [ ] Deferred work and failure/stop rules are explicit.
-- [ ] The engineer menu, Feature route, docs, and tests migration are listed.
-- [ ] All skill text will be English.
+- [x] The stage table and the one-shot/full plan routes are explicit.
+- [x] The L0/L1/fallback execution model is explicit.
+- [x] The TDD contract and anti-patterns are explicit.
+- [x] The `built`/`review` terminal state and the no-`done` rule are explicit.
+- [x] The wizard trigger and artifact rules are explicit.
+- [x] Deferred work and failure/stop rules are explicit.
+- [x] The engineer menu, Feature route, docs, and tests migration are listed.
+- [x] All skill text will be English.
+
+## Implementation evidence
+
+- Commits: `7e650e6` (osp-implement-spec / osp-tdd / osp-wizard), `a8cee5a` (osp-build + engineer menus/routes/docs/test).
+- Tests: `uv run pytest -q` -> 143 passed.
+- Skills: the three new skills are English and have no Handoff section; `osp-build` now stops at `built`/`review`.
+- Wiring: engineer menu, help table, Feature routes, README reading guide, and the routing test are updated.
+- No new durable document; `osp-wizard` writes to `scripts/` only when committed.
 
 ## Out of scope
 
