@@ -12,9 +12,11 @@ decisions — ADRs, TRD invariants, and a component-boundary map — not a produ
 feature and not code. A T-large Feature keeps its own architecture lane; this
 workflow is for a standalone architecture decision.
 
-This is **basic content**. The detailed stage table and role handoffs are owned
-by a separate Architecture design session; this skill makes the workflow
-triggerable and records the contract.
+The client owns the one-way-door decision and the ADR acceptance. Because that
+decision is human-exclusive, every decision ticket arrives with a
+**decision-support brief** written into the ADR before the ticket opens; the
+brief is gate-enforced. Teaching and explanation rules live in
+`../osp-workflow/teaching.md`.
 
 ## First step
 
@@ -22,33 +24,61 @@ Run `/osp-triage` to record type `architecture`, family `decision`, size,
 decision class, attention budget, links, and capabilities, and to create
 `K<n>`.
 
-## High-level stages
+## Stage table
 
-| # | Stage | Owner | Output |
-|---|---|---|---|
-| 1 | Intake | AM / architect | `K<n>`, scope, decision question |
-| 2 | Full-repo scan | architect | `.osp/context/architecture-scan.md` + receipt |
-| 3 | Domain model | architect | `docs/CONTEXT.md` + glossary delta |
-| 4 | Codebase design | architect | TRD module/seam map + conventions delta |
-| 5 | Architecture design | architect | TRD spine + NFR sweep + component map + ADR(s) |
-| 6 | Review | reviewer | ADR/TRD consistency verdict |
-| 7 | Decision | client | One-way-door ticket; ADR accepted |
+| # | Stage | Owner | Inputs | Outputs | Gate | Decision-support |
+|---|---|---|---|---|---|---|
+| 1 | Intake | AM / architect | client question | `K<n>`, scope, decision question, decision class | triage recorded; class = one-way / two-way | — |
+| 2 | Full-repo scan | architect | repo at HEAD | `.osp/context/architecture-scan.md` + receipt | every assertion carries `file:line` evidence | checkpoint explanation |
+| 3 | Domain model | architect | scan, client vocabulary | `docs/CONTEXT.md` + glossary delta | delta uses the glossary, not private synonyms | checkpoint explanation |
+| 4 | Codebase design | architect | scan, glossary | TRD module/seam map + conventions delta | deep-module boundaries justified | checkpoint explanation |
+| 5 | Architecture design | architect | stage 2–4 outputs | TRD spine + NFR sweep + component map + **ADR draft with brief** | design procedures followed; brief written | checkpoint explanation |
+| 6 | Review | reviewer | ADR/TRD drafts | consistency verdict | **brief presence and quality checked**; ADR/TRD consistent | — |
+| 7 | Decision | client | reviewed ADR + brief | one-way-door ticket; ADR accepted | **brief gate**: no brief, no ticket | brief = gate |
 
 UX is inserted only when the decision is user-visible. The design procedures
 are `osp-domain-modeling`, `osp-codebase-design`, and
 `osp-architecture-design`; this workflow owns the decision item and its gates.
 
+## Decision-class compression
+
+One pipeline; the decision class recorded at intake controls compression:
+
+- **Two-way door**, reversible small decision: the AM may skip the review
+  stage by signing an evidence gate that records why review is unnecessary.
+  The brief is still required.
+- **One-way door**: the full pipeline runs; review and the brief are never
+  skipped. A one-way-door decision that arrives without a brief returns to
+  stage 5 — the reviewer blocks the ticket, it does not reach the client.
+
+## The decision brief
+
+Before the stage-7 ticket opens, the ADR carries a `## Plain-language summary`
+section (≤ 150 words, beginner reader) that states **why** the decision is
+being made. The ticket carries a reference to that section; the brief text
+never lives in the ticket event. The brief follows the style rules in
+`../osp-workflow/teaching.md`. The client decides from the ADR and the brief,
+not from chat history.
+
+## Checkpoint explanations
+
+Stages 2–5 have no client in the loop. When the AM presents their artifacts at
+a checkpoint, attach a plain-language what / why / next note per
+`../osp-workflow/teaching.md`. Suggestion-level; no brief, no gate.
+
 ## Primary documents
 
-- `docs/adr/<yyyy-mm-dd>-<slug>.md`
+- `docs/adr/<yyyy-mm-dd>-<slug>.md` — includes the plain-language summary
 - `docs/trd/<yyyy-mm-dd>-<slug>/architecture.md` / `conventions.md`
-- `docs/CONTEXT.md` when the decision changes the domain vocabulary.
+- `docs/CONTEXT.md` when the decision changes the domain vocabulary
 - No product PRD.
 
 ## Shared gates
 
 - `../osp-workflow/protocol.md` — commit requests, worklog, review, merge,
   accept, stage handoff.
+- `../osp-workflow/teaching.md` — style rules and re-pitch protocol for all
+  client-facing text.
 - The client owns the one-way-door decision and the ADR acceptance.
 
 ## Boundaries
