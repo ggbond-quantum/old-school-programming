@@ -113,3 +113,26 @@ Risks:
 - Detailed Architecture workflow design in a separate session.
 - Update the AM menu, `osp-help`, `docs/README`, tests, and the plugin payload.
 - Rebuild the plugin after the other sessions' WIP lands.
+
+## Clarifications and corrections (2026-12-03)
+
+This section is additive. The decisions above stand; the following corrections remove ambiguity and align them with the Bug route decision ([2026-12-03-bug-route-structure](2026-12-03-bug-route-structure.md)).
+
+1. **Trigger vs classifier (Decision 3, Risks).** The host trigger only *nominates* a workflow. The nominated workflow's first step runs `osp-triage`, which records the final type. If triage disagrees with the nomination, the triage type wins and the AM loads the matching workflow; the trigger never overrides triage.
+2. **Size rubrics (Decision 3).** "The five-signal size rubric" is not one universal rubric. `osp-triage` owns a Feature rubric and a Bug rubric, each with five signals; Experiment, Architecture, and Algorithm use the generic size until their design sessions land.
+3. **Bug interface-only status (Decision 6).** The interface-only state was transitional for the split commit, not a permanent decision. The detailed Bug route is accepted in [2026-12-03-bug-route-structure](2026-12-03-bug-route-structure.md) and implemented under `skills/osp-bug/`.
+4. **Repro definition (Decision 6).** "Repro" means a recorded failure signature, not necessarily a deterministic test. A Bug with no recorded signature at all is not a Bug. An intermittent signature creates an Experiment child.
+5. **Scope change handoff (Decision 6, Decision 10, Risks).** "Re-triage as a Feature" means *create a Feature child*, not change the Bug's type in place. The Feature child carries `parent=K<bug>` and is `blocked_by` the Bug's scope-change framing decision; the Bug stays `blocked` with the wake condition "Feature child accepted" and closes after that child.
+6. **Experiment handoff links (Decision 5, Decision 10).** The Experiment child carries `parent=K<parent>` and `blocked_by=K<parent>` (or the parent's protocol approval, for an Algorithm). The parent's `blocked` status is a wake-condition wait, not a reverse `blocked_by` link. The parent closes only after all children are done.
+7. **AM menu (Decision 9).** "Five items" means five *workflow* items (FT/BG/EX/AR/AL). The operational items (TR/AT/DP/MG/WD) remain in the same menu.
+8. **Handoff direction (Decision 10).** Use this table; the left item is the parent, the right item is the child:
+
+| Parent | Child | Child `parent` | Child `blocked_by` | Parent closure |
+|---|---|---|---|---|
+| Bug | Experiment | `K<bug>` | `K<bug>` | after the Experiment and the Bug fix are done |
+| Bug | Feature | `K<bug>` | the Bug's scope-change framing decision | after the Feature child is accepted |
+| Feature | Experiment (spike) | `K<feature>` | the Feature's spike decision | after the child and the parent delivery |
+| Algorithm | Experiment | `K<algorithm>` | the parent's protocol approval | after every child is done |
+| Architecture | Feature (implementation) | `K<architecture>` | the accepted ADR | after the child is accepted |
+
+9. **Follow-up status.** The "Detailed Bug workflow design in a separate session" follow-up is delivered by [2026-12-03-bug-route-structure](2026-12-03-bug-route-structure.md) and its implementation Spec; the Experiment and Architecture follow-ups remain open.

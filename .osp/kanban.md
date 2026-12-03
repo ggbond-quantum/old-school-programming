@@ -55,3 +55,4 @@
 | K47 | Architecture design stage design | feature | done | docs/specs/2026-12-02-architecture-design-stage-design.md | 2026-12-02T20:11:28 |  |  |
 | K48 | Implementation stage design | feature | done | docs/specs/2026-12-03-implementation-stage-design.md | 2026-12-03T09:22:16 |  |  |
 | K49 | Five workflow split | feature | done | docs/specs/2026-12-03-five-workflow-split-implementation.md | 2026-12-03T10:35:56 |  |  |
+| K50 | Bug route structure decision | architecture | doing | docs/adr/2026-12-03-bug-route-structure.md | 2026-12-03T11:20:37 |  |  |
