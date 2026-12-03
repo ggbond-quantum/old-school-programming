@@ -21,6 +21,17 @@ defines the gates and the artifacts they touch.
 - Bug / Experiment T-small document policy belongs to their routes; this table
   is Feature-specific.
 
+## Document tiers (Bug)
+
+| Tier | Durable artifact | Living project docs | Session mirror |
+|---|---|---|---|
+| T-small | `.osp/plan.md` (primary document; RED evidence and one-line root cause) | Change only when the defect exposes a real decision -> ADR | `.osp/plan.md` |
+| T-medium | `docs/specs/<date>-<slug>.md` from `templates/bug-spec.md` | Update the PRD/TRD only when the expectation is undocumented or the root cause changes a convention | Mirror |
+| T-large | Parent Bug Spec + child Bug Specs + ADR(s) | Update the project-level PRD and TRD; add ADRs | Mirror |
+
+- A Bug Spec is a Spec variant (`type: spec`); it is not a new artifact type.
+- Root cause is written before GREEN; the regression test stays.
+
 ## Review matrix (Feature)
 
 | Tier | Default | Mandatory review | If review is skipped |
@@ -39,6 +50,19 @@ defines the gates and the artifacts they touch.
   include a high-severity issue.
 - The AM's evidence sign-off is the Feature-route amendment to TRD 02; one-way
   doors and T-large never skip review.
+
+## Review matrix (Bug)
+
+| Tier | Default | Mandatory review | If review is skipped |
+|---|---|---|---|
+| T-small | Reviewer evidence check | Always | Never skipped |
+| T-medium | Reviewer evidence check | Always; deep code review when cross-module, public interface, security, or data loss | Never skipped |
+| T-large | Reviewer evidence check + ADR/TRD review | Always; every child delivery and every ADR/TRD | Never skipped |
+
+- The evidence check verifies RED failed before, GREEN passes, the regression
+  test exercises the root cause, and the diff contains only root-cause files,
+  the test, and necessary writeback.
+- The AM never signs the Bug evidence gate.
 
 ## Commit request
 
@@ -91,6 +115,33 @@ Every commit goes through `.osp/commit-request.json`:
 - Do not open a branch per child; that produces N merge gates for one
   requirement.
 - Two writers must not touch the same file on the branch at the same time.
+- One Bug has one branch (`fix/K<n>-<slug>`); a T-large parent keeps one branch
+  with sequential child commits and one merge.
+- Up to three T-small Bugs in the same subsystem may share one merge+accept
+  checkpoint; each keeps its own commits and regression test.
+
+## Handoffs (Bug children)
+
+- A non-deterministic Bug creates an Experiment child: `parent=K<bug>`,
+  `blocked_by=K<bug>`. The Bug stays `blocked` with the wake condition
+  "Experiment returns a cause or a deterministic signature", then resumes RED.
+- A scope change creates a Feature child: `parent=K<bug>`, `blocked_by` the
+  Bug's scope-change framing decision. The Bug type never changes in place; the
+  Bug stays `blocked` with the wake condition "Feature child accepted" and
+  closes after that child.
+- A derived defect is a new Bug linked `informed_by`, outside the current fix
+  scope.
+- A duplicate links `informed_by` the canonical Bug and closes with
+  `duplicate-of K<n>`.
+
+## P0 containment (Bug)
+
+- When the mainline is already red, a containment revert or fix-forward merge is
+  allowed without RED for the revert itself.
+- Re-landing the fix requires RED -> GREEN; review and acceptance are never
+  skipped.
+- The containment merge is the only exception to "one merge per parent" and
+  counts against the T-large budget (3-4 touches with containment).
 
 ## Stage handoff
 
@@ -108,6 +159,8 @@ Every commit goes through `.osp/commit-request.json`:
   merges the parent branch; writeback and close follow.
 - T-small may batch framing into the same checkpoint. T-medium/T-large keep
   framing separate.
+- A Bug shares merge and acceptance in one ticket at every tier; T-small Bugs
+  may batch framing, merge, and acceptance in one checkpoint.
 - Never auto-merge; silence blocks.
 
 ## Size history and route switching
@@ -123,11 +176,18 @@ Every commit goes through `.osp/commit-request.json`:
   item.
 - Downgrade is allowed only before architecture design starts.
 - A child Feature cannot be T-large; re-decompose the parent instead.
+- Bug re-grade boundaries: intake, after framing, after the RED root cause (and
+  after impact analysis for T-large), at child decomposition; see
+  `../osp-triage/triage.md`.
+- A child Bug cannot be T-large; re-decompose the parent.
 
 ## Done gate and parent
 
-- Type-aware: a Feature checks its Spec criteria; an Architecture/Algorithm row
-  checks its accepted document; legacy keeps the old rule.
+- Type-aware: a Feature checks its Spec criteria; a Bug checks RED reproduction,
+  GREEN regression, root cause, and no unrelated changes (a T-large Bug also
+  checks the mainline baseline and integrated acceptance); an
+  Architecture/Algorithm row checks its accepted document; legacy keeps the old
+  rule.
 - Parent done = all children done + parent Spec's integration criteria checked +
   living PRD/TRD/ADR updated + docs index rebuilt + client integrated acceptance
   + writeback.
@@ -138,5 +198,5 @@ Every commit goes through `.osp/commit-request.json`:
 
 `intake -> framing -> specify -> dispatch -> execute (TDD) -> review -> merge ->
 accept -> writeback -> close`, with the primary document and specialist from
-`osp-triage`. This keeps Bug / Experiment / Architecture / Algorithm working
-until their route files land.
+`osp-triage`. This keeps Experiment / Architecture / Algorithm working until
+their route files land.
