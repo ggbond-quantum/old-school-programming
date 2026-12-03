@@ -53,6 +53,11 @@ description = "Run an Algorithm work item"
 skill = "osp-algorithm"
 
 [[menu]]
+code = "PR"
+description = "Open or update the stage PR for AM first pass"
+skill = "osp-pr"
+
+[[menu]]
 code = "DP"
 description = "Dispatch a work item to an Orca worker"
 skill = "osp-dispatch"

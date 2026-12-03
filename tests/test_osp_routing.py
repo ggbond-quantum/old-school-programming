@@ -24,6 +24,8 @@ DOMAIN_SKILLS = (
     "osp-experiment",
     "osp-architecture",
     "osp-algorithm",
+    "osp-receive-review",
+    "osp-pr",
     "osp-prd",
     "osp-product-brief",
     "osp-brainstorming",

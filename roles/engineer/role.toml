@@ -39,6 +39,11 @@ description = "Use the TDD reference at pre-agreed public seams"
 skill = "osp-tdd"
 
 [[menu]]
+code = "RR"
+description = "Receive review findings and respond with technical rigor"
+skill = "osp-receive-review"
+
+[[menu]]
 code = "WIZ"
 description = "Generate a wizard for human-only setup or migration steps"
 skill = "osp-wizard"

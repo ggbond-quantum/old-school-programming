@@ -185,6 +185,12 @@ The implementation stage keeps `osp-build` for one Spec/change and adds
 `osp-wizard` for human-only steps. Implementation stops at `built`/`review`;
 merge and acceptance are separate gates.
 
+Review uses `osp-code-review` (Standards/Structure lenses, quick/thorough,
+Blocker/High/Medium/Low) and `osp-receive-review`. `osp-pr` opens one PR per
+parent K from the working branch to `main`/`master`; the AM first-passes it and
+escalates one-way doors. Commits use Conventional Commits in English; message
+lint is reserved in `osp_commit_gate`.
+
 ## Execution transport — L1 and L0
 
 **L1** dispatches each task to an Orca worker in its own worktree. The brief is

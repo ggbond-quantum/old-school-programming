@@ -93,6 +93,8 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 | `osp-wizard` | human-only setup or migration wizard | `engineer` WIZ |
 | `osp-qa-generate-e2e-tests` | API and end-to-end tests | `engineer` QA |
 | `osp-code-review` | multi-facet code review | `reviewer` CR |
+| `osp-receive-review` | review response protocol | `engineer` RR |
+| `osp-pr` | stage PR and AM first pass | `am` PR |
 | `osp-retrospective` | evidence-based epic review | `dev` ER |
 | `osp-customize` | change a role's persona, menu, or procedure | `builder` BE |
 | `osp-help` | this orientation skill | any role |
