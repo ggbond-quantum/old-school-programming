@@ -2,7 +2,7 @@
 id: spec-2026-12-03-five-workflow-split-implementation
 type: spec
 work_item: K49
-status: draft
+status: satisfied
 supersedes: null
 owner: am
 created: 2026-12-03
@@ -11,7 +11,7 @@ created: 2026-12-03
 # Spec: Five Workflow Split Implementation
 
 - Date: 2026-12-03
-- Status: draft
+- Status: satisfied
 - traces_to: [ADR five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md)
 
 ## Goal
@@ -161,25 +161,34 @@ Write `docs/adr/2026-12-03-five-workflow-split.md`; status accepted.
 
 ## Acceptance criteria
 
-- [ ] `osp-workflow` is an internal core; its description says it is invoked by
+- [x] `osp-workflow` is an internal core; its description says it is invoked by
       a workflow, not a user entry.
-- [ ] `osp-triage` owns the type → workflow table and the size rubric.
-- [ ] `osp-feature` owns the two Feature routes; the routes are moved and all
+- [x] `osp-triage` owns the type → workflow table and the size rubric.
+- [x] `osp-feature` owns the two Feature routes; the routes are moved and all
       references updated.
-- [ ] `osp-bug` exists as an interface with the repro precondition, scope-change
+- [x] `osp-bug` exists as an interface with the repro precondition, scope-change
       rule, non-deterministic → Experiment rule, and shared-gate reference.
-- [ ] `osp-experiment` exists with the high-level stages, Experiment Spec, and
+- [x] `osp-experiment` exists with the high-level stages, Experiment Spec, and
       parent/blocked_by rules.
-- [ ] `osp-architecture` exists with the high-level stages and ADR/TRD primary
+- [x] `osp-architecture` exists with the high-level stages and ADR/TRD primary
       docs.
-- [ ] `osp-algorithm` is integrated with triage, the shared protocol, and the
+- [x] `osp-algorithm` is integrated with triage, the shared protocol, and the
       Experiment child rule.
-- [ ] The AM menu has five workflow items; `osp-help` and `docs/README` list the
+- [x] The AM menu has five workflow items; `osp-help` and `docs/README` list the
       five workflows and the core.
-- [ ] The routing test passes; the full suite passes.
-- [ ] The five workflow descriptions contain distinct positive triggers and a
+- [x] The routing test passes; the full suite passes.
+- [x] The five workflow descriptions contain distinct positive triggers and a
       "Not for" boundary.
-- [ ] All skill text is English.
+- [x] All skill text is English.
+
+## Implementation evidence
+
+- Commits: `d74b28b` (core + triage + Feature routes), `7e7ecd8` (Bug/Experiment/Architecture + Algorithm), `d525104` (AM menu/help/docs/tests).
+- Tests: `uv run pytest -q` -> 143 passed.
+- Docs index: 98 entries.
+- `osp-workflow` is the internal core; `osp-triage` owns the type → workflow table and `triage.md`; Feature routes live under `skills/osp-feature/routes/`.
+- Bug is an interface; Experiment and Architecture are basic; Algorithm is integrated.
+- The AM menu has `FT`/`BG`/`EX`/`AR`/`AL`.
 
 ## Test plan
 
