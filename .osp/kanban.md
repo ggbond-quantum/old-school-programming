@@ -54,3 +54,4 @@
 | K46 | Workflow Phase 5 - watchdog, metrics, and cleanup | feature | done | docs/specs/2026-12-02-workflow-phase-5-watchdog-metrics-cleanup.md | 2026-12-02T20:02:57 |  |  |
 | K47 | Architecture design stage design | feature | done | docs/specs/2026-12-02-architecture-design-stage-design.md | 2026-12-02T20:11:28 |  |  |
 | K48 | Implementation stage design | feature | done | docs/specs/2026-12-03-implementation-stage-design.md | 2026-12-03T09:22:16 |  |  |
+| K49 | Five workflow split | feature | doing | docs/specs/2026-12-03-five-workflow-split-implementation.md | 2026-12-03T10:24:05 |  |  |
