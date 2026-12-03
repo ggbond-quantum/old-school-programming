@@ -1,0 +1,108 @@
+"""Experiment route: entry, two lanes, triage, protocol, template, and docs."""
+
+from pathlib import Path
+
+from scripts.osp_docs_index import parse_front_matter
+
+REPO = Path(__file__).resolve().parents[1]
+SKILLS = REPO / "skills"
+ROUTES = SKILLS / "osp-experiment" / "routes"
+
+
+def _read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def test_experiment_entry_is_the_full_workflow():
+    text = _read(SKILLS / "osp-experiment" / "SKILL.md")
+    fields = parse_front_matter(text)
+    assert fields["name"] == "osp-experiment"
+    assert "Not for" in fields["description"]
+    assert "diagnostic" in text and "validation" in text
+    assert "routes/experiment-diagnostic.md" in text
+    assert "routes/experiment-validation.md" in text
+    assert "basic content" not in text
+    assert len(text.splitlines()) <= 110
+
+
+def test_diagnostic_lane_contract():
+    text = _read(ROUTES / "experiment-diagnostic.md")
+    for needle in (
+        "## Stage table", "intake", "instrument RED→GREEN", "finding",
+        "cause-found", "signature-found", "not-reproduced", "T-medium",
+        "N=10", "0 touches", "writeback/close", "## AM checklist",
+    ):
+        assert needle in text
+    assert "no cherry-picked" in text.lower()
+
+
+def test_validation_lane_contract():
+    text = _read(ROUTES / "experiment-validation.md")
+    for needle in (
+        "## Stage table", "protocol + freeze", "frozen_at", "known-answer",
+        "determinism", "candidate", "Run record", "decision order",
+        "adopt", "reject", "iterate", "inconclusive", "protocol_source",
+        "exp/K<n>-<slug>", "## AM checklist",
+    ):
+        assert needle in text
+    assert "no product code" in text.lower()
+
+
+def test_triage_rubric_and_budget():
+    rubric = _read(SKILLS / "osp-triage" / "triage.md")
+    for needle in (
+        "## Experiment rubric", "Verdict impact", "Instrument complexity",
+        "Run cost/duration", "Data sensitivity/volume", "Reproducibility",
+        "experiment-diagnostic.md", "experiment-validation.md", "size_history",
+    ):
+        assert needle in rubric
+    triage = _read(SKILLS / "osp-triage" / "SKILL.md")
+    assert "experiment (standalone)" in triage
+    assert "protocol_source" in triage
+    assert "T-medium" in triage
+
+
+def test_protocol_experiment_contracts():
+    text = _read(SKILLS / "osp-workflow" / "protocol.md")
+    for needle in (
+        "## Document tiers (Experiment)", "## Review matrix (Experiment)",
+        "## Handoffs (Experiment children)", "## Experiment freeze and evidence",
+        "frozen_at", "experiments/K<n>-<slug>/", "exp/K<n>-<slug>",
+        "algo/K<n>-<slug>", "Experiment checks",
+    ):
+        assert needle in text
+    assert "Experiment / Architecture / Algorithm" not in text
+
+
+def test_parent_handoff_lines():
+    bug = _read(SKILLS / "osp-bug" / "SKILL.md")
+    assert "capped at T-medium" in bug
+    algorithm = _read(SKILLS / "osp-algorithm" / "SKILL.md")
+    assert "protocol_source: K<algorithm>" in algorithm
+    feature = _read(SKILLS / "osp-feature" / "SKILL.md")
+    assert "Feature spike" in feature and "osp-experiment" in feature
+
+
+def test_route_references_exist():
+    for route in ("experiment-diagnostic.md", "experiment-validation.md"):
+        text = _read(ROUTES / route)
+        for ref in ("../../osp-workflow/protocol.md",
+                    "../../osp-triage/triage.md"):
+            assert ref in text
+            assert (ROUTES / ref).resolve().is_file(), ref
+
+
+def test_docs_and_help_name_the_two_lanes():
+    readme = _read(REPO / "docs" / "README.md")
+    assert "diagnostic" in readme and "validation" in readme
+    assert "frozen_at" in readme
+    assert "experiments/K<n>-<slug>/" in readme
+    help_text = _read(SKILLS / "osp-help" / "SKILL.md")
+    assert "diagnostic and validation lanes" in help_text
+
+
+def test_no_stale_basic_experiment_wording():
+    for path in SKILLS.rglob("*.md"):
+        text = _read(path)
+        assert "This is basic content" not in text, path
+        assert "separate Experiment design session" not in text, path

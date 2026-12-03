@@ -90,5 +90,5 @@ Logical fields:
 
 ## Two Implementation Consequences
 
-- **Work item metadata lives in the primary document's front-matter, not a third index.** Feature/Bug/Experiment use the Spec; Architecture uses ADR/TRD; Algorithm uses the Algorithm Note. A Feature T-small also uses a small Spec; a Bug T-small may keep its fields in the `.osp/plan.md` metadata block. T-medium/T-large Bugs use the Bug Spec variant (`templates/bug-spec.md`).
+- **Work item metadata lives in the primary document's front-matter, not a third index.** Feature/Bug/Experiment use the Spec; Architecture uses ADR/TRD; Algorithm uses the Algorithm Note. A Feature T-small also uses a small Spec; a Bug T-small may keep its fields in the `.osp/plan.md` metadata block. T-medium/T-large Bugs use the Bug Spec variant (`templates/bug-spec.md`). An Experiment Spec adds `mode`, `frozen_at`, and `protocol_source`; it remains `type: spec`.
 - **The kanban `primary_doc` field means "primary document"**, which may be a Spec, ADR, or Algorithm Note. The done gate must be type-aware, not a checkbox count.

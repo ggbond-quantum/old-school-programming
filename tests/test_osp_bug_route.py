@@ -108,7 +108,8 @@ def test_protocol_has_bug_contracts_and_no_bug_in_generic_sequence():
         assert token in text, token
     generic = text.split("## Generic gate sequence", 1)[1]
     assert "Bug / Experiment" not in generic
-    assert "Experiment / Architecture / Algorithm" in generic
+    assert "Experiment / Architecture / Algorithm" not in generic
+    assert "Architecture / Algorithm" in generic
 
 
 def test_bug_spec_template_has_required_sections_and_frontmatter():
