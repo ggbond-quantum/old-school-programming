@@ -64,6 +64,32 @@ defines the gates and the artifacts they touch.
   the test, and necessary writeback.
 - The AM never signs the Bug evidence gate.
 
+## Review timing and depth
+
+| Depth | Lenses | When |
+|---|---|---|
+| `quick` | Blind + Acceptance (+ Spec) | After a green slice; optional and non-blocking |
+| `thorough` | All six (Blind, Edge, Verification, Acceptance, Standards, Structure) | After implementation and tests are green, before merge; mandatory for cross-module, public-interface, security, data-loss, or T-large work |
+
+- ADR/TRD review runs before the architecture decision.
+- Never use a red tree for the gate review.
+- T-large child and integrated review details are owned by a separate session.
+
+## Severity and response
+
+| Severity | Meaning | Gate |
+|---|---|---|
+| Blocker | Correctness, security, data loss, public-interface break, missing verification, one-way-door violation | Blocks merge and acceptance |
+| High | Module boundary/coupling violation, data-flow error, missing required Spec behavior, critical test gap | Blocks acceptance |
+| Medium | Maintainability, edge case, performance risk, convention violation | Fix or defer with an owner |
+| Low | Naming, style, minor duplication, optional improvement | Record or defer |
+
+- `false` / `maybe-false` are verification conclusions, not severities.
+- The producing role follows `osp-receive-review`; the reviewer does not edit
+  code.
+- No open Blocker/High at merge; no open High at acceptance; every Medium is
+  fixed or deferred with an owner.
+
 ## Commit request
 
 Every commit goes through `.osp/commit-request.json`:
@@ -98,6 +124,33 @@ Every commit goes through `.osp/commit-request.json`:
 - Docs index: `.osp/docs/index.jsonl` is derived. Append a
   `created|updated|accepted|superseded` event after a document commit and
   rebuild/check with `python scripts/osp_docs_index.py`.
+
+## Commit messages
+
+- Conventional Commits in English: `type(scope): subject`; imperative, <=72
+  characters, no period.
+- Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `build`,
+  `ci`.
+- Body explains what and why, not how; footer `Refs: K<n>`; a one-way door adds
+  `BREAKING CHANGE:`.
+- No emoji or AI attribution; one module per commit.
+- `osp_commit_gate.check_commit_message` is reserved for this rule. Enforcement
+  is deferred to the hook change; the deferral is recorded in the review/PR ADR.
+
+## Stage PR
+
+- The working branch is created from `main` or `master`; never from another
+  working branch.
+- One PR per parent `K<n>`; each stage's commits update it and send the AM a
+  stage delta (base -> head).
+- L0 uses a local PR package (branch + base/head + PR body + AM review request);
+  L1/remote uses a real PR under the same contract.
+- PR body: Summary, Evidence, Merge Danger (door + blast radius), Spec/ADR
+  links, commit list, review verdict; title follows Conventional Commits.
+- AM first pass: scope, files, evidence, risk, one-way door. Approve and
+  continue, or open a decision ticket; silence blocks.
+- The AM reviews both the PR and the branch merge; the merge gate remains a
+  separate integration check.
 
 ## AM-owned state commits
 
@@ -153,6 +206,10 @@ Every commit goes through `.osp/commit-request.json`:
 
 ## Merge and accept
 
+- Preconditions: the PR first pass is approved or its decision ticket is
+  resolved; no open Blocker/High; green tests; Spec evidence; the merge gate
+  passes; the merge+accept ticket is approved.
+- Order: review gate -> merge+accept ticket -> merge -> writeback -> close.
 - The AM's first pass covers scope, files, evidence, conflicts, and tests. It
   decides "ready for the client", not a deep code review.
 - One merge+accept ticket; the client approves both in one checkpoint; the AM
@@ -162,6 +219,15 @@ Every commit goes through `.osp/commit-request.json`:
 - A Bug shares merge and acceptance in one ticket at every tier; T-small Bugs
   may batch framing, merge, and acceptance in one checkpoint.
 - Never auto-merge; silence blocks.
+
+## Writeback and close
+
+- Decisions -> ADR; conventions/architecture -> TRD; structure -> `/osp-init`.
+- Append the docs index event; append the worklog; refresh the digest when the
+  structure changed.
+- Close only after merge + acceptance + writeback, with no open High/Medium.
+- The AM moves the row to `done` only after the gate passes; never hand-edit the
+  board.
 
 ## Size history and route switching
 

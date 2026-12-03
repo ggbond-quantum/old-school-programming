@@ -11,10 +11,14 @@ and no auto-merge. The merge ticket is mandatory; silence blocks.
 ## Preconditions
 
 - The worker branch exists and the commit gate passed on it.
+- The PR first pass is approved, or its decision ticket is resolved.
 - The branch has a worklog line with the commit hash and non-empty evidence.
 - The main worktree is clean and checked out on `main`.
 - Conflicts are resolved on the branch **before** the ticket.
 - All three Git hooks call `osp_commit_gate` (gate online).
+
+The AM reviews both the stage PR and the branch merge; this gate is the
+integration check, not a deep code review.
 
 ## 1. AM first pass
 

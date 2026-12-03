@@ -126,3 +126,8 @@ def test_request_paths_must_be_relative(tmp_path, capsys):
     code, output = run(root, capsys=capsys)
     assert code == 1
     assert "project-relative" in output
+
+
+def test_check_commit_message_reserved_interface():
+    assert gate.check_commit_message("feat(gate): reserve message check") == []
+    assert gate.check_commit_message("not a conventional message") == []

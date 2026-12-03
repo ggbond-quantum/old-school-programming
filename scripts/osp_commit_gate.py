@@ -103,6 +103,18 @@ def pre_commit(root):
     validate_request(data, staged_files(root))
 
 
+def check_commit_message(message):
+    """Reserved Conventional Commits check; returns no findings today.
+
+    The future commit-msg rule will check: an English ``type(scope): subject``
+    header, an imperative subject of at most 72 characters with no period, a
+    known type (feat/fix/refactor/docs/test/chore/perf/build/ci), and a
+    ``Refs: K<n>`` footer. Enforcement is intentionally deferred so the hook
+    change can land separately; this interface keeps the seam stable.
+    """
+    return []
+
+
 def commit_msg(root, message_file):
     data = read_request(root)
     try:
@@ -114,6 +126,11 @@ def commit_msg(root, message_file):
         raise GateError(
             "OSP_COMMIT_GATE: commit message does not match the request.\n"
             f"  request: {expected}\n  actual:  {actual}")
+    findings = check_commit_message(actual)
+    if findings:
+        raise GateError(
+            "OSP_COMMIT_GATE: commit message does not meet the convention:\n  "
+            + "\n  ".join(findings))
 
 
 def post_commit(root):
