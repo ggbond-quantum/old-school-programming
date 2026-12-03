@@ -61,4 +61,4 @@
 | K53 | Bug debug discipline decision | architecture | done | docs/adr/2026-12-03-bug-debug-discipline.md | 2026-12-03T15:11:22 |  |  |
 | K54 | Bug debug discipline implementation | feature | doing | docs/specs/2026-12-03-bug-debug-discipline-implementation.md | 2026-12-03T15:11:23 |  |  |
 | K55 | Experiment route structure decision | architecture | done | docs/adr/2026-12-03-experiment-route-structure.md | 2026-12-03T16:32:55 |  |  |
-| K56 | Experiment route implementation | feature | done | docs/specs/2026-12-03-experiment-route-implementation.md | 2026-12-03T16:32:56 |  |  |
+| K56 | Experiment route implementation | feature | done | docs/specs/2026-12-03-experiment-route-implementation.md | 2026-12-03T16:32:56 | merge=f8557d2 |  |
