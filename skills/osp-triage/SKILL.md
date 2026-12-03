@@ -29,8 +29,8 @@ have to decide?**
 | algorithm | decision | Algorithm Note | algo-designer |
 
 2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`. For a
-   Feature, use the five-signal rubric in `triage.md`; other types use the
-   generic size.
+   Feature or a Bug, use the matching five-signal rubric in `triage.md`; other
+   types use the generic size. A Bug also records severity P0/P1/P2.
 3. **Set the decision class**:
    - one-way: schema/migration, deletion, public API, new dependency, security,
      scope change.
@@ -40,7 +40,8 @@ have to decide?**
 | Type | Framing | Decision | Merge | Acceptance | Total |
 |---|---|---|---|---|---|
 | feature | 1 | 0–2 | 1 | 1 | 3–5 |
-| bug | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
+| bug (T-small / T-medium) | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
+| bug (T-large) | 1 | 1 | 1 | 1 | 3–4 |
 | experiment | 1 | 1 | 0 | 1 | 3 |
 | architecture | 1 | 1 | 0 | 0 | 2 |
 | algorithm | 1 | 1 | 0 | 1 | 3 |
@@ -49,7 +50,10 @@ have to decide?**
    self-links. A hard dependency on an unaccepted architecture/algorithm item
    blocks execution. An Experiment is a child of its Algorithm item: set
    `--parent K<n>` on the board row and record `blocked_by` the protocol
-   approval.
+   approval. A Bug child follows the handoff table in `../osp-bug/SKILL.md`: an
+   Experiment child uses `--parent K<bug>` and `blocked_by` the Bug; a Feature
+   child uses `--parent K<bug>` and `blocked_by` the scope-change framing
+   decision.
 6. **Capabilities**: map the task to `.osp/capabilities.md`. If a required
    capability is missing, report `BLOCKED: missing <capability>` and stop.
 7. **Create the work item**:
@@ -60,7 +64,7 @@ have to decide?**
 8. **Route the framing conversation** to the specialist in the table. The client
    confirms at the framing gate; the AM never skips it.
 9. **Record** the triage in `.osp/roles/am/worklog.jsonl` with the item, type,
-   size, budget, links, and next owner.
+   severity (Bug), size, budget, links, and next owner.
 
 ## Workflow routing
 
@@ -69,7 +73,7 @@ After the type is recorded, load the matching workflow:
 | Type | Workflow | Trigger |
 |---|---|---|
 | feature | `osp-feature` | New or changed product behavior |
-| bug | `osp-bug` | Existing behavior is wrong and a repro exists |
+| bug | `osp-bug` | Existing behavior is wrong and a recorded failure signature exists |
 | experiment | `osp-experiment` | Hypothesis testing, controlled variables, algorithm validation; also a child of Bug / Feature / Algorithm |
 | architecture | `osp-architecture` | Standalone structural decision; no product feature |
 | algorithm | `osp-algorithm` | Formalized algorithm design, metric, baseline, child experiments |
@@ -82,8 +86,13 @@ Condition rules:
 - A Feature spike creates an Experiment child; the Feature does not switch type.
 - An Algorithm validation creates an Experiment child; `osp-algorithm` owns the
   formalization.
-- A Bug whose fix changes behavior beyond the defect is re-triaged as a Feature.
-- A T-large Feature stays `osp-feature`; its architecture lane is internal.
+- A Bug whose fix changes behavior beyond the defect creates a Feature child
+  (`--parent K<bug>`, `blocked_by` the scope-change framing decision); the Bug
+  type does not change.
+- A Bug with no recorded failure signature is not a Bug; return to problem
+  definition.
+- A T-large Feature stays `osp-feature`; a T-large Bug stays `osp-bug`. Their
+  architecture lanes are internal.
 - A standalone architecture decision with no product feature is
   `osp-architecture`, not `osp-feature`.
 
@@ -99,7 +108,8 @@ Condition rules:
 
 ## Checklist
 
-- [ ] Type, family, size, decision class, and attention budget are recorded.
+- [ ] Type, family, size, decision class, and attention budget are recorded;
+      a Bug also records severity.
 - [ ] Links are acyclic and use only `blocked_by` / `informed_by`.
 - [ ] Required capabilities are present or the item is blocked.
 - [ ] The framing specialist is named and the client has a framing gate.
