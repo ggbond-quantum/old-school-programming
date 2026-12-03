@@ -179,9 +179,16 @@ internal core. The Feature routes live in
 Bug routes live in `skills/osp-bug/routes/bug-agile.md` and
 `bug-architecture.md`; the Experiment routes live in
 `skills/osp-experiment/routes/experiment-diagnostic.md` and
-`experiment-validation.md`; shared gates live in `osp-workflow/protocol.md` and
+`experiment-validation.md`; shared gates live in `osp-workflow/protocol.md`,
+teaching rules (brief style, re-pitch, checkpoint explanations) in
+`osp-workflow/teaching.md`, and
 the size rubrics in `osp-triage/triage.md`. The architecture lane runs a
-full-repository scan before design.
+full-repository scan before design. The Architecture and Algorithm routes are
+decision work items: every client gate (one-way door; metric / protocol /
+verdict) opens its ticket only after a plain-language decision brief is written
+into the ADR or Algorithm Note
+([ADR: decision-support and teaching layer](adr/2026-12-03-decision-support-and-teaching-layer.md)),
+and `osp-why` carries the re-pitch protocol.
 
 The problem-definition stage runs before the Feature PRD/Spec:
 `osp-problem-definition` orchestrates `osp-advanced-elicitation` (Socratic),

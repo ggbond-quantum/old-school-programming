@@ -55,6 +55,13 @@ A **framing ticket** carries up to four question objects in `questions`. One
 grill round is one framing ticket and one touch; the next round supersedes the
 previous, so at most one framing ticket is open at a time.
 
+A **decision ticket** on the Architecture or Algorithm routes (`architecture`,
+`algorithm`, `acceptance` on a decision work item) carries an `evidence`
+reference to the plain-language decision brief in the primary document
+(ADR / Algorithm Note). The brief is written **before** the ticket opens and
+is gate-enforced; the brief text never lives in the ticket event
+([ADR: decision-support and teaching layer](../../adr/2026-12-03-decision-support-and-teaching-layer.md)).
+
 ### Mandatory vs Consultation Tickets
 
 - **Mandatory** (`human_required=true`): three-domain decisions, framing, merge, acceptance, risk, scope. Default action `block`.
