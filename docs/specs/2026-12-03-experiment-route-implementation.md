@@ -310,9 +310,9 @@ Implementation (2026-12-03):
 - `tests/test_osp_experiment_route.py` -> **9 passed**;
   `tests/test_osp_templates.py` -> **4 passed** (the Experiment template test
   updated).
-- Docs index: `python scripts/osp_docs_index.py rebuild` twice, SHA-256
-  `485C15DCD85B0B58BC8E45AA939D878144E9D059A2E7E826A504626173496F6E`
-  byte-identical.
+- Docs index: `python scripts/osp_docs_index.py rebuild` run twice with
+  byte-identical output. The index embeds each document's content hash, so this
+  Spec does not cite a fixed index hash (it would change with this line).
 - Tabletop: both walkthroughs are recorded in the Pilot section; no board rows
   were created; no fabricated data.
 - Real pilot: `BLOCKED` as above; disclosed, not fabricated.
