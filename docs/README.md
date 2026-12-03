@@ -83,7 +83,7 @@ no hook changes needed.
 - [ ] Structure changed? → /osp-init
 ```
 
-Created and maintained by `/osp-workflow`; the Stop hook scans the `- [ ]` lines,
+Created and maintained by the active workflow; the Stop hook scans the `- [ ]` lines,
 so keep that exact checkbox syntax. `.trae/hooks.json` calls
 `scripts/osp_hook.py` by absolute path; the installer writes and verifies it.
 
@@ -136,8 +136,10 @@ leave the row unchanged. Board mutations reach git only through the commit gate.
 ## Skills and hooks
 
 `skills/old-school-programming` carries the execution discipline;
-`/osp-workflow` is the AM playbook entry point; `/osp-triage` classifies a
-request and `/osp-attention` owns the ticket queue, slots, and checkpoints.
+the five type workflows (`osp-feature`, `osp-bug`, `osp-experiment`,
+`osp-architecture`, `osp-algorithm`) are the AM entry points; `osp-workflow` is
+the internal core. `/osp-triage` classifies a request and `/osp-attention` owns
+the ticket queue, slots, and checkpoints.
 `/osp-dispatch` builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
 events back to files (`scripts/osp_events.py`); `/osp-merge` enforces the local
 branch merge gate (`scripts/osp_merge_gate.py`). `/osp-algorithm` runs an
@@ -147,10 +149,13 @@ Algorithm Note with child Experiments and the pre-registered protocol. The other
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
 
-The Feature route lives in `skills/osp-workflow/routes/feature-agile.md` and
-`feature-architecture.md`; shared gates live in `osp-workflow/protocol.md` and
-the size rubric in `triage.md`. The architecture lane runs a full-repository
-scan before design.
+The five user-facing workflows are `osp-feature`, `osp-bug`,
+`osp-experiment`, `osp-architecture`, and `osp-algorithm`; `osp-workflow` is the
+internal core. The Feature routes live in
+`skills/osp-feature/routes/feature-agile.md` and `feature-architecture.md`;
+shared gates live in `osp-workflow/protocol.md` and the size rubric in
+`osp-triage/triage.md`. The architecture lane runs a full-repository scan before
+design.
 
 The problem-definition stage runs before the Feature PRD/Spec:
 `osp-problem-definition` orchestrates `osp-advanced-elicitation` (Socratic),

@@ -28,9 +28,29 @@ description = "Open the attention queue and present the next checkpoint"
 skill = "osp-attention"
 
 [[menu]]
-code = "WF"
-description = "Run a work item through the AM playbook"
-skill = "osp-workflow"
+code = "FT"
+description = "Run a Feature work item"
+skill = "osp-feature"
+
+[[menu]]
+code = "BG"
+description = "Run a Bug work item"
+skill = "osp-bug"
+
+[[menu]]
+code = "EX"
+description = "Run an Experiment work item"
+skill = "osp-experiment"
+
+[[menu]]
+code = "AR"
+description = "Run an Architecture work item"
+skill = "osp-architecture"
+
+[[menu]]
+code = "AL"
+description = "Run an Algorithm work item"
+skill = "osp-algorithm"
 
 [[menu]]
 code = "DP"

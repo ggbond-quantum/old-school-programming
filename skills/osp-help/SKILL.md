@@ -76,6 +76,12 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 | `osp-create-epics-and-stories` | break a PRD into buildable work | `pm` CE |
 | `osp-sprint-planning` | readiness gate, board seeding, status | `pm` IR, `architect` IR, `dev` SP |
 | `osp-correct-course` | decide how to proceed after a mid-build discovery | `pm` CC |
+| `osp-feature` | Feature workflow; size route and lanes | `am` FT |
+| `osp-bug` | Bug workflow interface (repro first) | `am` BG |
+| `osp-experiment` | Experiment workflow (hypothesis/protocol) | `am` EX |
+| `osp-architecture` | Architecture work item (ADR/TRD) | `am` AR |
+| `osp-algorithm` | Algorithm work item (metric/experiments) | `am` AL |
+| `osp-workflow` | internal core; shared stages, not user-facing | - |
 | `osp-architecture-design` | architecture spine, NFR sweep, component map, ADRs | `architect` CA |
 | `osp-codebase-design` | deep-module design and the module/seam map | `architect` CD |
 | `osp-domain-modeling` | domain glossary and bounded contexts | `architect` DM |
@@ -104,7 +110,7 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 - Finish and prove a task → `reviewer` [WB]; then write-back.
 - A new or reshaped role package → `builder` [BC]/[BE]/[BA]; a tweak to an existing role → `osp-customize`.
 - Repo instructions or a recorded agent mistake → `osp-project-context`.
-- No suitable role or the project has no `.osp/` → `/osp-init`, then `/osp-status`, then `/osp-workflow`.
+- No suitable role or the project has no `.osp/` → `/osp-init`, then `/osp-status`, then `/osp-triage`.
 
 ## Response format
 
