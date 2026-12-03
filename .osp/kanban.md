@@ -58,4 +58,5 @@
 | K50 | Bug route structure decision | architecture | done | docs/adr/2026-12-03-bug-route-structure.md | 2026-12-03T11:21:55 |  |  |
 | K51 | Bug route implementation | feature | doing | docs/specs/2026-12-03-bug-route-implementation.md | 2026-12-03T11:21:55 |  |  |
 | K52 | Review, PR, and commit conventions | feature | done | docs/specs/2026-12-03-review-pr-commit-conventions-implementation.md | 2026-12-03T14:58:48 |  |  |
-| K53 | Bug debug discipline decision | architecture | doing | docs/adr/2026-12-03-bug-debug-discipline.md | 2026-12-03T15:10:26 |  |  |
+| K53 | Bug debug discipline decision | architecture | done | docs/adr/2026-12-03-bug-debug-discipline.md | 2026-12-03T15:11:22 |  |  |
+| K54 | Bug debug discipline implementation | feature | doing | docs/specs/2026-12-03-bug-debug-discipline-implementation.md | 2026-12-03T15:11:23 |  |  |
