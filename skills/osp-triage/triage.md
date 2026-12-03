@@ -124,3 +124,62 @@ Append one line to the worklog and the primary document front-matter:
 ```
 size_history: T-small -> T-medium @ framing (reason)
 ```
+
+## Experiment rubric
+
+### Five signals (take the highest)
+
+| Signal | T-small | T-medium | T-large |
+|---|---|---|---|
+| Verdict impact | Local/reversible; no product decision | Changes a reversible design choice | Influences a one-way door, architecture, or public contract |
+| Instrument complexity | One script or fixture | Multi-stage pipeline or a new harness | New data collection, external system, or multi-component |
+| Run cost/duration | Minutes on one machine | Hours with repeated runs | Days, GPU, multi-node, or an expensive external service |
+| Data sensitivity/volume | Synthetic, public, or small | Internal or moderate | Sensitive, large, or regulated |
+| Reproducibility | Deterministic | Stochastic with a manageable N | Environment-dependent and hard to reproduce |
+
+- Any single T-large signal makes the item T-large.
+- Otherwise, any T-medium signal makes it T-medium.
+- Otherwise it is T-small.
+- When in doubt, grade up.
+
+### Lane
+
+| Question | Lane |
+|---|---|
+| Why does this happen / can we reproduce it? | `../osp-experiment/routes/experiment-diagnostic.md` |
+| Is the hypothesis true / which candidate is better / is the algorithm valid? | `../osp-experiment/routes/experiment-validation.md` |
+
+- A Bug diagnostic child cannot be T-large; a T-large diagnosis re-grades the
+  parent Bug to T-large and enters its architecture lane.
+- Algorithm, Feature, and standalone experiments may be T-large.
+- A T-large validation adds a reviewer protocol design review before the run
+  (agent-side, not a human touch).
+
+### Re-grade boundaries
+
+Re-grade only at:
+
+1. intake;
+2. after protocol;
+3. after instrument GREEN;
+4. at child decomposition.
+
+Any role may raise a size signal; the AM re-grades with this rubric and records
+`size_history` in the primary document front-matter and the worklog.
+
+### Upgrade and downgrade
+
+- Upgrade preserves committed artifacts and switches at the next stage boundary.
+  T-small -> T-medium adds the full pre-registration; T-medium -> T-large adds
+  the reviewer protocol design review and the full analysis plan.
+- Downgrade is allowed only before the protocol is frozen.
+- A child Experiment cannot exceed its parent's cap (a Bug diagnostic child is
+  T-medium at most).
+
+### Record
+
+Append one line to the worklog and the primary document front-matter:
+
+```
+size_history: T-small -> T-medium @ protocol (reason)
+```
