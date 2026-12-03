@@ -2,7 +2,7 @@
 id: spec-2026-12-03-experiment-route-implementation
 type: spec
 work_item: K56
-status: active
+status: satisfied
 supersedes: null
 owner: r-analyst
 created: 2026-12-03
@@ -11,7 +11,7 @@ created: 2026-12-03
 # Spec: Experiment route implementation
 
 - Date: 2026-12-03
-- Status: draft
+- Status: satisfied
 - traces_to: ADR [Experiment route structure](../adr/2026-12-03-experiment-route-structure.md); ADR [Five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [01](../trd/2026-12-02-super-agent-workflow/01-object-model.md) / [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md) / [05](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md)
 - Tech refs: `skills/osp-experiment/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `templates/experiment-spec.md`, `boundaries/` handoff lines in `osp-bug`, `osp-feature`, `osp-algorithm`
 
@@ -247,20 +247,20 @@ budget: aim <=800; a T-small diagnostic aims <=500. `type` stays `spec`.
 
 ## Acceptance criteria
 
-- [ ] `skills/osp-experiment/SKILL.md` is the full entry: no "basic content" wording, `/osp-triage` first, lane selection, size route, budget, contract, boundaries; under 110 lines.
-- [ ] `skills/osp-experiment/routes/experiment-diagnostic.md` contains the 8-stage table, the N default and stopping rule, the finding enum, the Bug diagnostic T-medium cap, the scope-change and T-large re-grade rules, and the AM checklist.
-- [ ] `skills/osp-experiment/routes/experiment-validation.md` contains the 9-stage table, the full pre-registration, the Git-commit freeze, the three-layer instrument evidence, the run record and failure classification, the decision order, the verdict enum, the iterate-new-child rule, the standalone merge rule, and the AM checklist.
-- [ ] `skills/osp-triage/triage.md` is titled for all rubrics, keeps the Feature and Bug sections, and adds the Experiment five-signal rubric, lane map, re-grade boundaries, upgrade/downgrade rules, and the `size_history` format.
-- [ ] `skills/osp-triage/SKILL.md` records the mode, shows the Experiment budget (standalone 2–3; child 0 unless the envelope/scope changes), names the framing owner by parent, and carries the diagnostic/validation, Bug cap, Algorithm `protocol_source`, and Feature spike routing conditions.
-- [ ] `skills/osp-workflow/protocol.md` carries the Experiment document tiers, review matrix, branch model (`algo/`, `exp/`, child-on-parent), parent-covered budget, freeze/evidence, handoffs, and done gate; the generic sequence no longer lists Experiment.
-- [ ] `templates/experiment-spec.md` has the additive front-matter keys and every required section; a test parses them and checks the freeze and three-layer instrument statements.
-- [ ] `skills/osp-bug/SKILL.md`, `skills/osp-algorithm/SKILL.md`, and `skills/osp-feature/SKILL.md` carry the diagnostic cap, `protocol_source`, and spike-child lines.
-- [ ] `skills/osp-help/SKILL.md` and `docs/README.md` list the two lanes, the mode, the freeze, and the evidence bundle.
-- [ ] TRD 01/02/05 carry the Experiment-specific amendments; unrelated TRD content is unchanged.
-- [ ] `uv run pytest -q` is green; `tests/test_osp_experiment_route.py` passes; no stale "basic content" or "separate Experiment design session" wording remains in `skills/`.
-- [ ] `python scripts/osp_docs_index.py rebuild` twice is byte-identical.
-- [ ] A diagnostic tabletop and a validation tabletop are recorded in this Spec; a real small experiment is recorded if one exists, otherwise the real pilot is `BLOCKED` with the reason; no fabricated data.
-- [ ] OBSERVING and the hook/commit/evidence gates are unchanged; the plugin is not rebuilt.
+- [x] `skills/osp-experiment/SKILL.md` is the full entry: no "basic content" wording, `/osp-triage` first, lane selection, size route, budget, contract, boundaries; under 110 lines.
+- [x] `skills/osp-experiment/routes/experiment-diagnostic.md` contains the 8-stage table, the N default and stopping rule, the finding enum, the Bug diagnostic T-medium cap, the scope-change and T-large re-grade rules, and the AM checklist.
+- [x] `skills/osp-experiment/routes/experiment-validation.md` contains the 9-stage table, the full pre-registration, the Git-commit freeze, the three-layer instrument evidence, the run record and failure classification, the decision order, the verdict enum, the iterate-new-child rule, the standalone merge rule, and the AM checklist.
+- [x] `skills/osp-triage/triage.md` is titled for all rubrics, keeps the Feature and Bug sections, and adds the Experiment five-signal rubric, lane map, re-grade boundaries, upgrade/downgrade rules, and the `size_history` format.
+- [x] `skills/osp-triage/SKILL.md` records the mode, shows the Experiment budget (standalone 2–3; child 0 unless the envelope/scope changes), names the framing owner by parent, and carries the diagnostic/validation, Bug cap, Algorithm `protocol_source`, and Feature spike routing conditions.
+- [x] `skills/osp-workflow/protocol.md` carries the Experiment document tiers, review matrix, branch model (`algo/`, `exp/`, child-on-parent), parent-covered budget, freeze/evidence, handoffs, and done gate; the generic sequence no longer lists Experiment.
+- [x] `templates/experiment-spec.md` has the additive front-matter keys and every required section; a test parses them and checks the freeze and three-layer instrument statements.
+- [x] `skills/osp-bug/SKILL.md`, `skills/osp-algorithm/SKILL.md`, and `skills/osp-feature/SKILL.md` carry the diagnostic cap, `protocol_source`, and spike-child lines.
+- [x] `skills/osp-help/SKILL.md` and `docs/README.md` list the two lanes, the mode, the freeze, and the evidence bundle.
+- [x] TRD 01/02/05 carry the Experiment-specific amendments; unrelated TRD content is unchanged.
+- [x] `uv run pytest -q` is green; `tests/test_osp_experiment_route.py` passes; no stale "basic content" or "separate Experiment design session" wording remains in `skills/`.
+- [x] `python scripts/osp_docs_index.py rebuild` twice is byte-identical.
+- [x] A diagnostic tabletop and a validation tabletop are recorded in this Spec; a real small experiment is recorded if one exists, otherwise the real pilot is `BLOCKED` with the reason; no fabricated data.
+- [x] OBSERVING and the hook/commit/evidence gates are unchanged; the plugin is not rebuilt.
 
 ## Test plan
 
@@ -290,23 +290,34 @@ budget: aim <=800; a T-small diagnostic aims <=500. `type` stays `spec`.
   known-answer + determinism + candidate sanity, 5 paired runs, median and
   per-pair deltas, decision order, client verdict `reject` because accuracy
   drops below the floor, parent Algorithm Note updated, no merge ticket.
-- **Real pilot:** if a genuine small experiment exists in the repository (for
-  example a runtime/count comparison between two local scripts), run it with the
-  full template and record the evidence. If no safe real experiment exists,
-  record `BLOCKED: no genuine experiment available`; do not fabricate data.
+- **Real pilot (2026-12-03):** `BLOCKED: no genuine small experiment was
+  available`; the first real Experiment after merge becomes the pilot. No data
+  was fabricated.
 
 ## Evidence
 
-Implementation (to be filled after the build):
+Implementation (2026-12-03):
 
-- ADR commit: `<hash>`.
-- Spec commit: `<hash>`.
-- Entry and route commits: `<hash>`.
-- Template, triage, protocol, docs commits: `<hash>`.
-- `uv run pytest -q` -> `<result>`.
-- `tests/test_osp_experiment_route.py` -> `<result>`.
-- Docs index rebuild: `<result>`.
-- Tabletop and real-pilot result: `<result>`.
+- ADR commit: `12ea348` (`docs(adr): record the Experiment route structure`);
+  K55 and K56 were opened.
+- Spec commit: `2282bcb` (`docs(spec): add the Experiment route implementation spec`).
+- Entry commit: `181c418` (`feat(experiment): make osp-experiment the full entry`).
+- Lane commit: `6672433` (`feat(experiment): add the diagnostic and validation lanes`).
+- Triage commit: `91c9f4d` (`feat(triage): add the Experiment rubric, mode, and budget`).
+- Protocol commit: `cc4ca28` (`feat(protocol): add the Experiment document, review, branch, and done contracts`).
+- Template/docs commit: `acfe61b` (`feat(templates): upgrade the Experiment Spec and docs`).
+- `uv run pytest -q` -> **160 passed**.
+- `tests/test_osp_experiment_route.py` -> **9 passed**;
+  `tests/test_osp_templates.py` -> **4 passed** (the Experiment template test
+  updated).
+- Docs index: `python scripts/osp_docs_index.py rebuild` twice, SHA-256
+  `485C15DCD85B0B58BC8E45AA939D878144E9D059A2E7E826A504626173496F6E`
+  byte-identical.
+- Tabletop: both walkthroughs are recorded in the Pilot section; no board rows
+  were created; no fabricated data.
+- Real pilot: `BLOCKED` as above; disclosed, not fabricated.
+- OBSERVING and the hook/commit/evidence gates are unchanged; the plugin was not
+  rebuilt.
 
 ## Risks
 
