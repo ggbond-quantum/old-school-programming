@@ -28,6 +28,13 @@ Cite reachable sources (file paths, eval results, commits) — no vague appeals.
 
 <The chosen course, stated in one or two imperative sentences.>
 
+## Plain-language summary (mandatory, ≤ 150 words)
+
+<For the client to decide from. Beginner reader, style rules in
+skills/osp-workflow/teaching.md: why this decision, what changes, what it
+costs. Written before the one-way-door ticket opens; the ticket references
+this section. The reviewer checks presence and quality.>
+
 ## Alternatives considered
 
 - <alternative> — why not chosen: <reason>

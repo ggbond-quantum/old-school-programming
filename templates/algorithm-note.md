@@ -28,7 +28,9 @@ An Algorithm item is a decision work item; its experiments are child K<n> rows.
 ## Metric (client-defined)
 
 <The metric the client chose, its direction, and the acceptance threshold.
-Never infer the objective from the code.>
+Never infer the objective from the code.
+Brief before the ticket: plain-language restatement, candidate table with
+directions and failure modes, 1–3 self-check questions.>
 
 ## Baseline
 
@@ -46,7 +48,10 @@ experiment.
 ## Protocol (pre-registered)
 
 <Hypothesis, data, split, metric, stopping rule, and compute budget. Freeze this
-section before the first run; changes after the run require a new experiment.>
+section before the first run; changes after the run require a new experiment.
+Brief before the ticket: the protocol points in plain words — what
+pre-registration means and why the protocol freezes — plus self-check
+questions.>
 
 ## Instrument TDD
 
@@ -60,7 +65,16 @@ rejected hypothesis is a successful experiment when the instrument is sound.>
 
 ## Verdict
 
-<adopt | reject | iterate, with evidence. State what changes and what does not.>
+<adopt | reject | iterate, with evidence. State what changes and what does not.
+Brief before the ticket: what each option — adopt / reject / iterate — sets in
+motion next; a rejected hypothesis is a successful experiment when the
+instrument is sound.>
+
+## Plain-language summary (mandatory, ≤ 150 words)
+
+<For the client to accept the note from. Beginner reader, style rules in
+skills/osp-workflow/teaching.md: the problem, the metric, what was tried, the
+verdict, and why. Rolls up the gate briefs above.>
 
 ## Propagation
 
