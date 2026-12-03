@@ -1,0 +1,52 @@
+---
+name: osp-feature
+description: 'Run a Feature work item: a new or changed product behavior. Use when the client asks to add, build, change, or improve a capability, flow, or user-visible behavior. Not for a broken existing behavior (use osp-bug), a hypothesis (osp-experiment), a standalone architecture decision (osp-architecture), or algorithm formalization (osp-algorithm).'
+---
+
+# OSP Feature
+
+## Overview
+
+Feature is the delivery workflow for new or changed product behavior. It is one
+of the five type workflows; `osp-workflow` is the shared core and `osp-triage`
+owns the type/size/router record.
+
+The Feature workflow owns its two lanes:
+
+- `routes/feature-agile.md` — T-small and T-medium;
+- `routes/feature-architecture.md` — T-large.
+
+## First step
+
+Run `/osp-triage` to record type `feature`, family, size, decision class,
+attention budget, links, and capabilities, and to create `K<n>`. Then use the
+size rubric in `../osp-triage/triage.md` and choose the lane.
+
+## Size route
+
+| Size | Lane | Notes |
+|---|---|---|
+| T-small | `routes/feature-agile.md` | PM and architect compressed or skipped |
+| T-medium | `routes/feature-agile.md` | Full PM -> r-analyst -> architecture -> engineer chain |
+| T-large | `routes/feature-architecture.md` | Parent Feature + full-repo scan + architecture lane + child Features |
+
+A T-large Feature keeps the Feature type; it does not switch to
+`osp-architecture`. The architecture lane calls the architecture design skills
+internally.
+
+## Shared gates
+
+- `../osp-workflow/protocol.md` — commit requests, worklog timing, review
+  matrix, merge/accept, stage handoff.
+- `../osp-triage/triage.md` — the five-signal size rubric and re-grade rules.
+- The route file's stage table defines the order; the shared protocol defines
+  the gates.
+
+## Boundaries
+
+- No product decision without the client's framing/acceptance gate.
+- No standalone architecture decision; use `osp-architecture` for that type.
+- No bug repro workflow; use `osp-bug` when existing behavior is wrong.
+- No direct execution; the route dispatches to the specialist roles.
+- No Handoff section; external routing belongs to the role preflight and
+  `.osp/capabilities.md`.

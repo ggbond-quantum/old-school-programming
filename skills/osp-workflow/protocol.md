@@ -114,7 +114,8 @@ Every commit goes through `.osp/commit-request.json`:
 
 - Re-grade only at: intake, after product definition, after architecture design,
   at child decomposition.
-- Any role may raise a size signal; the AM re-grades with `triage.md` and
+- Any role may raise a size signal; the AM re-grades with
+  `../osp-triage/triage.md` and
   records `size_history` in the primary document front-matter and the worklog.
 - Upgrade preserves committed artifacts and switches at the next stage boundary.
   T-small -> T-medium adds the missing living-doc/Spec work; T-medium -> T-large

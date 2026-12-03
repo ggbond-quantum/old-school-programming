@@ -99,7 +99,7 @@ The scan is mandatory and runs **after the problem-definition stage, before arch
 ## Refs
 
 - Entry: `../SKILL.md`
-- Protocol: `../protocol.md`
-- Size rubric: `../triage.md`
+- Protocol: `../../osp-workflow/protocol.md`
+- Size rubric: `../../osp-triage/triage.md`
 - Agile child lane: `feature-agile.md`
 - Attention tickets: `/osp-attention`

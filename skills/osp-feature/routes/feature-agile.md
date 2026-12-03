@@ -2,7 +2,7 @@
 
 This route is loaded by `osp-workflow` after triage. It defines the stages, the
 stage owner, the artifact, the gate, and the human touch. Shared gates live in
-`../protocol.md`; the size rubric lives in `../triage.md`.
+`../../osp-workflow/protocol.md`; the size rubric lives in `../../osp-triage/triage.md`.
 
 ## T-small
 
@@ -52,7 +52,7 @@ Rules:
   writer. A targeted module scan replaces the full-repo scan at this tier.
 - Review is mandatory when the code crosses more than one module or changes a
   public interface; otherwise the AM decides. The client may request one.
-- Every stage follows the commit and worklog timing in `../protocol.md`.
+- Every stage follows the commit and worklog timing in `../../osp-workflow/protocol.md`.
 
 ## AM checklist (both tiers)
 
@@ -67,7 +67,7 @@ Rules:
       architecture stage.
 - [ ] T-medium: UX/domain/codebase/architecture deltas are merged into the TRD;
       one writer; the NFR sweep and component map are present.
-- [ ] Review decision follows `../protocol.md`; a skipped review records why and
+- [ ] Review decision follows `../../osp-workflow/protocol.md`; a skipped review records why and
       signs evidence only for reversible changes.
 - [ ] One merge+accept ticket; the client approved both; the AM merged.
 - [ ] Writeback, docs index, worklog, and the type-aware done gate passed.
@@ -76,6 +76,6 @@ Rules:
 ## Refs
 
 - Entry: `../SKILL.md`
-- Protocol: `../protocol.md`
-- Size rubric: `../triage.md`
+- Protocol: `../../osp-workflow/protocol.md`
+- Size rubric: `../../osp-triage/triage.md`
 - Attention tickets: `/osp-attention`

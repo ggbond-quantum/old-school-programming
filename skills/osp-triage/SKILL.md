@@ -28,7 +28,9 @@ have to decide?**
 | architecture | decision | ADR + TRD | architect |
 | algorithm | decision | Algorithm Note | algo-designer |
 
-2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`.
+2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`. For a
+   Feature, use the five-signal rubric in `triage.md`; other types use the
+   generic size.
 3. **Set the decision class**:
    - one-way: schema/migration, deletion, public API, new dependency, security,
      scope change.
@@ -59,6 +61,31 @@ have to decide?**
    confirms at the framing gate; the AM never skips it.
 9. **Record** the triage in `.osp/roles/am/worklog.jsonl` with the item, type,
    size, budget, links, and next owner.
+
+## Workflow routing
+
+After the type is recorded, load the matching workflow:
+
+| Type | Workflow | Trigger |
+|---|---|---|
+| feature | `osp-feature` | New or changed product behavior |
+| bug | `osp-bug` | Existing behavior is wrong and a repro exists |
+| experiment | `osp-experiment` | Hypothesis testing, controlled variables, algorithm validation; also a child of Bug / Feature / Algorithm |
+| architecture | `osp-architecture` | Standalone structural decision; no product feature |
+| algorithm | `osp-algorithm` | Formalized algorithm design, metric, baseline, child experiments |
+
+Condition rules:
+
+- A non-deterministic Bug creates an Experiment child (`--parent K<bug>`,
+  `blocked_by` the Bug); the Bug parent stays blocked until the experiment
+  returns.
+- A Feature spike creates an Experiment child; the Feature does not switch type.
+- An Algorithm validation creates an Experiment child; `osp-algorithm` owns the
+  formalization.
+- A Bug whose fix changes behavior beyond the defect is re-triaged as a Feature.
+- A T-large Feature stays `osp-feature`; its architecture lane is internal.
+- A standalone architecture decision with no product feature is
+  `osp-architecture`, not `osp-feature`.
 
 ## Rules
 
