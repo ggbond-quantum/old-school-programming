@@ -1,0 +1,94 @@
+# Bug Agile Lane — T-small and T-medium
+
+This route is loaded by `osp-bug` after triage. It defines the stages, the
+stage owner, the artifact, the gate, and the human touch. Shared gates live in
+`../../osp-workflow/protocol.md`; the Bug size rubric lives in
+`../../osp-triage/triage.md`.
+
+## T-small
+
+| # | Stage | Owner | Artifact | Gate | Human |
+|---|---|---|---|---|---|
+| 1 | intake | AM | `K<n>`, severity, size T-small, `.osp/plan.md` metadata | intake | P0 notification |
+| 2 | RED reproduce | engineer (`osp-tdd`; r-analyst internal framing) | Failing test or deterministic script with captured output | RED | No |
+| 3 | fix | engineer | Code; one-line root cause in `plan.md` | commit | No |
+| 4 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | commit | No |
+| 5 | evidence review | reviewer | Worklog verdict | review | No |
+| 6 | framing confirmation + merge + accept | AM + client | One combined ticket | merge+accept | Yes, once |
+| 7 | writeback + close | AM / reviewer | Criteria checked, worklog, board `done` | done | No |
+
+Rules:
+
+- Internal framing happens before RED: observed behavior, expected behavior,
+  expectation source, affected modules, acceptance, severity. The client
+  confirmation is batched into the single checkpoint.
+- `osp-problem-definition` is used only when the expectation is contested or the
+  scope is ambiguous; otherwise at most one clarification round (≤4 questions).
+- RED is `osp-tdd`: a failing test where a test surface exists, otherwise a
+  deterministic reproduction script. An intermittent failure stops this lane and
+  creates an Experiment child.
+- The fix is the smallest change that removes the root cause; no drive-by
+  refactors, no adjacent defects in the same commit.
+- Review is an evidence check, not a deep code review. The AM never signs it.
+- Up to three T-small Bugs in the same subsystem may share one merge+accept
+  checkpoint; each Bug keeps its own commits and regression test.
+
+## T-medium
+
+| # | Stage | Owner | Artifact | Gate | Human |
+|---|---|---|---|---|---|
+| 1 | intake | AM | `K<n>`, severity, size T-medium | intake | No |
+| 2 | framing + Spec | r-analyst + client | `docs/specs/<date>-<slug>.md` from `templates/bug-spec.md`; six framing items; at most one clarification round | framing + readiness | Yes, once |
+| 3 | RED reproduce | engineer (`osp-tdd`) | Failing test or deterministic script with output | commit | No |
+| 4 | fix | engineer | Code; root cause written before GREEN | commit | No |
+| 5 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | commit | No |
+| 6 | evidence review | reviewer | `## Review` plus worklog; deep review only for cross-module/public-interface/security/data-loss | review | No |
+| 7 | merge + accept | AM + client | One combined ticket | merge+accept | Yes, once |
+| 8 | writeback + close | AM / reviewer | Docs index, worklog, board `done` | done | No |
+
+Rules:
+
+- The six framing items are recorded in the Spec: observed behavior, expected
+  behavior, expectation source (PRD/TRD/Spec/contract/client confirmation),
+  affected modules, acceptance (observed behavior gone and regression retained),
+  and severity.
+- `osp-problem-definition` is invoked only when the expectation is contested or
+  the scope is ambiguous; the grill is not a default Bug ceremony.
+- Root cause is written before GREEN; a root cause that points at an invariant or
+  a module boundary re-grades the item to T-large at the next boundary.
+- The fix scope is strict; an adjacent defect becomes a new Bug linked
+  `informed_by`, and a refactor becomes a separate Feature or Architecture item.
+- A duplicate links `informed_by` the canonical Bug and closes with
+  `duplicate-of K<n>`; an invalid report closes with a reason and creates a
+  Feature child if a change is wanted.
+- A scope change creates a Feature child (`parent=K<bug>`, `blocked_by` the
+  scope-change framing decision); the Bug type does not change.
+- `osp-tdd` is the RED/GREEN instrument; `osp-build` is not used for an ordinary
+  Bug. Only a multi-step T-large child may use it.
+- Review is an evidence check plus a risk-based deep review; the AM never signs
+  the Bug evidence gate.
+
+## AM checklist (both tiers)
+
+- [ ] Triage recorded type, severity, size, lane, budget, links, and
+      capabilities.
+- [ ] `K<n>` row is `doing`; `.osp/plan.md` mirrors the criteria.
+- [ ] Framing records the expectation source, not just the symptom.
+- [ ] RED evidence exists before the fix; the failing output is in the commit
+      evidence and the worklog.
+- [ ] Root cause is written before GREEN.
+- [ ] The fix touches only the root-cause files, the regression test, and
+      necessary writeback; adjacent defects are new items.
+- [ ] Reviewer evidence check is recorded; the AM did not sign it.
+- [ ] One merge+accept ticket; the client approved both; the AM merged.
+- [ ] Writeback, docs index, worklog, and the type-aware done gate passed.
+- [ ] No server, database, console, or terminal CLI is started.
+
+## Refs
+
+- Entry: `../SKILL.md`
+- Protocol: `../../osp-workflow/protocol.md`
+- Size rubric: `../../osp-triage/triage.md`
+- Bug Spec template: `templates/bug-spec.md`
+- T-large lane: `bug-architecture.md`
+- Attention tickets: `/osp-attention`
