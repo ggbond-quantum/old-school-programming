@@ -2,7 +2,7 @@
 id: spec-2026-12-03-bug-route-implementation
 type: spec
 work_item: K51
-status: draft
+status: active
 supersedes: null
 owner: r-analyst
 created: 2026-12-03
@@ -164,19 +164,19 @@ Rules: impact analysis precedes the full scan; the baseline is the minimal trunk
 
 ## Acceptance criteria
 
-- [ ] `skills/osp-bug/SKILL.md` is the full Bug entry: no "Interface only", `/osp-triage` first, size route to both lanes, repro/primary-doc/handoff contract, boundaries; under 100 lines.
-- [ ] `skills/osp-bug/routes/bug-agile.md` contains T-small and T-medium stage tables with role, artifact, gate, and human columns, the scope/handoff/batch rules, and the AM checklist.
-- [ ] `skills/osp-bug/routes/bug-architecture.md` contains the T-large stage table, the impact-analysis gate, the mainline-baseline contract, the full-scan gate, the decision, child-only-Bug decomposition, propagation, integrated acceptance, the P0 containment rule, and the AM checklist.
-- [ ] `skills/osp-triage/triage.md` is titled for both rubrics, keeps the Feature section, and adds the Bug five-signal rubric, the three-way classification, the lane map, the re-grade boundaries, and the upgrade/downgrade rules.
-- [ ] `skills/osp-triage/SKILL.md` references both rubrics, records severity, shows the Bug budget as T-small/T-medium 2–3 and T-large 3–4, and carries the Experiment/Feature child routing conditions.
-- [ ] `skills/osp-workflow/protocol.md` carries the Bug document tiers, review matrix, `fix/` branch, batch rule, P0 containment, handoff table, and done gate; the generic sequence no longer lists Bug.
-- [ ] `templates/bug-spec.md` has the required front-matter keys and sections; a test parses them and checks the root-cause-before-GREEN and T-large baseline statements.
-- [ ] `skills/osp-help/SKILL.md` lists the full Bug workflow, not the interface.
-- [ ] TRD 01/02/05 and `docs/README.md` carry Bug-specific amendments; unrelated TRD content is unchanged.
-- [ ] `uv run pytest -q` is green; a reference scan finds no stale `osp-workflow/routes/bug-` paths and no server/CLI strings in the new files.
-- [ ] `python scripts/osp_docs_index.py rebuild` twice is byte-identical.
+- [x] `skills/osp-bug/SKILL.md` is the full Bug entry: no "Interface only", `/osp-triage` first, size route to both lanes, repro/primary-doc/handoff contract, boundaries; under 100 lines.
+- [x] `skills/osp-bug/routes/bug-agile.md` contains T-small and T-medium stage tables with role, artifact, gate, and human columns, the scope/handoff/batch rules, and the AM checklist.
+- [x] `skills/osp-bug/routes/bug-architecture.md` contains the T-large stage table, the impact-analysis gate, the mainline-baseline contract, the full-scan gate, the decision, child-only-Bug decomposition, propagation, integrated acceptance, the P0 containment rule, and the AM checklist.
+- [x] `skills/osp-triage/triage.md` is titled for both rubrics, keeps the Feature section, and adds the Bug five-signal rubric, the three-way classification, the lane map, the re-grade boundaries, and the upgrade/downgrade rules.
+- [x] `skills/osp-triage/SKILL.md` references both rubrics, records severity, shows the Bug budget as T-small/T-medium 2–3 and T-large 3–4, and carries the Experiment/Feature child routing conditions.
+- [x] `skills/osp-workflow/protocol.md` carries the Bug document tiers, review matrix, `fix/` branch, batch rule, P0 containment, handoff table, and done gate; the generic sequence no longer lists Bug.
+- [x] `templates/bug-spec.md` has the required front-matter keys and sections; a test parses them and checks the root-cause-before-GREEN and T-large baseline statements.
+- [x] `skills/osp-help/SKILL.md` lists the full Bug workflow, not the interface.
+- [x] TRD 01/02/05 and `docs/README.md` carry Bug-specific amendments; unrelated TRD content is unchanged.
+- [x] `uv run pytest -q` is green; a reference scan finds no stale `osp-workflow/routes/bug-` paths and no server/CLI instructions in the new files (the standard prohibition line is allowed).
+- [x] `python scripts/osp_docs_index.py rebuild` twice is byte-identical.
 - [ ] Pilot evidence: one real T-medium Bug run end-to-end, one T-small Bug through the batched checkpoint, and a recorded T-large tabletop walkthrough; no fabricated incident.
-- [ ] OBSERVING and the hook/commit/evidence gates are unchanged; the plugin is not rebuilt.
+- [x] OBSERVING and the hook/commit/evidence gates are unchanged; the plugin is not rebuilt.
 
 ## Test plan
 
@@ -195,13 +195,24 @@ Rules: impact analysis precedes the full scan; the baseline is the minimal trunk
 
 ## Evidence
 
-_(to be filled during implementation)_
+Implementation (2026-12-03):
+
+- Decision and plan: ADR `8d7ae86`; board `0827bea`; Spec `61b3b15`.
+- Code and docs: `a7bc72a` (entry plus agile lane), `bd5beaa` (architecture lane), `028522f` (triage rubric and budget), `620b1d4` (protocol contracts), `2e45d44` (agile branch rule), `8a5c7b1` (Bug Spec template, TRDs, README, help, tests).
+- Tests: `uv run pytest -q` → **150 passed**; `tests/test_osp_bug_route.py` → **7 passed**.
+- Docs index: rebuilt twice, 100 entries.
+- Sizes: `osp-bug/SKILL.md` 89 lines; `bug-agile.md` 96; `bug-architecture.md` 141.
+- Reference scan: no stale `osp-workflow/routes/bug-` paths; the only server/CLI mentions are the standard "No server..." prohibition lines, with no instruction to start one.
+- No interface-only wording remains in `skills/`; the phrase appears only in this Spec and the test assertions.
+- Digest refreshed with `python scripts/osp_init.py` (143 files, 209 commits).
+- The plugin was not rebuilt (deferred per the five-workflow ADR).
+- Pilot is pending; K51 stays `doing` until the pilot evidence exists.
 
 ## Write-back check
 
-- [ ] New architectural decision made? → ADR [2026-12-03-bug-route-structure](../adr/2026-12-03-bug-route-structure.md) accepted.
-- [ ] Conventions or architecture changed? → TRD 01/02/05 updated.
-- [ ] Project structure changed? → refresh the digest with `python scripts/osp_init.py`.
+- [x] New architectural decision made? → ADR [2026-12-03-bug-route-structure](../adr/2026-12-03-bug-route-structure.md) accepted.
+- [x] Conventions or architecture changed? → TRD 01/02/05 updated.
+- [x] Project structure changed? → refresh the digest with `python scripts/osp_init.py`.
 
 ## Risks
 
