@@ -2,7 +2,7 @@
 id: spec-2026-12-03-review-pr-commit-conventions-implementation
 type: spec
 work_item: K52
-status: draft
+status: satisfied
 supersedes: null
 owner: am
 created: 2026-12-03
@@ -11,7 +11,7 @@ created: 2026-12-03
 # Spec: Review, Stage PR, and Commit Conventions Implementation
 
 - Date: 2026-12-03
-- Status: draft
+- Status: satisfied
 - traces_to: [ADR review/PR/commit](2026-12-03-review-pr-commit-conventions.md)
 
 ## Goal
@@ -139,20 +139,28 @@ Out of scope:
 
 ## Acceptance criteria
 
-- [ ] `osp-code-review` has Standards and Structure lenses and quick/thorough
+- [x] `osp-code-review` has Standards and Structure lenses and quick/thorough
       depth.
-- [ ] The four-level severity matrix and the response reference are explicit.
-- [ ] `osp-receive-review` exists with the read/verify/respond/fix protocol.
-- [ ] `osp-pr` exists with the working-branch/base, one-PR-per-parent, stage
+- [x] The four-level severity matrix and the response reference are explicit.
+- [x] `osp-receive-review` exists with the read/verify/respond/fix protocol.
+- [x] `osp-pr` exists with the working-branch/base, one-PR-per-parent, stage
       delta, AM first-pass, and PR body rules.
-- [ ] `protocol.md` has review timing/depth, stage PR, commit messages, and the
+- [x] `protocol.md` has review timing/depth, stage PR, commit messages, and the
       formal merge/accept/writeback sequence.
-- [ ] `osp-merge` requires the PR first pass as a precondition.
-- [ ] `osp_commit_gate.check_commit_message` exists as a no-op interface and is
+- [x] `osp-merge` requires the PR first pass as a precondition.
+- [x] `osp_commit_gate.check_commit_message` exists as a no-op interface and is
       tested.
-- [ ] The AM and engineer menus, help, README, and routing test are updated.
-- [ ] The full suite passes; docs index is current.
-- [ ] T-large review remains out of scope and is noted.
+- [x] The AM and engineer menus, help, README, and routing test are updated.
+- [x] The full suite passes; docs index is current.
+- [x] T-large review remains out of scope and is noted.
+
+## Implementation evidence
+
+- Commits: `65e775a` (review lenses + receive-review), `f88a0f7` (stage PR + protocol + merge + commit-gate interface), `508a431` (menus/help/docs/tests).
+- Tests: `uv run pytest -q` -> 151 passed.
+- Docs index: 102 entries.
+- `osp_commit_gate.check_commit_message` is a tested no-op; message enforcement is explicitly deferred to the later hook change.
+- T-large review remains out of scope for a separate session.
 
 ## Test plan
 
