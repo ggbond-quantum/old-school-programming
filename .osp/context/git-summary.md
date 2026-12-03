@@ -1,24 +1,24 @@
 # git history digest (latest 20; use git log for the full history)
 
-- `2aa0545` (2026-12-02) docs(worklog): record Phase 4 implementation (K44)
-- `b791795` (2026-12-02) feat(workflow): add algorithm, experiment, and global attention ledger (K44)
-- `5675569` (2026-12-02) docs(spec): record the problem definition stage evidence
-- `af0b37f` (2026-12-02) feat(workflow): wire problem definition into the Feature routes
-- `b49997d` (2026-12-02) feat(attention): add framing tickets and the tiered touch budget
-- `bcb9d11` (2026-12-02) refactor(skills): add problem-definition seams and remove Handoff sections
-- `0035c04` (2026-12-02) feat(workflow): add the problem definition and grill skills
-- `33f1871` (2026-12-02) docs(spec): add the problem definition stage design
-- `7fd3698` (2026-12-02) docs(worklog): record the Phase 4 spec (K44)
-- `3a85cf4` (2026-12-02) docs(spec): add the Phase 4 algorithm and attention ledger spec
-- `8fc3e1c` (2026-12-02) docs(worklog): record Phase 3 implementation (K41)
-- `03a5f60` (2026-12-02) fix(workflow): resolve the merge gate integration branch (K41)
-- `9e90272` (2026-12-02) feat(workflow): add Orca dispatch and local branch merge gate (K41)
-- `0d95b4f` (2026-12-02) docs(spec): record the Feature route implementation evidence
-- `ed78201` (2026-12-02) feat(workflow): wire the Feature routes into the AM entry and docs
-- `c283591` (2026-12-02) docs(trd): update Feature-specific document and review contracts
-- `5664930` (2026-12-02) feat(board): add the parent column
-- `d09b318` (2026-12-02) feat(workflow): add the Feature architecture lane
-- `5f59469` (2026-12-02) feat(workflow): add the Feature agile lane
-- `410cee1` (2026-12-02) feat(workflow): add the shared protocol and size rubric
+- `8a5c7b1` (2026-12-03) feat(templates): add the Bug Spec template and update the Bug docs
+- `2e45d44` (2026-12-03) feat(bug): name the fix branch in the agile lane
+- `620b1d4` (2026-12-03) feat(protocol): add the Bug document, review, branch, and done contracts
+- `028522f` (2026-12-03) feat(triage): add the Bug rubric, budget, and routing conditions
+- `bd5beaa` (2026-12-03) feat(bug): add the Bug architecture lane
+- `a7bc72a` (2026-12-03) feat(bug): make osp-bug the full entry and add the agile lane
+- `61b3b15` (2026-12-03) docs(spec): add the Bug route implementation spec
+- `0827bea` (2026-12-03) chore(board): close K50 and open K51
+- `8d7ae86` (2026-12-03) docs(adr): record the Bug route structure and clarify the five-workflow handoffs
+- `382564e` (2026-12-03) docs(spec): record the five workflow split evidence
+- `d525104` (2026-12-03) feat(workflow): expose the five workflows in the AM menu and docs
+- `7e7ecd8` (2026-12-03) feat(workflow): add Bug, Experiment, and Architecture entry skills
+- `d74b28b` (2026-12-03) refactor(workflow): make osp-workflow the internal core and extract Feature
+- `b1ee2a9` (2026-12-03) docs(adr): split the OSP workflow into five type workflows
+- `570f938` (2026-12-03) docs(spec): record the implementation stage evidence
+- `a8cee5a` (2026-12-03) feat(implementation): add build route sizing and the engineer menus
+- `7e650e6` (2026-12-03) feat(implementation): add implement-spec, TDD, and wizard skills
+- `df96b97` (2026-12-03) docs(spec): add the implementation stage design
+- `7c5b395` (2026-12-02) docs(spec): record the architecture design stage evidence
+- `31abba8` (2026-12-02) feat(workflow): wire the architecture stage into the Feature routes
 
-> Total commits: 183. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 209. This file is a pointer-style digest; it does not replace git itself.
