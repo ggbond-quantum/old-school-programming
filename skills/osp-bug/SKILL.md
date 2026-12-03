@@ -47,10 +47,11 @@ A T-large Bug keeps the Bug type; it does not switch to `osp-architecture`.
   existing tests missed it before the regression passes.
 - **Regression stays.** The failing test or minimal repro becomes the permanent
   regression proof; do not delete or quarantine it to make the suite green.
-- **Non-deterministic → Experiment child.** Create an Experiment child
-  (`osp-experiment`, `--parent K<bug>`, `blocked_by` the Bug); the Bug stays
-  `blocked` with the wake condition "Experiment returns a cause or a
-  deterministic signature", then resumes RED.
+- **Non-deterministic → diagnostic Experiment child.** Create a diagnostic
+  Experiment child (`osp-experiment`, `--parent K<bug>`, `blocked_by` the Bug),
+  capped at T-medium; a T-large diagnosis re-grades the Bug to its architecture
+  lane. The Bug stays `blocked` with the wake condition "Experiment returns a
+  cause or a deterministic signature", then resumes RED.
 - **Scope change → Feature child.** If the fix changes behavior beyond the
   defect, create a Feature child (`--parent K<bug>`, `blocked_by` the
   scope-change framing decision). The Bug type never changes in place; the Bug

@@ -23,10 +23,16 @@ word budget).
 
 The domain glossary lives at `docs/CONTEXT.md` (template:
 `templates/context.md`). It is a glossary, not a dated document; create it when
-the first term is resolved. An **Experiment** uses the Spec type in `docs/specs/` and is a
-child work item (`parent=K<n>`); its Spec is pre-registered before the run. An
-**Algorithm Note** is the primary document for an algorithm item and is accepted
-by the client.
+the first term is resolved. An **Experiment** uses the Spec type in `docs/specs/`
+and is an evidence work item (a child of a Bug, Feature, or Algorithm, or a
+standalone hypothesis). It has two lanes: `diagnostic` (a cause or a
+deterministic signature for a Bug) and `validation` (a pre-registered
+adopt/reject/iterate verdict). Every size gets a durable Spec; the validation
+lane commits the `## Pre-registration` section before the first run and records
+`frozen_at: <commit>`. Evidence lives in `experiments/K<n>-<slug>/` with
+`evidence.json`; large or sensitive raw data stays in
+`.osp/experiments/K<n>/runs/` (gitignored). An **Algorithm Note** is the primary
+document for an algorithm item and is accepted by the client.
 
 ## Size tiers — right-size the process
 
@@ -49,6 +55,14 @@ Bug severity is a separate axis from size: **P0** (red mainline/build, data loss
 security, gate offline), **P1** (wrong behavior, no workaround or high
 frequency), **P2** (annoyance with a workaround). Severity drives urgency; size
 drives ceremony. The Bug lanes live in `skills/osp-bug/routes/`.
+
+Experiment sizing uses its own five signals (verdict impact, instrument
+complexity, run cost/duration, data sensitivity/volume, reproducibility) with
+the lanes in `skills/osp-experiment/routes/`. A Bug diagnostic child is capped
+at T-medium; a T-large diagnosis re-grades the Bug to its architecture lane. A
+standalone validation uses 2–3 human touches (T-small may batch framing and
+protocol); a child Experiment is covered by the parent's gates and adds 0
+unless it changes the parent's metric/decision rule/budget/scope.
 
 ## Read-on-demand — who reads what
 
@@ -149,8 +163,7 @@ leave the row unchanged. Board mutations reach git only through the commit gate.
 the five type workflows (`osp-feature`, `osp-bug`, `osp-experiment`,
 `osp-architecture`, `osp-algorithm`) are the AM entry points; `osp-workflow` is
 the internal core. `/osp-triage` classifies a request and `/osp-attention` owns
-the ticket queue, slots, and checkpoints.
-`/osp-dispatch` builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
+the ticket queue, slots, and checkpoints.`/osp-dispatch` builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
 events back to files (`scripts/osp_events.py`); `/osp-merge` enforces the local
 branch merge gate (`scripts/osp_merge_gate.py`). `/osp-algorithm` runs an
 Algorithm Note with child Experiments and the pre-registered protocol. The other
@@ -164,8 +177,10 @@ The five user-facing workflows are `osp-feature`, `osp-bug`,
 internal core. The Feature routes live in
 `skills/osp-feature/routes/feature-agile.md` and `feature-architecture.md`; the
 Bug routes live in `skills/osp-bug/routes/bug-agile.md` and
-`bug-architecture.md`; shared gates live in `osp-workflow/protocol.md` and the
-size rubrics in `osp-triage/triage.md`. The architecture lane runs a
+`bug-architecture.md`; the Experiment routes live in
+`skills/osp-experiment/routes/experiment-diagnostic.md` and
+`experiment-validation.md`; shared gates live in `osp-workflow/protocol.md` and
+the size rubrics in `osp-triage/triage.md`. The architecture lane runs a
 full-repository scan before design.
 
 The problem-definition stage runs before the Feature PRD/Spec:

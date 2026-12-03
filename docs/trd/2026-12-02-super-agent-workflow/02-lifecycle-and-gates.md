@@ -89,7 +89,7 @@ Three hard rules:
 |---|---|---|---|
 | Feature | All Spec acceptance criteria green, tests pass, writeback complete; review is risk-based and mandatory for cross-module or public-interface changes; if skipped for a reversible change, the AM signs the evidence gate | Does the result solve the stated need? | Both gates pass |
 | Bug | RED reproduction + GREEN regression + root cause + no unrelated changes (T-large: mainline baseline green) | Is the observed behavior fixed? (T-small may be batch-confirmed) | Both gates pass |
-| Experiment | Instrument TDD evidence + pre-registration + reproducible result | Does the verdict (adopt/reject/iterate) hold? | Both gates pass |
+| Experiment | Instrument TDD evidence + pre-registration + reproducible result; a diagnostic finding is reviewer-signed | Does the verdict hold? (a validation Experiment; a diagnostic finding is confirmed at the parent's acceptance) | Both gates pass |
 | Architecture | ADR written, invariants falsifiable, downstream Specs updated or marked unaffected | The decision itself (human chooses) | ADR accepted + downstream closed |
 | Algorithm | Problem formalized, human-defined metric, baseline, candidates, protocol, reproducible results | Protocol approved + verdict (human chooses) | Protocol and verdict recorded |
 
@@ -98,7 +98,7 @@ The core is the **two-gate model**: the reviewer owns evidence, the human owns v
 ## Two Exceptions
 
 1. **P0**: the AM may open `doing` and dispatch immediately; framing is deferred but must be recorded before close; review and acceptance are not skipped. A P0 containment revert or fix-forward may merge without RED for the revert; re-landing the fix requires RED → GREEN.
-2. **T-small**: framing may be batched; merge and accept may be combined into one checkpoint. A Feature T-small uses a small durable Spec in `docs/specs/`; `.osp/plan.md` mirrors it. A Bug T-small may use `.osp/plan.md` as its primary document. Compress the ceremony, not the gates.
+2. **T-small**: framing may be batched; merge and accept may be combined into one checkpoint. A Feature T-small uses a small durable Spec in `docs/specs/`; `.osp/plan.md` mirrors it. A Bug T-small may use `.osp/plan.md` as its primary document. An Experiment T-small may use a compressed protocol and batch framing with protocol, but it still commits the pre-registration before the run. Compress the ceremony, not the gates.
 
 ## Human Touch Budget
 
@@ -113,9 +113,18 @@ The core is the **two-gate model**: the reviewer owns evidence, the human owns v
 
 Over budget triggers a retrospective, not silent overtime. This table is also the basis for the attention slot limit.
 
+An Experiment's 3 touches apply to a standalone/own-verdict experiment; T-small
+may batch framing and protocol into 2. A child Experiment is covered by the
+parent's gates and adds 0 unless it changes the parent's metric, decision rule,
+budget, or scope (then +1 protocol touch). A Bug diagnostic child is capped at
+T-medium.
+
 Feature framing is tiered: T-small 1–3, T-medium 1–5, T-large 1–10 round. The
 caps are ceilings, not targets; the grill stops on the done checklist. One
 framing round is one touch.
+
+Experiment re-grades at intake, after protocol, after instrument GREEN, and at
+child decomposition.
 
 ## Kanban State Machine
 

@@ -26,7 +26,8 @@ Rules:
   scope is ambiguous; otherwise at most one clarification round (≤4 questions).
 - RED is `osp-tdd`: a failing test where a test surface exists, otherwise a
   deterministic reproduction script. An intermittent failure stops this lane and
-  creates an Experiment child.
+  creates a diagnostic Experiment child (`parent=K<bug>`), capped at T-medium; a
+  T-large diagnosis re-grades the Bug to its architecture lane.
 - The fix is the smallest change that removes the root cause; no drive-by
   refactors, no adjacent defects in the same commit.
 - Each Bug uses its own `fix/K<n>-<slug>` branch; a T-small batch shares only the

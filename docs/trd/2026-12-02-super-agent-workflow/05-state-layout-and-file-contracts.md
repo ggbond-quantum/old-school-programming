@@ -23,6 +23,7 @@ created: 2026-12-02
 │  ├─ role.toml
 │  ├─ SKILL.md
 │  └─ SOUL.md
+├─ experiments/K<n>-<slug>/       # experiment instrument, analysis, results, evidence.json
 └─ .osp/
    ├─ roles/<id>/
    │  ├─ worklog.jsonl            # truth: activity and decision ledger (committed)
@@ -35,6 +36,7 @@ created: 2026-12-02
    ├─ capabilities.md             # generated: capability table
    ├─ context/                    # rebuildable: digests and per-item scans
    │  └─ scans/K<n>-*.md          # impact and architecture scans (Bug T-large)
+   ├─ experiments/K<n>/runs/      # experiment raw data (ignored; hashes in the manifest)
    ├─ commit-request.json         # gate input
    └─ commit-history/             # gate archive
 
@@ -106,7 +108,7 @@ created: 2026-12-02
 ---
 ```
 
-This is the precondition for rebuilding the docs index. Legacy documents are not rewritten; the index marks them `status: legacy`. A Bug Spec adds the additive keys `severity`, `size`, and `size_history`; no other artifact type uses them.
+This is the precondition for rebuilding the docs index. Legacy documents are not rewritten; the index marks them `status: legacy`. A Bug Spec adds the additive keys `severity`, `size`, and `size_history`; an Experiment Spec adds `mode`, `frozen_at`, and `protocol_source`. No other artifact type uses them.
 
 ### `state.md` (AM writes, not committed)
 
@@ -135,6 +137,8 @@ Add `item: K37` to the existing fields; the commit gate verifies that the work i
 | File | Writer | Lock |
 |---|---|---|
 | `docs/**` | The responsible specialist | Normal Git flow |
+| `experiments/**` | Engineer | Normal Git flow |
+| `.osp/experiments/**` | Engineer | Ignored raw data |
 | `.osp/roles/*/worklog.jsonl` | The role itself | Per-role lock file |
 | `.osp/kanban.md` | AM | AM lock |
 | `.osp/inbox.jsonl` | AM | AM lock |
@@ -155,6 +159,7 @@ Principle: **one writer per file**. `.osp/` state belongs to the AM, `docs/` to 
 | attention ledger | Yes | Fold events; if lost, rebuild from work items in human-facing stages across projects |
 | inbox | No | Losing it only loses open tickets; re-open from `blocked` work items; no wrong decisions result |
 | kanban | No | Small and committed |
+| `experiments/` | No | Evidence; a new run creates new evidence, never reconstruct from memory |
 
 ## Migration Strategy
 
@@ -168,5 +173,7 @@ Principle: **one writer per file**. `.osp/` state belongs to the AM, `docs/` to 
 ## `.gitignore` Changes
 
 - Track `roles/**` and `.osp/roles/**/worklog.jsonl`; ignore `.osp/roles/**/worklog.lock`.
+- Track `experiments/**` except large or sensitive run outputs; ignore
+  `.osp/experiments/**`.
 - Keep ignoring `.osp/roles.db` / `-wal` / `-shm`.
 - Keep ignoring `.osp/state.md`, `.osp/plan.md`, `.osp/inbox.jsonl`, `.osp/docs/index.jsonl`.

@@ -78,7 +78,7 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 | `osp-correct-course` | decide how to proceed after a mid-build discovery | `pm` CC |
 | `osp-feature` | Feature workflow; size route and lanes | `am` FT |
 | `osp-bug` | Bug workflow; repro first, agile and architecture lanes | `am` BG |
-| `osp-experiment` | Experiment workflow (hypothesis/protocol) | `am` EX |
+| `osp-experiment` | Experiment workflow; diagnostic and validation lanes | `am` EX |
 | `osp-architecture` | Architecture work item (ADR/TRD) | `am` AR |
 | `osp-algorithm` | Algorithm work item (metric/experiments) | `am` AL |
 | `osp-workflow` | internal core; shared stages, not user-facing | - |

@@ -24,13 +24,14 @@ have to decide?**
 |---|---|---|---|
 | feature | delivery | Spec | r-analyst |
 | bug | delivery | Spec (T-small: `.osp/plan.md`) | r-analyst |
-| experiment | evidence | Spec | r-analyst |
+| experiment | evidence | Spec | by parent: Algorithm → algo-designer; Bug diagnostic → engineer; Feature/standalone → r-analyst |
 | architecture | decision | ADR + TRD | architect |
 | algorithm | decision | Algorithm Note | algo-designer |
 
-2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`. For a
-   Feature or a Bug, use the matching five-signal rubric in `triage.md`; other
-   types use the generic size. A Bug also records severity P0/P1/P2.
+2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`.
+   Feature, Bug, and Experiment use their five-signal rubrics in `triage.md`;
+   Architecture and Algorithm use the generic size. A Bug also records severity
+   P0/P1/P2; an Experiment also records mode `diagnostic` or `validation`.
 3. **Set the decision class**:
    - one-way: schema/migration, deletion, public API, new dependency, security,
      scope change.
@@ -42,29 +43,38 @@ have to decide?**
 | feature | 1 | 0–2 | 1 | 1 | 3–5 |
 | bug (T-small / T-medium) | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
 | bug (T-large) | 1 | 1 | 1 | 1 | 3–4 |
-| experiment | 1 | 1 | 0 | 1 | 3 |
+| experiment (standalone) | 1 | 1 | 0 | 1 | 2–3 |
 | architecture | 1 | 1 | 0 | 0 | 2 |
 | algorithm | 1 | 1 | 0 | 1 | 3 |
 
+Child experiments are covered by the parent's gates: an Algorithm child within
+the approved protocol envelope, a Feature spike within the parent framing, and a
+Bug diagnostic child add 0 human touches. A child that changes the parent's
+metric, direction, threshold, stopping rule, budget, or scope adds 1 protocol
+touch. An Experiment's merge is folded into the verdict/writeback.
+
 5. **Links**: add `blocked_by` or `informed_by` only. Reject cycles and
    self-links. A hard dependency on an unaccepted architecture/algorithm item
-   blocks execution. An Experiment is a child of its Algorithm item: set
-   `--parent K<n>` on the board row and record `blocked_by` the protocol
-   approval. A Bug child follows the handoff table in `../osp-bug/SKILL.md`: an
-   Experiment child uses `--parent K<bug>` and `blocked_by` the Bug; a Feature
-   child uses `--parent K<bug>` and `blocked_by` the scope-change framing
-   decision.
+   blocks execution. An Experiment child follows its parent: an Algorithm child
+   sets `--parent K<algorithm>`, records `blocked_by` the parent's protocol
+   approval, and writes `protocol_source: K<algorithm>` in its Spec; a Bug
+   diagnostic child sets `--parent K<bug>` and `blocked_by` the Bug (cap
+   T-medium); a Feature spike sets `--parent K<feature>` and `blocked_by` the
+   spike decision. A Bug child follows the handoff table in
+   `../osp-bug/SKILL.md`: a Feature child uses `--parent K<bug>` and
+   `blocked_by` the scope-change framing decision.
 6. **Capabilities**: map the task to `.osp/capabilities.md`. If a required
    capability is missing, report `BLOCKED: missing <capability>` and stop.
 7. **Create the work item**:
    `python scripts/osp_board.py add "<task>" --spec <primary_doc> --type <type>
    [--parent K<n>]` then `python scripts/osp_board.py move K<n> doing`.
-   An Experiment uses `--parent K<algorithm>`. Update `.osp/plan.md` and
+   An Experiment uses its parent `K<n>` when it has one and `protocol_source`
+   when the parent protocol covers it. Update `.osp/plan.md` and
    `.osp/state.md`.
 8. **Route the framing conversation** to the specialist in the table. The client
    confirms at the framing gate; the AM never skips it.
 9. **Record** the triage in `.osp/roles/am/worklog.jsonl` with the item, type,
-   severity (Bug), size, budget, links, and next owner.
+   mode (Experiment), severity (Bug), size, budget, links, and next owner.
 
 ## Workflow routing
 
@@ -74,18 +84,21 @@ After the type is recorded, load the matching workflow:
 |---|---|---|
 | feature | `osp-feature` | New or changed product behavior |
 | bug | `osp-bug` | Existing behavior is wrong and a recorded failure signature exists |
-| experiment | `osp-experiment` | Hypothesis testing, controlled variables, algorithm validation; also a child of Bug / Feature / Algorithm |
+| experiment | `osp-experiment` | Diagnostic reproduction or pre-registered validation; a child of Bug / Feature / Algorithm or standalone |
 | architecture | `osp-architecture` | Standalone structural decision; no product feature |
 | algorithm | `osp-algorithm` | Formalized algorithm design, metric, baseline, child experiments |
 
 Condition rules:
 
-- A non-deterministic Bug creates an Experiment child (`--parent K<bug>`,
-  `blocked_by` the Bug); the Bug parent stays blocked until the experiment
-  returns.
-- A Feature spike creates an Experiment child; the Feature does not switch type.
-- An Algorithm validation creates an Experiment child; `osp-algorithm` owns the
-  formalization.
+- A non-deterministic Bug creates a diagnostic Experiment child (`--parent
+  K<bug>`, `blocked_by` the Bug) capped at T-medium; the Bug parent stays
+  blocked until the finding returns; a T-large diagnosis re-grades the Bug to
+  its architecture lane.
+- A Feature spike creates a validation Experiment child; the Feature does not
+  switch type.
+- An Algorithm validation creates a validation Experiment child; the child
+  records `protocol_source: K<algorithm>`; if it stays within the parent's
+  approved protocol envelope, it adds no human protocol touch.
 - A Bug whose fix changes behavior beyond the defect creates a Feature child
   (`--parent K<bug>`, `blocked_by` the scope-change framing decision); the Bug
   type does not change.
