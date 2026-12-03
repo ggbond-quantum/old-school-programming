@@ -1,6 +1,6 @@
 ---
 name: osp-algorithm
-description: 'Run an Algorithm work item: formalize the problem, take the client-defined metric, establish a baseline, compare candidates, pre-register the protocol, create child Experiments, prove the instrument with RED/GREEN, and record the verdict. Use when an algorithm or experiment work item starts.'
+description: 'Run an Algorithm work item: formalize the problem, take the client-defined metric, establish a baseline, compare candidates, pre-register the protocol, create child Experiments, prove the instrument with RED/GREEN, and record the verdict. Use when the client asks for an algorithm design or a metric-driven comparison. Not for production feature work, a reproducible bug fix, or a standalone hypothesis (use osp-experiment).'
 ---
 
 # OSP Algorithm
@@ -17,6 +17,15 @@ agent owns formalization and evidence.
   `BLOCKED: missing <capability>`.
 - The metric is not yet defined by the agent. If the client has not defined it,
   open an algorithm decision ticket and stop; never infer the objective.
+
+## Shared gates
+
+- The first step is `/osp-triage`: record type `algorithm`, family `decision`,
+  size, attention budget, links, and create `K<n>`.
+- `../osp-workflow/protocol.md` carries the commit request, worklog, review,
+  merge, and acceptance gates.
+- Child Experiments follow `osp-experiment`; the parent closes only after every
+  child is done.
 
 ## 1. Formalize
 
