@@ -29,6 +29,8 @@ Rules:
   creates an Experiment child.
 - The fix is the smallest change that removes the root cause; no drive-by
   refactors, no adjacent defects in the same commit.
+- Each Bug uses its own `fix/K<n>-<slug>` branch; a T-small batch shares only the
+  checkpoint, never the commits or the regression tests.
 - Review is an evidence check, not a deep code review. The AM never signs it.
 - Up to three T-small Bugs in the same subsystem may share one merge+accept
   checkpoint; each Bug keeps its own commits and regression test.
