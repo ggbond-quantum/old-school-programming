@@ -206,7 +206,31 @@ Implementation (2026-12-03):
 - No interface-only wording remains in `skills/`; the phrase appears only in this Spec and the test assertions.
 - Digest refreshed with `python scripts/osp_init.py` (143 files, 209 commits).
 - The plugin was not rebuilt (deferred per the five-workflow ADR).
-- Pilot is pending; K51 stays `doing` until the pilot evidence exists.
+- T-large tabletop recorded below; the real T-medium/T-small pilots are deferred to a session that can touch the Feature route files; K51 stays `doing` until they exist.
+
+### T-large tabletop (2026-12-03)
+
+Scenario: a hypothetical P1/T-large defect in the export pipeline — "after a
+transient CSV write retry, the order totals are counted twice". No board row is
+created; this is a walkthrough, not a fabricated incident.
+
+| Stage | Walkthrough result |
+|---|---|
+| intake | AM records type bug, severity P1, size T-large; no P0 containment needed (mainline is green). |
+| framing | Observed: totals double after a retry. Expected: the export is idempotent. Source: the data-pipeline contract in the TRD; the client confirms. |
+| impact analysis | `.osp/context/scans/K-H-impact.md` lists `export/aggregate`, `export/writer`, and the shared `retry` helper; the pipeline is entry → aggregate → write; the blast radius is the CSV artifact and its downstream consumers. |
+| baseline | `## Mainline baseline`: build, `export --dry-run` smoke, `export --fixture small` golden checksum; all three pass before the rework. |
+| full scan | `.osp/context/scans/K-H-architecture-scan.md` finds the retry helper is shared by three pipelines; the coupling hotspot is recorded. |
+| architecture design | ADR: introduce an idempotency key at the export boundary; the TRD updates the pipeline contract; `osp-architecture-design` is the sole TRD writer. |
+| review | Reviewer checks the ADR against the scan receipt and the RED evidence. |
+| decision | Client accepts the one-way export-contract change; the decision ticket records it. |
+| decomposition | Child Bug A (the retry helper drops duplicate keys, T-small) and Child Bug B (the aggregate respects the key, T-medium); both carry `parent`; no child Feature. |
+| child delivery | Each child runs `bug-agile.md`; the baseline is green after each child; one parent branch. |
+| integrated acceptance | Export totals are correct after a forced retry; the regression test stays; the baseline is green; the client accepts. |
+| budget | 3 touches (framing, decision, merge/accept); no P0 containment. |
+
+Outcome: the route shape holds end-to-end. The untested part is the real
+pipeline execution, which the dedicated pilot will cover.
 
 ## Write-back check
 
