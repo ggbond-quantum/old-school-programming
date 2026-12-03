@@ -131,8 +131,11 @@ This section is additive. The decisions above stand; the following corrections r
 |---|---|---|---|---|
 | Bug | Experiment | `K<bug>` | `K<bug>` | after the Experiment and the Bug fix are done |
 | Bug | Feature | `K<bug>` | the Bug's scope-change framing decision | after the Feature child is accepted |
+| Bug | Architecture (3-failure escalation) | `K<bug>` | the diagnosis record | after the ADR is accepted and the fix lands |
 | Feature | Experiment (spike) | `K<feature>` | the Feature's spike decision | after the child and the parent delivery |
 | Algorithm | Experiment | `K<algorithm>` | the parent's protocol approval | after every child is done |
 | Architecture | Feature (implementation) | `K<architecture>` | the accepted ADR | after the child is accepted |
+
+The Bug → Architecture row is added by [2026-12-03-bug-debug-discipline](2026-12-03-bug-debug-discipline.md).
 
 9. **Follow-up status.** The "Detailed Bug workflow design in a separate session" follow-up is delivered by [2026-12-03-bug-route-structure](2026-12-03-bug-route-structure.md) and its implementation Spec; the Experiment and Architecture follow-ups remain open.
