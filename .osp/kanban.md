@@ -62,3 +62,5 @@
 | K54 | Bug debug discipline implementation | feature | doing | docs/specs/2026-12-03-bug-debug-discipline-implementation.md | 2026-12-03T15:11:23 |  |  |
 | K55 | Experiment route structure decision | architecture | done | docs/adr/2026-12-03-experiment-route-structure.md | 2026-12-03T16:32:55 |  |  |
 | K56 | Experiment route implementation | feature | done | docs/specs/2026-12-03-experiment-route-implementation.md | 2026-12-03T16:32:56 | merge=f8557d2 |  |
+| K57 | Decision-support and teaching layer decision | architecture | done | docs/adr/2026-12-03-decision-support-and-teaching-layer.md | 2026-12-03T19:51:16 |  |  |
+| K58 | Architecture and Algorithm route deepening implementation | feature | done | docs/specs/2026-12-03-architecture-algorithm-route-deepening.md | 2026-12-03T19:51:16 |  |  |
