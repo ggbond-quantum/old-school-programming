@@ -104,7 +104,7 @@ design**.
   are updated, the docs index is rebuilt, and the client accepts the integrated
   result.
 - The AM reports the parent work item, child ids, commit hashes, worklog paths,
-  touches used versus budget (2–3 without P0 containment, 4 with it), and
+  touches used versus budget (3 without P0 containment, 4 with it), and
   remaining risks.
 
 ## AM checklist

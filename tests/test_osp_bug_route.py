@@ -71,6 +71,7 @@ def test_bug_architecture_lane_has_the_tlarge_gates():
     ):
         assert token in text, token
     assert "Feature child" in text
+    assert "3 without P0 containment" in text
 
 
 def test_triage_has_the_bug_rubric_and_budget():
