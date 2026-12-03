@@ -57,3 +57,4 @@
 | K49 | Five workflow split | feature | done | docs/specs/2026-12-03-five-workflow-split-implementation.md | 2026-12-03T10:35:56 |  |  |
 | K50 | Bug route structure decision | architecture | done | docs/adr/2026-12-03-bug-route-structure.md | 2026-12-03T11:21:55 |  |  |
 | K51 | Bug route implementation | feature | doing | docs/specs/2026-12-03-bug-route-implementation.md | 2026-12-03T11:21:55 |  |  |
+| K52 | Review, PR, and commit conventions | feature | doing | docs/specs/2026-12-03-review-pr-commit-conventions-implementation.md | 2026-12-03T14:51:40 |  |  |
