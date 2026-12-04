@@ -12,7 +12,7 @@ defines the sequence, the artifacts, the gates, and the human decisions.
 | 1 | intake | AM | Parent work item `K<n>`, size T-large, route architecture | intake | No |
 | 2 | problem definition | PM + r-analyst | `osp-problem-definition`: PM Socratic + brainstorming/deep-recon; r-analyst grill up to 10 rounds; parent Spec + PRD | commit + framing tickets | Up to 10 rounds (<=4 questions each) |
 | 3 | full-repo scan | architect | `.osp/context/architecture-scan.md` + scan receipt | scan | No |
-| 4 | UX contract | ux-designer | `osp-ux`: PRD `user-flows.md` / `features.md`; TRD delta proposals | commit | No |
+| 4 | UX contract | ux-designer | `osp-ux`: PRD `user-flows.md` / `features.md`; SAD/change-TRD delta proposals | commit | No |
 | 5 | domain model | architect | `osp-domain-modeling`: `docs/CONTEXT.md` + TRD glossary delta | commit | No |
 | 6 | codebase design | architect | `osp-codebase-design`: TRD module/seam map + conventions delta | commit | No |
 | 7 | architecture design | architect | `osp-architecture-design`: TRD spine + NFR sweep + component map + ADR(s) | commit | No |

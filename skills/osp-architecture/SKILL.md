@@ -68,8 +68,12 @@ a checkpoint, attach a plain-language what / why / next note per
 
 ## Primary documents
 
-- `docs/adr/<yyyy-mm-dd>-<slug>.md` — includes the plain-language summary
-- `docs/trd/<yyyy-mm-dd>-<slug>/architecture.md` / `conventions.md`
+- `docs/adr/<yyyy-mm-dd>-<slug>.md` — the primary document, including the
+  plain-language summary
+- `docs/sad/05_building_block_view.md` / `08_crosscutting_concepts.md` — the
+  affected SAD views, updated at write-back
+- `docs/trd/<yyyy-mm-dd>-<change>.md` — a change-level technical requirement
+  when the change needs one
 - `docs/CONTEXT.md` when the decision changes the domain vocabulary
 - No product PRD.
 

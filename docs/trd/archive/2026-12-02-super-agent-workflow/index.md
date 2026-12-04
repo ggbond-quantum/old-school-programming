@@ -14,9 +14,9 @@ created: 2026-12-02
 - Status: draft for review
 - Scope: Workflow framework on top of a multi-agent platform (Orca)
 - Related ADRs:
-  - [2026-12-01 OSP scope after Orca](../../adr/2026-12-01-osp-scope-after-orca.md)
-  - [2026-12-01 remove runtime CLI](../../adr/2026-12-01-remove-runtime-cli.md)
-  - [2026-12-01 module analysis split](../../adr/2026-12-01-module-analysis-split.md)
+  - [2026-12-01 OSP scope after Orca](../../../adr/2026-12-01-osp-scope-after-orca.md)
+  - [2026-12-01 remove runtime CLI](../../../adr/2026-12-01-remove-runtime-cli.md)
+  - [2026-12-01 module analysis split](../../../adr/2026-12-01-module-analysis-split.md)
 
 ## In One Sentence
 

@@ -12,7 +12,7 @@ created: 2026-12-03
 
 - Date: 2026-12-03
 - Status: draft
-- traces_to: ADR [Bug route structure](../adr/2026-12-03-bug-route-structure.md); ADR [Five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [01](../trd/2026-12-02-super-agent-workflow/01-object-model.md) / [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md) / [05](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md); Feature route [Spec](2026-12-02-feature-route-implementation.md)
+- traces_to: ADR [Bug route structure](../adr/2026-12-03-bug-route-structure.md); ADR [Five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [01](../sad/05_building_block_view.md) / [02](../sad/06_runtime_view.md) / [05](../sad/views/data-and-state.md); Feature route [Spec](2026-12-02-feature-route-implementation.md)
 - Tech refs: `skills/osp-bug/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `skills/osp-help/SKILL.md`, `templates/bug-spec.md`, `docs/README.md`
 
 ## Background

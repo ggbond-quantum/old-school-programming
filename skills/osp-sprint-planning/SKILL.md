@@ -53,7 +53,7 @@ FOR DEVELOPMENT standard to each:
 | Actionable | Every criterion names a concrete file, behavior, or command |
 | Testable | Criteria are checkable `- [ ]` items with observable evidence (test, command output, visible change) |
 | Traced | `traces_to` names the PRD path, directive, or upstream Spec it comes from |
-| Conventioned | `Tech refs` points at `docs/trd/<...>/conventions.md` when code style matters |
+| Conventioned | `Tech refs` points at `docs/sad/08_crosscutting_concepts.md` or the change TRD when code style matters |
 | Complete | No placeholders, no `TBD`, no "decide later" |
 | Unambiguous | No open questions that would change the implementation |
 | Ordered | Cross-Spec dependencies are named and the depended-on Spec comes first |

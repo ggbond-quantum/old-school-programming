@@ -8,7 +8,7 @@ import pytest
 from scripts import osp_install, osp_package
 
 REPO = Path(__file__).resolve().parents[1]
-VERSION = "0.2.1"
+VERSION = "0.3.1"
 
 CONVERTED = (
     "osp-arm",

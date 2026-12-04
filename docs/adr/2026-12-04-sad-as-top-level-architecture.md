@@ -22,7 +22,7 @@ versioned document to read first, and neither job has a clean authority boundary
 1. Introduce a living **Software Architecture Document (SAD)** at `docs/sad/`
    as the current top-level architecture truth. It uses the arc42 9.1.3
    twelve-section skeleton plus OSP deep-dive views, Markdown + Mermaid, and a
-   minimal front-matter of `version` / `applies_to`.
+   minimal front-matter of `type: sad` / `version` / `applies_to`.
 2. Redefine **TRD** as a per-change technical requirement at
    `docs/trd/<date>-<change>.md`. Migrate TRD 01–07 into the SAD and archive the
    old directory; future TRDs are created per feature/bug change.

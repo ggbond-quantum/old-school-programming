@@ -12,7 +12,7 @@ created: 2026-12-02
 
 - Date: 2026-12-02
 - Status: satisfied
-- traces_to: ADR [Feature route structure](../adr/2026-12-02-feature-route-structure.md); TRD [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md) / [03](../trd/2026-12-02-super-agent-workflow/03-attention-protocol.md); Feature routes
+- traces_to: ADR [Feature route structure](../adr/2026-12-02-feature-route-structure.md); TRD [02](../sad/06_runtime_view.md) / [03](../sad/06_runtime_view.md); Feature routes
 - Tech refs: `skills/osp-problem-definition/`, `skills/osp-grill/`, `skills/osp-attention/`, `skills/osp-workflow/routes/feature-agile.md`, `skills/osp-workflow/routes/feature-architecture.md`
 
 ## Background

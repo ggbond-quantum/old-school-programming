@@ -13,7 +13,7 @@ created: 2026-12-03
 - Date: 2026-12-03
 - Status: satisfied
 - traces_to: ADR [2026-12-03-decision-support-and-teaching-layer](../adr/2026-12-03-decision-support-and-teaching-layer.md)
-- Tech refs: TRD [02-lifecycle-and-gates](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md), [03-attention-protocol](../trd/2026-12-02-super-agent-workflow/03-attention-protocol.md)
+- Tech refs: TRD [02-lifecycle-and-gates](../sad/06_runtime_view.md), [03-attention-protocol](../sad/06_runtime_view.md)
 
 ## Background
 

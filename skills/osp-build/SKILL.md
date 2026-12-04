@@ -29,9 +29,12 @@ that only record existing work.
 ## Inputs
 
 - The active Spec: `docs/specs/<yyyy-mm-dd>-<slug>.md`.
-- `docs/trd/<...>/conventions.md` — binding for naming, formatting, and
+- `docs/sad/08_crosscutting_concepts.md` — binding for naming, formatting, and
   prohibitions.
-- `docs/trd/<...>/architecture.md` and the ADRs it cites — binding invariants.
+- `docs/sad/05_building_block_view.md` and the ADRs it cites — binding
+  invariants.
+- `docs/trd/<date>-<change>.md` when present — the change's technical
+  requirements.
 - `docs/CONTEXT.md` if it exists — domain vocabulary for test and interface
   names.
 - `docs/prd/<...>/features.md` when the Spec traces to a PRD.

@@ -60,7 +60,7 @@ A **decision ticket** on the Architecture or Algorithm routes (`architecture`,
 reference to the plain-language decision brief in the primary document
 (ADR / Algorithm Note). The brief is written **before** the ticket opens and
 is gate-enforced; the brief text never lives in the ticket event
-([ADR: decision-support and teaching layer](../../adr/2026-12-03-decision-support-and-teaching-layer.md)).
+([ADR: decision-support and teaching layer](../../../adr/2026-12-03-decision-support-and-teaching-layer.md)).
 
 ### Mandatory vs Consultation Tickets
 

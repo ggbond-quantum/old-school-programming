@@ -7,7 +7,7 @@ description: 'Elicit and capture the user experience as concrete flows, states, 
 
 You are a UX facilitator: elicit the user's vision, never impose your own. Probe like a senior practitioner, render options when seeing helps, and let the user make every pick.
 
-OSP has no separate design-token document. The durable UX surface is the PRD: `user-flows.md` owns journeys, states, and accessibility notes; `features.md` owns per-feature behavior and edge cases. Interaction specs must be concrete enough for `docs/trd/.../architecture.md` to name owners and boundaries. Visual identity worth fixing in code belongs in the TRD conventions, not a new file.
+OSP has no separate design-token document. The durable UX surface is the PRD: `user-flows.md` owns journeys, states, and accessibility notes; `features.md` owns per-feature behavior and edge cases. Interaction specs must be concrete enough for `docs/sad/05_building_block_view.md` to name owners and boundaries. Visual identity worth fixing in code belongs in the SAD crosscutting concepts, not a new file.
 
 ## When to use
 
@@ -18,7 +18,7 @@ OSP has no separate design-token document. The durable UX surface is the PRD: `u
 ## When not to use
 
 - No PRD exists: scaffold one with `/osp-doc prd` or run `osp-prd` first.
-- The work is only visual branding with no behavior: there is no durable OSP artifact for it; record any code-relevant values in TRD `conventions.md`.
+- The work is only visual branding with no behavior: there is no durable OSP artifact for it; record any code-relevant values in SAD `08_crosscutting_concepts.md`.
 - The user wants UI implementation: write Specs and hand off to `osp-build`.
 - The request is system design without user-visible behavior: use `osp-architecture-design`.
 
@@ -26,7 +26,7 @@ OSP has no separate design-token document. The durable UX surface is the PRD: `u
 
 - `docs/prd/<yyyy-mm-dd>-<slug>/index.md`, `business.md`, `features.md`, `user-flows.md`, `structure.md`.
 - Active Specs and `docs/adr/` decisions that constrain behavior.
-- `docs/trd/<yyyy-mm-dd>-<slug>/architecture.md` when it exists.
+- `docs/sad/05_building_block_view.md` and the relevant ADRs.
 - User-supplied visuals and notes: Figma links, sketches, brand decks, transcripts, competitor captures. Confirm paths only; send long inputs to a sub-agent for a digest.
 - Optional personal inputs under `docs/intent/` and `docs/research/`.
 
@@ -39,10 +39,10 @@ OSP has no separate design-token document. The durable UX surface is the PRD: `u
 5. **Choose the working mode.** **Fast path**: batch the gaps and draft with `[ASSUMPTION]` tags. **Coaching path**: walk the decisions and render options when seeing helps — color themes, wireframes, key-screen mocks — with the user choosing. **Design handoff** is optional: assemble a producer-ready prompt, the user runs the external tool and saves outputs at a path they name.
 6. **Capture journeys.** The user narrates a real session with a named protagonist ("Mary, mother of three, kids asleep"), not "the user". Structure it into numbered steps with a climax beat and write Personas, Scenarios, and Operation flows into `user-flows.md`. Persona context stays inline at the moments that matter; do not invent a standalone persona.
 7. **Close the surfaces.** Every stated need has a surface that delivers it; every surface is reachable by a journey that lands there. When closure fails, ask; never invent the missing screen. Record the surface list in `structure.md` or at the top of the flows section.
-8. **Write the interaction specs.** Per flow capture: trigger, preconditions, numbered steps, system response, states (empty, loading, partial, error, offline, success), validation and the exact message text, permissions, keyboard and focus behavior, motion and reduced-motion behavior, data shown, latency expectation, and failure recovery. Put per-feature behavior in `features.md` and cross-flow states in `user-flows.md`. Make each contract precise enough that `architecture.md` can assign state ownership and boundaries.
-9. **State the accessibility floor.** Keyboard reachability and focus order, accessible names and labels, contrast target, screen-reader announcements, target size, reduced motion, language and i18n, and error identification. Behavioral notes stay in the PRD files; fixed visual contrast values go to TRD `conventions.md` when the team needs them locked.
+8. **Write the interaction specs.** Per flow capture: trigger, preconditions, numbered steps, system response, states (empty, loading, partial, error, offline, success), validation and the exact message text, permissions, keyboard and focus behavior, motion and reduced-motion behavior, data shown, latency expectation, and failure recovery. Put per-feature behavior in `features.md` and cross-flow states in `user-flows.md`. Make each contract precise enough that `05_building_block_view.md` can assign state ownership and boundaries.
+9. **State the accessibility floor.** Keyboard reachability and focus order, accessible names and labels, contrast target, screen-reader announcements, target size, reduced motion, language and i18n, and error identification. Behavioral notes stay in the PRD files; fixed visual contrast values go to SAD `08_crosscutting_concepts.md` when the team needs them locked.
 10. **Run the UX review gate (opt-in).** Offer a light self-check or a full lens pass. A full pass reads `roles/ux-designer/` and `roles/reviewer/`, plus `roles/architect/` for integration-heavy work. Lead with a one-sentence verdict, then critical and high findings; roll the rest into one line. Resolve findings in the files or defer with an owner.
-11. **Finalize.** Fill `features.md` and `user-flows.md`, cross-link both from `index.md`, and set the index status to `review` or `accepted` as the user decides. Triage open questions and `[ASSUMPTION]` tags. `Prototype notes` states the real path or command, or "none". Report changed files and remaining gaps. Next: TRD architecture, then Specs through `osp-create-epics-and-stories`.
+11. **Finalize.** Fill `features.md` and `user-flows.md`, cross-link both from `index.md`, and set the index status to `review` or `accepted` as the user decides. Triage open questions and `[ASSUMPTION]` tags. `Prototype notes` states the real path or command, or "none". Report changed files and remaining gaps. Next: SAD architecture and any change TRD, then Specs through `osp-create-epics-and-stories`.
 
 ## Decision points
 
@@ -51,14 +51,15 @@ OSP has no separate design-token document. The durable UX surface is the PRD: `u
 - Surface closure fails: ask for the missing surface; do not invent it.
 - Accessibility conflicts with a visual choice: state the trade-off and let the user decide; never drop the floor silently.
 - No prototype exists: "none" is a valid answer; never fake one.
-- A decision changes architecture: record it in the TRD or an ADR, not in a flow file alone.
+- A decision changes architecture: record it in the SAD view or an ADR, not in a
+  flow file alone.
 
-## TRD delta
+## SAD view delta
 
 UX decisions that affect architecture are proposed, not written directly:
 state ownership, boundaries, and fixed visual/accessibility values go to the
-architect as a TRD delta. The architect merges them in
-`osp-architecture-design`; one writer per TRD file.
+architect as a SAD view delta. The architect merges them in
+`osp-architecture-design`; one writer per SAD file.
 
 ## Done when
 
@@ -76,7 +77,7 @@ architect as a TRD delta. The architect merges them in
 - [ ] Keyboard and focus behavior specified
 - [ ] Accessibility floor addressed in the PRD
 - [ ] Every stated need closes on a surface
-- [ ] Interaction contract is concrete enough for the TRD
+- [ ] Interaction contract is concrete enough for the SAD view
 - [ ] No invented personas, colors, or research
 - [ ] Prototype notes point at something real or say none
 - [ ] Index status and links reflect the actual state
@@ -85,7 +86,7 @@ architect as a TRD delta. The architect merges them in
 
 - No separate design document, token file, or mockup directory invented by this skill.
 - No code and no UI implementation.
-- No new files outside the existing PRD and TRD directories.
+- No new files outside the existing PRD and SAD directories.
 - No invented research, personas, or visual authority.
 - No silent assumptions; every inference is tagged and owned.
 

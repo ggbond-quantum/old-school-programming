@@ -1,0 +1,132 @@
+---
+type: sad
+version: 0.3.1
+applies_to: 0.3.1
+---
+
+# 09 Architecture Decisions
+
+> Up: [index.md](index.md) · Previous: [08 Crosscutting concepts](08_crosscutting_concepts.md) · Next: [10 Quality requirements](10_quality_requirements.md)
+
+## The conflict rule
+
+**The latest architecture decision wins.**
+
+1. The decision log below is ordered by date, newest first. The first entry that
+   addresses a topic is the current decision for that topic.
+2. If an ADR declares `supersedes`, follow the chain to its tail; the tail is
+   current.
+3. The SAD is a synthesis. A SAD text edit alone is **not** a decision. If the
+   SAD and an accepted ADR disagree, the ADR wins and the SAD is corrected.
+4. To change a decision: write and accept a new ADR (or a dated decision-log
+   entry), then update the affected SAD views in the same work item.
+5. A decision that is not recorded in an ADR or this log is not an architecture
+   decision, even if it is implemented in code.
+
+## Decision log
+
+| Date | Decision | Record | Status | Supersedes |
+|---|---|---|---|---|
+| 2026-12-04 | The SAD is the current top-level architecture truth; TRDs become per-change technical requirements; the latest decision wins; SAD updates are release-gated. | [ADR 2026-12-04](../adr/2026-12-04-sad-as-top-level-architecture.md) | accepted | Replaces the project-level TRD-as-top-level practice (no single ADR superseded). |
+| 2026-12-03 | Architecture and Algorithm decision tickets require a plain-language decision brief written before the ticket. | [ADR 2026-12-03 decision support](../adr/2026-12-03-decision-support-and-teaching-layer.md) | accepted | — |
+| 2026-12-03 | Review stage, stage PRs, and Conventional Commit conventions. | [ADR 2026-12-03 review/PR/commit](../adr/2026-12-03-review-pr-commit-conventions.md) | accepted | — |
+| 2026-12-03 | T-large architecture lane uses phase skill contracts and a single TRD writer. | [ADR 2026-12-03 T-large architecture lane](../adr/2026-12-03-t-large-architecture-lane-skills.md) | accepted | — |
+| 2026-12-03 | OSP Workflow splits into five user-facing type workflows. | [ADR 2026-12-03 five workflow split](../adr/2026-12-03-five-workflow-split.md) | accepted | — |
+| 2026-12-03 | Bug debug discipline: diagnosis loop, evidence, escalation. | [ADR 2026-12-03 bug debug discipline](../adr/2026-12-03-bug-debug-discipline.md) | accepted | — |
+| 2026-12-03 | Bug route: two lanes, repro-first, explicit handoffs. | [ADR 2026-12-03 bug route](../adr/2026-12-03-bug-route-structure.md) | accepted | — |
+| 2026-12-03 | Experiment route: two lanes, pre-registered evidence, parent-covered budgets. | [ADR 2026-12-03 experiment route](../adr/2026-12-03-experiment-route-structure.md) | accepted | — |
+| 2026-12-02 | The Account Manager is the single account entry, scheduler, and state holder; attention is ticketed. | [ADR 2026-12-02 AM](../adr/2026-12-02-am-account-manager.md) | accepted | — |
+| 2026-12-02 | Feature route: one AM entry, two lanes, shared gates. | [ADR 2026-12-02 feature route](../adr/2026-12-02-feature-route-structure.md) | accepted | — |
+| 2026-12-01 | Remove the OSP runtime and terminal CLI; gates move to Git hooks. | [ADR 2026-12-01 remove runtime CLI](../adr/2026-12-01-remove-runtime-cli.md) | historical record (in force) | — |
+| 2026-12-01 | Remove the OSP console; keep roles, skills, worklogs, gates, and docs. | [ADR 2026-12-01 remove console](../adr/2026-12-01-remove-console.md) | historical record (in force) | — |
+| 2026-12-01 | OSP is a governance layer after Orca, not an orchestrator. | [ADR 2026-12-01 scope after Orca](../adr/2026-12-01-osp-scope-after-orca.md) | historical record (in force) | — |
+| 2026-12-01 | Split module analysis into the external TopoCodology project. | [ADR 2026-12-01 module analysis split](../adr/2026-12-01-module-analysis-split.md) | historical record (in force) | — |
+| 2026-11-03 | Role identity, display renames, and worklog inheritance. | [ADR 2026-11-03 role identity](../adr/2026-11-03-role-identity-and-rename.md) | historical record (in force) | — |
+| 2026-11-01 | In-place managed reinstall with a sibling backup. | [ADR 2026-11-01 reinstall](../adr/2026-11-01-in-place-managed-reinstall-with-backup.md) | historical record (in force) | — |
+| 2026-10-31 | Managed clean install and post-copy `uv venv`. | [ADR 2026-10-31 managed install](../adr/2026-10-31-managed-clean-install-and-post-copy-uv-venv.md) | historical record | Superseded by the 2026-11-01 reinstall decision. |
+| 2026-10-30 | Install surface and agent plugin. | [ADR 2026-10-30 install surface](../adr/2026-10-30-install-surface-and-agent-plugin.md) | historical record (in force) | — |
+| 2026-10-30 | Native capability routing preserves host skills and MCP tools. | [ADR 2026-10-30 native capability routing](../adr/2026-10-30-native-capability-routing.md) | historical record (in force) | — |
+| 2026-10-29 | Plugin package: skills-only source, one generated multi-agent tree. | [ADR 2026-10-29 plugin package](../adr/2026-10-29-plugin-package-multi-agent.md) | historical record (in force) | — |
+| 2026-10-29 | OSP scope after the Trae capability review. | [ADR 2026-10-29 scope after Trae review](../adr/2026-10-29-osp-scope-after-trae-review.md) | historical record | Superseded in part by later scope decisions. |
+| 2026-10-28 | A machine-level runtime serves many projects. | [ADR 2026-10-28 machine runtime](../adr/2026-10-28-machine-runtime-multi-project.md) | historical record | Superseded by the 2026-12-01 runtime removal. |
+| 2026-10-28 | A per-user offline Windows installer and `osp` CLI. | [ADR 2026-10-28 installer/CLI](../adr/2026-10-28-windows-installer-and-osp-cli.md) | historical record | Superseded by the 2026-12-01 runtime removal. |
+| 2026-10-27 | Role files stay canonical; a local server indexes them and records work. | [ADR 2026-10-27 role database/server](../adr/2026-10-27-role-system-database-and-server.md) | historical record | Superseded by the 2026-12-01 runtime removal. |
+| 2026-10-23 | Kanban as a durable, gated board. | [ADR 2026-10-23 kanban](../adr/2026-10-23-kanban-board.md) | historical record (in force) | — |
+| 2026-10-23 | Module evaluation metrics (MQ / TurboMQ / MoJoFM). | [ADR 2026-10-23 module metrics](../adr/2026-10-23-module-eval-metrics.md) | historical record | Moved to TopoCodology. |
+| 2026-10-23 | Import-level graph decomposition as L0.5. | [ADR 2026-10-23 import graph](../adr/2026-10-23-import-graph-l05.md) | historical record | Moved to TopoCodology. |
+| 2026-10-22 | Role cards are canonical package content. | [ADR 2026-10-22 role cards](../adr/2026-10-22-role-cards-canonical.md) | historical record (in force) | — |
+| 2026-10-22 | Docs-first evolution repath. | [ADR 2026-10-22 docs-first](../adr/2026-10-22-docs-first-evolution-repath.md) | historical record (in force) | — |
+
+Older ADRs without a `status` line are historical records. They remain in force
+unless a later decision above (or a later ADR) supersedes them. The absence of a
+status line does not make them current over a newer decision.
+
+## Full ADR index
+
+| ADR | Status |
+|---|---|
+| [2026-12-04 SAD as the top-level architecture document](../adr/2026-12-04-sad-as-top-level-architecture.md) | accepted |
+| [2026-12-03 Decision-support and teaching layer](../adr/2026-12-03-decision-support-and-teaching-layer.md) | accepted |
+| [2026-12-03 Review, PR, and commit conventions](../adr/2026-12-03-review-pr-commit-conventions.md) | accepted |
+| [2026-12-03 T-large architecture lane skills](../adr/2026-12-03-t-large-architecture-lane-skills.md) | accepted |
+| [2026-12-03 Five workflow split](../adr/2026-12-03-five-workflow-split.md) | accepted |
+| [2026-12-03 Bug debug discipline](../adr/2026-12-03-bug-debug-discipline.md) | accepted |
+| [2026-12-03 Bug route structure](../adr/2026-12-03-bug-route-structure.md) | accepted |
+| [2026-12-03 Experiment route structure](../adr/2026-12-03-experiment-route-structure.md) | accepted |
+| [2026-12-02 AM and attention protocol](../adr/2026-12-02-am-account-manager.md) | accepted |
+| [2026-12-02 Feature route structure](../adr/2026-12-02-feature-route-structure.md) | accepted |
+| [2026-12-01 Remove the runtime and terminal CLI](../adr/2026-12-01-remove-runtime-cli.md) | historical (in force) |
+| [2026-12-01 Remove the console](../adr/2026-12-01-remove-console.md) | historical (in force) |
+| [2026-12-01 OSP scope after Orca](../adr/2026-12-01-osp-scope-after-orca.md) | historical (in force) |
+| [2026-12-01 Module analysis split](../adr/2026-12-01-module-analysis-split.md) | historical (in force) |
+| [2026-11-03 Role identity and rename](../adr/2026-11-03-role-identity-and-rename.md) | historical (in force) |
+| [2026-11-01 In-place managed reinstall](../adr/2026-11-01-in-place-managed-reinstall-with-backup.md) | historical (in force) |
+| [2026-10-31 Managed clean install](../adr/2026-10-31-managed-clean-install-and-post-copy-uv-venv.md) | historical (superseded) |
+| [2026-10-30 Install surface and agent plugin](../adr/2026-10-30-install-surface-and-agent-plugin.md) | historical (in force) |
+| [2026-10-30 Native capability routing](../adr/2026-10-30-native-capability-routing.md) | historical (in force) |
+| [2026-10-29 Plugin package](../adr/2026-10-29-plugin-package-multi-agent.md) | historical (in force) |
+| [2026-10-29 Scope after Trae review](../adr/2026-10-29-osp-scope-after-trae-review.md) | historical |
+| [2026-10-28 Machine runtime](../adr/2026-10-28-machine-runtime-multi-project.md) | historical (superseded) |
+| [2026-10-28 Windows installer and CLI](../adr/2026-10-28-windows-installer-and-osp-cli.md) | historical (superseded) |
+| [2026-10-27 Role database and server](../adr/2026-10-27-role-system-database-and-server.md) | historical (superseded) |
+| [2026-10-23 Kanban board](../adr/2026-10-23-kanban-board.md) | historical (in force) |
+| [2026-10-23 Module evaluation metrics](../adr/2026-10-23-module-eval-metrics.md) | historical (moved to TopoCodology) |
+| [2026-10-23 Import-level graph decomposition](../adr/2026-10-23-import-graph-l05.md) | historical (moved to TopoCodology) |
+| [2026-10-22 Role cards canonical](../adr/2026-10-22-role-cards-canonical.md) | historical (in force) |
+| [2026-10-22 Docs-first evolution repath](../adr/2026-10-22-docs-first-evolution-repath.md) | historical (in force) |
+
+## Current top-level decision
+
+The SAD replaces the project-level TRD as the architecture entry point. The
+current document hierarchy is:
+
+```text
+SAD (current architecture)
+  ├─ ADR (latest decisions; wins on conflict)
+  ├─ change TRD (technical requirements for one change)
+  ├─ Spec (acceptance and evidence)
+  └─ PRD / Plan (product intent and sequencing)
+```
+
+The SAD is not a `primary_doc`. Architecture work items still use an ADR as
+their primary document; the SAD is updated at write-back.
+
+## How to add or change a decision
+
+1. Write an ADR under `docs/adr/` (template: `templates/adr.md`) or a dated
+   decision-log entry here. State context, decision, alternatives, and
+   consequences.
+2. Get human acceptance; set `status: accepted` and, when needed,
+   `supersedes: <ADR path or id>`.
+3. Update the affected SAD views and this decision log in the same work item.
+4. Rebuild the docs index; run `python scripts/osp_sad_check.py` if the version
+   pair moved.
+5. Do not rewrite a decided ADR; supersede it.
+
+## Decision quality checks
+
+- The decision is falsifiable: it states what would prove it wrong.
+- Alternatives and consequences are recorded, not implied.
+- The blast radius is named: which views, scripts, roles, or skills change.
+- The decision log and the SAD agree on the current answer.
+- A one-way door has an explicit rollback or containment plan.

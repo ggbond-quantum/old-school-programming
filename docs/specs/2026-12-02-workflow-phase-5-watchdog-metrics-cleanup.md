@@ -12,8 +12,8 @@ created: 2026-12-02
 
 - Date: 2026-12-02
 - Status: draft
-- traces_to: TRD [06 Failure Handling and Watchdog](../trd/2026-12-02-super-agent-workflow/06-failure-handling-and-watchdog.md),
-  [07 Metrics and Rollout](../trd/2026-12-02-super-agent-workflow/07-metrics-rollout-and-out-of-scope.md)
+- traces_to: TRD [06 Failure Handling and Watchdog](../sad/06_runtime_view.md),
+  [07 Metrics and Rollout](../sad/10_quality_requirements.md)
 - Tech refs: TRD 05 file contracts
 
 ## Background

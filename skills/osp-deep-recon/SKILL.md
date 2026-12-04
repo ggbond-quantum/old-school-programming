@@ -91,7 +91,7 @@ of creating a new working note.
 |---|---|---|---|---|
 | market | Size, growth, segments, willingness to pay, channels | Industry reports, filings, pricing pages, analyst summaries | 18 months | PRD `business.md` |
 | domain | Value chain, regulation, terminology, workflows, standards | Standards bodies, regulators, trade associations | Current edition | PRD `business.md`, glossary |
-| technical | Options, maturity, performance, ecosystem, lock-in | Official docs, benchmarks, issue trackers, release notes | 12 months | TRD `architecture.md`, ADR |
+| technical | Options, maturity, performance, ecosystem, lock-in | Official docs, benchmarks, issue trackers, release notes | 12 months | SAD `05_building_block_view.md`, ADR |
 | competitive | Offers, pricing, positioning, traction, roadmap | Product pages, pricing, changelogs, filings, job posts | 6 months | PRD `business.md`, `features.md` |
 | user-voice | Jobs, pains, triggers, alternatives, language | Reviews, forums, support threads, app stores | 12 months | PRD `user-flows.md` |
 | academic-lit | State of evidence, methods, effect sizes, limits | Papers, systematic reviews, preprints | 3 years | Spec, ADR |

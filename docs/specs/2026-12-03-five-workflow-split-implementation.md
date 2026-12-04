@@ -12,7 +12,7 @@ created: 2026-12-03
 
 - Date: 2026-12-03
 - Status: satisfied
-- traces_to: [ADR five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md)
+- traces_to: [ADR five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [02](../sad/06_runtime_view.md)
 
 ## Goal
 

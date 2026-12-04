@@ -106,6 +106,30 @@ def test_gate_offline_freezes_and_strict_exits_one(tmp_path, capsys):
     assert "frozen" in capsys.readouterr().out
 
 
+def test_sad_front_matter_accepts_type_and_version_only(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    write(root / "docs" / "sad" / "index.md",
+          "---\ntype: sad\nversion: 0.3.1\napplies_to: 0.3.1\n---\n\n# SAD\n")
+    osp_docs_index.rebuild(root)
+
+    report = check(root, ledger)
+    front_matter = next(item for item in report["checks"]
+                        if item["name"] == "front_matter")
+    assert front_matter["status"] == "ok"
+
+
+def test_sad_front_matter_requires_type_and_version(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    write(root / "docs" / "sad" / "index.md",
+          "---\nversion: 0.3.1\napplies_to: 0.3.1\n---\n\n# SAD\n")
+    osp_docs_index.rebuild(root)
+
+    report = check(root, ledger)
+    front_matter = next(item for item in report["checks"]
+                        if item["name"] == "front_matter")
+    assert front_matter["status"] == "fail"
+
+
 def test_docs_drift_degrades_and_repair_writes_health(tmp_path):
     root, ledger = make_repo(tmp_path)
     write(root / "docs" / "specs" / "note.md",

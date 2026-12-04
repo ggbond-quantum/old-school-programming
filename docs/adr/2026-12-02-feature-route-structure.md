@@ -66,5 +66,5 @@ Role definitions now live in `roles/<id>/`; worklogs live in `.osp/roles/<id>/wo
 
 - Phase 2 Spec: [2026-12-02-workflow-phase-2-am-attention.md](../specs/2026-12-02-workflow-phase-2-am-attention.md)
 - AM ADR: [2026-12-02-am-account-manager.md](2026-12-02-am-account-manager.md)
-- TRD lifecycle and gates: [02-lifecycle-and-gates.md](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md)
-- TRD state layout: [05-state-layout-and-file-contracts.md](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md)
+- TRD lifecycle and gates: [02-lifecycle-and-gates.md](../sad/06_runtime_view.md)
+- TRD state layout: [05-state-layout-and-file-contracts.md](../sad/views/data-and-state.md)

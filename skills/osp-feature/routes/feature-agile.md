@@ -33,7 +33,7 @@ Rules:
 |---|---|---|---|---|---|
 | 1 | intake | AM | Work item `K<n>`, size T-medium, route agile | intake | No |
 | 2 | problem definition | PM + r-analyst | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; r-analyst grill up to 5 rounds; PM writes the living PRD, r-analyst writes the Spec | commit + framing tickets | Up to 5 rounds (<=4 questions each) |
-| 3 | architecture design | architect + ux-designer | `osp-ux` if user-visible; `osp-domain-modeling`; `osp-codebase-design`; `osp-architecture-design`; merge TRD deltas | commit + review | One-way doors only |
+| 3 | architecture design | architect + ux-designer | `osp-ux` if user-visible; `osp-domain-modeling`; `osp-codebase-design`; `osp-architecture-design`; merge SAD/change-TRD deltas | commit + review | One-way doors only |
 | 4 | implement | engineer | `osp-build` (full plan if over the threshold) + `osp-tdd`; one commit request per commit | commit | No |
 | 5 | review | reviewer (conditional) | `## Review` section + worklog | review | No |
 | 6 | merge + accept | AM + client | One combined merge+accept ticket | merge+accept | Yes, once |
@@ -46,9 +46,9 @@ Rules:
 - The grill inside `osp-problem-definition` is the framing gate; it sits before
   module design. The client confirms the problem, boundaries, and acceptance
   through the grill rounds.
-- The architecture stage uses the living TRD: `osp-ux` (if user-visible),
+- The architecture stage uses the living SAD plus a change TRD when needed: `osp-ux` (if user-visible),
   `osp-domain-modeling`, `osp-codebase-design`, and `osp-architecture-design`.
-  Each produces a TRD delta; the architect merges them and is the only TRD
+  Each produces a SAD/change-TRD delta; the architect merges them and is the only SAD/change-TRD
   writer. A targeted module scan replaces the full-repo scan at this tier.
 - Review is mandatory when the code crosses more than one module or changes a
   public interface; otherwise the AM decides. The client may request one.

@@ -61,13 +61,15 @@ interface, ask:
 
 ## OSP output
 
-- `docs/trd/<date>-<slug>/architecture.md` — a **Module & seam map** section:
+- `docs/sad/05_building_block_view.md` — a **Module & seam map** section:
   modules, interfaces, seams, adapters, allowed dependencies.
-- `docs/trd/<date>-<slug>/conventions.md` — module, code, and test-surface rules.
+- `docs/sad/08_crosscutting_concepts.md` — module, code, and test-surface rules.
+- `docs/trd/<date>-<change>.md` — change-level technical requirements when the
+  change needs one.
 - `docs/adr/<date>-<slug>.md` — only for a non-obvious seam decision.
 
-Write a TRD **delta**, not a competing architecture document. The architect
-merges it in `osp-architecture-design`; one writer per TRD file.
+Write a **SAD view delta**, not a competing architecture document. The architect
+merges it in `osp-architecture-design`; one writer per SAD file.
 
 ## Procedure
 
@@ -78,7 +80,7 @@ merges it in `osp-architecture-design`; one writer per TRD file.
 4. Propose the smallest interface that carries the behaviour.
 5. Show the map and the trade-offs to the client when a seam choice is
    load-bearing; otherwise record it in the TRD.
-6. Write the TRD delta and, when needed, the seam ADR.
+6. Write the SAD view delta (or a change-TRD delta when needed) and, when needed, the seam ADR.
 7. Return the delta and the open questions to `osp-architecture-design`.
 
 ## Boundaries

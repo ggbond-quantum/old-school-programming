@@ -31,7 +31,7 @@ This skill never widens scope silently. New work gets a new Spec and a new board
 | Session checklist | `.osp/plan.md` | yes |
 | Board | `.osp/kanban.md` | yes |
 | PRD | `docs/prd/<yyyy-mm-dd>-<slug>/` (all six files) | yes for T-large |
-| TRD | `docs/trd/<yyyy-mm-dd>-<slug>/architecture.md`, `conventions.md` | optional |
+| SAD | `docs/sad/` affected views + decision log; optional change TRD | optional |
 | Decisions | `docs/adr/` | optional |
 | Trigger evidence | failing test output, repro command, incident note, user decision with source | yes |
 

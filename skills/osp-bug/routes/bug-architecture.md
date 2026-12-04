@@ -14,7 +14,7 @@ sequence, the artifacts, the gates, and the human decisions.
 | 3 | impact analysis | architect | `.osp/context/scans/K<n>-impact.md`: modules, data pipelines, blast radius, `file:line` | commit | No |
 | 4 | mainline baseline | architect + engineer | `## Mainline baseline` in the parent Spec: build, critical entry smoke, core pipeline golden path | commit (+ P0 merge exception) | P0 containment only |
 | 5 | full-repo scan | architect | `.osp/context/scans/K<n>-architecture-scan.md` plus receipt | scan | No |
-| 6 | architecture design | architect | `osp-domain-modeling` / `osp-codebase-design` / `osp-architecture-design` (sole TRD writer); ADR(s) plus TRD deltas; `osp-prototype` only when a question cannot be settled on paper | commit | No |
+| 6 | architecture design | architect | `osp-domain-modeling` / `osp-codebase-design` / `osp-architecture-design` (sole SAD/change-TRD writer); ADR(s) plus SAD/change-TRD deltas; `osp-prototype` only when a question cannot be settled on paper | commit | No |
 | 7 | review ADR/TRD | reviewer | `## Review` plus worklog | review | No |
 | 8 | decision | client | One-way-door ticket; ADR accepted | decision | Yes |
 | 9 | decomposition | AM + architect | Child Bug Ks only (T-small/T-medium) with `parent`; parent Spec child index | commit | No |
@@ -73,7 +73,7 @@ design**.
 
 - `osp-domain-modeling` runs when the decision changes the domain vocabulary;
   `osp-codebase-design` produces the module/seam delta; `osp-architecture-design`
-  is the sole TRD writer and produces the spine, the NFR sweep, the component
+  is the sole SAD/change-TRD writer and produces the spine, the NFR sweep, the component
   map, and the ADRs.
 - `osp-prototype` runs only when a design question cannot be settled on paper;
   the validated decision goes to the TRD/ADR, and the prototype stays on
@@ -119,7 +119,7 @@ design**.
       paths for the baseline.
 - [ ] `## Mainline baseline` exists with commands and expected results.
 - [ ] The full-repo scan artifact exists and is referenced by the ADR/TRD.
-- [ ] The architecture deltas were produced by the design skills; one TRD writer.
+- [ ] The architecture deltas were produced by the design skills; one SAD/change-TRD writer.
 - [ ] ADR/TRD reviewed before the client decision.
 - [ ] One-way-door decision recorded; rejected decisions return to design.
 - [ ] Child Ks are Bug only, T-small/T-medium, carry `parent`, and have Specs

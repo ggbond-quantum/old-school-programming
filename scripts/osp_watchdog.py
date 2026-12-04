@@ -31,7 +31,7 @@ except ImportError:  # direct execution: python scripts/osp_watchdog.py
     import osp_board
     import osp_docs_index
 
-DOC_DIRS = ("prd", "trd", "specs", "adr", "algorithms", "plans")
+DOC_DIRS = ("prd", "trd", "specs", "adr", "algorithms", "plans", "sad")
 HOOKS = ("pre-commit", "commit-msg", "post-commit")
 STALE_DAYS = 7
 QUEUE_MAX = 6
@@ -177,8 +177,17 @@ def check_front_matter(root):
             text = path.read_text(encoding="utf-8")
             fields = osp_docs_index.parse_front_matter(text)
             relative = path.relative_to(root).as_posix()
+            is_sad = relative.startswith("docs/sad/")
             if fields is None:
-                legacy.append(relative)
+                if is_sad:
+                    invalid.append(relative)
+                else:
+                    legacy.append(relative)
+            elif is_sad:
+                if (fields.get("type") != "sad"
+                        or not fields.get("version")
+                        or not fields.get("applies_to")):
+                    invalid.append(relative)
             elif not fields.get("id") or not fields.get("type"):
                 invalid.append(relative)
     if invalid:

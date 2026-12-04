@@ -2,7 +2,7 @@
 id: spec-2026-12-04-sad-introduction-design
 type: spec
 work_item: K61
-status: draft
+status: satisfied
 supersedes: null
 owner: architect
 created: 2026-12-04
@@ -11,9 +11,10 @@ created: 2026-12-04
 # Spec: SAD Introduction — Top-Level Software Architecture Document
 
 - Date: 2026-12-04
-- Status: draft
+- Status: satisfied
 - Traces to: the brainstorming decisions of 2026-12-04; [docs/README.md](../../docs/README.md);
-  [TRD 01–07](../trd/2026-12-02-super-agent-workflow/index.md) (to be migrated)
+  [archived TRD 01–07](../trd/archive/2026-12-02-super-agent-workflow/README.md)
+  (migrated into the [SAD](../sad/index.md))
 - Tech refs: arc42 9.1.3 template (local reference, Markdown), adapted to OSP
 
 ## Background
@@ -55,7 +56,7 @@ technical requirements.
 | D2 | TRD 01–07 are migrated into the SAD and archived. Future TRDs are **per-change technical requirements**, one per feature/bug change, not project-level design documents. |
 | D3 | The SAD uses the **arc42 9.1.3 twelve-section skeleton**, condensed for OSP, plus OSP deep-dive views (`data-and-state`, `gates`, `attention`). |
 | D4 | The canonical file format is **Markdown (`.md`) + YAML + Mermaid**. arc42 is a structure, not a file format; no AsciiDoc anchors or binary source. |
-| D5 | SAD front-matter keeps **only version fields** (`version`, `applies_to`). The docs index infers `type: sad`, `status: living`, and `id: sad:<path>` from `docs/sad/**`. |
+| D5 | SAD front-matter keeps **type and version fields** (`type: sad`, `version`, `applies_to`). The docs index reads `type` and infers `status: living` and `id: sad:<path>` from `docs/sad/**`. |
 | D6 | The SAD and software version are **0.3.1** in this change; `scripts/version.py`, `pyproject.toml`, and the plugin version move together. |
 | D7 | On conflict, the **latest architecture decision wins**: the latest accepted entry in the decision log, with `supersedes` resolved to the chain tail. A SAD text edit alone is not a decision; an ADR/decision entry must come first, then the SAD is corrected. |
 | D8 | SAD updates are **release-gated and write-back driven**: architecture-relevant changes update the affected views in the same work item; every release checks `applies_to` against the software version; trivial changes only confirm "no architecture change". |
@@ -65,7 +66,7 @@ technical requirements.
 
 ```
 docs/sad/
-  index.md                         # version, applies_to, reading paths, view map
+  index.md                         # type, version, applies_to, reading paths, view map
   01_introduction_and_goals.md     # goals, quality goals, stakeholders
   02_architecture_constraints.md   # local-first, file-as-truth, no server/DB/console/CLI
   03_context_and_scope.md          # human, AM, specialists, workers, Orca, Git, hosts
@@ -94,25 +95,27 @@ second batch. A future `views/data-flow.md` uses Mermaid; a formal DFD may add
 
 ```yaml
 ---
+type: sad
 version: 0.3.1
 applies_to: 0.3.1
 ---
 ```
 
-No `id`, `type`, `status`, `owner`, `work_item`, or `supersedes` is hand-written.
-`docs/sad/index.md` is the entry; every SAD view carries the same version pair.
+No `id`, `status`, `owner`, `work_item`, or `supersedes` is hand-written.
+`type: sad` is mandatory and is the only document-type field. `docs/sad/index.md`
+is the entry; every SAD view carries the same type and version pair.
 
 ### Docs index and watchdog
 
-- `scripts/osp_docs_index.py`: add `sad` to `DOC_DIRS`; for `docs/sad/**` infer
-  `type: sad`, `status: living`, `id: sad:<relative-path>`, `work_item: null`,
-  and include `version`/`applies_to` in the entry.
+- `scripts/osp_docs_index.py`: add `sad` to `DOC_DIRS`; for `docs/sad/**` read
+  `type: sad`, infer `status: living`, `id: sad:<relative-path>`,
+  `work_item: null`, and include `type`/`version`/`applies_to` in the entry.
 - `scripts/osp_watchdog.py`: the front-matter check treats a SAD file as valid
-  when `version` and `applies_to` are present; no `id`/`type` requirement.
+  when `type: sad`, `version`, and `applies_to` are present; no `id` requirement.
 - A deterministic SAD version check (dedicated `scripts/osp_sad_check.py` or a
-  watchdog release check) verifies that every SAD file has the same
-  `version`/`applies_to` and that it matches `scripts/version.py`. The release
-  checklist calls it; it is not part of the per-commit gate.
+  watchdog release check) verifies that every SAD file has `type: sad`, the same
+  `version`/`applies_to`, and that the pair matches `scripts/version.py`. The
+  release checklist calls it; it is not part of the per-commit gate.
 
 ### Update and review flow
 
@@ -157,16 +160,39 @@ ADRs, Specs, and skills; no broken links.
 
 ## Acceptance criteria
 
-- [ ] `docs/sad/` exists with `index.md`, the twelve arc42 sections, and `views/data-and-state.md`; every file has `version: 0.3.1` and `applies_to: 0.3.1`.
-- [ ] The old TRD 01–07 content is migrated according to the map; no key content is lost; the old directory is archived with a redirect.
-- [ ] `templates/sad/`, `templates/trd-change.md`, `docs/README.md`, and the `osp-doc` skill are updated; the old `templates/trd/` is archived.
-- [ ] The docs index includes `sad` and infers SAD entries from `docs/sad/**` with version-only front-matter; the docs index check passes.
-- [ ] A deterministic SAD version check verifies a single `version`/`applies_to` across the SAD and its match with `scripts/version.py`; the release checklist references it.
-- [ ] `scripts/version.py`, `pyproject.toml`, and the plugin version are `0.3.1`; `uv run pytest -q` is green.
-- [ ] The SAD decision log records the architecture decisions with ADR links and the latest-decision rule; an ADR records the SAD-as-top-level decision.
-- [ ] SAD is not a `primary_doc`; no commit, merge, evidence, or done-gate behavior changes.
-- [ ] `docs/sad/index.md` provides reading paths that let a new maintainer answer: what the system is made of, how a change flows, and where the gates are.
-- [ ] A reference scan finds no broken links to the archived TRD; the digest is refreshed after the structure change.
+- [x] `docs/sad/` exists with `index.md`, the twelve arc42 sections, and `views/data-and-state.md`; every file has `type: sad`, `version: 0.3.1`, and `applies_to: 0.3.1`.
+- [x] The old TRD 01–07 content is migrated according to the map; no key content is lost; the old directory is archived with a redirect.
+- [x] `templates/sad/`, `templates/trd-change.md`, `docs/README.md`, and the `osp-doc` skill are updated; the old `templates/trd/` is archived.
+- [x] The docs index includes `sad` and infers SAD entries from `docs/sad/**` with type/version front-matter; the docs index check passes.
+- [x] A deterministic SAD version check verifies a single `version`/`applies_to` across the SAD and its match with `scripts/version.py`; the release checklist references it.
+- [x] `scripts/version.py`, `pyproject.toml`, and the plugin version are `0.3.1`; `uv run pytest -q` is green.
+- [x] The SAD decision log records the architecture decisions with ADR links and the latest-decision rule; an ADR records the SAD-as-top-level decision.
+- [x] SAD is not a `primary_doc`; no commit, merge, evidence, or done-gate behavior changes.
+- [x] `docs/sad/index.md` provides reading paths that let a new maintainer answer: what the system is made of, how a change flows, and where the gates are.
+- [x] A reference scan finds no broken links to the archived TRD; the digest is refreshed after the structure change.
+
+## Evidence
+
+- **SAD structure:** `docs/sad/` contains `index.md`, the twelve arc42 sections,
+  and `views/data-and-state.md` (14 files). Every file has `type: sad`,
+  `version: 0.3.1`, and `applies_to: 0.3.1`.
+- **SAD check:** `python scripts/osp_sad_check.py` → `sad: OK (14 files, version
+  0.3.1)`.
+- **Docs index:** `python scripts/osp_docs_index.py rebuild` / `check` → `index:
+  OK (126 entries)`; SAD entries infer `doc_id: sad:docs/sad/...`,
+  `type: sad`, `status: living`, `work_item: null`, and carry
+  `version`/`applies_to`.
+- **Tests:** `.venv\Scripts\python -m pytest -q` → `176 passed`.
+- **Reference scan:** no links to `docs/trd/2026-12-02-super-agent-workflow/`
+  remain in docs, skills, roles, or templates; the only local link miss is the
+  pre-existing `docs/handoff/2026-10-30-osp-install-blocker.md` note, outside
+  this change.
+- **Digest refresh:** `python scripts/osp_init.py` refreshed `.osp/context/` and
+  the capability handoff.
+- **Migration content check:** object model → 05/08; lifecycle and gates → 06;
+  attention → 06; execution/Orca → 06/07; state and file contracts →
+  views/data-and-state + 08; failure/watchdog → 06/11; metrics/rollout →
+  01/10/11. The archived original remains readable for comparison.
 
 ## Risks and open questions
 
@@ -190,9 +216,9 @@ ADRs, Specs, and skills; no broken links.
 
 ## Write-back check
 
-- [ ] New architectural decision made? → ADR for SAD-as-top-level and the TRD
+- [x] New architectural decision made? → ADR for SAD-as-top-level and the TRD
       redefinition.
-- [ ] Conventions or architecture changed? → update `docs/README.md` and the
+- [x] Conventions or architecture changed? → update `docs/README.md` and the
       document-type contract; refresh the docs index.
-- [ ] Project structure changed? → refresh the digest:
+- [x] Project structure changed? → refresh the digest:
       `python scripts/osp_init.py`.

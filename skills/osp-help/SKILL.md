@@ -58,7 +58,7 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 | `dev` | 💻 Amelia | implement, test, review, sprint | BD QA CR SP ER |
 | `engineer` | 🔧 Engineer | smallest runnable steps, bug fixes | STEP BUG |
 | `r-analyst` | 🔎 Analyst | one-batch requirement mining | REQ |
-| `osp-architect` | 🧭 Architect | TRD sections, Spec traces, ADRs | DOC ADR |
+| `osp-architect` | 🧭 Architect | SAD views, Spec traces, ADRs | DOC ADR |
 | `pm` | 📋 John | PRD, epics and stories, course correction | PRD CE IR CC |
 | `reviewer` | ✅ Reviewer | write-back and evidence gate | WB |
 | `ux-designer` | 🎨 Sally | UX plan and flows | CU |

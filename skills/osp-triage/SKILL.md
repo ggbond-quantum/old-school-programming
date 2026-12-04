@@ -25,7 +25,7 @@ have to decide?**
 | feature | delivery | Spec | r-analyst |
 | bug | delivery | Spec (T-small: `.osp/plan.md`) | r-analyst |
 | experiment | evidence | Spec | by parent: Algorithm → algo-designer; Bug diagnostic → engineer; Feature/standalone → r-analyst |
-| architecture | decision | ADR + TRD | architect |
+| architecture | decision | ADR (+ SAD update / change TRD) | architect |
 | algorithm | decision | Algorithm Note | algo-designer |
 
 2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`.

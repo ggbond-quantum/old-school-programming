@@ -12,7 +12,7 @@ created: 2026-12-03
 
 - Date: 2026-12-03
 - Status: approved in session; pending written review
-- traces_to: ADR [T-large architecture lane — phase skill contracts](../adr/2026-12-03-t-large-architecture-lane-skills.md); Feature route ADR [2026-12-02](../adr/2026-12-02-feature-route-structure.md); Bug route ADR [2026-12-03](../adr/2026-12-03-bug-route-structure.md); TRD [02 Lifecycle and gates](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md)
+- traces_to: ADR [T-large architecture lane — phase skill contracts](../adr/2026-12-03-t-large-architecture-lane-skills.md); Feature route ADR [2026-12-02](../adr/2026-12-02-feature-route-structure.md); Bug route ADR [2026-12-03](../adr/2026-12-03-bug-route-structure.md); TRD [02 Lifecycle and gates](../sad/06_runtime_view.md)
 - Tech refs: `skills/osp-feature/routes/feature-architecture.md`, `skills/osp-bug/routes/bug-architecture.md`, `skills/osp-workflow/protocol.md`, `skills/osp-build/SKILL.md`, `skills/osp-implement-spec/SKILL.md`, `templates/bug-spec.md`, `docs/README.md`
 
 ## Background

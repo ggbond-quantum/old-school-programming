@@ -20,7 +20,7 @@ Evidence-gate contract: the ACTIVE spec's acceptance criteria are the durable so
 - Date: <yyyy-mm-dd>
 - Status: draft | active | satisfied
 - traces_to: PRD <docs/prd/...> (required for T-large; optional otherwise)
-- Tech refs: TRD <docs/trd/.../conventions.md> (engineers must honor conventions)
+- Tech refs: SAD <docs/sad/...> + change TRD <docs/trd/<yyyy-mm-dd>-<change>.md> (engineers must honor both)
 
 ## Background
 
@@ -36,6 +36,7 @@ Evidence-gate contract: the ACTIVE spec's acceptance criteria are the durable so
 
 After all criteria pass, close the loop before declaring done:
 
-- [ ] New architectural decision made? → write an ADR (docs/adr/)
-- [ ] Conventions or architecture changed? → update the TRD (docs/trd/.../)
+- [ ] New architectural decision made? → write an ADR first (docs/adr/), then update the SAD
+- [ ] Architecture changed? → update the affected SAD views (docs/sad/) and the decision log
+- [ ] Non-trivial technical requirements? → add a change TRD (docs/trd/<date>-<change>.md)
 - [ ] Project structure changed? → refresh the digest: `python scripts/osp_init.py`

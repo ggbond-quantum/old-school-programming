@@ -51,14 +51,15 @@ repository for implementation decisions.
 ## OSP output
 
 - `docs/CONTEXT.md` — glossary and bounded contexts.
-- `docs/trd/<date>-<slug>/architecture.md` — a **Glossary / bounded contexts**
-  delta.
-- `docs/trd/<date>-<slug>/conventions.md` — naming rules when the domain fixes
+- `docs/sad/12_glossary.md` — a **Glossary / bounded contexts** delta.
+- `docs/sad/08_crosscutting_concepts.md` — naming rules when the domain fixes
   them.
+- `docs/trd/<date>-<change>.md` — change-level technical requirements when the
+  change needs one.
 - `docs/adr/<date>-<slug>.md` — a hard-to-reverse domain decision.
 
-The TRD delta is merged by the architect in `osp-architecture-design`; one
-writer per TRD file.
+The SAD delta is merged by the architect in `osp-architecture-design`; one
+writer per SAD file.
 
 ## Procedure
 

@@ -93,7 +93,7 @@ Three hard rules:
 | Architecture | ADR written, invariants falsifiable, downstream Specs updated or marked unaffected | The decision itself (human chooses) | ADR accepted + downstream closed |
 | Algorithm | Problem formalized, human-defined metric, baseline, candidates, protocol, reproducible results | Protocol approved + verdict (human chooses) | Protocol and verdict recorded |
 
-The core is the **two-gate model**: the reviewer owns evidence, the human owns value; the AM may sign neither. Feature-route exception: when review is skipped for a reversible change, the AM signs the evidence gate; one-way doors and T-large never skip review (ADR [2026-12-02-feature-route-structure](../../adr/2026-12-02-feature-route-structure.md)).
+The core is the **two-gate model**: the reviewer owns evidence, the human owns value; the AM may sign neither. Feature-route exception: when review is skipped for a reversible change, the AM signs the evidence gate; one-way doors and T-large never skip review (ADR [2026-12-02-feature-route-structure](../../../adr/2026-12-02-feature-route-structure.md)).
 
 ## Two Exceptions
 
@@ -128,7 +128,7 @@ child decomposition.
 
 ## Kanban State Machine
 
-Coarse status lives in [kanban.md](../../../.osp/kanban.md); the fine-grained stage lives in the primary document front-matter or `.osp/plan.md`:
+Coarse status lives in [kanban.md](../../../../.osp/kanban.md); the fine-grained stage lives in the primary document front-matter or `.osp/plan.md`:
 
 ```
 backlog ──> doing ⇄ blocked

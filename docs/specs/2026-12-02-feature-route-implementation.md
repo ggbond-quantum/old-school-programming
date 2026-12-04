@@ -12,7 +12,7 @@ created: 2026-12-02
 
 - Date: 2026-12-02
 - Status: satisfied
-- traces_to: ADR [Feature route structure](../adr/2026-12-02-feature-route-structure.md); TRD [01](../trd/2026-12-02-super-agent-workflow/01-object-model.md) / [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md) / [05](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md); Phase 2 [Spec](2026-12-02-workflow-phase-2-am-attention.md)
+- traces_to: ADR [Feature route structure](../adr/2026-12-02-feature-route-structure.md); TRD [01](../sad/05_building_block_view.md) / [02](../sad/06_runtime_view.md) / [05](../sad/views/data-and-state.md); Phase 2 [Spec](2026-12-02-workflow-phase-2-am-attention.md)
 - Tech refs: `skills/osp-workflow/SKILL.md`, `skills/osp-triage/SKILL.md`, `scripts/osp_board.py`, `docs/README.md`
 
 ## Background

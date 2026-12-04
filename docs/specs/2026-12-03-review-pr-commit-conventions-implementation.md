@@ -12,7 +12,7 @@ created: 2026-12-03
 
 - Date: 2026-12-03
 - Status: satisfied
-- traces_to: [ADR review/PR/commit](2026-12-03-review-pr-commit-conventions.md)
+- traces_to: [ADR review/PR/commit](../adr/2026-12-03-review-pr-commit-conventions.md)
 
 ## Goal
 

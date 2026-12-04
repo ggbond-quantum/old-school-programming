@@ -12,7 +12,7 @@ created: 2026-12-02
 
 - Date: 2026-12-02
 - Status: satisfied
-- traces_to: TRD [03 Attention Protocol](../trd/2026-12-02-super-agent-workflow/03-attention-protocol.md), [04 Execution Protocol](../trd/2026-12-02-super-agent-workflow/04-execution-and-orca.md), [07 Rollout](../trd/2026-12-02-super-agent-workflow/07-metrics-rollout-and-out-of-scope.md)
+- traces_to: TRD [03 Attention Protocol](../sad/06_runtime_view.md), [04 Execution Protocol](../sad/06_runtime_view.md), [07 Rollout](../sad/10_quality_requirements.md)
 - Tech refs: TRD 05 file contracts
 
 > Path correction (2026-12-02): role definitions live in `roles/`; `.osp/roles/`

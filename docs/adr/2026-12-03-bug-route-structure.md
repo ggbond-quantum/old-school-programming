@@ -56,6 +56,6 @@ Constraints: one AM entry, the shared `osp-workflow/protocol.md` gates, local br
 
 - Five-workflow split: [2026-12-03-five-workflow-split.md](2026-12-03-five-workflow-split.md)
 - Feature route structure: [2026-12-02-feature-route-structure.md](2026-12-02-feature-route-structure.md)
-- TRD object model: [01-object-model.md](../trd/2026-12-02-super-agent-workflow/01-object-model.md)
-- TRD lifecycle and gates: [02-lifecycle-and-gates.md](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md)
-- TRD file contracts: [05-state-layout-and-file-contracts.md](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md)
+- TRD object model: [01-object-model.md](../sad/05_building_block_view.md)
+- TRD lifecycle and gates: [02-lifecycle-and-gates.md](../sad/06_runtime_view.md)
+- TRD file contracts: [05-state-layout-and-file-contracts.md](../sad/views/data-and-state.md)

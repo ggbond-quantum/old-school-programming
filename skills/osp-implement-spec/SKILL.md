@@ -19,7 +19,8 @@ use bounded implementer subagents.
 ## Inputs
 
 - The active Spec and its tickets, with `blocked_by` edges.
-- `docs/trd/<...>/conventions.md` and `architecture.md`; ADRs in the area.
+- `docs/sad/05_building_block_view.md` and `08_crosscutting_concepts.md`; the
+  change TRD when present; ADRs in the area.
 - `docs/CONTEXT.md` if it exists.
 - The board row and `.osp/plan.md`.
 - `.osp/capabilities.md` for subagent and worktree capability.

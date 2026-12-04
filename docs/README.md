@@ -10,16 +10,63 @@ regenerable `.osp/context/` digests. Personal research and design inputs live in
 
 | Type | Location | Naming | Form |
 |---|---|---|---|
+| SAD | `docs/sad/` | fixed (`index.md` + twelve sections + `views/`) | living directory; front-matter `type: sad`, `version`, `applies_to` |
 | Plan | `docs/plans/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | ADR | `docs/adr/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | Spec | `docs/specs/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | PRD | `docs/prd/` | `<yyyy-mm-dd>-<title>/` | directory: index / business / features / user-flows / roadmap / structure |
-| TRD | `docs/trd/` | `<yyyy-mm-dd>-<title>/` | directory: index / architecture / conventions |
+| TRD | `docs/trd/` | `<yyyy-mm-dd>-<change>.md` | single file: change-level technical requirements |
 | Algorithm Note | `docs/algorithms/` | `<yyyy-mm-dd>-<title>.md` | single file |
 
 Titles: lowercase ASCII slugs, hyphenated. Scaffold any type with the `/osp-doc`
 skill; canonical templates live in [`templates/`](../templates/) (each carries a
 word budget).
+
+## Software Architecture Document (SAD)
+
+The SAD at [`docs/sad/`](sad/index.md) is the current, top-level architecture
+truth for this software version. It uses the arc42 twelve-section skeleton plus
+OSP deep-dive views, Markdown + Mermaid, and a minimal front-matter of
+`type: sad`, `version`, `applies_to`. It is a synthesis, not a decision source.
+
+Document hierarchy:
+
+```text
+SAD (current architecture) → ADR (latest decisions) → change TRD (one per change)
+  → Spec (acceptance) → PRD (product) / Plan (sequencing)
+```
+
+On conflict, the latest accepted architecture decision wins; the decision log in
+[`docs/sad/09_architecture_decisions.md`](sad/09_architecture_decisions.md)
+resolves `supersedes` to the chain tail, and a SAD text edit alone cannot
+override a decision.
+
+- **Architecture-relevant change:** update the affected SAD views and the
+  decision log at write-back, and add a change-level TRD when the technical
+  requirements are non-trivial.
+- **Trivial change:** do not edit the SAD; record "no architecture change" in
+  the release checklist.
+- **Release check:** `python scripts/osp_sad_check.py` verifies that every SAD
+  file has `type: sad`, the same `version`/`applies_to`, and that the pair matches
+  `scripts/version.py`. Then run `python scripts/osp_docs_index.py rebuild` and
+  `check`.
+- **Not a gate:** the SAD is not a `primary_doc` and does not participate in the
+  commit, merge, evidence, or done gates.
+
+### Release checklist (SAD)
+
+1. Bump `scripts/version.py`, `pyproject.toml`, and `uv.lock` together.
+2. Move `version` and `applies_to` in every `docs/sad/**.md` to the same version.
+3. Run `python scripts/osp_sad_check.py`; it must print `sad: OK`.
+4. Run the test suite, then `python scripts/osp_docs_index.py rebuild` and
+   `check`.
+5. Run `python scripts/osp_watchdog.py check --strict`.
+6. Record the evidence in the release worklog; for a trivial change, record
+   "no architecture change" instead of editing the SAD.
+
+The archived project-level TRD 01–07 is at
+[`docs/trd/archive/2026-12-02-super-agent-workflow/`](trd/archive/2026-12-02-super-agent-workflow/README.md).
+Future TRDs are change-level: one file per feature or bug change.
 
 The domain glossary lives at `docs/CONTEXT.md` (template:
 `templates/context.md`). It is a glossary, not a dated document; create it when
@@ -41,15 +88,17 @@ document for an algorithm item and is accepted by the client.
   use `.osp/plan.md` with the RED evidence and a one-line root cause.
   `.osp/plan.md` always mirrors the Spec's `- [ ]` criteria. Add an ADR only if a
   real architectural decision was made.
-- **T-medium** (a normal Feature or Bug): update the project-level living PRD and
-  TRD when the change is real; add a Spec. A Bug uses
-  `templates/bug-spec.md`; a Feature uses the canonical Spec. Product and
-  technical design documents are project-level living documents; do not create
-  per-feature copies.
+- **T-medium** (a normal Feature or Bug): update the project-level living PRD;
+  update the affected SAD views and decision log when architecture changes; add a
+  change-level TRD when the technical requirements are non-trivial; add a Spec. A
+  Bug uses `templates/bug-spec.md`; a Feature uses the canonical Spec. The SAD is
+  the project-level living architecture document; do not create per-feature
+  copies.
 - **T-large** (a Feature or Bug that changes module boundaries, data flow, or
-  public contracts): update the living PRD/TRD; add ADR(s), a parent Spec, and
-  child Specs. The architecture lane runs a full-repository scan before design; a
-  T-large Bug adds a targeted impact analysis and a minimal mainline baseline.
+  public contracts): update the living PRD and SAD; add a change-level TRD,
+  ADR(s), a parent Spec, and child Specs. The architecture lane runs a
+  full-repository scan before design; a T-large Bug adds a targeted impact
+  analysis and a minimal mainline baseline.
 
 Bug severity is a separate axis from size: **P0** (red mainline/build, data loss,
 security, gate offline), **P1** (wrong behavior, no workaround or high
@@ -72,10 +121,10 @@ them. Menu actions point at local skills in [`skills/osp-*`](../skills/).
 
 - Account Manager → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md`
 - Requirement analyst → PRD `business.md` + `features.md`
-- Engineer → TRD `conventions.md` + the active Spec (+ `features.md` for flows); `osp-build` / `osp-implement-spec` / `osp-tdd` / `osp-wizard`
-- Architect → ADRs + TRD `architecture.md` + `docs/CONTEXT.md`; `osp-architecture-design` / `osp-codebase-design` / `osp-domain-modeling` / `osp-prototype`
+- Engineer → SAD crosscutting concepts + change TRD + the active Spec (+ `features.md` for flows); `osp-build` / `osp-implement-spec` / `osp-tdd` / `osp-wizard`
+- Architect → SAD + ADRs + `docs/CONTEXT.md`; `osp-architecture-design` / `osp-codebase-design` / `osp-domain-modeling` / `osp-prototype`
 - Algorithm designer → the Algorithm Note + the metric/baseline section
-- Reviewer → the active Spec's acceptance criteria
+- Reviewer → SAD views + the active Spec's acceptance criteria
 
 Role packages, work logs, and the board are files; there is no role server,
 SQLite index, web console, or terminal CLI.
@@ -101,8 +150,9 @@ no hook changes needed.
 
 ## Write-back items
 
-- [ ] ADR needed? <...>
-- [ ] TRD affected? <...>
+- [ ] ADR or decision needed? <...>
+- [ ] SAD view affected? <...>
+- [ ] Change TRD needed? <...>
 - [ ] Structure changed? → /osp-init
 ```
 

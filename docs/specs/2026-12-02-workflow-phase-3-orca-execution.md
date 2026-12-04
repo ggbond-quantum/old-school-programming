@@ -12,7 +12,7 @@ created: 2026-12-02
 
 - Date: 2026-12-02
 - Status: draft
-- traces_to: TRD [04 Execution Protocol](../trd/2026-12-02-super-agent-workflow/04-execution-and-orca.md), [07 Rollout](../trd/2026-12-02-super-agent-workflow/07-metrics-rollout-and-out-of-scope.md)
+- traces_to: TRD [04 Execution Protocol](../sad/06_runtime_view.md), [07 Rollout](../sad/10_quality_requirements.md)
 - Tech refs: TRD 05 file contracts
 
 ## Background

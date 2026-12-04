@@ -44,6 +44,47 @@ def test_algorithms_directory_is_indexed(tmp_path):
     assert entries[0]["type"] == "algorithm"
 
 
+def test_sad_directory_infers_living_entries(tmp_path):
+    sad = tmp_path / "docs" / "sad"
+    (sad / "views").mkdir(parents=True)
+    (sad / "index.md").write_text(
+        "---\ntype: sad\nversion: 1.2.3\napplies_to: 1.2.3\n---\n\n# SAD\n",
+        encoding="utf-8",
+    )
+    (sad / "views" / "data-and-state.md").write_text(
+        "---\ntype: sad\nversion: 1.2.3\napplies_to: 1.2.3\n---\n\n# Data\n",
+        encoding="utf-8",
+    )
+
+    entries = osp_docs_index.scan_docs(tmp_path)
+
+    assert [entry["doc"] for entry in entries] == [
+        "docs/sad/index.md",
+        "docs/sad/views/data-and-state.md",
+    ]
+    for entry in entries:
+        assert entry["doc_id"].startswith("sad:docs/sad/")
+        assert entry["type"] == "sad"
+        assert entry["status"] == "living"
+        assert entry["work_item"] is None
+        assert entry["version"] == "1.2.3"
+        assert entry["applies_to"] == "1.2.3"
+
+
+def test_sad_entry_without_type_still_infers_sad(tmp_path):
+    sad = tmp_path / "docs" / "sad"
+    sad.mkdir(parents=True)
+    (sad / "index.md").write_text(
+        "---\nversion: 1.2.3\napplies_to: 1.2.3\n---\n\n# SAD\n",
+        encoding="utf-8",
+    )
+
+    entries = osp_docs_index.scan_docs(tmp_path)
+
+    assert entries[0]["type"] == "sad"
+    assert entries[0]["status"] == "living"
+
+
 def test_check_detects_drift(tmp_path):
     specs = tmp_path / "docs" / "specs"
     specs.mkdir(parents=True)

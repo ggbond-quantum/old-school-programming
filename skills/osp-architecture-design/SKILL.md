@@ -1,6 +1,6 @@
 ---
 name: osp-architecture-design
-description: 'Produce the architecture spine: paradigm, binding invariants, NFR coverage, component-boundary map, and ADRs that keep independently built units consistent. Consumes the scan, UX, domain, and codebase-design deltas; the architect is the sole TRD writer. Not for module interface design, UX flows, or code changes.'
+description: 'Produce the architecture spine: paradigm, binding invariants, NFR coverage, component-boundary map, and ADRs that keep independently built units consistent. Consumes the scan, UX, domain, and codebase-design deltas; the architect is the sole SAD/change-TRD writer. Not for module interface design, UX flows, or code changes.'
 ---
 
 # OSP Architecture Design
@@ -16,9 +16,9 @@ Everything structural (stack, tree, full data shape) is **seed**: true at
 cold-start, owned by the code once it exists. Keep the seed minimal and lead
 with a named paradigm; it carries a whole model for free.
 
-This skill is the architecture stage's sole TRD writer. It consumes the
+This skill is the architecture stage's sole SAD/change-TRD writer. It consumes the
 full-repo scan, the UX contract, the domain model, and the codebase-design
-delta, and merges their TRD deltas.
+delta, and merges their SAD/change-TRD deltas.
 
 ## When / When not
 
@@ -33,7 +33,7 @@ Not for module-interface design (`osp-codebase-design`), domain vocabulary
 
 - The confirmed problem definition and the Spec.
 - `.osp/context/architecture-scan.md` for T-large work.
-- The UX contract and its TRD delta proposals.
+- The UX contract and its SAD/change-TRD delta proposals.
 - `docs/CONTEXT.md` and the domain delta.
 - The codebase-design module/seam delta.
 - The living PRD `features.md` / `business.md` if a PRD exists.
@@ -53,14 +53,17 @@ Before writing any invariant, ask:
 
 ## Output paths
 
-- `docs/trd/<yyyy-mm-dd>-<slug>/architecture.md` — the spine.
-- `docs/trd/<yyyy-mm-dd>-<slug>/conventions.md` — code rules engineers and
-  reviewers treat as the baseline.
-- `docs/trd/<yyyy-mm-dd>-<slug>/index.md` — navigation entry.
+- `docs/sad/05_building_block_view.md` — the spine.
+- `docs/sad/08_crosscutting_concepts.md` — code rules engineers and reviewers
+  treat as the baseline.
+- `docs/sad/index.md` — navigation entry.
+- `docs/trd/<yyyy-mm-dd>-<change>.md` — a change-level technical requirement
+  when the change needs one.
 - `docs/adr/<yyyy-mm-dd>-<slug>.md` — one four-section ADR per non-obvious
   decision.
 
-Scaffold the TRD with `/osp-doc trd`; scaffold each ADR with `/osp-doc adr`.
+Scaffold the SAD with `/osp-doc sad` (one living directory); scaffold a change
+TRD with `/osp-doc trd`; scaffold each ADR with `/osp-doc adr`.
 
 ## Procedure
 
@@ -103,7 +106,7 @@ never the terse spine.
 
 ### 6. Merge the incoming deltas
 
-Take the UX, domain, and codebase-design TRD deltas. Merge each into the right
+Take the UX, domain, and codebase-design SAD/change-TRD deltas. Merge each into the right
 section; if a delta is incomplete or conflicts with another, record it as an
 open question. Never silently drop a delta.
 
@@ -224,7 +227,7 @@ reviewer findings with their resolution.
 
 ## Boundaries
 
-- The architect is the sole TRD writer; the other skills produce deltas.
+- The architect is the sole SAD/change-TRD writer; the other skills produce deltas.
 - No product requirements or code changes here.
 - Do not invent versions, benchmarks, or rationale; verify or mark unknown.
 - No extra decks or explainers the client did not ask for.

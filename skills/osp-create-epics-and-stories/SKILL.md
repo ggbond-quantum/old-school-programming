@@ -31,7 +31,7 @@ There is no separate stories directory and no sprint status file. The Spec is th
 | Personas and flows | `docs/prd/<yyyy-mm-dd>-<slug>/user-flows.md` | if present |
 | Milestones | `docs/prd/<yyyy-mm-dd>-<slug>/roadmap.md` | yes |
 | Structure and dependencies | `docs/prd/<yyyy-mm-dd>-<slug>/structure.md` | if present |
-| Architecture and conventions | `docs/trd/<yyyy-mm-dd>-<slug>/architecture.md`, `conventions.md` | if present |
+| Architecture and conventions | `docs/sad/` affected views; a change TRD when present | if present |
 | Decisions | `docs/adr/` | optional |
 | Existing queue | `.osp/kanban.md` | yes, read before adding |
 
@@ -39,11 +39,11 @@ If the PRD index or features file is missing, stop and scaffold it with `/osp-do
 
 ## Procedure
 
-1. **Validate prerequisites.** Confirm the T-large tier. Read the PRD files and the TRD. Build a requirement inventory table: requirement ID, feature, priority, source file, flow, constraint. Flag every gap instead of inventing a requirement.
+1. **Validate prerequisites.** Confirm the T-large tier. Read the PRD files, the SAD, and any change TRD. Build a requirement inventory table: requirement ID, feature, priority, source file, flow, constraint. Flag every gap instead of inventing a requirement.
 2. **Group into user-value work groups.** Each group is one outcome a user would recognize. Record name, value statement, traced requirement IDs, flows, dependencies, risk, and the roadmap milestone it serves. Do not group by technical layer. Keep the count low; split a group that carries independent value, merge one that has no standalone value.
 3. **Decompose into executable items.** Each item must be one small runnable increment per the old-school-programming skill. Write per item: title, as-a / I-want / so-that, traced requirement IDs, checkable acceptance criteria with observable evidence, edge cases, states, test-first note (the failing test to write before code), dependencies, size tier, and definition of done. Reject an item with no traced requirement or more than one observable outcome; split it.
 4. **Check coverage and order.** Every P0 and P1 feature maps to at least one item. Every flow maps to at least one item. No item is an orphan. Order by dependency first, then by risk (resolve the uncertain thing early when it de-risks the rest), then by milestone. Produce a matrix: requirement to group to item to Spec path.
-5. **Write the Specs.** For each executable item, run `/osp-doc spec` with a lowercase hyphenated title. Fill Background in two to four sentences with the group and traced requirement IDs, set `traces_to` to the PRD path, cite the TRD `conventions.md` under Tech refs, and write acceptance criteria as `- [ ]` lines, each with the evidence that proves it. Keep each Spec within its 400-word budget and scoped to one outcome. Never create one giant Spec for the whole group.
+5. **Write the Specs.** For each executable item, run `/osp-doc spec` with a lowercase hyphenated title. Fill Background in two to four sentences with the group and traced requirement IDs, set `traces_to` to the PRD path, cite the SAD `08_crosscutting_concepts.md` or the change TRD under Tech refs, and write acceptance criteria as `- [ ]` lines, each with the evidence that proves it. Keep each Spec within its 400-word budget and scoped to one outcome. Never create one giant Spec for the whole group.
 6. **Handle T-small items honestly.** If an item does not deserve a durable Spec, add its row with no `--spec` and record its one-line done test in `.osp/plan.md` when execution starts. Do not pretend the done gate covers it.
 7. **Populate the board.** Append one row per executable item in order to `.osp/kanban.md`; each row names its Spec path and starts in `backlog`. Read the file first and skip duplicates. Do not set anything to `doing` while planning.
 8. **Sequence the session entry.** The board order is authoritative. If the user wants to start now, bootstrap `.osp/plan.md` in the documented format from the first ready Spec — Task, Spec, Stage, mirrored `- [ ]` criteria, write-back items — then set the row status to `doing`. Otherwise state that `/osp-workflow` starts the first row. Update milestones in `roadmap.md` only when the user approves and real dates exist; invent none.

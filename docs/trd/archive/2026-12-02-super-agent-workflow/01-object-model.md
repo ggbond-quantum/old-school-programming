@@ -18,7 +18,7 @@ The system has exactly six objects. The first five are durable or semi-durable; 
 
 | Object | Identifier | Persistence | Owner | Purpose |
 |---|---|---|---|---|
-| Work Item | `K<n>` | [kanban.md](../../../.osp/kanban.md) row + primary document front-matter | AM (account) / stage role (content) | Unit of continuity and scheduling; a logical object assembled from files |
+| Work Item | `K<n>` | [kanban.md](../../../../.osp/kanban.md) row + primary document front-matter | AM (account) / stage role (content) | Unit of continuity and scheduling; a logical object assembled from files |
 | Decision Ticket | `D<n>` | `.osp/inbox.jsonl` | Requesting specialist / AM records | The only thing allowed to consume human attention |
 | Task | Orca dispatch id | Orca run/task (transient) + worklog | AM dispatches / worker executes | Self-contained brief; no third index |
 | Artifact | Path + front-matter id | `docs/` + `.osp/docs/index.jsonl` (derived) | pm / r-analyst / architect / algo-designer | PRD / TRD / Spec / ADR / Algorithm Note |

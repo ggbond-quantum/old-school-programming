@@ -12,7 +12,7 @@ created: 2026-12-02
 
 - Date: 2026-12-02
 - Status: satisfied
-- traces_to: TRD [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md) / [05](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md); ADR [Feature route structure](../adr/2026-12-02-feature-route-structure.md)
+- traces_to: TRD [02](../sad/06_runtime_view.md) / [05](../sad/views/data-and-state.md); ADR [Feature route structure](../adr/2026-12-02-feature-route-structure.md)
 - Tech refs: `skills/osp-architecture/`, `skills/osp-ux/`, `skills/osp-workflow/routes/feature-*.md`
 
 ## Background

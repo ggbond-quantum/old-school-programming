@@ -56,5 +56,5 @@ Two gaps follow. First, the OSP capability table has no debugging domain, so the
 
 - Five-workflow split: [2026-12-03-five-workflow-split.md](2026-12-03-five-workflow-split.md)
 - Bug route structure: [2026-12-03-bug-route-structure.md](2026-12-03-bug-route-structure.md)
-- Bug lifecycle: [02-lifecycle-and-gates.md](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md)
+- Bug lifecycle: [02-lifecycle-and-gates.md](../sad/06_runtime_view.md)
 - External references: `mattpocock/skills` (diagnosing-bugs), `obra/superpowers` (systematic-debugging, verification-before-completion)

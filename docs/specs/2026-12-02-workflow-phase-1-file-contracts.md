@@ -12,7 +12,7 @@ created: 2026-12-02
 
 - Date: 2026-12-02
 - Status: satisfied
-- traces_to: TRD [05 State Layout and File Contracts](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md), [07 Rollout](../trd/2026-12-02-super-agent-workflow/07-metrics-rollout-and-out-of-scope.md)
+- traces_to: TRD [05 State Layout and File Contracts](../sad/views/data-and-state.md), [07 Rollout](../sad/10_quality_requirements.md)
 - Tech refs: TRD 05 (file contracts); TRD 07 Phase 1
 
 > Path correction (2026-12-02): role definitions live in `roles/`; `.osp/roles/`

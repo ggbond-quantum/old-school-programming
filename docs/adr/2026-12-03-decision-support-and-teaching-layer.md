@@ -51,5 +51,5 @@ Constraints: one AM entry, shared `osp-workflow/protocol.md` gates, teaching dep
 
 - Five-workflow split: [2026-12-03-five-workflow-split.md](2026-12-03-five-workflow-split.md)
 - Bug route structure (session precedent): [2026-12-03-bug-route-structure.md](2026-12-03-bug-route-structure.md)
-- TRD attention protocol (tickets, checkpoints): [03-attention-protocol.md](../trd/2026-12-02-super-agent-workflow/03-attention-protocol.md)
-- TRD lifecycle and gates: [02-lifecycle-and-gates.md](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md)
+- TRD attention protocol (tickets, checkpoints): [03-attention-protocol.md](../sad/06_runtime_view.md)
+- TRD lifecycle and gates: [02-lifecycle-and-gates.md](../sad/06_runtime_view.md)

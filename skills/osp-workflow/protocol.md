@@ -8,16 +8,16 @@ defines the gates and the artifacts they touch.
 | Tier | Durable artifact | Living project docs | Session mirror |
 |---|---|---|---|
 | T-small | `docs/specs/<date>-<slug>.md` (canonical Spec template, aim <= 400 words) | Change only when a real decision is made -> ADR | `.osp/plan.md` mirrors the `- [ ]` criteria |
-| T-medium | `docs/specs/<date>-<slug>.md` | Update the project-level PRD `features.md` and TRD `architecture.md` / `conventions.md` | Mirror |
-| T-large | Parent Spec + child Specs + ADR(s) | Update the project-level PRD and TRD; add ADRs | Mirror |
+| T-medium | `docs/specs/<date>-<slug>.md` | Update the project-level PRD `features.md`; update the affected SAD views and decision log; add a change TRD when needed | Mirror |
+| T-large | Parent Spec + child Specs + ADR(s) | Update the project-level PRD and SAD; add a change TRD and ADRs | Mirror |
 
-- Product and technical design documents are **project-level living documents**;
-  never create per-feature copies.
+- The PRD and SAD are **project-level living documents**; a TRD is per change.
+  Never create per-feature copies of the PRD or SAD.
 - Document formats and authoring procedures belong to the separate document
   skill. This route only names artifacts and minimum contracts.
-- If a project has no PRD/TRD, create the canonical baseline once (six PRD files
-  + three TRD files) through the document skill; do not invent a lightweight
-  variant.
+- If a project has no PRD or SAD, create the canonical baseline once (six PRD
+  files + the SAD skeleton) through the document skill; do not invent a
+  lightweight variant.
 - Bug / Experiment T-small document policy belongs to their routes; this table
   is Feature-specific.
 
@@ -26,8 +26,8 @@ defines the gates and the artifacts they touch.
 | Tier | Durable artifact | Living project docs | Session mirror |
 |---|---|---|---|
 | T-small | `.osp/plan.md` (primary document; RED evidence and one-line root cause) | Change only when the defect exposes a real decision -> ADR | `.osp/plan.md` |
-| T-medium | `docs/specs/<date>-<slug>.md` from `templates/bug-spec.md` | Update the PRD/TRD only when the expectation is undocumented or the root cause changes a convention | Mirror |
-| T-large | Parent Bug Spec + child Bug Specs + ADR(s) | Update the project-level PRD and TRD; add ADRs | Mirror |
+| T-medium | `docs/specs/<date>-<slug>.md` from `templates/bug-spec.md` | Update the PRD/SAD only when the expectation is undocumented or the root cause changes a convention; add a change TRD when needed | Mirror |
+| T-large | Parent Bug Spec + child Bug Specs + ADR(s) | Update the project-level PRD and SAD; add a change TRD and ADRs | Mirror |
 
 - A Bug Spec is a Spec variant (`type: spec`); it is not a new artifact type.
 - Root cause is written before GREEN; the regression test stays.
@@ -55,7 +55,7 @@ defines the gates and the artifacts they touch.
 |---|---|---|---|
 | T-small | No review | Client request | AM signs the evidence gate (reversible only) |
 | T-medium | AM judgment | Code crosses >1 module or changes a public interface | AM signs (reversible only) |
-| T-large | Review | Every child delivery + every ADR/TRD | Never skipped |
+| T-large | Review | Every child delivery + every ADR/SAD view or change TRD | Never skipped |
 
 - The client may request a review at any time; the AM dispatches the reviewer
   and records the verdict.
@@ -65,8 +65,8 @@ defines the gates and the artifacts they touch.
 - The verdict lives in the Spec's `## Review` section and the reviewer's
   worklog. A separate report is created only when findings exceed five or
   include a high-severity issue.
-- The AM's evidence sign-off is the Feature-route amendment to TRD 02; one-way
-  doors and T-large never skip review.
+- The AM's evidence sign-off is the Feature-route amendment recorded in the SAD
+  runtime view; one-way doors and T-large never skip review.
 
 ## Review matrix (Bug)
 
@@ -74,7 +74,7 @@ defines the gates and the artifacts they touch.
 |---|---|---|---|
 | T-small | Reviewer evidence check | Always | Never skipped |
 | T-medium | Reviewer evidence check | Always; deep code review when cross-module, public interface, security, or data loss | Never skipped |
-| T-large | Reviewer evidence check + ADR/TRD review | Always; every child delivery and every ADR/TRD | Never skipped |
+| T-large | Reviewer evidence check + ADR/SAD review | Always; every child delivery and every ADR/SAD view or change TRD | Never skipped |
 
 - The evidence check verifies RED failed before, GREEN passes, the regression
   test exercises the root cause, and the diff contains only root-cause files,
@@ -103,7 +103,7 @@ defines the gates and the artifacts they touch.
 | `quick` | Blind + Acceptance (+ Spec) | After a green slice; optional and non-blocking |
 | `thorough` | All six (Blind, Edge, Verification, Acceptance, Standards, Structure) | After implementation and tests are green, before merge; mandatory for cross-module, public-interface, security, data-loss, or T-large work |
 
-- ADR/TRD review runs before the architecture decision.
+- ADR/SAD review runs before the architecture decision.
 - Never use a red tree for the gate review.
 - T-large child and integrated review details are owned by a separate session.
 
@@ -289,7 +289,8 @@ Every commit goes through `.osp/commit-request.json`:
 
 ## Writeback and close
 
-- Decisions -> ADR; conventions/architecture -> TRD; structure -> `/osp-init`.
+- Decisions -> ADR; conventions/architecture -> SAD views; a change-level
+  technical requirement -> change TRD; structure -> `/osp-init`.
 - Append the docs index event; append the worklog; refresh the digest when the
   structure changed.
 - Close only after merge + acceptance + writeback, with no open High/Medium.
@@ -324,8 +325,8 @@ Every commit goes through `.osp/commit-request.json`:
   Architecture/Algorithm row checks its accepted document; legacy keeps the old
   rule.
 - Parent done = all children done + parent Spec's integration criteria checked +
-  living PRD/TRD/ADR updated + docs index rebuilt + client integrated acceptance
-  + writeback.
+  living PRD/SAD/ADR updated (plus a change TRD when needed) + docs index
+  rebuilt + client integrated acceptance + writeback.
 - The AM moves the row to `done` only after the gate passes; never hand-edit the
   board.
 

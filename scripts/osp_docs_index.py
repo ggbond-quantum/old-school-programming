@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-DOC_DIRS = ("prd", "trd", "specs", "adr", "algorithms", "plans")
+DOC_DIRS = ("prd", "trd", "specs", "adr", "algorithms", "plans", "sad")
 INDEX_REL = Path(".osp") / "docs" / "index.jsonl"
 
 
@@ -49,6 +49,7 @@ def parse_front_matter(text):
 def _entry(root, path, text):
     rel = path.relative_to(root).as_posix()
     fm = parse_front_matter(text)
+    is_sad = rel.startswith("docs/sad/")
     if fm is None:
         doc_id = "legacy:" + rel
         doc_type = "legacy"
@@ -65,7 +66,15 @@ def _entry(root, path, text):
         supersedes = fm.get("supersedes")
         owner = fm.get("owner")
         created = fm.get("created")
-    return {
+    if is_sad:
+        doc_id = "sad:" + rel
+        doc_type = (fm or {}).get("type") or "sad"
+        work_item = None
+        status = "living"
+        supersedes = None
+        owner = None
+        created = None
+    entry = {
         "ts": created,
         "event": "created",
         "doc": rel,
@@ -78,6 +87,10 @@ def _entry(root, path, text):
         "created": created,
         "rev": "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest(),
     }
+    if is_sad:
+        entry["version"] = (fm or {}).get("version")
+        entry["applies_to"] = (fm or {}).get("applies_to")
+    return entry
 
 
 def scan_docs(root):

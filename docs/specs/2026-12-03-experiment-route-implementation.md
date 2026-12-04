@@ -12,7 +12,7 @@ created: 2026-12-03
 
 - Date: 2026-12-03
 - Status: satisfied
-- traces_to: ADR [Experiment route structure](../adr/2026-12-03-experiment-route-structure.md); ADR [Five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [01](../trd/2026-12-02-super-agent-workflow/01-object-model.md) / [02](../trd/2026-12-02-super-agent-workflow/02-lifecycle-and-gates.md) / [05](../trd/2026-12-02-super-agent-workflow/05-state-layout-and-file-contracts.md)
+- traces_to: ADR [Experiment route structure](../adr/2026-12-03-experiment-route-structure.md); ADR [Five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [01](../sad/05_building_block_view.md) / [02](../sad/06_runtime_view.md) / [05](../sad/views/data-and-state.md)
 - Tech refs: `skills/osp-experiment/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `templates/experiment-spec.md`, `boundaries/` handoff lines in `osp-bug`, `osp-feature`, `osp-algorithm`
 
 ## Background
