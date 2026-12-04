@@ -16,6 +16,12 @@
 .osp/attention.lock
 .osp/roles/**/worklog.lock
 
+# Local runtime state and machine-local backups (never committed)
+.osp/kanban.lock
+.osp/commit-history/
+.osp/migrations/
+projects.json
+
 # 角色服务器运行时（可重建；工作日志 JSONL 不在忽略之列）
 .venv/
 .osp/roles.db
