@@ -54,7 +54,7 @@
 |---|---|
 | Artifact | `build/osp-setup.exe` only, built by `scripts/build_installer.py` (PyInstaller one-file, `--windowed`, tkinter wizard); no Inno Setup, NSIS, or MSI/WiX |
 | Build output | `build/` is gitignored; the exe, `build/payload/`, caches, and PyInstaller work directories are regenerable and never committed |
-| Payload paths | Stage `build/payload/` and install `<install>/payload/`: repo assets (`server/`, `roles/`, `templates/`, `scripts/`, `.trae/`, `cli/osp.py`), bundled Python 3.12, `uv.exe`, `node.exe` + licenses, vendored `fastapi`/`uvicorn` |
+| Payload paths | Stage `build/payload/` and install `<install>/payload/`: repo assets (`server/`, `console/dist/`, `roles/`, `templates/`, `scripts/`, `.trae/`, `cli/osp.py`), bundled Python 3.12, `uv.exe`, `node.exe` + licenses, vendored `fastapi`/`uvicorn` |
 | Install-time network | None. The installer creates `.venv` with the bundled `uv venv --clear --python <bundled python>` and copies the vendored packages; downloads happen once at build time and are cached (`--skip-download`) |
 | Reinstall | Back up the complete tree to a same-parent `.osp-install-*` workspace before mutation; never rename the install root. Clean and copy managed payload in place, run real-root `uv venv --clear`, refresh packages/shims/fallbacks/runtime metadata, restore the complete backup on failure, and remove the workspace after success or successful recovery; preserve the registry, non-managed data, and existing port unless explicitly replaced |
 | Registry writes | `HKCU` only: `Environment\Path` and the `Uninstall\OSP` key. Never HKLM, never admin, never a machine-wide install |
@@ -73,6 +73,13 @@ def approve_request(conn, request_id, note=""):
     ...
 ```
 
+```typescript
+// console/src/worklog-list.ts
+export function renderWorklogList(container: HTMLElement, logs: Worklog[]): void {
+  ...
+}
+```
+
 ```toml
 [[menu]]
 code = "CA"
@@ -84,8 +91,8 @@ skill = "osp-architecture"
 
 - **No new features while a test is red.** Fix the failing step first.
 - **No rewrite of working code.** Extend it in place; do not rename without cause.
-- **No ORM, no web UI, no bundler.** stdlib `sqlite3`; the server is API-only.
-- **No new dependency** without approval; the allowed set is FastAPI, uvicorn, pytest, and httpx (dev).
+- **No ORM, no React/Vue, no bundler.** stdlib `sqlite3` and plain DOM/Canvas.
+- **No new dependency** without approval; the allowed set is FastAPI, uvicorn, pytest, httpx (dev), TypeScript (dev).
 - **No `git push`, `git reset --hard`, `git checkout --`, `git clean`, or `--no-verify`.** The commit gate runs `git add -- <files>` and `git commit -m` only.
 - **No hashing/checksum operations** unless explicitly requested; layout seeds use a simple character-sum, not a cryptographic hash.
 - **No run lifecycle.** `workflow_runs` is frozen historical data; `request` and `log` take a free-form `--session` (the active Spec path or `task:<slug>`) instead of a run id, and the board is a local file operation (`python scripts/osp_board.py`), not a server surface.
@@ -104,6 +111,9 @@ skill = "osp-architecture"
 uv sync
 uv run python -m server
 uv run pytest
+
+# Console (M2)
+cd console && npm install && npm run build
 
 # CLI
 node scripts/roleloader.mjs status
