@@ -64,3 +64,5 @@
 | K56 | Experiment route implementation | feature | done | docs/specs/2026-12-03-experiment-route-implementation.md | 2026-12-03T16:32:56 | merge=f8557d2 |  |
 | K57 | Decision-support and teaching layer decision | architecture | done | docs/adr/2026-12-03-decision-support-and-teaching-layer.md | 2026-12-03T19:51:16 |  |  |
 | K58 | Architecture and Algorithm route deepening implementation | feature | done | docs/specs/2026-12-03-architecture-algorithm-route-deepening.md | 2026-12-03T19:51:16 |  |  |
+| K59 | T-large architecture lane skill contracts decision | architecture | done | docs/adr/2026-12-03-t-large-architecture-lane-skills.md | 2026-12-04T12:48:10 |  |  |
+| K60 | T-large architecture lane skills implementation | feature | backlog | docs/specs/2026-12-03-t-large-architecture-lane-skills.md | 2026-12-04T12:48:06 |  |  |
