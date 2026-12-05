@@ -52,7 +52,8 @@ When the same fact conflicts, the higher layer wins. Examples:
    ├─ state.md                    # derived: current AM state
    ├─ plan.md                     # session checklist (mirrors the active Spec)
    ├─ capabilities.md             # generated: capability table
-   ├─ context/                    # rebuildable: digests and per-item scans
+   ├─ context/                    # AM-curated: digests, scans, reads manifests
+   │  ├─ reads/<role>.json        # per-role must-read path list (cap 16; committed)
    │  └─ scans/K<n>-*.md          # impact and architecture scans (Bug T-large)
    ├─ experiments/K<n>/runs/      # experiment raw data (ignored; hashes in the manifest)
    ├─ commit-request.json         # gate input

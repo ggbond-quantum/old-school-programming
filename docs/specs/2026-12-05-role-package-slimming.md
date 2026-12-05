@@ -69,8 +69,8 @@ bounded `--context` excerpt per brief.
 
 ## Acceptance criteria
 
-- [ ] AC1 `roles/*/role.toml` contain only `id`, `name`, `title`, `role`, and `menu` (plus the `[role]` table); no `icon`, `activation`, `identity`, `communication_style`, or `principles` anywhere in `roles/`.
-- [ ] AC2 Every `roles/*/SOUL.md` has the four sections Basics, Identity, Communication style, Principles, and its Basics section directs the bot to read `role.toml` and `SKILL.md`.
-- [ ] AC3 `tests/test_osp_brief.py` covers: SOUL-first ordering, REFUSED on missing SOUL.md, manifest injection as paths, REFUSED on role mismatch / absolute path / `..` / missing file / over-cap, de-duplication, missing-or-empty manifest = unchanged behavior, and repeatable `--context`; the suite passes.
-- [ ] AC4 `skills/osp-dispatch/SKILL.md` and `skills/osp-workflow/SKILL.md` document the new package order and the manifest; SAD views 05 and data-and-state match the shipped contract.
-- [ ] AC5 `python scripts/osp_brief.py --help` shows the repeatable `--context` flag; a manual dry run on an active role produces a brief containing the SOUL section header.
+- [x] AC1 `roles/*/role.toml` contain only `id`, `name`, `title`, `role`, and `menu` (plus the `[role]` table); no `icon`, `activation`, `identity`, `communication_style`, or `principles` anywhere in `roles/`. (tomllib validation 2026-12-05; residual grep clean; `status` retained on inactive roles)
+- [x] AC2 Every `roles/*/SOUL.md` has the four sections Basics, Identity, Communication style, Principles, and its Basics section directs the bot to read `role.toml` and `SKILL.md`.
+- [x] AC3 `tests/test_osp_brief.py` covers: SOUL-first ordering, REFUSED on missing SOUL.md, manifest injection as paths, REFUSED on role mismatch / absolute path / `..` / missing file / over-cap, de-duplication, missing-or-empty manifest = unchanged behavior, and repeatable `--context`; the suite passes. (20 brief tests green; full suite 207 passed)
+- [x] AC4 `skills/osp-dispatch/SKILL.md` and `skills/osp-workflow/SKILL.md` document the new package order and the manifest; SAD views 05 and data-and-state match the shipped contract.
+- [x] AC5 `python scripts/osp_brief.py --help` shows the repeatable `--context` flag; a manual dry run on an active role produces a brief containing the SOUL section header. (dry run: K51 / engineer, 7129 chars, "## Role soul (SOUL.md)" present)

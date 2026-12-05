@@ -26,8 +26,8 @@ five-signal size rubric live in `osp-triage`.
 
 ## Shared stages
 
-0. **Load the AM role** — read `roles/am/role.toml` and `roles/am/SKILL.md`. The
-   AM is the client's only account entry.
+0. **Load the AM role** — read `roles/am/SOUL.md`, `roles/am/role.toml`, and
+   `roles/am/SKILL.md`, in that order. The AM is the client's only account entry.
 0a. **Watchdog** — run `/osp-watchdog` before dispatch and at each checkpoint.
 1. **Intake** — the workflow's first step is `/osp-triage`: type, family, size,
    decision class, attention budget, links, capabilities; create `K<n>` and move
@@ -44,8 +44,9 @@ five-signal size rubric live in `osp-triage`.
 4. **Session checklist and board** — refresh `.osp/plan.md` with Task / Spec /
    Board / Stage / Type / Owner / Attention budget, and mirror the Spec criteria.
    Keep the board row `doing`; update `.osp/state.md`.
-5. **Role cast** — read `roles/<id>/role.toml` and `SKILL.md` for the 1–4 roles
-   the workflow is considering. Do not load a role you have not read.
+5. **Role cast** — read `roles/<id>/SOUL.md`, `role.toml`, and `SKILL.md` (in
+   that order) for the 1–4 roles the workflow is considering. Do not load a
+   role you have not read.
 6. **Capability routing** — read `.osp/capabilities.md`; record Required and
    Optional in `.osp/plan.md`. A missing required capability is
    `BLOCKED: missing <capability>`.

@@ -12,8 +12,8 @@ Every Orca event is written back to `.osp/` files by the AM.
 
 - The item is `doing` on `.osp/kanban.md` with a primary document.
 - The framing gate passed; the primary document has checkable criteria.
-- The role package exists at `roles/<id>/`; its worklog is
-  `.osp/roles/<id>/worklog.jsonl`.
+- The role package exists at `roles/<id>/` — `SOUL.md` + `role.toml` +
+  `SKILL.md`; its worklog is `.osp/roles/<id>/worklog.jsonl`.
 - One writer per worktree; never dispatch two tasks that touch the same file.
 - Validate the installed Orca surface with `orca orchestration --help` before the
   first dispatch of a session; the command shapes below are pinned to 1.4.x.
@@ -26,13 +26,18 @@ python scripts/osp_brief.py --item K<n> --role <id> \
   --constraints "<conventions, prohibitions>" \
   --may-edit <path> [--may-edit <path>] \
   --evidence "<command + expected result>" \
-  [--context .osp/context/<file>.md] \
+  [--context .osp/context/<file>.md] [--context .osp/context/<file>.md] \
   [--placement "worktree:<path>"] [--size T-small|T-medium|T-large] \
   --out .osp/briefs/K<n>-<id>.md
 ```
 
-The builder refuses a missing role, a missing primary document (except T-small),
-a non-`doing` item, an out-of-`.osp/context/` excerpt, and an oversized context.
+The brief embeds the role package SOUL-first (SOUL.md → role.toml → SKILL.md).
+Before dispatching, the AM may update the role's reads manifest at
+`.osp/context/reads/<id>.json` (an object with `role` and up to 16
+repo-relative `reads` paths); the builder injects it as a must-read path list.
+The builder refuses a missing role, a missing SOUL.md, a missing primary
+document (except T-small), a non-`doing` item, an out-of-`.osp/context/`
+excerpt, an invalid or over-cap reads manifest, and an oversized context.
 Never hand-write a brief that skips these checks.
 
 ## 2. Create the run and task
