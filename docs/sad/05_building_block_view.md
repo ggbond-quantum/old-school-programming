@@ -19,6 +19,7 @@ flowchart TB
         Spec[Specs]
         TRD[change TRDs]
         Algo[Algorithm Notes]
+        Minutes[Minutes]
         Plans[Plans]
     end
     subgraph State[.osp/ — runtime state]
@@ -93,6 +94,7 @@ glossary. Markdown is the source; Git is the history.
 | Spec | `docs/specs/<date>-<title>.md` | Durable acceptance criteria and evidence for one work item. |
 | Change TRD | `docs/trd/<date>-<change>.md` | Technical requirements for one feature or bug change. |
 | Algorithm Note | `docs/algorithms/<date>-<title>.md` | Formal problem, metric, protocol, results, verdict. |
+| Minutes | `docs/meetings/<date>-<slug>.md` | Durable record of one roundtable: topic, cast, conflicts, evidence-backed conclusions, unresolved, next action. |
 | Plan | `docs/plans/<date>-<title>.md` | Sequencing only; never a truth source. |
 | Glossary | `docs/CONTEXT.md` when present | Domain terms shared by documents and code. |
 
@@ -134,7 +136,7 @@ marked inactive in `role.toml`.
 |---|---|---|
 | Type workflows | `osp-feature`, `osp-bug`, `osp-experiment`, `osp-architecture`, `osp-algorithm` | User-facing entry points for the five work types. |
 | Architecture lane | `osp-architecture-scan`, `osp-baseline`, `osp-doc-review`, `osp-bug-framing`, `osp-decompose`, `osp-propagate`, `osp-integrated-acceptance` | T-large Feature/Bug evidence, review, decomposition, write-back, and acceptance. |
-| Core | `osp-workflow` | Shared spine, gates, triage, routes, teaching. |
+| Core | `osp-workflow` | Shared spine, gates, triage, routes, teaching, roundtable triggers. |
 | Document | `osp-doc`, `osp-prd`, `osp-product-brief`, `osp-ux`, `osp-domain-modeling`, `osp-codebase-design`, `osp-architecture-design` | Produce and validate durable documents. |
 | Delivery | `osp-build`, `osp-implement-spec`, `osp-tdd`, `osp-wizard`, `osp-qa-generate-e2e-tests` | Build one Spec or a ticket frontier in small steps. |
 | Review / merge | `osp-code-review`, `osp-receive-review`, `osp-merge`, `osp-pr` | Independent review, feedback intake, branch integration. |
@@ -192,7 +194,8 @@ layout and contracts are detailed in
 
 **Purpose:** make document creation consistent. `templates/sad/` holds the SAD
 index, twelve section stubs, and the views placeholder; `templates/trd-change.md`
-is the one-file change TRD. PRD, Spec, ADR, Algorithm Note, Plan, and context
+is the one-file change TRD; `templates/minutes.md` is the roundtable minutes
+record. PRD, Spec, ADR, Algorithm Note, Plan, and context
 templates keep their existing locations. The retired `templates/trd/` directory
 is archived under `templates/archive/trd/`.
 

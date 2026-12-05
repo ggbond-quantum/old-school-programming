@@ -35,6 +35,7 @@ When the same fact conflicts, the higher layer wins. Examples:
 ├─ docs/                          # truth: durable documents
 │  ├─ sad/                        # living architecture
 │  ├─ adr/ prd/ specs/ trd/ algorithms/ plans/
+│  ├─ meetings/                   # roundtable minutes (type: minutes)
 │  └─ README.md                   # document-type contract
 ├─ roles/<id>/                    # truth: role definitions
 │  ├─ role.toml
@@ -150,7 +151,8 @@ created: 2026-12-02
 This is the precondition for rebuilding the docs index. Legacy documents are not
 rewritten; the index marks them `status: legacy`. A Bug Spec adds `severity`,
 `size`, and `size_history`; an Experiment Spec adds `mode`, `frozen_at`, and
-`protocol_source`. The SAD uses `type: sad`, `version`, `applies_to` instead.
+`protocol_source`. Minutes add `type: minutes` with `date` and an optional
+`work_item`. The SAD uses `type: sad`, `version`, `applies_to` instead.
 
 ### `state.md` (AM writes, not committed)
 

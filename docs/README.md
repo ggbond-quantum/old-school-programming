@@ -17,6 +17,7 @@ regenerable `.osp/context/` digests. Personal research and design inputs live in
 | PRD | `docs/prd/` | `<yyyy-mm-dd>-<title>/` | directory: index / business / features / user-flows / roadmap / structure |
 | TRD | `docs/trd/` | `<yyyy-mm-dd>-<change>.md` | single file: change-level technical requirements |
 | Algorithm Note | `docs/algorithms/` | `<yyyy-mm-dd>-<title>.md` | single file |
+| Minutes | `docs/meetings/` | `<yyyy-mm-dd>-<title>.md` | single file: roundtable record; front-matter `type: minutes`, `date`, optional `work_item` |
 
 Titles: lowercase ASCII slugs, hyphenated. Scaffold any type with the `/osp-doc`
 skill; canonical templates live in [`templates/`](../templates/) (each carries a
@@ -246,6 +247,16 @@ The problem-definition stage runs before the Feature PRD/Spec:
 `osp-brainstorming`, `osp-deep-recon`, and `osp-grill`; the PM and r-analyst use
 the shared `docs/research/<date>-<theme>/` note. The grill is the framing gate:
 one round is one framing ticket and one touch, with at most four questions.
+
+The roundtable (`osp-party-mode`) is a moderated 2–4 role debate. Its trigger
+contract lives in `osp-workflow/roundtable.md`: at three moments — requirement
+conflict in framing, a T-large option comparison, and a one-way-door stress
+test — the AM must propose convening one; the user decides. It is never a gate
+and never opens an attention ticket. Claims carry evidence or are marked as
+opinion; only evidence-backed decisions enter the closing table. A session can
+leave minutes under `docs/meetings/` (template `templates/minutes.md`), and its
+conclusions reach an ADR only through the AM handoff to the owning writer skill
+([ADR: roundtable and minutes](adr/2026-12-05-roundtable-and-minutes.md)).
 
 The architecture design stage splits the old `osp-architecture` into
 `osp-codebase-design`, `osp-domain-modeling`, and `osp-architecture-design`;
