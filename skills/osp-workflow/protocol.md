@@ -55,7 +55,7 @@ defines the gates and the artifacts they touch.
 |---|---|---|---|
 | T-small | No review | Client request | AM signs the evidence gate (reversible only) |
 | T-medium | AM judgment | Code crosses >1 module or changes a public interface | AM signs (reversible only) |
-| T-large | Review | Every child delivery + every ADR/SAD view or change TRD | Never skipped |
+| T-large | Review | Every child delivery + every ADR/change TRD via `osp-doc-review`; SAD-vs-decision consistency before the decision and after propagation | Never skipped |
 
 - The client may request a review at any time; the AM dispatches the reviewer
   and records the verdict.
@@ -74,7 +74,7 @@ defines the gates and the artifacts they touch.
 |---|---|---|---|
 | T-small | Reviewer evidence check | Always | Never skipped |
 | T-medium | Reviewer evidence check | Always; deep code review when cross-module, public interface, security, or data loss | Never skipped |
-| T-large | Reviewer evidence check + ADR/SAD review | Always; every child delivery and every ADR/SAD view or change TRD | Never skipped |
+| T-large | Reviewer evidence check + design review | Always; every child delivery and every ADR/change TRD via `osp-doc-review`; SAD-vs-decision consistency before the decision and after propagation | Never skipped |
 
 - The evidence check verifies RED failed before, GREEN passes, the regression
   test exercises the root cause, and the diff contains only root-cause files,
@@ -103,9 +103,12 @@ defines the gates and the artifacts they touch.
 | `quick` | Blind + Acceptance (+ Spec) | After a green slice; optional and non-blocking |
 | `thorough` | All six (Blind, Edge, Verification, Acceptance, Standards, Structure) | After implementation and tests are green, before merge; mandatory for cross-module, public-interface, security, data-loss, or T-large work |
 
-- ADR/SAD review runs before the architecture decision.
+- `osp-doc-review` runs before the architecture decision and again after
+  propagation; it checks the SAD against the latest accepted decision and the
+  ADR plain-language summary.
 - Never use a red tree for the gate review.
-- T-large child and integrated review details are owned by a separate session.
+- T-large child and integrated review details live in the architecture lane
+  routes.
 
 ## Severity and response
 
@@ -153,9 +156,9 @@ Every commit goes through `.osp/commit-request.json`:
 - Each stage produces an artifact commit and a worklog commit. The worklog
   commit's evidence cites the artifact commit hash. Worklog commits may be
   batched at a checkpoint, never later than close.
-- Docs index: `.osp/docs/index.jsonl` is derived. Append a
-  `created|updated|accepted|superseded` event after a document commit and
-  rebuild/check with `python scripts/osp_docs_index.py`.
+- Docs index: `.osp/docs/index.jsonl` is derived from document front-matter.
+  After a document commit, rebuild and check with
+  `python scripts/osp_docs_index.py rebuild` and `check`.
 
 ## Commit messages
 
@@ -210,7 +213,43 @@ Every commit goes through `.osp/commit-request.json`:
   folded into the verdict/writeback; the verdict ticket authorizes the merge.
 - A child Experiment never opens its own branch; it commits on the parent's
   single branch and never merges separately.
+- Parent-branch mode: a child Spec/plan carries `parent: K<n>`; `osp-build` and
+  `osp-implement-spec` commit on the parent branch, run the parent verification
+  after the child (Bug baseline `verify` or the Feature project suite), and
+  never create a child branch or per-child merge.
 - Every working branch is based on `main`/`master`, never on `main` itself.
+
+## T-large architecture lane gates
+
+Feature and Bug T-large use the same evidence chain:
+
+```text
+scan -> design review -> client decision -> decomposition -> child delivery
+     -> propagation -> post-propagation design review -> integrated acceptance
+     -> merge -> writeback -> close
+```
+
+- **Scan**: `osp-architecture-scan` (`full`; Bug also `impact`) writes
+  `.osp/context/scans/K<n>-*.md` with `file:line` and a receipt; no scan, no
+  design.
+- **Design review**: `osp-doc-review` checks all durable documents,
+  SAD-vs-latest-decision consistency, and the ADR plain-language summary; no
+  open Blocker/High.
+- **Decision**: the client decides the one-way doors; the ticket references the
+  ADR summary and does not duplicate it.
+- **Decomposition**: `osp-decompose` enforces vertical slices,
+  T-small/T-medium children, `parent`, `covers`/`verify`, one parent branch, and
+  no pure refactor child.
+- **Child delivery**: `osp-build`/`osp-implement-spec` parent-branch mode; the
+  Bug baseline `verify` or the Feature project suite stays green after every
+  child.
+- **Propagation**: `osp-propagate` updates the change TRD, SAD
+  views/decision log, ADR links, docs index, and module map; run
+  `python scripts/osp_sad_check.py` only when the SAD version pair moves.
+- **Post-propagation review**: `osp-doc-review` again; no open Blocker/High.
+- **Integrated acceptance**: `osp-integrated-acceptance` builds the evidence
+  table, runs the full suite, checks the SAD/change-TRD updates, and prepares
+  the merge+accept ticket; `osp-merge` merges.
 
 ## Handoffs (Bug children)
 
@@ -275,7 +314,8 @@ Every commit goes through `.osp/commit-request.json`:
 
 - Preconditions: the PR first pass is approved or its decision ticket is
   resolved; no open Blocker/High; green tests; Spec evidence; the merge gate
-  passes; the merge+accept ticket is approved.
+  passes; the merge+accept ticket is approved; a T-large Bug's mainline
+  baseline `verify` is green.
 - Order: review gate -> merge+accept ticket -> merge -> writeback -> close.
 - The AM's first pass covers scope, files, evidence, conflicts, and tests. It
   decides "ready for the client", not a deep code review.
@@ -291,8 +331,9 @@ Every commit goes through `.osp/commit-request.json`:
 
 - Decisions -> ADR; conventions/architecture -> SAD views; a change-level
   technical requirement -> change TRD; structure -> `/osp-init`.
-- Append the docs index event; append the worklog; refresh the digest when the
-  structure changed.
+- Rebuild/check the docs index; append the worklog; refresh the digest when the
+  structure changed; run `python scripts/osp_sad_check.py` only when the SAD
+  version pair moves.
 - Close only after merge + acceptance + writeback, with no open High/Medium.
 - The AM moves the row to `done` only after the gate passes; never hand-edit the
   board.

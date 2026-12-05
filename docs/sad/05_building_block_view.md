@@ -133,6 +133,7 @@ marked inactive in `role.toml`.
 | Group | Skills | Responsibility |
 |---|---|---|
 | Type workflows | `osp-feature`, `osp-bug`, `osp-experiment`, `osp-architecture`, `osp-algorithm` | User-facing entry points for the five work types. |
+| Architecture lane | `osp-architecture-scan`, `osp-baseline`, `osp-doc-review`, `osp-bug-framing`, `osp-decompose`, `osp-propagate`, `osp-integrated-acceptance` | T-large Feature/Bug evidence, review, decomposition, write-back, and acceptance. |
 | Core | `osp-workflow` | Shared spine, gates, triage, routes, teaching. |
 | Document | `osp-doc`, `osp-prd`, `osp-product-brief`, `osp-ux`, `osp-domain-modeling`, `osp-codebase-design`, `osp-architecture-design` | Produce and validate durable documents. |
 | Delivery | `osp-build`, `osp-implement-spec`, `osp-tdd`, `osp-wizard`, `osp-qa-generate-e2e-tests` | Build one Spec or a ticket frontier in small steps. |

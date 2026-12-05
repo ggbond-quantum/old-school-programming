@@ -61,6 +61,32 @@ T-large), and at child decomposition. The Bug rubric lives in
 | writeback | reviewer | Updated docs + docs index + worklog | writeback gate | No |
 | close | AM | Kanban done + closing log | done gate | No |
 
+### T-large architecture lane
+
+Feature and Bug T-large share one evidence chain:
+
+```text
+intake -> problem definition / Bug framing -> scan (impact for Bug)
+     -> baseline record (Bug) -> architecture design (change TRD + ADR +
+     SAD view deltas) -> design review -> client decision -> decomposition
+     -> child delivery on the parent branch -> propagation
+     -> post-propagation review -> integrated acceptance -> merge
+     -> writeback -> close
+```
+
+- `osp-architecture-scan` writes per-K scan artifacts with `file:line` and a
+  receipt; `osp-baseline` records and verifies the Bug mainline baseline.
+- `osp-architecture-design` is the sole change-TRD/SAD writer; ADRs carry the
+  mandatory plain-language summary.
+- `osp-doc-review` checks the SAD against the latest accepted decision before
+  the decision and after propagation.
+- `osp-decompose` enforces T-small/T-medium children, `parent`,
+  `covers`/`verify`, and one parent branch; `osp-build`/`osp-implement-spec`
+  run in parent-branch mode.
+- `osp-propagate` updates the change TRD, SAD views/decision log, and docs
+  index; `osp-integrated-acceptance` prepares the merge+accept ticket, and
+  `osp-merge` merges.
+
 ### TDD is the execution discipline for delivery/evidence types
 
 | Type | RED | GREEN |

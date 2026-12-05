@@ -96,9 +96,10 @@ document for an algorithm item and is accepted by the client.
   copies.
 - **T-large** (a Feature or Bug that changes module boundaries, data flow, or
   public contracts): update the living PRD and SAD; add a change-level TRD,
-  ADR(s), a parent Spec, and child Specs. The architecture lane runs a
-  full-repository scan before design; a T-large Bug adds a targeted impact
-  analysis and a minimal mainline baseline.
+  ADR(s), a parent Spec, and child Specs. The architecture lane runs a per-K
+  full-repository scan (`osp-architecture-scan`) before design; a T-large Bug
+  adds a targeted impact analysis and a minimal mainline baseline
+  (`osp-baseline`).
 
 Bug severity is a separate axis from size: **P0** (red mainline/build, data loss,
 security, gate offline), **P1** (wrong behavior, no workaround or high
@@ -248,9 +249,17 @@ one round is one framing ticket and one touch, with at most four questions.
 
 The architecture design stage splits the old `osp-architecture` into
 `osp-codebase-design`, `osp-domain-modeling`, and `osp-architecture-design`;
-`osp-ux` and `osp-prototype` complete the stage. The architect is the sole TRD
-writer and merges each skill's TRD delta; `docs/CONTEXT.md` holds the domain
-glossary.
+`osp-ux` and `osp-prototype` complete the stage. The architect is the sole
+SAD/change-TRD writer and merges each skill's delta; `docs/CONTEXT.md` holds the
+domain glossary.
+
+The T-large architecture lane adds `osp-architecture-scan` (full/impact),
+`osp-baseline`, `osp-doc-review`, `osp-bug-framing`, `osp-decompose`,
+`osp-propagate`, and `osp-integrated-acceptance`. The lane writes per-K scan
+artifacts under `.osp/context/scans/`, a change-level TRD, ADR(s) with the
+plain-language summary, and SAD view deltas; child delivery uses the parent
+branch; propagation updates the SAD views/decision log and rebuilds the docs
+index.
 
 The implementation stage keeps `osp-build` for one Spec/change and adds
 `osp-implement-spec` for a ticket frontier, `osp-tdd` for the test contract, and
@@ -258,10 +267,11 @@ The implementation stage keeps `osp-build` for one Spec/change and adds
 merge and acceptance are separate gates.
 
 Review uses `osp-code-review` (Standards/Structure lenses, quick/thorough,
-Blocker/High/Medium/Low) and `osp-receive-review`. `osp-pr` opens one PR per
-parent K from the working branch to `main`/`master`; the AM first-passes it and
-escalates one-way doors. Commits use Conventional Commits in English; message
-lint is reserved in `osp_commit_gate`.
+Blocker/High/Medium/Low) and `osp-receive-review`; T-large design review uses
+`osp-doc-review` before the decision and after propagation. `osp-pr` opens one PR
+per parent K from the working branch to `main`/`master`; the AM first-passes it
+and escalates one-way doors. Commits use Conventional Commits in English;
+message lint is reserved in `osp_commit_gate`.
 
 ## Execution transport — L1 and L0
 

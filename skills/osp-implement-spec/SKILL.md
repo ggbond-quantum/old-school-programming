@@ -53,6 +53,22 @@ previous commit. If a pointer can carry it, do not paste it.
 - The main engineer owns the board, commit requests, and worklog; subagents do
   not write them.
 
+## Parent-branch mode
+
+When the Spec or plan carries `parent: K<n>`, this is a child of a T-large
+parent:
+
+- Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>` or
+  `fix/K<n>-<slug>`). If either is missing, stop and ask the AM; do not invent a
+  branch.
+- Commit each ticket on the parent branch in sequence. Do not create a child
+  branch, a worktree, or a per-child merge.
+- After each ticket or child, run the parent's verification: the Bug baseline
+  `verify` for a Bug parent, or the project's documented verification for a
+  Feature parent. A child that breaks it is not done.
+- Record the child commit range in the child Spec/plan and the parent child
+  index; return the parent to `review`. Never set `done`, merge, or push.
+
 ## Implementer brief
 
 Every implementer gets a bounded brief:
@@ -72,7 +88,9 @@ Every implementer gets a bounded brief:
    touches shared behavior.
 4. Open a commit request; the engineer approves and commits.
 5. Review the ticket diff with an independent review subagent when available.
-6. Merge into the parent branch (`osp-merge` in L1; the engineer in L0).
+6. Merge into the parent branch (`osp-merge` in L1; the engineer in L0). When
+   the Spec is a child (`parent: K<n>`), use the T-large parent branch; do not
+   create a child branch or a per-child merge.
 7. Recompute the frontier; repeat until no tickets remain.
 8. Run `/osp-code-review` on the integrated branch; fix in-change issues in a
    single implementer pass.
@@ -90,6 +108,7 @@ Every implementer gets a bounded brief:
 ## Boundaries
 
 - No `done`, no push, no merge to `main`; acceptance is a separate gate.
+- No child branch or per-child merge when `parent: K<n>` is present.
 - No architecture or product decisions; return to the Spec or the architect.
 - No unbounded subagent briefs and no duplicated context.
 - No Handoff section; external routing belongs to the role preflight and
@@ -100,6 +119,8 @@ Every implementer gets a bounded brief:
 - Every ticket is done or explicitly blocked with a reason.
 - The frontier is empty or fully explained.
 - The integrated branch passed the full suite and the review loop.
+- In parent-branch mode, the parent verification passed and the child commit
+  range is recorded.
 - The board is `review` / plan is `built`; no criterion is marked done.
 - Evidence: ticket states, commit hashes, test counts, review findings, deferred
   items, and the frontier history.

@@ -74,6 +74,21 @@ def test_bug_architecture_lane_has_the_tlarge_gates():
     assert "3 without P0 containment" in text
 
 
+def test_bug_architecture_lane_uses_the_new_lane_skills():
+    text = read("skills/osp-bug/routes/bug-architecture.md")
+    for token in (
+        "osp-bug-framing",
+        "osp-architecture-scan",
+        "osp-baseline",
+        "osp-doc-review",
+        "osp-decompose",
+        "osp-propagate",
+        "osp-integrated-acceptance",
+    ):
+        assert token in text, token
+    assert "TopoCodology" not in text
+
+
 def test_triage_has_the_bug_rubric_and_budget():
     rubric = read("skills/osp-triage/triage.md")
     for token in (

@@ -28,11 +28,15 @@ size rubric in `../osp-triage/triage.md` and choose the lane.
 |---|---|---|
 | T-small | `routes/feature-agile.md` | PM and architect compressed or skipped |
 | T-medium | `routes/feature-agile.md` | Full PM -> r-analyst -> architecture -> engineer chain |
-| T-large | `routes/feature-architecture.md` | Parent Feature + full-repo scan + architecture lane + child Features |
+| T-large | `routes/feature-architecture.md` | Parent Feature + `osp-architecture-scan` + `osp-doc-review` + `osp-decompose` + `osp-propagate` + `osp-integrated-acceptance` + child Features |
 
 A T-large Feature keeps the Feature type; it does not switch to
 `osp-architecture`. The architecture lane calls the architecture design skills
-internally.
+internally. Its evidence chain is `osp-architecture-scan` -> `osp-doc-review` ->
+client decision -> `osp-decompose` -> child delivery in `osp-build` /
+`osp-implement-spec` parent-branch mode -> `osp-propagate` ->
+`osp-doc-review` -> `osp-integrated-acceptance`. Child Features are
+T-small/T-medium only; one parent branch; one merge.
 
 ## Experiment spike
 

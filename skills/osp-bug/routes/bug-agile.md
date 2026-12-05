@@ -71,6 +71,13 @@ Rules:
 - Review is an evidence check plus a risk-based deep review; the AM never signs
   the Bug evidence gate.
 
+## Child delivery (parent: K<n>)
+
+A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
+`osp-implement-spec` in parent-branch mode: commits land on the parent branch
+in sequence, the Bug baseline `verify` runs after the child, and no per-child
+branch or merge is created. The parent returns to `review`.
+
 ## AM checklist (both tiers)
 
 - [ ] Triage recorded type, severity, size, lane, budget, links, and

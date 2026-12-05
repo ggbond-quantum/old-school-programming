@@ -26,9 +26,13 @@ item is a child; create `K<n>` and move it to `doing`. Then use the Bug rubric i
 |---|---|---|
 | T-small | `routes/bug-agile.md` | `.osp/plan.md` is the primary document; client confirmation is batched |
 | T-medium | `routes/bug-agile.md` | Bug Spec from `templates/bug-spec.md`; one framing confirmation |
-| T-large | `routes/bug-architecture.md` | Impact analysis, mainline baseline, full scan, ADR/TRD, child Bugs |
+| T-large | `routes/bug-architecture.md` | `osp-bug-framing`, `osp-architecture-scan` impact/full, `osp-baseline`, `osp-doc-review`, `osp-decompose`, `osp-propagate`, `osp-integrated-acceptance`, child Bugs |
 
-A T-large Bug keeps the Bug type; it does not switch to `osp-architecture`.
+A T-large Bug keeps the Bug type; it does not switch to `osp-architecture`. Its
+evidence chain is `osp-bug-framing` -> impact scan -> `osp-baseline` record ->
+full scan -> architecture design -> `osp-doc-review` -> client decision ->
+`osp-decompose` -> child delivery in parent-branch mode with baseline `verify`
+-> `osp-propagate` -> `osp-doc-review` -> `osp-integrated-acceptance`.
 
 ## Contract
 

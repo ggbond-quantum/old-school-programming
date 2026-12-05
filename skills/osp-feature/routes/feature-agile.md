@@ -54,6 +54,13 @@ Rules:
   public interface; otherwise the AM decides. The client may request one.
 - Every stage follows the commit and worklog timing in `../../osp-workflow/protocol.md`.
 
+## Child delivery (parent: K<n>)
+
+A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
+`osp-implement-spec` in parent-branch mode: commits land on the parent branch
+in sequence, the Feature project verification runs after the child, and no
+per-child branch or merge is created. The parent returns to `review`.
+
 ## AM checklist (both tiers)
 
 - [ ] Triage recorded type, size, lane, budget, links, and capabilities.

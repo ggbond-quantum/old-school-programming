@@ -68,6 +68,22 @@ The Spec readiness gate applies to both routes. One-shot never skips the Spec or
 the evidence gate. If the work grows past the threshold, switch to full and ask
 for approval before continuing.
 
+## Parent-branch mode
+
+When the Spec or plan carries `parent: K<n>`, this is a child of a T-large
+parent:
+
+- Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>` or
+  `fix/K<n>-<slug>`). If either is missing, stop and ask the AM; do not invent a
+  branch.
+- Commit every child commit on the parent branch in sequence. Do not create a
+  child branch, a worktree, or a per-child merge.
+- After the child, run the parent's verification: the Bug baseline `verify` for
+  a Bug parent, or the project's documented verification for a Feature parent.
+  A child that breaks it is not done.
+- Record the child commit range in the child Spec/plan and the parent child
+  index; return the parent to `review`. Never set `done`, merge, or push.
+
 ## Procedure
 
 ### 1. Route to the Spec
@@ -172,12 +188,15 @@ table.
 1. Check off every criterion in the Spec and in `.osp/plan.md` that is actually
    verified.
 2. Execute the Spec's Write-back check: new decision → ADR; conventions or
-   architecture changed → TRD; structure changed → `/osp-init`.
+   architecture changed → change-level TRD and SAD views/decision log;
+   structure changed → `/osp-init`.
 3. Set the board row to `review` (or the plan's `built` state). Do not set
    `done`; review, merge, and acceptance close the work item.
-4. If a human-only step blocks completion (credentials, CI secrets, a third-party
+4. If `parent: K<n>` is present, record the child commit range and the parent
+   verification result; the parent returns to `review`.
+5. If a human-only step blocks completion (credentials, CI secrets, a third-party
    dashboard, a one-off migration), invoke `osp-wizard`; do not fake the step.
-5. Report one short summary: what changed, the verification result, the review
+6. Report one short summary: what changed, the verification result, the review
    outcome, deferred items, and the `built`/`review` state. Offer a commit; do
    not create one or push unless asked.
 
@@ -223,12 +242,15 @@ Evidence to show:
 - The green run, with counts.
 - The criterion-to-evidence table.
 - The review findings and their resolution; deferred items.
+- In parent-branch mode, the child commit range and the parent verification
+  result.
 - The final `.osp/kanban.md` row state (`review`) and the plan state (`built`).
 
 ## Boundaries
 
 - No `done`, no push, no remote operations unless the user asks; acceptance is a
   separate gate.
+- No child branch or per-child merge when `parent: K<n>` is present.
 - No speculative refactors, abstractions, or files outside the Spec's scope.
 - No new dependency without approval (`OSP_DEPS_NEED_APPROVAL`).
 - No advanced constructs when plain code does the job.

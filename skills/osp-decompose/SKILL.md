@@ -1,0 +1,95 @@
+---
+name: osp-decompose
+description: 'Decompose an accepted ADR/change TRD/SAD views and parent Spec into child Features or Bugs: vertical slices, T-small/T-medium cap, parent links, covers/verify, and one parent branch. Not for PRD-to-epic planning, implementation, or pure refactor children.'
+---
+
+# OSP Decompose
+
+## Purpose
+
+Turn an accepted architecture decision and a parent Spec into child work items
+with Spec skeletons, dependency order, and parent links. The parent is one
+requirement; the children are the smallest independently verifiable slices.
+
+## When / When not
+
+Use after the client decision and before child delivery for Feature T-large and
+Bug T-large.
+
+Do not use for PRD-to-epic planning (`osp-create-epics-and-stories`), a single
+child that is already small, or implementation.
+
+## Inputs
+
+- The parent Spec.
+- The accepted ADR, change-level TRD, and SAD views.
+- The PRD, UX, and `docs/CONTEXT.md`.
+- The scan artifacts and the current board.
+
+## Procedure
+
+1. Build a requirement and decision inventory: every parent acceptance
+   criterion, ADR invariant, SAD view requirement, NFR rule, and deferred item
+   that needs work.
+2. Slice vertically: one child is one user-value outcome or one defect
+   containment slice, end-to-end verifiable in one session. Do not slice by
+   layer or theme. Do not create a standalone setup, go-live, or pure refactor
+   child.
+3. Enforce the child size cap: T-small or T-medium only. A child that needs
+   T-large means the decomposition failed; return to architecture design and
+   split again.
+4. For each child, write the title, type (Feature or Bug), size,
+   `parent: K<n>`, `covers` (parent criterion, ADR, or SAD view IDs), `verify`
+   (observable evidence), dependencies (`blocked_by`/`after`), the parent
+   branch, and an acceptance theme.
+5. Write a child Spec skeleton for each T-medium child: goal, traces, `parent`,
+   `covers`, `verify`, acceptance themes, dependencies, parent branch, and size.
+   For a T-small child, create the board row and a `.osp/plan.md` placeholder;
+   do not write a full executable Spec.
+6. Run the coverage check: every parent criterion, ADR rule, and SAD view
+   requirement is covered by a child or explicitly deferred with an owner. No
+   orphan child.
+7. Order by dependency, then risk, then value. Update the parent `## Child
+   index` and the board `parent` column. Keep one parent branch.
+8. Present the coverage matrix and the order to the AM. The client decision
+   already happened; decomposition adds no client touch.
+
+## Output shape
+
+```markdown
+## Child index
+
+| Child | Type | Size | Covers | Verify | Depends on | Spec |
+|---|---|---|---|---|---|---|
+```
+
+## Outputs
+
+- Child K rows in `.osp/kanban.md` with `parent`.
+- Child Spec skeletons under `docs/specs/`.
+- The parent `## Child index`.
+- The coverage matrix and the order.
+
+## Gates
+
+The decomposition gate: coverage complete, every child is T-small/T-medium,
+every child has `parent`, one parent branch, and no pure refactor child.
+
+## Failure and stop rules
+
+- A T-large child returns to design.
+- A missing parent criterion is an open question for the architect.
+- A child with no observable outcome is split or merged.
+- A child outside the parent's scope is a new work item, not a child.
+
+## Done and evidence
+
+Show the coverage matrix, child list with Spec paths, board diff, parent index,
+and open gaps.
+
+## Boundaries
+
+- No implementation, new architecture decision, or full child Specs.
+- No per-child branch and no pure refactor child.
+- No Handoff section; routing belongs to the role preflight and
+  `.osp/capabilities.md`.

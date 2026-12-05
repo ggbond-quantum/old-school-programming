@@ -37,7 +37,7 @@ Not for module-interface design (`osp-codebase-design`), domain vocabulary
 - `docs/CONTEXT.md` and the domain delta.
 - The codebase-design module/seam delta.
 - The living PRD `features.md` / `business.md` if a PRD exists.
-- An existing TRD (`architecture.md`, `conventions.md`) to extend.
+- An existing change TRD and the affected SAD views to extend.
 - Active Specs and, for brownfield work, the real code.
 
 Read what you are given and inherit what is settled without re-deciding it. Mark
@@ -121,10 +121,13 @@ open question. Never silently drop a delta.
 - A decision that lives only in a diagram still gets an `AD-n` and an ADR.
 - `[ADOPTED]` marks a decision the client or existing reality already settled.
 
-### 8. Write `architecture.md`
+### 8. Write the SAD building-block view delta
+
+Write only the affected SAD sections; the SAD is a synthesis, not a competing
+architecture document.
 
 ```markdown
-# Architecture — <TRD title>
+# SAD view delta — <change title>
 
 ## Paradigm
 <The named paradigm and the one sentence that makes it binding.>
@@ -180,7 +183,7 @@ List the components and their responsibilities, the allowed dependency
 directions, the owner of each shared datum, and the sync/async boundaries.
 The map is the semantic-conflict prevention layer for parallel work.
 
-### 11. Write `conventions.md`
+### 11. Write the SAD crosscutting-conventions delta
 
 Fill Naming, Formatting & tooling, Prohibited, and Examples with rules the
 old-school baseline implies: basic readable syntax, no advanced constructs
@@ -210,17 +213,18 @@ gate. The client decides the one-way doors and accepts the ADRs.
 
 ## Update rules
 
-Resume from the existing `architecture.md` and its ADRs — the authority on what
-was decided. Keep `AD` ids stable: amend a Rule in place, add the next `AD-n`,
-never renumber or reuse a retired id. If an update overrides a PRD or Spec,
-offer to update that source too.
+Resume from the existing change TRD, the affected SAD views, and their ADRs —
+the authority on what was decided. Keep `AD` ids stable: amend a Rule in place,
+add the next `AD-n`, never renumber or reuse a retired id. If an update
+overrides a PRD or Spec, offer to update that source too.
 
 ## Done and evidence
 
-Done means `architecture.md` and `conventions.md` exist at the scaffolded paths;
-every invariant is adopted, deferred, or open; every NFR and structural
-dimension is swept; every delta is merged; every non-obvious decision has a
-four-section ADR; and the reviewer lens ran with findings resolved.
+Done means the change-level TRD and the affected SAD view deltas exist at the
+scaffolded paths; every invariant is adopted, deferred, or open; every NFR and
+structural dimension is swept; every delta is merged; every non-obvious
+decision has a four-section ADR and the mandatory plain-language summary; and
+the reviewer lens ran with findings resolved.
 
 Show the file paths, the ADR list, the NFR table, the component map, and the
 reviewer findings with their resolution.

@@ -63,7 +63,7 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 | `reviewer` | ✅ Reviewer | write-back and evidence gate | WB |
 | `ux-designer` | 🎨 Sally | UX plan and flows | CU |
 
-## Skill map (nineteen `osp-*` skills)
+## Skill map (`osp-*` skills)
 
 | Skill | Use for | Usual owner |
 |---|---|---|
@@ -83,9 +83,16 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 | `osp-algorithm` | Algorithm work item (metric/experiments) | `am` AL |
 | `osp-workflow` | internal core; shared stages, not user-facing | - |
 | `osp-architecture-design` | architecture spine, NFR sweep, component map, ADRs | `architect` CA |
+| `osp-architecture-scan` | full-repo or impact scan with file:line evidence and a receipt | `architect` CA |
 | `osp-codebase-design` | deep-module design and the module/seam map | `architect` CD |
 | `osp-domain-modeling` | domain glossary and bounded contexts | `architect` DM |
 | `osp-prototype` | throwaway prototype for one design question | `architect` PT |
+| `osp-doc-review` | SAD/ADR/change-TRD/PRD/Spec consistency review | `reviewer` CR |
+| `osp-decompose` | parent-to-child decomposition with covers/verify | `am` FT/BG |
+| `osp-propagate` | change TRD, SAD views/decision log, docs index write-back | `architect` CA |
+| `osp-baseline` | T-large Bug mainline baseline record/verify | `architect` + `engineer` BG |
+| `osp-integrated-acceptance` | parent evidence table, baseline verify, merge+accept ticket | `am` FT/BG |
+| `osp-bug-framing` | six-item Bug framing and parent Bug Spec | `r-analyst` BG |
 | `osp-ux` | UX plan that informs architecture | `ux-designer` CU |
 | `osp-build` | implement one feature, fix, or story; stop at built/review | `engineer` STEP |
 | `osp-implement-spec` | multi-ticket Spec frontier and implementers | `engineer` SPEC |

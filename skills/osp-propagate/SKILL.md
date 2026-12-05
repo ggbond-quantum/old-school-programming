@@ -1,0 +1,91 @@
+---
+name: osp-propagate
+description: 'Propagate an accepted change into the living documents: change TRD links, SAD views and decision log, CONTEXT, README, module map, docs index, and a stale-reference sweep. Not for new decisions, code changes, or document review.'
+---
+
+# OSP Propagate
+
+## Purpose
+
+Update the living documents and indexes after child delivery or a decision so
+the repository remains consistent. The architect is the sole writer; the SAD is
+a synthesis, not a decision source.
+
+## When / When not
+
+Use after children are delivered and before integrated acceptance; also after a
+decision that changes durable documents.
+
+Do not use for a one-off typo fix or a document review (use `osp-doc-review`).
+
+## Inputs
+
+- The parent Spec, SAD, ADR, and change-level TRD.
+- The docs index, module map, README, and `docs/CONTEXT.md`.
+- Child Specs and child commits.
+
+## Procedure
+
+1. Inventory the changed decisions, behavior, and structure from the child
+   commits and Specs.
+2. Update the change-level TRD (`docs/trd/<date>-<change>.md`,
+   `templates/trd-change.md`) and its links to the SAD/ADR/Spec. A new decision
+   becomes a new ADR; never rewrite a decided ADR in place.
+3. Update `docs/CONTEXT.md` terms; update the PRD/UX only when behavior changed.
+4. Update the README and `docs/README.md` sections; refresh the module map with
+   `/osp-init` (or `python scripts/osp_init.py`) when the structure changed.
+5. Update the affected SAD views and `docs/sad/09_architecture_decisions.md`.
+   The SAD is a synthesis: a new decision becomes an ADR first. If the SAD
+   version pair moved, run `python scripts/osp_sad_check.py`; otherwise record
+   "no version change".
+6. Rebuild and check `.osp/docs/index.jsonl` with
+   `python scripts/osp_docs_index.py rebuild` and `check`; the index is derived
+   from document front-matter.
+7. Run the stale-reference sweep: broken links, retired paths, old IDs, and
+   duplicate decisions.
+8. Record `## Propagation` in the parent Spec and the worklog. Hand the result
+   to `osp-doc-review` for the post-propagation check.
+
+## Output shape
+
+```markdown
+## Propagation
+
+- Change TRD: <path or "none">
+- SAD views: <paths or "no architecture change">
+- Decision log: <updated | no change>
+- Docs index: <rebuild result>
+- Stale references: <clean | recorded>
+```
+
+## Outputs
+
+- Updated change TRD, SAD views/decision log, durable documents, docs index,
+  module map, and a `## Propagation` section.
+
+## Gates
+
+The propagation gate: changed documents are committed, the change-level TRD
+and SAD views/decision log are current, the SAD check passed when the version
+pair moved, the docs index is rebuilt, the stale-reference sweep is clean or
+recorded, and one writer per file holds.
+
+## Failure and stop rules
+
+- A new decision is an ADR, not a silent change-TRD or SAD edit.
+- A missing document is created through `osp-doc` only when the document type is
+  required; otherwise it is an open question.
+- A structure change that cannot be refreshed is recorded as skipped with the
+  reason.
+
+## Done and evidence
+
+Show the document diff, change-TRD diff, SAD view/decision-log diff, docs-index
+output, stale-reference sweep, module-map refresh, and worklog.
+
+## Boundaries
+
+- No new decisions disguised as propagation, source changes, or ADR rewrites.
+- No per-feature document copies.
+- No Handoff section; routing belongs to the role preflight and
+  `.osp/capabilities.md`.

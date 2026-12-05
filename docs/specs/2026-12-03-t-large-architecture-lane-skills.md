@@ -2,7 +2,7 @@
 id: spec-2026-12-03-t-large-architecture-lane-skills
 type: spec
 work_item: K60
-status: active
+status: satisfied
 supersedes: null
 owner: architect
 created: 2026-12-03
@@ -11,9 +11,9 @@ created: 2026-12-03
 # Spec: T-large architecture lane — phase skill contracts
 
 - Date: 2026-12-03
-- Status: approved; implementation backlog (K60); document system aligned 2026-12-05
+- Status: satisfied (implemented 2026-12-05)
 - traces_to: ADR [T-large architecture lane — phase skill contracts](../adr/2026-12-03-t-large-architecture-lane-skills.md); SAD [06 Runtime view](../sad/06_runtime_view.md); SAD [09 Architecture decisions](../sad/09_architecture_decisions.md); ADR [SAD as the top-level architecture document](../adr/2026-12-04-sad-as-top-level-architecture.md); Feature route ADR [2026-12-02](../adr/2026-12-02-feature-route-structure.md); Bug route ADR [2026-12-03](../adr/2026-12-03-bug-route-structure.md)
-- Tech refs: `skills/osp-feature/routes/feature-architecture.md`, `skills/osp-bug/routes/bug-architecture.md`, `skills/osp-workflow/protocol.md`, `skills/osp-build/SKILL.md`, `skills/osp-implement-spec/SKILL.md`, `templates/bug-spec.md`, `templates/trd-change.md`, `templates/adr.md`, `docs/sad/index.md`, `skills/osp-workflow/teaching.md`, `docs/README.md`
+- Tech refs: `skills/osp-feature/routes/feature-architecture.md`, `skills/osp-bug/routes/bug-architecture.md`, `skills/osp-workflow/protocol.md`, `skills/osp-build/SKILL.md`, `skills/osp-implement-spec/SKILL.md`, `templates/bug-spec.md`, `templates/trd-change.md`, `templates/adr.md`, `docs/sad/index.md`, `skills/osp-workflow/teaching.md`, `docs/trd/2026-12-05-t-large-architecture-lane-skills.md`, `docs/README.md`
 
 ## Background
 
@@ -735,64 +735,98 @@ The implementation plan (produced after this Spec is approved) will:
    the version pair moves.
 9. Rebuild the plugin only after the parallel workflow sessions land.
 
+## Tabletop walkthrough (2026-12-05)
+
+Synthetic parent `K900` (Feature T-large) and `K901` (Bug T-large) were walked
+through both lane contracts:
+
+- Feature: problem definition -> `osp-architecture-scan` full -> UX/domain/
+  codebase/architecture -> `osp-doc-review` -> client decision ->
+  `osp-decompose` -> child delivery in parent-branch mode ->
+  `osp-propagate` -> `osp-doc-review` -> `osp-integrated-acceptance` ->
+  `osp-merge`.
+- Bug: `osp-bug-framing` -> `osp-architecture-scan` impact -> `osp-baseline`
+  record -> full scan -> architecture -> `osp-doc-review` -> decision ->
+  `osp-decompose` -> child delivery with baseline `verify` ->
+  `osp-propagate` -> `osp-doc-review` -> `osp-integrated-acceptance` ->
+  `osp-merge`.
+
+The walkthrough confirmed that every stage names an owner skill, every artifact
+has a path and a gate, the parent branch stays single, the client touches stay
+at the existing points, and the SAD/change-TRD write-back is explicit. It is a
+desk-check, not a real T-large pilot.
+
+## Evidence (2026-12-05)
+
+- `.venv/Scripts/python -m pytest -q` -> `189 passed`.
+- `python scripts/osp_docs_index.py rebuild` / `check` -> `index: OK (127
+  entries)`.
+- `python scripts/osp_sad_check.py` -> `sad: OK (14 files, version 0.3.1)`.
+- Change-level TRD:
+  `docs/trd/2026-12-05-t-large-architecture-lane-skills.md`.
+- New skill files: 7; extended delivery skills: 2; routes updated: 4; protocol
+  updated: 1; entry/help/docs updated: 7 (two entry skills, help, README, SAD
+  05/06/09); tests added/updated: 3.
+- The tabletop walkthrough is recorded above.
+
 ## Acceptance criteria
 
-- [ ] The stage matrix covers every T-large Feature and Bug stage and names the
+- [x] The stage matrix covers every T-large Feature and Bug stage and names the
       owning skill or skill set for every stage.
-- [ ] Seven skill specifications each contain purpose, when/when not, inputs,
+- [x] Seven skill specifications each contain purpose, when/when not, inputs,
       procedure, outputs, gates, failure rules, done/evidence, and boundaries.
-- [ ] The scan skill defines `full` and `impact` modes, per-K paths, an
+- [x] The scan skill defines `full` and `impact` modes, per-K paths, an
       independent read-only subagent, a read-only degradation, and no external
       analyser dependency.
-- [ ] The receipt schema records commit, time, mode, scope, skipped items,
+- [x] The receipt schema records commit, time, mode, scope, skipped items,
       method, subagent, token cost, freshness, and evidence count.
-- [ ] The baseline skill defines `record` and `verify`, the parent Bug Spec
+- [x] The baseline skill defines `record` and `verify`, the parent Bug Spec
       section, the P0 containment exception, and the per-child verify rule.
-- [ ] The document review skill defines five lenses, the finding format, the
+- [x] The document review skill defines five lenses, the finding format, the
       triage/route rules, the pre-decision and post-propagation runs, and the
       no-document-edit rule.
-- [ ] The decomposition skill enforces vertical slices, T-small/T-medium child
+- [x] The decomposition skill enforces vertical slices, T-small/T-medium child
       sizes, `parent`, `covers`/`verify`, one parent branch, and no pure refactor
       child.
-- [ ] The propagation skill updates the change-level TRD, SAD views/decision
+- [x] The propagation skill updates the change-level TRD, SAD views/decision
       log, ADR links, CONTEXT, README, module map, and docs index, and runs the
       stale-reference sweep.
-- [ ] The integrated acceptance skill prepares the evidence table, runs the full
+- [x] The integrated acceptance skill prepares the evidence table, runs the full
       verification, calls the Bug baseline verify, checks the change-TRD/SAD
       updates, and leaves the merge to `osp-merge`.
-- [ ] The architecture stage writes a change-level TRD from
+- [x] The architecture stage writes a change-level TRD from
       `templates/trd-change.md`, ADR(s) with the mandatory
       `## Plain-language summary`, and SAD view deltas; the archived
       project-level TRD is not referenced.
-- [ ] `osp-doc-review` checks SAD-vs-latest-decision consistency, the ADR
+- [x] `osp-doc-review` checks SAD-vs-latest-decision consistency, the ADR
       plain-language summary, and change-TRD/SAD/ADR links.
-- [ ] `osp-propagate` updates the SAD views and decision log and runs
+- [x] `osp-propagate` updates the SAD views and decision log and runs
       `python scripts/osp_sad_check.py` only when the version pair moves.
-- [ ] `osp-integrated-acceptance` verifies the SAD/change-TRD updates and the
+- [x] `osp-integrated-acceptance` verifies the SAD/change-TRD updates and the
       SAD check when the version pair moves.
-- [ ] The ADR contains the mandatory plain-language summary and the amendment
+- [x] The ADR contains the mandatory plain-language summary and the amendment
       note for the SAD alignment.
-- [ ] The design and implementation references point to the SAD and the
+- [x] The design and implementation references point to the SAD and the
       2026-12-04 SAD ADR, not the archived project-level TRD.
-- [ ] The parent-branch mode is specified for `osp-build` and
+- [x] The parent-branch mode is specified for `osp-build` and
       `osp-implement-spec`.
-- [ ] The failure table covers every condition listed above.
-- [ ] Human touch budgets are unchanged and no new menu item is added.
-- [ ] The out-of-scope list names software refactoring, the plugin rebuild, and
+- [x] The failure table covers every condition listed above.
+- [x] Human touch budgets are unchanged and no new menu item is added.
+- [x] The out-of-scope list names software refactoring, the plugin rebuild, and
       external analysers.
 
 ## Write-back check
 
 After all criteria pass, close the loop before declaring done:
 
-- [ ] New architectural decision made? → the ADR exists at
+- [x] New architectural decision made? → the ADR exists at
       `docs/adr/2026-12-03-t-large-architecture-lane-skills.md` and contains the
       mandatory `## Plain-language summary`.
-- [ ] Conventions or architecture changed? → update the change-level TRD, the
+- [x] Conventions or architecture changed? → update the change-level TRD, the
       SAD views/decision log, and the shared protocol in the implementation
       item; run `python scripts/osp_sad_check.py` only when the version pair
       moves.
-- [ ] Project structure changed? → refresh the digest with
+- [x] Project structure changed? → refresh the digest with
       `python scripts/osp_init.py`.
-- [ ] Docs index updated? → run `python scripts/osp_docs_index.py rebuild` and
+- [x] Docs index updated? → run `python scripts/osp_docs_index.py rebuild` and
       `check` after the document commits.

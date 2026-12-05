@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-12-04T16:21:37)
+# Project architecture (L0 structural analysis · 2026-12-05T09:49:45)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. For an import-level graph, use the external TopoCodology CLI (`topo graph --root .`).
 
@@ -13,9 +13,9 @@ graph TD
   ROOT --> roles["roles (12 items)"]
   ROOT --> rules["rules (1 items)"]
   ROOT --> scripts["scripts (19 items)"]
-  ROOT --> skills["skills (48 items)"]
+  ROOT --> skills["skills (55 items)"]
   ROOT --> templates["templates (11 items)"]
-  ROOT --> tests["tests (24 items)"]
+  ROOT --> tests["tests (25 items)"]
 ```
 
 ## Directory details (evidence inventory)
@@ -29,6 +29,6 @@ graph TD
 - `roles/` (12 entries): algo-designer/, am/, architect/, b-analyst/, builder/, dev/, engineer/, osp-architect/, pm/, r-analyst/, reviewer/, ux-designer/
 - `rules/` (1 entries): osp-core.md
 - `scripts/` (19 entries): __init__.py, osp_attention.py, osp_board.py, osp_bootstrap.py, osp_brief.py, osp_capabilities.py, osp_cleanup.py, osp_commit_gate.py, osp_docs_index.py, osp_events.py, osp_hook.py, osp_init.py…
-- `skills/` (48 entries): old-school-programming/, osp-advanced-elicitation/, osp-algorithm/, osp-architecture/, osp-architecture-design/, osp-arm/, osp-attention/, osp-board/, osp-bootstrap/, osp-brainstorming/, osp-bug/, osp-build/…
+- `skills/` (55 entries): old-school-programming/, osp-advanced-elicitation/, osp-algorithm/, osp-architecture/, osp-architecture-design/, osp-architecture-scan/, osp-arm/, osp-attention/, osp-baseline/, osp-board/, osp-bootstrap/, osp-brainstorming/…
 - `templates/` (11 entries): adr.md, algorithm-note.md, archive/, bug-spec.md, context.md, experiment-spec.md, plan.md, prd/, sad/, spec.md, trd-change.md
-- `tests/` (24 entries): test_commit_gate.py, test_eval_runner.py, test_hook_errors.py, test_install.py, test_osp_attention.py, test_osp_board.py, test_osp_brief.py, test_osp_bug_route.py, test_osp_cleanup.py, test_osp_docs_index.py, test_osp_events.py, test_osp_experiment_route.py…
+- `tests/` (25 entries): test_commit_gate.py, test_eval_runner.py, test_hook_errors.py, test_install.py, test_osp_architecture_lane.py, test_osp_attention.py, test_osp_board.py, test_osp_brief.py, test_osp_bug_route.py, test_osp_cleanup.py, test_osp_docs_index.py, test_osp_events.py…
