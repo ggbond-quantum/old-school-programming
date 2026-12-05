@@ -11,7 +11,7 @@ created: 2026-12-03
 # ADR: Decision-support and teaching layer for the Architecture and Algorithm routes
 
 - Date: 2026-12-03
-- Status: accepted
+- Status: accepted; the "no new artifact types" constraint amended 2026-12-05 per [ADR 2026-12-05-roundtable-and-minutes](2026-12-05-roundtable-and-minutes.md)
 
 ## Context
 
@@ -53,3 +53,16 @@ Constraints: one AM entry, shared `osp-workflow/protocol.md` gates, teaching dep
 - Bug route structure (session precedent): [2026-12-03-bug-route-structure.md](2026-12-03-bug-route-structure.md)
 - TRD attention protocol (tickets, checkpoints): [03-attention-protocol.md](../sad/06_runtime_view.md)
 - TRD lifecycle and gates: [02-lifecycle-and-gates.md](../sad/06_runtime_view.md)
+
+## Amendment (2026-12-05)
+
+One constraint above is amended in part by
+[ADR 2026-12-05-roundtable-and-minutes](2026-12-05-roundtable-and-minutes.md):
+the "no new artifact types" rule no longer holds for **meeting minutes**. A
+roundtable session (`osp-party-mode`, now with must-propose triggers and
+evidence discipline) may record its output as a durable minutes document at
+`docs/meetings/<date>-<slug>.md` (`templates/minutes.md`), and its
+evidence-backed conclusions serve as plain-language brief material for this
+ADR's decision gates. The two-layer model, the brief gate, the word budget,
+and every other artifact-type boundary are unchanged; the roundtable still
+never writes ADR/TRD/Spec directly.
