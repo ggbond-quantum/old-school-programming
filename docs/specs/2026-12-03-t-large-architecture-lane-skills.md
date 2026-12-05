@@ -11,9 +11,9 @@ created: 2026-12-03
 # Spec: T-large architecture lane — phase skill contracts
 
 - Date: 2026-12-03
-- Status: approved in session; pending written review
-- traces_to: ADR [T-large architecture lane — phase skill contracts](../adr/2026-12-03-t-large-architecture-lane-skills.md); Feature route ADR [2026-12-02](../adr/2026-12-02-feature-route-structure.md); Bug route ADR [2026-12-03](../adr/2026-12-03-bug-route-structure.md); TRD [02 Lifecycle and gates](../sad/06_runtime_view.md)
-- Tech refs: `skills/osp-feature/routes/feature-architecture.md`, `skills/osp-bug/routes/bug-architecture.md`, `skills/osp-workflow/protocol.md`, `skills/osp-build/SKILL.md`, `skills/osp-implement-spec/SKILL.md`, `templates/bug-spec.md`, `docs/README.md`
+- Status: approved; implementation backlog (K60); document system aligned 2026-12-05
+- traces_to: ADR [T-large architecture lane — phase skill contracts](../adr/2026-12-03-t-large-architecture-lane-skills.md); SAD [06 Runtime view](../sad/06_runtime_view.md); SAD [09 Architecture decisions](../sad/09_architecture_decisions.md); ADR [SAD as the top-level architecture document](../adr/2026-12-04-sad-as-top-level-architecture.md); Feature route ADR [2026-12-02](../adr/2026-12-02-feature-route-structure.md); Bug route ADR [2026-12-03](../adr/2026-12-03-bug-route-structure.md)
+- Tech refs: `skills/osp-feature/routes/feature-architecture.md`, `skills/osp-bug/routes/bug-architecture.md`, `skills/osp-workflow/protocol.md`, `skills/osp-build/SKILL.md`, `skills/osp-implement-spec/SKILL.md`, `templates/bug-spec.md`, `templates/trd-change.md`, `templates/adr.md`, `docs/sad/index.md`, `skills/osp-workflow/teaching.md`, `docs/README.md`
 
 ## Background
 
@@ -26,6 +26,15 @@ contracts so every stage has one owner, a concrete procedure, an artifact, a
 gate, and a degradation path. It does not change the type workflows, the menu,
 or the human touch budget.
 
+The document system changed after this Spec was approved: the SAD at `docs/sad/`
+is now the current architecture truth, the project-level TRD 01–07 is archived,
+and a TRD is a per-change technical requirement at
+`docs/trd/<date>-<change>.md`
+([ADR 2026-12-04](../adr/2026-12-04-sad-as-top-level-architecture.md)). This Spec
+uses that hierarchy: the architecture stage writes a change-level TRD and
+ADR(s), the architect updates the SAD views and decision log at write-back, and
+the document review checks SAD-decision consistency.
+
 ## Goals and non-goals
 
 **Goals**
@@ -35,6 +44,8 @@ or the human touch budget.
   integrated acceptance reproducible and evidence-bearing.
 - Keep one parent branch, sequential child commits, one merge, and zero new
   client touches.
+- Align the lane's architecture artifacts with the SAD, ADR, and change-level
+  TRD hierarchy.
 - Leave a reusable seam for the future software-refactoring work item.
 
 **Non-goals**
@@ -45,6 +56,8 @@ or the human touch budget.
 - Changes to `osp-code-review`, `osp-merge`, `osp-triage`, or the attention
   protocol.
 - External repository analysers or network calls.
+- A SAD version bump or release; the SAD check runs only when the version pair
+  moves.
 
 ## Stage-to-skill matrix
 
@@ -56,17 +69,17 @@ or the human touch budget.
 | 2 | problem definition | `osp-problem-definition` | PRD + parent Spec | framing | Yes, grill rounds |
 | 3 | full-repo scan | `osp-architecture-scan` mode `full` | `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
 | 4 | UX contract | `osp-ux` | PRD `user-flows.md` / `features.md` | commit | No |
-| 5 | domain model | `osp-domain-modeling` | `docs/CONTEXT.md` + TRD delta | commit | No |
-| 6 | codebase design | `osp-codebase-design` | TRD module/seam delta | commit | No |
-| 7 | architecture design | `osp-architecture-design` | TRD spine + NFR sweep + component map + ADR(s) | commit | No |
+| 5 | domain model | `osp-domain-modeling` | `docs/CONTEXT.md` + SAD/change-TRD delta | commit | No |
+| 6 | codebase design | `osp-codebase-design` | change-TRD module/seam delta + SAD view proposal | commit | No |
+| 7 | architecture design | `osp-architecture-design` | change-level TRD + ADR(s) with plain-language summary + SAD view deltas | commit | No |
 | 8 | prototype (conditional) | `osp-prototype` | throwaway branch + recorded decision | decision captured | No |
-| 9 | design review | `osp-doc-review` | `## Document review` in the parent Spec | design review | No |
+| 9 | design review | `osp-doc-review` | `## Document review` (SAD/ADR/change TRD consistency) in the parent Spec | design review | No |
 | 10 | decision | attention ticket + client | accepted ADR(s) | decision | Yes |
 | 11 | decomposition | `osp-decompose` | child Ks + child Spec skeletons + parent child index | decomposition | No |
 | 12 | child delivery | `feature-agile.md` + `osp-build` / `osp-implement-spec` parent-branch mode | child commits on the parent branch | per child | Child acceptance, batchable |
-| 13 | propagation | `osp-propagate` | updated TRD/ADR links/CONTEXT/README/module map/docs index | propagation | No |
+| 13 | propagation | `osp-propagate` | updated change TRD/SAD views + decision log/ADR links/CONTEXT/README/module map/docs index | propagation | No |
 | 14 | post-propagation review | `osp-doc-review` | second `## Document review` verdict | design review | No |
-| 15 | integrated acceptance | `osp-integrated-acceptance` + `osp-merge` | `## Integrated acceptance` + merge+accept ticket | integrated acceptance + merge | Yes, once |
+| 15 | integrated acceptance | `osp-integrated-acceptance` + `osp-merge` | `## Integrated acceptance` + merge+accept ticket (SAD/change TRD current) | integrated acceptance + merge | Yes, once |
 | 16 | writeback + close | AM / reviewer | done gate | done | No |
 
 ### Bug T-large
@@ -78,14 +91,14 @@ or the human touch budget.
 | 3 | impact analysis | `osp-architecture-scan` mode `impact` | `.osp/context/scans/K<n>-impact.md` + receipt | impact | No |
 | 4 | mainline baseline | `osp-baseline` mode `record` | `## Mainline baseline` in the parent Spec | baseline | P0 containment only |
 | 5 | full-repo scan | `osp-architecture-scan` mode `full` | `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
-| 6 | architecture design | `osp-domain-modeling` / `osp-codebase-design` / `osp-architecture-design` / `osp-prototype` | TRD deltas + ADR(s) | commit | No |
-| 7 | design review | `osp-doc-review` | `## Document review` in the parent Spec | design review | No |
+| 6 | architecture design | `osp-domain-modeling` / `osp-codebase-design` / `osp-architecture-design` / `osp-prototype` | change-TRD deltas + ADR(s) + SAD view deltas | commit | No |
+| 7 | design review | `osp-doc-review` | `## Document review` (SAD/ADR/change TRD consistency) in the parent Spec | design review | No |
 | 8 | decision | attention ticket + client | accepted ADR(s) | decision | Yes |
 | 9 | decomposition | `osp-decompose` | child Bug Ks + child Spec skeletons + parent child index | decomposition | No |
 | 10 | child delivery | `bug-agile.md` + `osp-tdd` / `osp-build` / `osp-implement-spec` parent-branch mode | child commits on the parent branch; baseline green after each child | per child | Child acceptance, batchable |
-| 11 | propagation | `osp-propagate` | updated TRD/ADR links/CONTEXT/README/module map/docs index | propagation | No |
+| 11 | propagation | `osp-propagate` | updated change TRD/SAD views + decision log/ADR links/CONTEXT/README/module map/docs index | propagation | No |
 | 12 | post-propagation review | `osp-doc-review` | second `## Document review` verdict | design review | No |
-| 13 | integrated acceptance | `osp-integrated-acceptance` + `osp-merge`; `osp-baseline` mode `verify` | `## Integrated acceptance` + merge+accept ticket | integrated acceptance + merge | Yes, once |
+| 13 | integrated acceptance | `osp-integrated-acceptance` + `osp-merge`; `osp-baseline` mode `verify` | `## Integrated acceptance` + merge+accept ticket (SAD/change TRD current) | integrated acceptance + merge | Yes, once |
 | 14 | writeback + close | AM / reviewer | done gate | done | No |
 
 ## Shared contracts
@@ -95,15 +108,21 @@ or the human touch budget.
 - Full scan: `.osp/context/scans/K<n>-architecture-scan.md`.
 - Impact analysis: `.osp/context/scans/K<n>-impact.md`.
 - Both scan artifacts end with `## Receipt`.
+- Change-level TRD: `docs/trd/<date>-<change>.md` from `templates/trd-change.md`;
+  one file per change.
+- SAD view updates: `docs/sad/` views and `docs/sad/09_architecture_decisions.md`
+  at write-back; the SAD is not a `primary_doc`.
+- ADR: `docs/adr/<date>-<title>.md` with the mandatory
+  `## Plain-language summary` (≤150 words).
 - Mainline baseline: a `## Mainline baseline` section in the parent Bug Spec.
 - Document review: a `## Document review` section in the parent Spec; findings
   stay there and link to the document locations instead of duplicating them.
 - Decomposition: child K rows in `.osp/kanban.md` with `parent`; child Spec
   skeletons under `docs/specs/`; a `## Child index` section in the parent Spec.
 - Propagation: a `## Propagation` section in the parent Spec, the updated
-  documents, and the rebuilt docs index.
+  change TRD, SAD views/decision log, documents, and rebuilt docs index.
 - Integrated acceptance: an `## Integrated acceptance` section in the parent
-  Spec and one merge+accept ticket.
+  Spec, one merge+accept ticket, and the SAD/change-TRD check.
 
 ### Receipt schema
 
@@ -144,9 +163,12 @@ For a Bug, impact analysis and the baseline record run before the full scan.
   `file:line`, skipped items are recorded, and the receipt matches HEAD. A
   load-bearing `unknown` blocks design.
 - **Design review gate**: `osp-doc-review` ran all lenses or recorded a failed
-  lens; no open Blocker/High; every Medium is fixed or deferred with an owner.
-- **Decision gate**: the client decides the one-way doors; a rejected decision
-  returns to design.
+  lens; no open Blocker/High; every Medium is fixed or deferred with an owner;
+  the SAD agrees with the latest accepted decision and every ADR has the
+  mandatory plain-language summary.
+- **Decision gate**: the client decides the one-way doors with the ADR's
+  plain-language summary; the ticket references the summary and does not
+  duplicate it; a rejected decision returns to design.
 - **Decomposition gate**: every parent criterion and ADR rule is covered or
   explicitly deferred; every child is T-small/T-medium, carries `parent`, and
   has a Spec skeleton (or a `.osp/plan.md` placeholder for T-small); one parent
@@ -154,13 +176,18 @@ For a Bug, impact analysis and the baseline record run before the full scan.
 - **Child delivery gate**: each child commits sequentially on the parent branch;
   the Bug baseline or the Feature verification stays green after every child; no
   per-child merge.
-- **Propagation gate**: living documents and the docs index are current; the
-  stale-reference sweep is clean or recorded; a new decision became an ADR.
+- **Propagation gate**: living documents, the change-level TRD, the SAD
+  views/decision log, and the docs index are current; the stale-reference sweep
+  is clean or recorded; a new decision became an ADR.
 - **Post-propagation review gate**: `osp-doc-review` reports no open
   Blocker/High.
 - **Integrated acceptance gate**: all children are done; every parent criterion
-  has evidence; the Bug baseline is green; living documents are current; no open
-  Blocker/High; the client accepts.
+  has evidence; the Bug baseline is green; the SAD/change-TRD updates are
+  current; the SAD check passed when the version pair moved; living documents
+  are current; no open Blocker/High; the client accepts.
+- **Writeback gate**: the change-level TRD, ADR links, SAD views/decision log,
+  docs index, and worklog are current; the SAD is a synthesis and never a gate
+  item.
 - **Merge gate**: `osp-merge` performs the first pass and the merge after the
   client approves the merge+accept ticket.
 
@@ -202,9 +229,9 @@ decisions, or a targeted impact map for a Bug.
 then `full`), or when a design decision needs a repository fact. Do not use for
 code review, a quick file lookup, or implementation.
 
-**Inputs.** `K<n>`, the route, the parent Spec, the PRD/TRD/ADRs, the repository
-HEAD, and `.osp/context/` digests. For `impact`, the bug framing and the reported
-failure path.
+**Inputs.** `K<n>`, the route, the parent Spec, the PRD/SAD/ADRs/change TRDs, the
+repository HEAD, and `.osp/context/` digests. For `impact`, the bug framing and
+the reported failure path.
 
 **Procedure.**
 
@@ -216,11 +243,12 @@ failure path.
    `no subagent capability`.
 3. `full` mode: map the repository tree, modules, imports/coupling, data
    pipelines (entry -> transform -> store/output), schemas/config, entry points,
-   tests, and existing ADRs/TRDs. Record friction points: where understanding a
-   concept requires jumping across modules, where an interface is nearly as
-   complex as its implementation, where a hidden side effect breaks locality,
-   where a seam is crossed, and which areas are hard to test. Use git history
-   only as a hotspot signal, never as proof.
+   tests, existing SAD views, the decision log, ADRs, and change TRDs. Record
+   friction points: where understanding a concept requires jumping across
+   modules, where an interface is nearly as complex as its implementation, where
+   a hidden side effect breaks locality, where a seam is crossed, and which
+   areas are hard to test. Use git history only as a hotspot signal, never as
+   proof.
 4. `impact` mode: map the affected modules, the pipelines the failure crosses,
    the blast radius, persisted data or schemas, public contracts that change, and
    the golden paths that become the mainline baseline.
@@ -228,7 +256,7 @@ failure path.
    records the verification. A dynamic import or a subprocess call is not turned
    into a static edge. Mark skipped paths and unknowns.
 6. Write the artifact and the receipt. Key findings are later copied into the
-   ADR/TRD by the architecture skills.
+   change TRD, ADR, and SAD views by the architecture skills.
 
 **Outputs.** `.osp/context/scans/K<n>-architecture-scan.md` or
 `.osp/context/scans/K<n>-impact.md`, each ending with `## Receipt`.
@@ -301,26 +329,33 @@ document-code conflict, stale references, and coverage gaps.
 propagation. Also run on client request. Do not use for code review
 (`osp-code-review`), security audit, or document editing.
 
-**Inputs.** The parent Spec, ADR/TRD, PRD, UX `user-flows.md` / `features.md`,
-Plan, Algorithm Note, `docs/CONTEXT.md`, both READMEs, docs index, scan
-artifacts, and the repository at HEAD. Gitignored `docs/research/` and
-`docs/intent/` notes are process inputs, not review targets.
+**Inputs.** The parent Spec, SAD, ADR, change-level TRD, PRD, UX
+`user-flows.md` / `features.md`, Plan, Algorithm Note, `docs/CONTEXT.md`, both
+READMEs, docs index, scan artifacts, and the repository at HEAD. Gitignored
+`docs/research/` and `docs/intent/` notes are process inputs, not review
+targets.
 
 **Procedure.**
 
 1. Build a document inventory: path, type, status, owner, last commit.
 2. Run five lenses:
    - **Cross-document consistency** — the same term, decision, ID, status, or
-     contract has one meaning across PRD, TRD, ADR, Spec, UX, CONTEXT, Plan,
-     Algorithm Note, README, and docs index.
+     contract has one meaning across PRD, change TRD, ADR, Spec, UX, CONTEXT,
+     Plan, Algorithm Note, README, docs index, and SAD; the SAD agrees with the
+     latest accepted ADR/decision log (the latest decision wins; a SAD edit
+     alone is not a decision).
    - **Internal contradiction** — a document contradicts itself, duplicates a
-     decision, leaves an unresolved `[ASSUMPTION]`, or has stale front-matter.
+     decision, leaves an unresolved `[ASSUMPTION]`, has stale front-matter, has
+     an ADR without the mandatory plain-language summary, or has a change TRD
+     without SAD/ADR/Spec links.
    - **Document-code conflict** — sample every architectural assertion and
      verify it at `file:line`; report a mismatch with both locations.
-   - **Stale references** — broken links, retired paths, superseded ADR IDs, and
-     docs-index events that no longer match the documents.
-   - **Coverage** — every parent criterion, ADR rule, NFR dimension, and
-     structural dimension is decided, deferred with an owner, or open.
+   - **Stale references** — broken links, retired paths, superseded ADR IDs,
+     change-TRD links, SAD decision-log entries, and docs-index events that no
+     longer match the documents.
+   - **Coverage** — every parent criterion, ADR rule, SAD view requirement, NFR
+     dimension, and structural dimension is decided, deferred with an owner, or
+     open.
 3. Normalize findings: `id`, `lens`, `doc:line`, `conflict_with`,
    `trigger_condition`, `consequence`, `severity`, `proposed_resolution`.
 4. Triage with the existing severity scale and route each finding to
@@ -334,7 +369,9 @@ artifacts, and the repository at HEAD. Gitignored `docs/research/` and
 no separate report.
 
 **Gates.** The design review gate: all lenses ran or a failed lens is recorded;
-no open Blocker/High; every Medium is fixed or deferred with an owner.
+no open Blocker/High; every Medium is fixed or deferred with an owner; the SAD
+agrees with the latest accepted decision and every ADR has the mandatory
+plain-language summary.
 
 **Failure and stop rules.** A missing document is an open question for the
 producing role. A failed lens is recorded, and the review is reported as
@@ -342,7 +379,8 @@ incomplete rather than clean. A doc-code mismatch that cannot be verified is
 marked `maybe-false` with what would settle it.
 
 **Done and evidence.** The inventory, lenses run/failed, findings with verdicts,
-re-check result, and the final no-open-Blocker/High statement.
+re-check result, SAD/decision-log consistency, the ADR summary check, and the
+final no-open-Blocker/High statement.
 
 **Boundaries.** No code review, no document edits, no invented severity, no
 claim without a location.
@@ -357,14 +395,15 @@ compressed route and `.osp/plan.md`. Do not use for a new capability
 (`osp-feature`), a hypothesis (`osp-experiment`), or a standalone architecture
 decision.
 
-**Inputs.** `K<n>`, the report verbatim, severity, PRD/TRD/Spec/contract,
-read-only access to the affected code, and `templates/bug-spec.md`.
+**Inputs.** `K<n>`, the report verbatim, severity, PRD/SAD/change TRD/Spec/
+contract, read-only access to the affected code, and `templates/bug-spec.md`.
 
 **Procedure.**
 
 1. Capture the observed behavior, expected behavior, expectation source
-   (PRD/TRD/Spec/contract/client confirmation), affected modules, acceptance
-   (observed behavior gone and regression retained), and severity P0/P1/P2.
+   (PRD/SAD/change TRD/Spec/contract/client confirmation), affected modules,
+   acceptance (observed behavior gone and regression retained), and severity
+   P0/P1/P2.
 2. Identify the deviation source and whether the expectation is contested or
    ambiguous. If contested, invoke `osp-problem-definition` for a bounded
    exploration before writing.
@@ -401,13 +440,14 @@ work items with Spec skeletons, dependency order, and parent links.
 Feature T-large and Bug T-large. Do not use for PRD-to-epic planning
 (`osp-create-epics-and-stories`) or for a single child that is already small.
 
-**Inputs.** The parent Spec, accepted ADR/TRD, PRD/UX/CONTEXT, scan artifacts,
-and the current board.
+**Inputs.** The parent Spec, accepted ADR/change TRD/SAD views,
+PRD/UX/CONTEXT, scan artifacts, and the current board.
 
 **Procedure.**
 
 1. Build a requirement and decision inventory: every parent acceptance
-   criterion, ADR invariant, NFR rule, and deferred item that needs work.
+   criterion, ADR invariant, SAD view requirement, NFR rule, and deferred item
+   that needs work.
 2. Slice vertically: one child is one user-value outcome or one defect
    containment slice, end-to-end verifiable in one session. Do not slice by
    layer or theme. Do not create a standalone setup, go-live, or pure refactor
@@ -416,15 +456,16 @@ and the current board.
    T-large means the decomposition failed; return to architecture design and
    split again.
 4. For each child, write the title, type (Feature or Bug), size,
-   `parent: K<n>`, `covers` (parent criterion/ADR IDs), `verify` (observable
-   evidence), dependencies (`blocked_by`/`after`), the parent branch, and an
-   acceptance theme.
+   `parent: K<n>`, `covers` (parent criterion, ADR, or SAD view IDs), `verify`
+   (observable evidence), dependencies (`blocked_by`/`after`), the parent
+   branch, and an acceptance theme.
 5. Write a child Spec skeleton for each T-medium child: goal, traces, `parent`,
    `covers`, `verify`, acceptance themes, dependencies, parent branch, and size.
    For a T-small child, create the board row and a `.osp/plan.md` placeholder;
    do not write a full executable Spec.
-6. Run the coverage check: every parent criterion and ADR rule is covered by a
-   child or explicitly deferred with an owner. No orphan child.
+6. Run the coverage check: every parent criterion, ADR rule, and SAD view
+   requirement is covered by a child or explicitly deferred with an owner. No
+   orphan child.
 7. Order by dependency, then risk, then value. Update the parent `## Child
    index` and the board `parent` column. Keep one parent branch.
 8. Present the coverage matrix and the order to the AM. The client decision
@@ -456,40 +497,46 @@ decision so the repository remains consistent.
 acceptance; also after a decision that changes durable documents. Do not use for
 a one-off typo fix or a document review (use `osp-doc-review`).
 
-**Inputs.** The parent Spec, ADR/TRD, docs index, module map, README,
-`docs/CONTEXT.md`, child Specs, and child commits.
+**Inputs.** The parent Spec, SAD, ADR, change-level TRD, docs index, module map,
+README, `docs/CONTEXT.md`, child Specs, and child commits.
 
 **Procedure.**
 
 1. Inventory the changed decisions, behavior, and structure from the child
    commits and Specs.
-2. Update the TRD `architecture.md` / `conventions.md` and the ADR links. A new
-   decision becomes a new ADR; never rewrite a decided ADR in place.
+2. Update the change-level TRD (`docs/trd/<date>-<change>.md`,
+   `templates/trd-change.md`) and its links to the SAD/ADR/Spec. A new decision
+   becomes a new ADR; never rewrite a decided ADR in place.
 3. Update `docs/CONTEXT.md` terms; update the PRD/UX only when behavior changed.
 4. Update the README and `docs/README.md` sections; refresh the module map with
    `/osp-init` (or `python scripts/osp_init.py`) when the structure changed.
-5. Rebuild and check `.osp/docs/index.jsonl` with
-   `python scripts/osp_docs_index.py`; append the `created|updated|accepted|
-   superseded` events.
-6. Run the stale-reference sweep: broken links, retired paths, old IDs, and
+5. Update the affected SAD views and `docs/sad/09_architecture_decisions.md`.
+   The SAD is a synthesis: a new decision becomes an ADR first. If the SAD
+   version pair moved, run `python scripts/osp_sad_check.py`; otherwise record
+   "no version change".
+6. Rebuild and check `.osp/docs/index.jsonl` with
+   `python scripts/osp_docs_index.py rebuild` and `check`; the index is derived
+   from document front-matter.
+7. Run the stale-reference sweep: broken links, retired paths, old IDs, and
    duplicate decisions.
-7. Record `## Propagation` in the parent Spec and the worklog. Hand the result
+8. Record `## Propagation` in the parent Spec and the worklog. Hand the result
    to `osp-doc-review` for the post-propagation check.
 
-**Outputs.** Updated durable documents, docs index, module map, and a
-`## Propagation` section.
+**Outputs.** Updated change TRD, SAD views/decision log, durable documents, docs
+index, module map, and a `## Propagation` section.
 
-**Gates.** The propagation gate: changed documents are committed, the docs index
-is rebuilt, the stale-reference sweep is clean or recorded, and one writer per
-file holds.
+**Gates.** The propagation gate: changed documents are committed, the
+change-level TRD and SAD views/decision log are current, the SAD check passed
+when the version pair moved, the docs index is rebuilt, the stale-reference
+sweep is clean or recorded, and one writer per file holds.
 
-**Failure and stop rules.** A new decision is an ADR, not a silent TRD change. A
-missing document is created through `osp-doc` only when the document type is
-required; otherwise it is an open question. A structure change that cannot be
-refreshed is recorded as skipped with the reason.
+**Failure and stop rules.** A new decision is an ADR, not a silent change-TRD or
+SAD edit. A missing document is created through `osp-doc` only when the document
+type is required; otherwise it is an open question. A structure change that
+cannot be refreshed is recorded as skipped with the reason.
 
-**Done and evidence.** The document diff, docs-index output, stale-reference
-sweep, module-map refresh, and worklog.
+**Done and evidence.** The document diff, change-TRD diff, SAD view/decision-log
+diff, docs-index output, stale-reference sweep, module-map refresh, and worklog.
 
 **Boundaries.** No new decisions disguised as propagation, no source changes, no
 ADR rewrites, no per-feature copies.
@@ -503,8 +550,8 @@ and the mainline baseline before merge and close.
 post-propagation document review, and before merge/accept. Do not use for a
 child-level acceptance, a code review, or the merge itself.
 
-**Inputs.** The parent Spec, child Specs/plans, child commits, the baseline, the
-document review, and the merge gate.
+**Inputs.** The parent Spec, SAD, change-level TRD, child Specs/plans, child
+commits, the baseline, the document review, and the merge gate.
 
 **Procedure.**
 
@@ -513,8 +560,11 @@ document review, and the merge gate.
    commit that covers it, the command or observation, and the result.
 3. Run the project's full verification suite. For a Bug parent, call
    `osp-baseline` mode `verify` and record the exact output.
-4. Check that living documents and the docs index are current, and that the
-   post-propagation `osp-doc-review` has no open Blocker/High.
+4. Check that the change-level TRD exists and links the SAD/ADR/Spec, that the
+   affected SAD views and decision log are current, that living documents and the
+   docs index are current, and that the post-propagation `osp-doc-review` has no
+   open Blocker/High. Run `python scripts/osp_sad_check.py` when the version
+   pair moved.
 5. Check that `osp-code-review` has no open Blocker/High and that the parent diff
    contains only the intended child work and writeback.
 6. Prepare the merge+accept ticket: summary, evidence, merge danger (door and
@@ -524,19 +574,23 @@ document review, and the merge gate.
    closes the parent.
 
 **Outputs.** `## Integrated acceptance` in the parent Spec, the evidence table,
-the merge+accept ticket, and the acceptance record.
+the change-TRD/SAD check, the merge+accept ticket, and the acceptance record.
 
 **Gates.** The integrated acceptance gate: all children done, every parent
-criterion evidenced, the Bug baseline green, documents current, no open
-Blocker/High, and the client accepts. The merge gate remains separate.
+criterion evidenced, the Bug baseline green, the change TRD/SAD views/decision
+log current, the SAD check passed when the version pair moved, documents
+current, no open Blocker/High, and the client accepts. The merge gate remains
+separate.
 
 **Failure and stop rules.** A missing child or criterion blocks acceptance. A red
-baseline blocks acceptance unless the P0 containment exception applies. A failed
-document review returns to propagation. A rejected acceptance returns to the
-failing child or design; no merge.
+baseline blocks acceptance unless the P0 containment exception applies. A
+missing change-TRD or SAD update blocks acceptance for an architecture-relevant
+change. A failed document review returns to propagation. A rejected acceptance
+returns to the failing child or design; no merge.
 
 **Done and evidence.** The evidence table, command outputs, document review
-verdict, merge+accept ticket, client decision, and merge commit.
+verdict, change-TRD/SAD check, merge+accept ticket, client decision, and merge
+commit.
 
 **Boundaries.** No code changes, no merge, no acceptance on unverified claims,
 no skipped document review.
@@ -550,16 +604,21 @@ both routes before editing; parallel workflow sessions may have shifted a row.
 
 - Stage 3: replace the prose with `osp-architecture-scan` mode `full` and the
   per-K path `.osp/context/scans/K<n>-architecture-scan.md`.
+- Stages 5-7: the domain, codebase, and architecture skills write a change-level
+  TRD (`templates/trd-change.md`), ADR(s) with the mandatory plain-language
+  summary, and SAD view deltas; the old project-level TRD directory is not
+  used.
 - Stage 9: replace the review prose with `osp-doc-review` (pre-decision).
 - Stage 11: replace the decomposition prose with `osp-decompose`.
-- Stage 13: replace the propagation prose with `osp-propagate`.
+- Stage 13: replace the propagation prose with `osp-propagate`; it updates the
+  change-level TRD, the SAD views/decision log, and the docs index.
 - Insert a post-propagation `osp-doc-review` stage before integrated acceptance.
-- Stage 15: replace the acceptance prose with `osp-integrated-acceptance`; the
-  merge remains `osp-merge`.
+- Stage 15: replace the acceptance prose with `osp-integrated-acceptance`; it
+  checks the change TRD/SAD updates; the merge remains `osp-merge`.
 - Delete the external-analyser sentence from the scan gate.
 - Update the AM checklist with the scan receipt, design review verdict,
-  decomposition coverage, propagation, post-propagation review, and integrated
-  acceptance evidence.
+  decomposition coverage, propagation, post-propagation review, SAD/change-TRD
+  check, and integrated acceptance evidence.
 
 ### `skills/osp-bug/routes/bug-architecture.md`
 
@@ -567,17 +626,22 @@ both routes before editing; parallel workflow sessions may have shifted a row.
 - Stage 3: replace the impact prose with `osp-architecture-scan` mode `impact`.
 - Stage 4: replace the baseline prose with `osp-baseline` mode `record`.
 - Stage 5: replace the scan prose with `osp-architecture-scan` mode `full`.
+- Stage 6: the architecture skills write a change-level TRD
+  (`templates/trd-change.md`), ADR(s) with the plain-language summary, and SAD
+  view deltas; the old project-level TRD directory is not used.
 - Stage 7: replace the review prose with `osp-doc-review` (pre-decision).
 - Stage 9: replace the decomposition prose with `osp-decompose`.
-- Stage 11: replace the propagation prose with `osp-propagate`.
+- Stage 11: replace the propagation prose with `osp-propagate`; it updates the
+  change-level TRD, the SAD views/decision log, and the docs index.
 - Insert a post-propagation `osp-doc-review` stage before integrated acceptance.
 - Stage 13: replace the acceptance prose with `osp-integrated-acceptance` and
-  `osp-baseline` mode `verify`; the merge remains `osp-merge`.
+  `osp-baseline` mode `verify`; it checks the change TRD/SAD updates; the merge
+  remains `osp-merge`.
 - Delete the external-analyser sentence from the scan gate.
 - Update the AM checklist with the framing Spec, impact receipt, baseline
   record, scan receipt, design review verdict, decomposition coverage,
-  propagation, post-propagation review, baseline verify, and integrated
-  acceptance evidence.
+  propagation, post-propagation review, baseline verify, SAD/change-TRD check,
+  and integrated acceptance evidence.
 
 ### `skills/osp-workflow/protocol.md`
 
@@ -587,6 +651,10 @@ both routes before editing; parallel workflow sessions may have shifted a row.
   the parent branch; no per-child branch or merge; each child runs the parent's
   verification.
 - Add the Bug baseline `record`/`verify` to the Bug acceptance row.
+- Add the SAD contract: the SAD is not a `primary_doc`; an architecture-relevant
+  T-large change updates the SAD views and decision log and adds a change-level
+  TRD at write-back; the ADR plain-language summary precedes the decision
+  ticket; the docs index is rebuilt and checked.
 - Add a `## T-large architecture lane gates` subsection listing scan, design
   review, decision, decomposition, child delivery, propagation,
   post-propagation review, integrated acceptance, and merge, with the
@@ -610,15 +678,20 @@ both routes before editing; parallel workflow sessions may have shifted a row.
 - `skills/osp-build/SKILL.md` and `skills/osp-implement-spec/SKILL.md`: add the
   parent-branch mode, including resolution, sequential commits, verification,
   and the no-merge/no-`done` rule.
+- `skills/osp-architecture-design/SKILL.md`, `skills/osp-codebase-design/SKILL.md`,
+  and `skills/osp-domain-modeling/SKILL.md`: align the procedure headings and
+  inputs with `templates/trd-change.md` and `docs/sad/`; remove the stale
+  `architecture.md` / `conventions.md` output wording.
 - `docs/README.md`: add the seven skills to the skills section and update the
-  T-large description with the per-K scan path, document review, decomposition,
-  propagation, baseline, and integrated acceptance.
+  T-large description with the SAD/change-TRD hierarchy, the per-K scan path,
+  document review, decomposition, propagation, baseline, and integrated
+  acceptance.
 - `skills/osp-help/SKILL.md`: update the workflow help text; no new menu item.
 - Tests: extend `tests/test_osp_routing.py` and `tests/test_osp_bug_route.py` for
-  the new stage-to-skill mapping and per-K paths; add a
-  `tests/test_osp_architecture_lane.py` for the seven skill contracts, receipt
-  schema, parent-branch mode, and route references. Update the docs-index test
-  for the new documents.
+  the new stage-to-skill mapping, per-K paths, and SAD/change-TRD references;
+  add a `tests/test_osp_architecture_lane.py` for the seven skill contracts,
+  receipt schema, parent-branch mode, and route references. Update the docs-index
+  test for the new documents.
 
 ## Failure and degradation
 
@@ -630,7 +703,9 @@ both routes before editing; parallel workflow sessions may have shifted a row.
 | The baseline is red before design | Record the failure; P0 containment is allowed, otherwise block design until green or an explicit client decision. |
 | A child grows to T-large | Decomposition failed; return to design and split again. |
 | A child breaks the baseline | The child is not done; fix it before the next child. |
-| Propagation discovers a new decision | Write an ADR; never silently change the TRD. |
+| Propagation discovers a new decision | Write an ADR; never silently change the change TRD or SAD. |
+| The SAD disagrees with the latest accepted ADR | The ADR wins; correct the SAD views/decision log during propagation; never edit a decided ADR. |
+| An architecture-relevant change has no SAD update or change TRD | Block integrated acceptance; update the change TRD and SAD views/decision log. |
 | Integrated acceptance fails | No merge and no acceptance; return to the failing child or design. |
 | The client is silent at a gate | The stage stays blocked; never auto-approve. |
 | The scan subagent fails | Fall back to the read-only main agent and record the degradation; do not skip the gate. |
@@ -643,15 +718,22 @@ The implementation plan (produced after this Spec is approved) will:
 2. Extend `osp-build` and `osp-implement-spec` with the parent-branch mode.
 3. Update the two route files, the shared protocol, the two entry skills,
    `docs/README.md`, and `osp-help`.
-4. Add or update tests for the stage-to-skill mapping, per-K paths, receipt
+4. Align the architecture skills' output headings and inputs with
+   `templates/trd-change.md` and `docs/sad/`.
+5. Add or update tests for the stage-to-skill mapping, per-K paths, receipt
    schema, document review section, decomposition coverage, baseline
-   record/verify, propagation, integrated acceptance, and parent-branch mode.
-5. Run the full test suite (`uv run pytest` and the project's documented
+   record/verify, propagation, SAD/change-TRD checks, integrated acceptance, and
+   parent-branch mode.
+6. Run the full test suite (`uv run pytest` and the project's documented
    commands) and record the evidence.
-6. Run a tabletop walkthrough of both lanes with a synthetic `K<n>`; the
-   walkthrough is the pilot for the new contracts. No real T-large pilot is
-   required before the implementation closes.
-7. Rebuild the plugin only after the parallel workflow sessions land.
+7. Run a tabletop walkthrough of both lanes with a synthetic `K<n>`, including
+   the change-TRD/SAD propagation path; the walkthrough is the pilot for the new
+   contracts. No real T-large pilot is required before the implementation
+   closes.
+8. Update the affected SAD views (05, 06, 09) and the decision log at write-back;
+   keep the SAD at 0.3.1 unless a release and run `osp_sad_check.py` only when
+   the version pair moves.
+9. Rebuild the plugin only after the parallel workflow sessions land.
 
 ## Acceptance criteria
 
@@ -672,14 +754,29 @@ The implementation plan (produced after this Spec is approved) will:
 - [ ] The decomposition skill enforces vertical slices, T-small/T-medium child
       sizes, `parent`, `covers`/`verify`, one parent branch, and no pure refactor
       child.
-- [ ] The propagation skill updates the TRD, ADR links, CONTEXT, README, module
-      map, and docs index, and runs the stale-reference sweep.
+- [ ] The propagation skill updates the change-level TRD, SAD views/decision
+      log, ADR links, CONTEXT, README, module map, and docs index, and runs the
+      stale-reference sweep.
 - [ ] The integrated acceptance skill prepares the evidence table, runs the full
-      verification, calls the Bug baseline verify, and leaves the merge to
-      `osp-merge`.
+      verification, calls the Bug baseline verify, checks the change-TRD/SAD
+      updates, and leaves the merge to `osp-merge`.
+- [ ] The architecture stage writes a change-level TRD from
+      `templates/trd-change.md`, ADR(s) with the mandatory
+      `## Plain-language summary`, and SAD view deltas; the archived
+      project-level TRD is not referenced.
+- [ ] `osp-doc-review` checks SAD-vs-latest-decision consistency, the ADR
+      plain-language summary, and change-TRD/SAD/ADR links.
+- [ ] `osp-propagate` updates the SAD views and decision log and runs
+      `python scripts/osp_sad_check.py` only when the version pair moves.
+- [ ] `osp-integrated-acceptance` verifies the SAD/change-TRD updates and the
+      SAD check when the version pair moves.
+- [ ] The ADR contains the mandatory plain-language summary and the amendment
+      note for the SAD alignment.
+- [ ] The design and implementation references point to the SAD and the
+      2026-12-04 SAD ADR, not the archived project-level TRD.
 - [ ] The parent-branch mode is specified for `osp-build` and
       `osp-implement-spec`.
-- [ ] The failure table covers the ten conditions listed above.
+- [ ] The failure table covers every condition listed above.
 - [ ] Human touch budgets are unchanged and no new menu item is added.
 - [ ] The out-of-scope list names software refactoring, the plugin rebuild, and
       external analysers.
@@ -689,10 +786,13 @@ The implementation plan (produced after this Spec is approved) will:
 After all criteria pass, close the loop before declaring done:
 
 - [ ] New architectural decision made? → the ADR exists at
-      `docs/adr/2026-12-03-t-large-architecture-lane-skills.md`.
-- [ ] Conventions or architecture changed? → update the TRD and the shared
-      protocol in the implementation item.
+      `docs/adr/2026-12-03-t-large-architecture-lane-skills.md` and contains the
+      mandatory `## Plain-language summary`.
+- [ ] Conventions or architecture changed? → update the change-level TRD, the
+      SAD views/decision log, and the shared protocol in the implementation
+      item; run `python scripts/osp_sad_check.py` only when the version pair
+      moves.
 - [ ] Project structure changed? → refresh the digest with
       `python scripts/osp_init.py`.
-- [ ] Docs index updated? → run `python scripts/osp_docs_index.py` after the
-      document commits.
+- [ ] Docs index updated? → run `python scripts/osp_docs_index.py rebuild` and
+      `check` after the document commits.

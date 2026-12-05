@@ -30,7 +30,7 @@ applies_to: 0.3.1
 | 2026-12-04 | The SAD is the current top-level architecture truth; TRDs become per-change technical requirements; the latest decision wins; SAD updates are release-gated. | [ADR 2026-12-04](../adr/2026-12-04-sad-as-top-level-architecture.md) | accepted | Replaces the project-level TRD-as-top-level practice (no single ADR superseded). |
 | 2026-12-03 | Architecture and Algorithm decision tickets require a plain-language decision brief written before the ticket. | [ADR 2026-12-03 decision support](../adr/2026-12-03-decision-support-and-teaching-layer.md) | accepted | — |
 | 2026-12-03 | Review stage, stage PRs, and Conventional Commit conventions. | [ADR 2026-12-03 review/PR/commit](../adr/2026-12-03-review-pr-commit-conventions.md) | accepted | — |
-| 2026-12-03 | T-large architecture lane uses phase skill contracts and a single TRD writer. | [ADR 2026-12-03 T-large architecture lane](../adr/2026-12-03-t-large-architecture-lane-skills.md) | accepted | — |
+| 2026-12-03 | T-large architecture lane uses phase skill contracts and a single SAD/change-TRD writer. | [ADR 2026-12-03 T-large architecture lane](../adr/2026-12-03-t-large-architecture-lane-skills.md) | accepted (amended 2026-12-05 for SAD alignment) | — |
 | 2026-12-03 | OSP Workflow splits into five user-facing type workflows. | [ADR 2026-12-03 five workflow split](../adr/2026-12-03-five-workflow-split.md) | accepted | — |
 | 2026-12-03 | Bug debug discipline: diagnosis loop, evidence, escalation. | [ADR 2026-12-03 bug debug discipline](../adr/2026-12-03-bug-debug-discipline.md) | accepted | — |
 | 2026-12-03 | Bug route: two lanes, repro-first, explicit handoffs. | [ADR 2026-12-03 bug route](../adr/2026-12-03-bug-route-structure.md) | accepted | — |
