@@ -3,11 +3,11 @@
 """osp:brief — build a bounded, self-contained worker brief (Phase 3, L1).
 
 The AM reads the role package (SOUL.md + role.toml + SKILL.md), the item's
-primary document, the last five worklog records, the AM-curated reads manifest
-(.osp/context/reads/<role>.json), and optional .osp/context/ excerpts, then
-emits one Markdown brief. The brief never copies the repository: only the
-named files appear, and an oversized context is refused instead of truncated
-silently.
+primary document, the role's worklog (default last five records, or the
+AM-selected records from .osp/context/manifests/<role>.json), and optional
+.osp/context/ excerpts, then emits one Markdown brief. The brief never copies
+the repository: only the named files appear, and an oversized context is
+refused instead of truncated silently.
 
 Usage:
   python scripts/osp_brief.py --item K41 --role engineer \
@@ -41,7 +41,11 @@ MAX_CONTEXT_CHARS = 4000
 MAX_BRIEF_CHARS = 24000
 MAX_PRIMARY_EXCERPT = 1200
 MAX_SUMMARY_CHARS = 160
-MAX_READS = 16
+MAX_SELECTED_RECORDS = 20
+MAX_WORKLOG_SECTION_CHARS = 4000
+MAX_SELECTED_SUMMARY_CHARS = 400
+MAX_SELECTED_RECORD_CHARS = 500
+MAX_RECORD_FILES = 8
 WORKLOG_TAIL = 5
 SIZES = ("T-small", "T-medium", "T-large")
 ROLE_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -88,12 +92,13 @@ def _role_package(root, role):
             "skill": skill_text, "meta": meta}, None
 
 
-def _reads_manifest(root, role):
-    """Load .osp/context/reads/<role>.json; absent or empty means no injection.
+def _injection_manifest(root, role):
+    """Load .osp/context/manifests/<role>.json; absent or empty means default.
 
-    Returns (paths, error): paths is None when there is nothing to inject.
+    Returns (selection, error): selection is None when there is nothing to
+    inject; otherwise a dict of validated parallel selectors.
     """
-    path = Path(root) / ".osp" / "context" / "reads" / ("%s.json" % role)
+    path = Path(root) / ".osp" / "context" / "manifests" / ("%s.json" % role)
     if not path.is_file():
         return None, None
     text = _read(path).strip()
@@ -102,34 +107,126 @@ def _reads_manifest(root, role):
     try:
         payload = json.loads(text)
     except ValueError as exc:
-        return None, ("REFUSED: reads manifest .osp/context/reads/%s.json is "
-                      "invalid JSON: %s" % (role, exc))
+        return None, ("REFUSED: injection manifest "
+                      ".osp/context/manifests/%s.json is invalid JSON: %s"
+                      % (role, exc))
     if not isinstance(payload, dict) or payload.get("role") != role:
-        return None, ("REFUSED: reads manifest .osp/context/reads/%s.json "
-                      "must be an object whose \"role\" is %r" % (role, role))
-    reads = payload.get("reads")
-    if not isinstance(reads, list) or not all(
-            isinstance(entry, str) for entry in reads):
-        return None, ("REFUSED: reads manifest .osp/context/reads/%s.json "
-                      "needs \"reads\" to be a list of path strings" % role)
-    entries = []
-    for entry in reads:
-        cleaned = str(entry).strip().replace("\\", "/")
-        if cleaned and cleaned not in entries:
-            entries.append(cleaned)
-    if len(entries) > MAX_READS:
-        return None, ("REFUSED: reads manifest .osp/context/reads/%s.json "
-                      "has %d entries (limit %d); trim the list"
-                      % (role, len(entries), MAX_READS))
-    for entry in entries:
-        if entry.startswith("/") or (len(entry) > 1 and entry[1] == ":") \
-                or ".." in Path(entry).parts:
-            return None, ("REFUSED: reads entry must be a repo-relative path "
-                          "inside the repository: %s" % entry)
-        if not (Path(root) / entry).is_file():
-            return None, ("REFUSED: reads entry not found: %s "
-                          "(fix .osp/context/reads/%s.json)" % (entry, role))
-    return entries, None
+        return None, ("REFUSED: injection manifest "
+                      ".osp/context/manifests/%s.json must be an object "
+                      "whose \"role\" is %r" % (role, role))
+    if "reads" in payload:
+        return None, ("REFUSED: injection manifest "
+                      ".osp/context/manifests/%s.json no longer supports "
+                      "\"reads\"; select worklog records instead" % role)
+    selection = payload.get("worklog")
+    if selection is None:
+        return None, None
+    if not isinstance(selection, dict):
+        return None, ("REFUSED: injection manifest "
+                      ".osp/context/manifests/%s.json needs \"worklog\" to "
+                      "be an object with optional tail/items/match" % role)
+    tail = selection.get("tail")
+    items = selection.get("items")
+    match = selection.get("match")
+    if tail is not None and (not isinstance(tail, int)
+                             or isinstance(tail, bool) or tail < 0):
+        return None, ("REFUSED: injection manifest "
+                      ".osp/context/manifests/%s.json needs \"tail\" to be "
+                      "a non-negative integer" % role)
+    if items is not None and (not isinstance(items, list) or not all(
+            isinstance(entry, str) and entry.strip() for entry in items)):
+        return None, ("REFUSED: injection manifest "
+                      ".osp/context/manifests/%s.json needs \"items\" to be "
+                      "a list of work-item ids" % role)
+    if match is not None and not isinstance(match, str):
+        return None, ("REFUSED: injection manifest "
+                      ".osp/context/manifests/%s.json needs \"match\" to be "
+                      "a substring of a record summary" % role)
+    return {"tail": tail, "items": items, "match": match}, None
+
+
+def _select_worklog(root, role, selection):
+    """Apply parallel selectors to the role's worklog; return (records, error)."""
+    if selection is None:
+        return None, None
+    path = Path(root) / ".osp" / "roles" / role / "worklog.jsonl"
+    records = []
+    if path.is_file():
+        for raw in _read(path).splitlines():
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                record = json.loads(raw)
+            except ValueError:
+                continue
+            if isinstance(record, dict):
+                records.append(record)
+    tail = selection.get("tail")
+    items = selection.get("items")
+    match = selection.get("match")
+    item_set = {entry.strip() for entry in items} if items else set()
+    selected = []
+    for index, record in enumerate(records):
+        wanted = (
+            (tail is not None
+             and index >= len(records) - tail and tail > 0)
+            or (item_set and str(record.get("item") or "") in item_set)
+            or (match is not None and match in str(record.get("summary") or ""))
+        )
+        if wanted and not any(record is chosen for chosen in selected):
+            selected.append(record)
+    if not selected:
+        return None, ("REFUSED: worklog selection matched 0 records in "
+                      ".osp/roles/%s/worklog.jsonl (selectors: %s)"
+                      % (role, json.dumps(
+                          {key: value for key, value in selection.items()
+                           if value is not None})))
+    if len(selected) > MAX_SELECTED_RECORDS:
+        return None, ("REFUSED: worklog selection matched %d records "
+                      "(limit %d); narrow the selectors"
+                      % (len(selected), MAX_SELECTED_RECORDS))
+    return selected, None
+
+
+def _render_selected_records(role, records):
+    """Render selected records with evidence and a capped Files sub-list.
+
+    Returns (lines, error): error is set when the section exceeds budget.
+    """
+    lines = []
+    budget = 0
+    for record in records:
+        summary = _clip(str(record.get("summary") or ""),
+                        MAX_SELECTED_SUMMARY_CHARS)
+        evidence = _clip(str(record.get("evidence") or ""), 300)
+        files = [str(entry).strip().replace("\\", "/")
+                 for entry in record.get("files") or []
+                 if str(entry).strip()]
+        block = [
+            "- %s | %s | %s%s" % (
+                record.get("date") or "?", record.get("item") or "-",
+                summary,
+                " | commit %s" % record["commit_hash"]
+                if record.get("commit_hash") else ""),
+        ]
+        if evidence:
+            block.append("  evidence: %s" % evidence)
+        if files:
+            block.append("  Files: %s" % ", ".join(files[:MAX_RECORD_FILES]))
+            if len(files) > MAX_RECORD_FILES:
+                block.append("  (+%d more in .osp/roles/%s/worklog.jsonl)"
+                             % (len(files) - MAX_RECORD_FILES, role))
+        block_text = "\n".join(block)
+        if len(block_text) > MAX_SELECTED_RECORD_CHARS:
+            block_text = block_text[:MAX_SELECTED_RECORD_CHARS] + "…"
+        budget += len(block_text)
+        lines += [block_text, ""]
+    if budget > MAX_WORKLOG_SECTION_CHARS:
+        return None, ("REFUSED: selected worklog section is %d characters "
+                      "(limit %d); narrow the selectors"
+                      % (budget, MAX_WORKLOG_SECTION_CHARS))
+    return lines, None
 
 
 def _worklog_tail(root, role, limit=WORKLOG_TAIL):
@@ -203,7 +300,10 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
     package, error = _role_package(root, role)
     if error:
         return None, error
-    reads, error = _reads_manifest(root, role)
+    selection, error = _injection_manifest(root, role)
+    if error:
+        return None, error
+    selected, error = _select_worklog(root, role, selection)
     if error:
         return None, error
     row = _item_row(root, item)
@@ -289,16 +389,13 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "- Worklog: .osp/roles/%s/worklog.jsonl (last %d records)"
         % (role, len(tail)),
     ]
-    if reads:
-        lines += [
-            "",
-            "### Role reads (AM-curated)",
-            "",
-            "Before starting, read these files; they are part of your"
-            " working set:",
-            "",
-        ]
-        lines += ["- %s" % entry for entry in reads]
+    if selected is not None:
+        record_lines, error = _render_selected_records(role, selected)
+        if error:
+            return None, error
+        lines += ["", "### Worklog records (AM-selected)", ""] + record_lines
+    else:
+        lines += ["", "### Recent worklog", ""] + tail_lines
     if primary_text:
         lines += [
             "",
@@ -306,7 +403,6 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
             "",
             _clip(primary_text, MAX_PRIMARY_EXCERPT),
         ]
-    lines += ["", "### Recent worklog", ""] + tail_lines
     for context, excerpt in excerpt_pairs:
         lines += ["", "### Context excerpt (%s)" % context, "", excerpt]
     lines += [

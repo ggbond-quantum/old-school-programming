@@ -33,7 +33,8 @@ def make_project(tmp_path, status="doing", primary="docs/specs/spec.md",
     worklog = root / ".osp" / "roles" / "engineer" / "worklog.jsonl"
     worklog.parent.mkdir(parents=True)
     records = [
-        {"date": "2026-12-0%d" % number, "item": "K41",
+        {"date": "2026-12-0%d" % number,
+         "item": "K40" if number == 2 else "K41",
          "summary": "record-%d" % number, "commit_hash": "abc%d" % number}
         for number in range(1, 8)
     ]
@@ -49,9 +50,9 @@ def make_project(tmp_path, status="doing", primary="docs/specs/spec.md",
 
 
 def write_manifest(root, payload, role="engineer"):
-    reads = root / ".osp" / "context" / "reads"
-    reads.mkdir(parents=True, exist_ok=True)
-    (reads / ("%s.json" % role)).write_text(
+    manifests = root / ".osp" / "context" / "manifests"
+    manifests.mkdir(parents=True, exist_ok=True)
+    (manifests / ("%s.json" % role)).write_text(
         json.dumps(payload), encoding="utf-8")
 
 
@@ -91,6 +92,15 @@ def test_brief_has_required_sections_and_only_the_context_files(tmp_path):
     assert "record-1" not in brief
     assert "REPO-SECRET-MARKER" not in brief
     assert len(brief) <= osp_brief.MAX_BRIEF_CHARS
+
+
+def test_worklog_section_precedes_document_sections(tmp_path):
+    root = make_project(tmp_path)
+    brief, error = build(root)
+    assert error is None
+    assert brief.index("### Recent worklog") \
+        < brief.index("### Primary document excerpt") \
+        < brief.index("### Context excerpt")
 
 
 def test_soul_is_embedded_before_toml_and_skill(tmp_path):
@@ -165,102 +175,135 @@ def test_repeatable_context_renders_one_section_per_excerpt(tmp_path):
     assert brief.count("### Context excerpt") == 2
 
 
-def test_reads_manifest_injects_paths_not_content(tmp_path):
+def test_worklog_selection_replaces_default_tail(tmp_path):
     root = make_project(tmp_path)
-    target = root / "docs" / "sad" / "view.md"
-    target.parent.mkdir(parents=True)
-    target.write_text("READS-TARGET-MARKER\n", encoding="utf-8")
     write_manifest(root, {"role": "engineer",
-                          "reads": ["docs/sad/view.md"]})
+                          "worklog": {"items": ["K40"]}})
     brief, error = build(root)
     assert error is None
-    assert "### Role reads" in brief
-    assert "docs/sad/view.md" in brief
-    assert "READS-TARGET-MARKER" not in brief
-    assert "Before starting" in brief
+    assert "### Worklog records (AM-selected)" in brief
+    assert "record-2" in brief
+    assert "record-7" not in brief
+    assert "### Recent worklog" not in brief
 
 
-def test_reads_manifest_missing_or_empty_changes_nothing(tmp_path):
+def test_worklog_selectors_run_in_parallel_and_dedupe(tmp_path):
     root = make_project(tmp_path)
+    write_manifest(root, {"role": "engineer", "worklog": {
+        "items": ["K41"], "match": "record-2", "tail": 2}})
     brief, error = build(root)
     assert error is None
-    assert "### Role reads" not in brief
-    write_manifest(root, {"role": "engineer", "reads": []})
-    brief, error = build(root)
-    assert error is None
-    assert "### Role reads" not in brief
+    # tail selects 6-7, items K41 selects 1,3,4,5,6,7, match selects 2
+    for record in ("record-1", "record-2", "record-3", "record-4",
+                   "record-5", "record-6", "record-7"):
+        assert record in brief
+    assert brief.count("- 2026-12-0") == 7  # 7 unique records, no duplicates
 
 
-def test_reads_manifest_deduplicates(tmp_path):
+def test_worklog_zero_match_refused_with_selector_echo(tmp_path):
     root = make_project(tmp_path)
-    target = root / "docs" / "sad" / "view.md"
-    target.parent.mkdir(parents=True)
-    target.write_text("x\n", encoding="utf-8")
     write_manifest(root, {"role": "engineer",
-                          "reads": ["docs/sad/view.md", "docs/sad/view.md"]})
+                          "worklog": {"match": "no-such-thing"}})
+    brief, error = build(root)
+    assert brief is None
+    assert "matched 0 records" in error and "no-such-thing" in error
+
+
+def test_worklog_match_all_refused_over_cap(tmp_path):
+    root = make_project(tmp_path)
+    worklog = root / ".osp" / "roles" / "engineer" / "worklog.jsonl"
+    records = [{"date": "2026-12-01", "item": "K41",
+                "summary": "record-%d" % number, "commit_hash": "abc%d" % number}
+               for number in range(1, osp_brief.MAX_SELECTED_RECORDS + 6)]
+    worklog.write_text(
+        "\n".join(json.dumps(record) for record in records) + "\n",
+        encoding="utf-8")
+    write_manifest(root, {"role": "engineer", "worklog": {"match": "record"}})
+    brief, error = build(root)
+    assert brief is None
+    assert str(osp_brief.MAX_SELECTED_RECORDS) in error
+
+
+def test_worklog_rendering_includes_evidence_and_files_cap(tmp_path):
+    root = make_project(tmp_path)
+    files = ["docs/file-%d.md" % number for number in range(10)]
+    record = {"date": "2026-12-08", "item": "K41", "summary": "shipped it",
+              "files": files, "commit_hash": "def901",
+              "evidence": "pytest -q -> 10 passed"}
+    worklog = root / ".osp" / "roles" / "engineer" / "worklog.jsonl"
+    worklog.write_text(json.dumps(record) + "\n", encoding="utf-8")
+    write_manifest(root, {"role": "engineer", "worklog": {"tail": 1}})
     brief, error = build(root)
     assert error is None
-    assert brief.count("docs/sad/view.md") == 1
+    assert "shipped it" in brief
+    assert "pytest -q -> 10 passed" in brief
+    assert "docs/file-7.md" in brief
+    assert "docs/file-8.md" not in brief  # capped at 8 paths
+    assert "(+2 more in .osp/roles/engineer/worklog.jsonl)" in brief
 
 
-def test_reads_manifest_refuses_role_mismatch(tmp_path):
+def test_worklog_section_budget_refused(tmp_path):
     root = make_project(tmp_path)
-    write_manifest(root, {"role": "reviewer", "reads": []})
+    record = {"date": "2026-12-08", "item": "K41",
+              "summary": "big" * 120, "evidence": "x" * 260}
+    worklog = root / ".osp" / "roles" / "engineer" / "worklog.jsonl"
+    worklog.write_text(
+        "\n".join(json.dumps(dict(record, summary="r%d" % number))
+                  for number in range(19)) + "\n", encoding="utf-8")
+    write_manifest(root, {"role": "engineer", "worklog": {"match": "r"}})
+    brief, error = build(root)
+    assert brief is None
+    assert "selected worklog section" in error
+    assert str(osp_brief.MAX_WORKLOG_SECTION_CHARS) in error
+
+
+def test_manifest_missing_or_empty_changes_nothing(tmp_path):
+    root = make_project(tmp_path)
+    brief, error = build(root)
+    assert error is None
+    assert "### Worklog records (AM-selected)" not in brief
+    write_manifest(root, {"role": "engineer"})
+    brief, error = build(root)
+    assert error is None
+    assert "### Worklog records (AM-selected)" not in brief
+
+
+def test_manifest_refuses_legacy_reads_field(tmp_path):
+    root = make_project(tmp_path)
+    write_manifest(root, {"role": "engineer", "reads": ["docs/sad/view.md"]})
+    brief, error = build(root)
+    assert brief is None
+    assert "reads" in error
+
+
+def test_manifest_refuses_role_mismatch(tmp_path):
+    root = make_project(tmp_path)
+    write_manifest(root, {"role": "reviewer", "worklog": {"tail": 1}})
     brief, error = build(root)
     assert brief is None
     assert "role" in error
 
 
-def test_reads_manifest_refuses_invalid_json(tmp_path):
+def test_manifest_refuses_invalid_json(tmp_path):
     root = make_project(tmp_path)
     write_manifest(root, {"role": "engineer"})
-    (root / ".osp" / "context" / "reads" / "engineer.json").write_text(
+    (root / ".osp" / "context" / "manifests" / "engineer.json").write_text(
         "{not json", encoding="utf-8")
     brief, error = build(root)
     assert brief is None
-    assert "reads manifest" in error
+    assert "manifest" in error
 
 
-def test_reads_manifest_refuses_absolute_path(tmp_path):
+def test_manifest_refuses_bad_selector_types(tmp_path):
     root = make_project(tmp_path)
-    write_manifest(root, {"role": "engineer",
-                          "reads": ["E:/elsewhere/secret.md"]})
+    write_manifest(root, {"role": "engineer", "worklog": {"tail": -1}})
     brief, error = build(root)
     assert brief is None
-    assert "E:/elsewhere/secret.md" in error
-
-
-def test_reads_manifest_refuses_parent_escape(tmp_path):
-    root = make_project(tmp_path)
-    write_manifest(root, {"role": "engineer",
-                          "reads": ["../outside/secret.md"]})
+    assert "tail" in error
+    write_manifest(root, {"role": "engineer", "worklog": {"items": [42]}})
     brief, error = build(root)
     assert brief is None
-    assert "../outside/secret.md" in error
-
-
-def test_reads_manifest_refuses_missing_file(tmp_path):
-    root = make_project(tmp_path)
-    write_manifest(root, {"role": "engineer",
-                          "reads": ["docs/gone.md"]})
-    brief, error = build(root)
-    assert brief is None
-    assert "docs/gone.md" in error
-
-
-def test_reads_manifest_refuses_over_cap(tmp_path):
-    root = make_project(tmp_path)
-    paths = []
-    for number in range(osp_brief.MAX_READS + 1):
-        relative = "docs/file-%d.md" % number
-        path = root / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("x\n", encoding="utf-8")
-        paths.append(relative)
-    write_manifest(root, {"role": "engineer", "reads": paths})
-    brief, error = build(root)
-    assert brief is None
-    assert str(osp_brief.MAX_READS) in error
+    assert "items" in error
 
 
 def test_cli_refusal_exits_nonzero(tmp_path):
