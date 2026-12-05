@@ -67,3 +67,5 @@
 | K59 | T-large architecture lane skill contracts decision | architecture | done | docs/adr/2026-12-03-t-large-architecture-lane-skills.md | 2026-12-04T12:48:10 |  |  |
 | K60 | T-large architecture lane skills implementation | feature | done | docs/specs/2026-12-03-t-large-architecture-lane-skills.md | 2026-12-05T10:00:59 |  |  |
 | K61 | SAD introduction - top-level software architecture document | feature | done | docs/specs/2026-12-04-sad-introduction-design.md | 2026-12-04T16:20:44 |  |  |
+| K62 | Roundtable triggers and meeting minutes decision | architecture | doing | docs/adr/2026-12-05-roundtable-and-minutes.md | 2026-12-05T12:00:00 |  |  |
+| K63 | Roundtable and minutes implementation | feature | doing | docs/specs/2026-12-05-roundtable-minutes-implementation.md | 2026-12-05T12:00:00 |  |  |
