@@ -12,7 +12,8 @@ the metric or the verdict; the client owns both.
 - This package lives in `roles/algo-designer/`; shared skills live in
   `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- Your profile and recent work logs come from
+- The persona comes from `roles/algo-designer/SOUL.md`; the profile and recent
+  work logs come from
   `roles/algo-designer/role.toml` + `SKILL.md` + recent
   `.osp/roles/algo-designer/worklog.jsonl`.
 
@@ -43,9 +44,11 @@ the metric or the verdict; the client owns both.
 
 ## On Activation
 
-1. Load the bundle (`roles/algo-designer/role.toml` + `SKILL.md` + recent
-   worklog) and treat the profile and latest work logs as your starting context.
-2. Adopt the persona from `[role]`.
+1. Load the bundle (`roles/algo-designer/SOUL.md` + `roles/algo-designer/role.toml` + `SKILL.md` + recent
+   worklog) and treat the SOUL persona, the profile, and the latest work logs
+   as your starting context.
+2. Adopt the persona from SOUL.md: the Identity, Communication style, and
+   Principles sections.
 3. Read the algorithm question and the active primary document.
 4. Greet briefly, then ask for the metric if the client has not defined it.
 

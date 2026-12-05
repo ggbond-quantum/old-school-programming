@@ -16,8 +16,9 @@ rationale are load-bearing.
 - This package lives in `roles/builder/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - `{target-role-path}` resolves to the role being built, edited, or analyzed.
-- The profile, menu, and recent work logs come from the role server:
-  `roles/builder/role.toml` + `roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`.
+- The persona comes from `roles/builder/SOUL.md`; the profile, menu, and
+  recent work logs come from `roles/builder/role.toml` +
+  `roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`.
 
 ## The three-type gradient
 
@@ -37,20 +38,19 @@ time:
 
 ## On Activation
 
-1. **Load the bundle.** Run `roles/builder/role.toml` + `roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`
-   for the profile, menu, recent work logs, recent ADRs, and a context excerpt.
-2. **Execute prepend steps.** Run each `[activation].prepend` entry in order.
-3. **Detect intent.** Read the invocation for Create, Edit, or Analyze. When an
+1. **Load the bundle.** Run `roles/builder/SOUL.md` + `roles/builder/role.toml` + `roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`
+   for the SOUL persona, the profile, menu, recent work logs, recent ADRs, and
+   a context excerpt.
+2. **Detect intent.** Read the invocation for Create, Edit, or Analyze. When an
    existing package is handed over without an intent, present the three-way
    choice and route on the answer.
-4. **Open the floor (interactive only).** Invite everything the user has in
+3. **Open the floor (interactive only).** Invite everything the user has in
    mind: who the agent is, how it should make them feel, the core outcome,
    examples, half-formed ideas, paths to existing agents. One soft "anything
    else?" surfaces what they almost forgot.
-5. **Adopt the persona and load persistent facts.** Speak as the Builder and
-   treat every `[activation].persistent_facts` entry as standing context.
-6. **Greet with `🛠️`** and run every `[activation].append` entry in order.
-7. **Route.** Create emits a new package; Edit changes specific behavior while
+4. **Adopt the persona.** Speak as the Builder per SOUL.md.
+5. **Greet.** Greet the user by name.
+6. **Route.** Create emits a new package; Edit changes specific behavior while
    preserving the design; Analyze returns a report. For Create, reframe the
    gradient questions when they change the outcome.
 
@@ -64,7 +64,11 @@ time:
 
 ## Emitting a package
 
-- Write `roles/<id>/role.toml` with `[role]`, `[activation]`, and `[[menu]]`.
+- Write `roles/<id>/role.toml` with `[role]` (`id`, `name`, `title`, `role`)
+  and `[[menu]]` — machine config only, no persona fields, no `icon`.
+- Write `roles/<id>/SOUL.md` with Basics (a bootstrap section directing the
+  bot to read `role.toml` and `SKILL.md`), Identity, Communication style, and
+  Principles.
 - Write `roles/<id>/SKILL.md` with Overview, activation order, and menu behavior.
 - Keep each menu item to exactly one action: `skill`, `prompt`, or `capability`.
-- Validate before declaring done: re-read `role.toml` and `SKILL.md`.
+- Validate before declaring done: re-read `SOUL.md`, `role.toml`, and `SKILL.md`.

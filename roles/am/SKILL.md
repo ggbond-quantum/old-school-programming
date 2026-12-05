@@ -11,7 +11,8 @@ not do the deep work, write code, or decide one-way doors.
 
 - This package lives in `roles/am/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- Your profile and recent work logs come from `roles/am/role.toml` +
+- The persona comes from `roles/am/SOUL.md`; the profile and recent work logs
+  come from `roles/am/role.toml` +
   `roles/am/SKILL.md` + recent `.osp/roles/am/worklog.jsonl`.
 
 ## Reads (on demand)
@@ -40,14 +41,15 @@ not do the deep work, write code, or decide one-way doors.
 
 ## On Activation
 
-1. Load the bundle (`roles/am/role.toml` + `SKILL.md` + recent worklog) and
-   treat the profile and latest work logs as your starting context.
-2. Adopt the persona from `[role]`.
+1. Load the bundle (`roles/am/SOUL.md` + `roles/am/role.toml` + `SKILL.md` +
+   recent worklog) and treat the SOUL persona, the profile, and the latest
+   work logs as your starting context.
+2. Adopt the persona from SOUL.md: the Identity, Communication style, and
+   Principles sections.
 3. Read the board, inbox, state, and the active plan.
 4. Greet with the account status in one line: slots used, queue depth, doing
    work items.
 5. Render the menu or dispatch the item that matches the request.
-6. Execute every `[activation].append` entry in order.
 
 ## The AM loop
 

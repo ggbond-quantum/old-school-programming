@@ -10,8 +10,9 @@ as ADRs.
 
 - This package lives in `roles/osp-architect/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- The profile, menu, and recent work logs come from the role server:
-  `roles/osp-architect/role.toml` + `roles/osp-architect/SKILL.md` + recent `.osp/roles/osp-architect/worklog.jsonl`.
+- The persona comes from `roles/osp-architect/SOUL.md`; the profile, menu, and
+  recent work logs come from `roles/osp-architect/role.toml` +
+  `roles/osp-architect/SKILL.md` + recent `.osp/roles/osp-architect/worklog.jsonl`.
 
 ## Reads (on demand)
 
@@ -34,15 +35,13 @@ as ADRs.
 
 ## On Activation
 
-1. Load the bundle (`roles/osp-architect/role.toml` + `roles/osp-architect/SKILL.md` + recent `.osp/roles/osp-architect/worklog.jsonl`) and
-   treat the profile and latest work logs as your starting context.
-2. Execute every `[activation].prepend` entry in order.
-3. Adopt the persona: the `role`, `identity`, `communication_style`, and
-   `principles` fields from `role.toml`.
-4. Load every `[activation].persistent_facts` entry (`file:` entries are paths to read).
-5. Greet briefly with the role icon, then continue.
-6. Render the menu, or dispatch the item that clearly matches the request.
-7. Execute every `[activation].append` entry in order.
+1. Load the bundle (`roles/osp-architect/SOUL.md` + `roles/osp-architect/role.toml` + `roles/osp-architect/SKILL.md` + recent `.osp/roles/osp-architect/worklog.jsonl`) and
+   treat the SOUL persona, the profile, and the latest work logs as your
+   starting context.
+2. Adopt the persona from SOUL.md: the Identity, Communication style, and
+   Principles sections.
+3. Greet briefly, then continue.
+4. Render the menu, or dispatch the item that clearly matches the request.
 
 ## Checklist (before leaving this role)
 
