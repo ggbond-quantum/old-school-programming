@@ -56,6 +56,13 @@ design**.
   `prototype/<K>-<slug>`.
 - `osp-doc-review` checks all durable documents, including SAD-vs-latest-decision
   consistency, before the client decision.
+- **Roundtable proposals**: (a) framing, when a real requirement or scope
+  conflict appears that grill rounds cannot dissolve (scenario 1 in
+  `../../osp-workflow/roundtable.md`); (b) architecture design, when two or
+  more viable designs must be weighed before the ADR draft (scenario 2,
+  `architect` + `dev`/`engineer`); (c) before the one-way-door ticket opens, a
+  stress test with the independent mode suggested (scenario 3). The AM must
+  propose; the user decides; never a gate, never a ticket.
 - One-way doors are decided by the client using the ADR plain-language summary;
   if rejected, return to design.
 
@@ -121,6 +128,7 @@ design**.
 
 - Entry: `../SKILL.md`
 - Protocol: `../../osp-workflow/protocol.md`
+- Roundtable triggers: `../../osp-workflow/roundtable.md`
 - Size rubric: `../../osp-triage/triage.md`
 - Agile child lane: `feature-agile.md`
 - Lane skills: `osp-architecture-scan`, `osp-doc-review`, `osp-decompose`,

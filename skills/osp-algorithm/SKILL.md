@@ -75,7 +75,12 @@ that reaches the client without its brief is blocked, not answered from chat.
   constraints. No method yet, no implementation.
 - **Metric gate** is a mandatory decision ticket; the agent may propose options
   in the brief but may not choose. Record the metric, its direction, and the
-  acceptance threshold in the **Metric** section.
+  acceptance threshold in the **Metric** section. When two or more candidate
+  metrics have genuine defenders, the AM **must propose** a stress-test
+  roundtable before the ticket (scenario 3 in
+  `../osp-workflow/roundtable.md`); the user decides whether to convene, it
+  is never a gate, and evidence-backed conclusions feed the brief through the
+  AM handoff — the room never writes the Note or the ticket.
 - **Baseline and candidates**: measure the current method with the same metric
   and record the command and data version; list at least two candidates with
   trade-offs and failure modes. A single candidate is a decision, not an
@@ -118,6 +123,8 @@ that reaches the client without its brief is blocked, not answered from chat.
 
 - No metric invention, no protocol edits after the run, no self-acceptance.
 - No decision ticket without its brief in the Algorithm Note.
+- Roundtable triggers and evidence discipline live in `../osp-workflow/roundtable.md`;
+  the room never writes the Note or opens a ticket.
 - Experiments are child rows with `parent`; do not stuff them into the parent.
 - The Algorithm Note is the primary document; the child Spec is the evidence.
 - Keep the note within its word budget; the template's sections are the contract.

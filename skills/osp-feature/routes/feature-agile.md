@@ -46,6 +46,12 @@ Rules:
 - The grill inside `osp-problem-definition` is the framing gate; it sits before
   module design. The client confirms the problem, boundaries, and acceptance
   through the grill rounds.
+- **Roundtable proposal (framing)**: when the framing surfaces a real
+  requirement or scope conflict — goals or stakeholders pulling in opposite
+  directions that grill rounds cannot dissolve — the AM must propose a
+  roundtable (`r-analyst`, `pm`, `b-analyst`; scenario 1 in
+  `../../osp-workflow/roundtable.md`). The user decides whether to convene;
+  it is never a gate and never a ticket.
 - The architecture stage uses the living SAD plus a change TRD when needed: `osp-ux` (if user-visible),
   `osp-domain-modeling`, `osp-codebase-design`, and `osp-architecture-design`.
   Each produces a SAD/change-TRD delta; the architect merges them and is the only SAD/change-TRD
@@ -84,5 +90,6 @@ per-child branch or merge is created. The parent returns to `review`.
 
 - Entry: `../SKILL.md`
 - Protocol: `../../osp-workflow/protocol.md`
+- Roundtable triggers: `../../osp-workflow/roundtable.md`
 - Size rubric: `../../osp-triage/triage.md`
 - Attention tickets: `/osp-attention`

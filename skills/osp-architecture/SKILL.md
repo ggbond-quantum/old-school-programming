@@ -50,6 +50,17 @@ One pipeline; the decision class recorded at intake controls compression:
 - **One-way door**: the full pipeline runs; review and the brief are never
   skipped. A one-way-door decision that arrives without a brief returns to
   stage 5 — the reviewer blocks the ticket, it does not reach the client.
+- **Option comparison (stage 5)**: when two or more viable designs remain at
+  the option checkpoint, the AM **must propose** a roundtable to weigh them
+  (`architect`, `engineer`, `dev`; scenario 2 in `../osp-workflow/roundtable.md`).
+  The user decides; it is never a gate and never a ticket.
+- **One-way-door stress test**: before the stage-7 ticket opens, the AM
+  **must propose** a stress-test roundtable to attack the emerging decision
+  (`architect`, `engineer`, `reviewer`; scenario 3 in
+  `../osp-workflow/roundtable.md`, independent mode suggested). The user
+  decides whether to convene; it is never a gate and never a ticket.
+  Evidence-backed conclusions feed the ADR's brief through the AM handoff —
+  the room never writes the ADR.
 
 ## The decision brief
 
@@ -83,6 +94,8 @@ a checkpoint, attach a plain-language what / why / next note per
   accept, stage handoff.
 - `../osp-workflow/teaching.md` — style rules and re-pitch protocol for all
   client-facing text.
+- `../osp-workflow/roundtable.md` — trigger contract and evidence discipline
+  for the suggested stress-test roundtable.
 - The client owns the one-way-door decision and the ADR acceptance.
 
 ## Boundaries
