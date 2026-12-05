@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-DOC_DIRS = ("prd", "trd", "specs", "adr", "algorithms", "plans", "sad")
+DOC_DIRS = ("prd", "trd", "specs", "adr", "algorithms", "plans", "sad", "meetings")
 INDEX_REL = Path(".osp") / "docs" / "index.jsonl"
 
 

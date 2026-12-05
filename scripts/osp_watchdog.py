@@ -31,7 +31,7 @@ except ImportError:  # direct execution: python scripts/osp_watchdog.py
     import osp_board
     import osp_docs_index
 
-DOC_DIRS = ("prd", "trd", "specs", "adr", "algorithms", "plans", "sad")
+DOC_DIRS = ("prd", "trd", "specs", "adr", "algorithms", "plans", "sad", "meetings")
 HOOKS = ("pre-commit", "commit-msg", "post-commit")
 STALE_DAYS = 7
 QUEUE_MAX = 6
