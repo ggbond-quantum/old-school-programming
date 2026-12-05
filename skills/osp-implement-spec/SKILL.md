@@ -1,6 +1,6 @@
 ---
 name: osp-implement-spec
-description: 'Implement a Spec as a task graph: build the blocked_by frontier, run bounded implementer subagents, merge their work, and stop at built/review. Use when a Spec has multiple tickets or independent slices. Not for a single-Spec change, architecture design, or accepting the result.'
+description: 'Implement a Spec as a task graph: build the blocked_by frontier, run bounded implementer subagents, merge their work, and stop at built/review. Use when a Spec has multiple tickets or independent slices, including a behavior-preserving refactor with expand-contract tickets. Not for a single-Spec change, architecture design, or accepting the result.'
 ---
 
 # OSP Implement Spec
@@ -69,6 +69,21 @@ parent:
 - Record the child commit range in the child Spec/plan and the parent child
   index; return the parent to `review`. Never set `done`, merge, or push.
 
+## Refactor mode
+
+When the board row's type is `refactor`, the tickets are expand, migrate, and
+contract batches:
+
+- There is no RED for new behavior. Verify the `## Behavior baseline` before
+  and after each ticket.
+- A ticket is structure-only: no public behavior change, no defect fix, no new
+  dependency.
+- Tests may move to the new seam, but public-behavior assertions must not
+  change. If an assertion must change, stop and re-triage to Feature.
+- Every ticket keeps the baseline green; a ticket that breaks it is not done.
+- All tickets run on the one parent branch; there are no child Ks and no
+  per-ticket merge.
+
 ## Implementer brief
 
 Every implementer gets a bounded brief:
@@ -83,7 +98,9 @@ Every implementer gets a bounded brief:
 ## Per-ticket loop
 
 1. Pick a frontier ticket; confirm its brief and seams.
-2. Implement with `osp-tdd`: red, green, one vertical slice at a time.
+2. Implement with `osp-tdd`: red, green, one vertical slice at a time. In
+   refactor mode, use the behavior baseline instead of red/green and keep the
+   diff structure-only.
 3. Run typecheck and the ticket's tests; run the full suite when the ticket
    touches shared behavior.
 4. Open a commit request; the engineer approves and commits.
@@ -109,6 +126,7 @@ Every implementer gets a bounded brief:
 
 - No `done`, no push, no merge to `main`; acceptance is a separate gate.
 - No child branch or per-child merge when `parent: K<n>` is present.
+- No behavior change in refactor mode; re-triage to `osp-feature`.
 - No architecture or product decisions; return to the Spec or the architect.
 - No unbounded subagent briefs and no duplicated context.
 - No Handoff section; external routing belongs to the role preflight and

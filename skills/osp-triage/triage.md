@@ -125,6 +125,63 @@ Append one line to the worklog and the primary document front-matter:
 size_history: T-small -> T-medium @ framing (reason)
 ```
 
+## Refactor rubric
+
+### Five signals (take the highest)
+
+| Signal | T-small | T-medium | T-large |
+|---|---|---|---|
+| Behavior risk | Isolated internal unit | Shared internal path | Public-contract-adjacent or core pipeline |
+| Blast radius | <=1 module | 2-3 modules | Crosses module boundaries or the core pipeline |
+| Seam/interface change | None | An internal seam with a few callers | A widely used internal seam or a contract-adjacent interface |
+| Reversibility | Direct revert | Batch revert | One-way structural deletion or a removed seam |
+| Test/characterization gap | Strong suite | Partial coverage or a few gaps | No reliable behavior signal; characterization needed |
+
+- Any single T-large signal makes the item T-large.
+- Otherwise, any T-medium signal makes it T-medium.
+- Otherwise it is T-small.
+- When in doubt, grade up. The acceptance contract is behavior preservation, so
+  a missing signal is more expensive than extra evidence.
+
+### Lane
+
+| Size | Lane |
+|---|---|
+| T-small | `../osp-refactor/routes/refactor-agile.md` (compressed) |
+| T-medium | `../osp-refactor/routes/refactor-agile.md` |
+| T-large | `../osp-refactor/routes/refactor-architecture.md` |
+
+### Re-grade boundaries
+
+Re-grade only at:
+
+1. intake;
+2. after the inventory/scan;
+3. after target design;
+4. after the first batch.
+
+A batch that reveals a behavior change or a public contract change re-grades the
+item out of `refactor` (Feature or Architecture) rather than growing the
+refactor.
+
+### Upgrade and downgrade
+
+- Upgrade preserves committed artifacts and switches at the next stage
+  boundary. T-small -> T-medium adds the targeted scan and target checkpoint;
+  T-medium -> T-large adds the full scan, behavior baseline, target design, doc
+  review, and integrated acceptance.
+- Downgrade is allowed only before target design starts.
+- A refactor never splits into child Ks; a T-large refactor uses one Spec and
+  expand-contract tickets.
+
+### Record
+
+Append one line to the worklog and the primary document front-matter:
+
+```
+size_history: T-small -> T-medium @ target-design (reason)
+```
+
 ## Experiment rubric
 
 ### Five signals (take the highest)

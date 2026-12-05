@@ -1,28 +1,29 @@
 ---
 name: osp-workflow
-description: 'Internal core for the five OSP type workflows. It carries the shared stages and gates; the user-facing entries are osp-feature, osp-bug, osp-experiment, osp-architecture, and osp-algorithm. Do not invoke this skill directly.'
+description: 'Internal core for the six OSP type workflows. It carries the shared stages and gates; the user-facing entries are osp-feature, osp-bug, osp-refactor, osp-experiment, osp-architecture, and osp-algorithm. Do not invoke this skill directly.'
 ---
 
 # OSP Workflow Core
 
 ## Overview
 
-This is the shared core, not a user-facing entry. The five type workflows own
+This is the shared core, not a user-facing entry. The six type workflows own
 their triggers, primary documents, and type-specific stage tables; this core
 owns the stages and gates they all use.
 
-## Five workflows
+## Six workflows
 
 | Type | Workflow |
 |---|---|
 | feature | `osp-feature` |
 | bug | `osp-bug` |
+| refactor | `osp-refactor` |
 | experiment | `osp-experiment` |
 | architecture | `osp-architecture` |
 | algorithm | `osp-algorithm` |
 
 Every workflow starts with `/osp-triage`; the type -> workflow table and the
-five-signal size rubric live in `osp-triage`.
+five-signal size rubrics live in `osp-triage`.
 
 ## Shared stages
 
@@ -37,6 +38,7 @@ five-signal size rubric live in `osp-triage`.
    skip it; record the confirmed framing in the primary document.
 3. **Specify** — the specialist writes the primary document:
    - Spec for feature / bug / experiment;
+   - Refactor Spec for refactor;
    - ADR + TRD for architecture;
    - Algorithm Note for algorithm.
    Specs use checkable `- [ ]` criteria; an ADR or Algorithm Note needs an
@@ -54,7 +56,8 @@ five-signal size rubric live in `osp-triage`.
    run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers. Record the
    dispatch with `scripts/osp_events.py worker-start`.
 8. **Execute** — the engineer runs TDD (RED → GREEN) using `osp-build` /
-   `osp-implement-spec` / `osp-tdd`. The commit gate:
+   `osp-implement-spec` / `osp-tdd`; a refactor uses the behavior baseline
+   instead of RED/GREEN. The commit gate:
    `.osp/commit-request.json` with role / item / session / message / files /
    evidence; approve it, stage exactly the listed files, and commit.
 9. **Review** — the reviewer independently verifies the diff, the Spec criteria,
@@ -82,7 +85,7 @@ five-signal size rubric live in `osp-triage`.
 - `protocol.md` — commit requests, worklog timing, review matrix, merge/accept,
   stage handoff.
 - `osp-triage` — type/family/size, the type -> workflow table, and the
-  five-signal rubric.
+  five-signal rubrics.
 - Role packages live in `roles/<id>/`. The AM schedules and records; specialists
   own content; the client owns product, architecture, algorithm, merge, and
   acceptance.
@@ -90,7 +93,7 @@ five-signal size rubric live in `osp-triage`.
 
 ## Boundaries
 
-- This core has no user trigger; it is invoked by one of the five workflows.
+- This core has no user trigger; it is invoked by one of the six workflows.
 - No type-specific stage table; the workflow owns it.
 - No product, architecture, algorithm, or code decision.
 - No Handoff section; external routing belongs to the role preflight and

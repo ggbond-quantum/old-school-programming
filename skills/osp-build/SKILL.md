@@ -1,6 +1,6 @@
 ---
 name: osp-build
-description: 'Turn a Spec into working, verified code in small runnable steps, with a failing test first and an independent review, then stop at built/review for the separate merge and acceptance gates. Use when the user delegates one feature, bug fix, or meaningful change and a Spec exists or should be created.'
+description: 'Turn a Spec into working, verified code in small runnable steps, with a failing test first and an independent review, then stop at built/review for the separate merge and acceptance gates. Use when the user delegates one feature, bug fix, behavior-preserving refactor, or meaningful change and a Spec exists or should be created.'
 ---
 
 # OSP Build
@@ -17,8 +17,9 @@ pushes.
 
 ## When to use / when not
 
-Use when the user delegates one feature, a feature-sized slice, a bug fix, or a
-behavior change, including a bare issue link.
+Use when the user delegates one feature, a feature-sized slice, a bug fix, a
+behavior change, or a behavior-preserving refactor, including a bare issue
+link.
 
 For a Spec split into multiple tickets, use `osp-implement-spec`; it can call
 this skill per ticket. Do not use `osp-build` for obvious, low-risk mechanical
@@ -84,6 +85,20 @@ parent:
 - Record the child commit range in the child Spec/plan and the parent child
   index; return the parent to `review`. Never set `done`, merge, or push.
 
+## Refactor mode
+
+When the board row's type is `refactor`, the loop changes:
+
+- There is no RED for new behavior. Start from the recorded `## Behavior
+  baseline` and verify it before the first edit.
+- Every step is structure-only: no public behavior change, no defect fix, no
+  new dependency.
+- Run the baseline after every batch; a batch that breaks it is not done.
+- Tests may move to the new seam, but public-behavior assertions must not
+  change. If an assertion must change, stop and re-triage to Feature.
+- Follow the Refactor Spec's expand/migrate/contract batch plan; one batch at a
+  time.
+
 ## Procedure
 
 ### 1. Route to the Spec
@@ -128,6 +143,9 @@ keep it verbatim. Do not run version-control operations beyond reading state.
 
 Use `osp-tdd` as the test reference. Before writing tests, write down the seams
 under test and confirm them with the client; no test at an unconfirmed seam.
+
+In refactor mode, replace the red-first rule with the behavior baseline: verify
+the baseline before the step and after the step, and keep the diff structure-only.
 
 For each step deliver only that step, with the three essentials:
 
@@ -251,6 +269,7 @@ Evidence to show:
 - No `done`, no push, no remote operations unless the user asks; acceptance is a
   separate gate.
 - No child branch or per-child merge when `parent: K<n>` is present.
+- No behavior change in refactor mode; re-triage to `osp-feature`.
 - No speculative refactors, abstractions, or files outside the Spec's scope.
 - No new dependency without approval (`OSP_DEPS_NEED_APPROVAL`).
 - No advanced constructs when plain code does the job.

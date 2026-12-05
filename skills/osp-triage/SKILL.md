@@ -1,6 +1,6 @@
 ---
 name: osp-triage
-description: 'Account Manager intake triage: classify a request into one of the five work types, set family, size, decision class, attention budget, links, and capabilities, then create the work item. Use when the AM receives a new request, a proposal, or a P0 signal.'
+description: 'Account Manager intake triage: classify a request into one of the six work types, set family, size, decision class, attention budget, links, and capabilities, then create the work item. Use when the AM receives a new request, a proposal, or a P0 signal.'
 ---
 
 # OSP Triage
@@ -18,24 +18,28 @@ have to decide?**
 
 ## Steps
 
-1. **Classify the type** (one of five):
+1. **Classify the type** (one of six):
 
 | Type | Family | Default primary doc | Framing specialist |
 |---|---|---|---|
 | feature | delivery | Spec | r-analyst |
 | bug | delivery | Spec (T-small: `.osp/plan.md`) | r-analyst |
+| refactor | delivery | Refactor Spec | architect + r-analyst |
 | experiment | evidence | Spec | by parent: Algorithm → algo-designer; Bug diagnostic → engineer; Feature/standalone → r-analyst |
 | architecture | decision | ADR (+ SAD update / change TRD) | architect |
 | algorithm | decision | Algorithm Note | algo-designer |
 
 2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`.
-   Feature, Bug, and Experiment use their five-signal rubrics in `triage.md`;
-   Architecture and Algorithm use the generic size. A Bug also records severity
-   P0/P1/P2; an Experiment also records mode `diagnostic` or `validation`.
+   Feature, Bug, Experiment, and Refactor use their five-signal rubrics in
+   `triage.md`; Architecture and Algorithm use the generic size. A Bug also
+   records severity P0/P1/P2; an Experiment also records mode `diagnostic` or
+   `validation`.
 3. **Set the decision class**:
    - one-way: schema/migration, deletion, public API, new dependency, security,
-     scope change.
-   - two-way: implementation choices, internal refactors, test structure.
+     scope change, or a refactor target that removes a widely used seam or
+     crosses a module boundary.
+   - two-way: implementation choices, local reversible refactors, test
+     structure.
 4. **Set the attention budget**:
 
 | Type | Framing | Decision | Merge | Acceptance | Total |
@@ -43,6 +47,9 @@ have to decide?**
 | feature | 1 | 0–2 | 1 | 1 | 3–5 |
 | bug (T-small / T-medium) | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
 | bug (T-large) | 1 | 1 | 1 | 1 | 3–4 |
+| refactor (T-small) | 0 | 0 | 1 | 0 | 1 |
+| refactor (T-medium) | 1 | 0 | 1 | 0 | 2 |
+| refactor (T-large) | 1 | 0–1 | 1 | 0 | 2–3 |
 | experiment (standalone) | 1 | 1 | 0 | 1 | 2–3 |
 | architecture | 1 | 1 | 0 | 0 | 2 |
 | algorithm | 1 | 1 | 0 | 1 | 3 |
@@ -51,7 +58,8 @@ Child experiments are covered by the parent's gates: an Algorithm child within
 the approved protocol envelope, a Feature spike within the parent framing, and a
 Bug diagnostic child add 0 human touches. A child that changes the parent's
 metric, direction, threshold, stopping rule, budget, or scope adds 1 protocol
-touch. An Experiment's merge is folded into the verdict/writeback.
+touch. An Experiment's merge is folded into the verdict/writeback. Refactor
+merge and acceptance share one ticket.
 
 5. **Links**: add `blocked_by` or `informed_by` only. Reject cycles and
    self-links. A hard dependency on an unaccepted architecture/algorithm item
@@ -84,6 +92,7 @@ After the type is recorded, load the matching workflow:
 |---|---|---|
 | feature | `osp-feature` | New or changed product behavior |
 | bug | `osp-bug` | Existing behavior is wrong and a recorded failure signature exists |
+| refactor | `osp-refactor` | Behavior-preserving structural change with a named target |
 | experiment | `osp-experiment` | Diagnostic reproduction or pre-registered validation; a child of Bug / Feature / Algorithm or standalone |
 | architecture | `osp-architecture` | Standalone structural decision; no product feature |
 | algorithm | `osp-algorithm` | Formalized algorithm design, metric, baseline, child experiments |
@@ -104,6 +113,11 @@ Condition rules:
   type does not change.
 - A Bug with no recorded failure signature is not a Bug; return to problem
   definition.
+- A behavior change is not a refactor; re-triage it as a Feature. A public
+  API/schema/data/dependency change is Architecture plus delivery, not a pure
+  refactor.
+- A refactor is always a standalone item; Feature/Bug may link it through
+  `blocked_by` or `informed_by`, but never absorb a drive-by refactor.
 - A T-large Feature stays `osp-feature`; a T-large Bug stays `osp-bug`. Their
   architecture lanes are internal.
 - A standalone architecture decision with no product feature is

@@ -88,6 +88,7 @@ full scan -> architecture design -> `osp-doc-review` -> client decision ->
 
 - No Bug without a recorded failure signature.
 - No product feature work; use `osp-feature`.
+- No drive-by refactor; use `osp-refactor`.
 - No experiment design inside the Bug; create an Experiment child.
 - No `done` before review, merge, and acceptance.
 - No Handoff section; external routing belongs to the role preflight and

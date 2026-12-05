@@ -101,6 +101,7 @@ a checkpoint, attach a plain-language what / why / next note per
 ## Boundaries
 
 - No product feature; use `osp-feature`.
+- No code-changing refactor; use `osp-refactor`.
 - No module interface design; use `osp-codebase-design`.
 - No UX flows; use `osp-ux` when user-visible.
 - No code changes.

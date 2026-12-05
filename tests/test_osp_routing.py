@@ -21,6 +21,7 @@ DOMAIN_SKILLS = (
     "osp-wizard",
     "osp-feature",
     "osp-bug",
+    "osp-refactor",
     "osp-experiment",
     "osp-architecture",
     "osp-algorithm",

@@ -78,6 +78,7 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 | `osp-correct-course` | decide how to proceed after a mid-build discovery | `pm` CC |
 | `osp-feature` | Feature workflow; size route and lanes | `am` FT |
 | `osp-bug` | Bug workflow; repro first, agile and architecture lanes | `am` BG |
+| `osp-refactor` | Refactor workflow; behavior-preserving structure and two lanes | `am` RF |
 | `osp-experiment` | Experiment workflow; diagnostic and validation lanes | `am` EX |
 | `osp-architecture` | Architecture work item (ADR/TRD) | `am` AR |
 | `osp-algorithm` | Algorithm work item (metric/experiments) | `am` AL |
@@ -116,6 +117,7 @@ Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes
 - System shape or a frozen decision → `architect` [CA] or `osp-architect` [DOC]/[ADR].
 - Implementation → `engineer` [BD] (`osp-build`; multi-ticket Spec → `osp-implement-spec`); one-step teaching mode → `engineer` [STEP].
 - A defect → `engineer` [BUG] (reproduce first), then `dev` [BD].
+- A behavior-preserving restructure → `am` [RF] (`osp-refactor`); no behavior change.
 - Finish and prove a task → `reviewer` [WB]; then write-back.
 - A new or reshaped role package → `builder` [BC]/[BE]/[BA]; a tweak to an existing role → `osp-customize`.
 - Repo instructions or a recorded agent mistake → `osp-project-context`.

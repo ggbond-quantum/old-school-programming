@@ -96,7 +96,8 @@ worklog.
 ## 8.6 Evidence and TDD
 
 - RED evidence precedes implementation for Feature, Bug, and Experiment
-  instruments.
+  instruments. A Refactor uses a behavior baseline instead; a new-behavior test
+  means the work is a Feature, not a refactor.
 - The commit request carries non-empty `evidence`; the reviewer checks it.
 - The done gate is type-aware: a Spec's unchecked `- [ ]` criteria block a done
   move; architecture and algorithm rows require an accepted primary document.

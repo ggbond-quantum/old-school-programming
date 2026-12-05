@@ -1,15 +1,18 @@
 ---
 name: osp-baseline
-description: 'Record and verify the minimal mainline baseline for a T-large Bug: build, critical entry smoke, and core pipeline golden path. Not for Feature acceptance, broad test redesign, or code changes.'
+description: 'Record and verify a mainline baseline for a T-large Bug or a behavior baseline for a refactor: build, entry smoke, golden path, full suite, and characterization tests. Not for Feature acceptance, broad test redesign, or code changes.'
 ---
 
 # OSP Baseline
 
 ## Purpose
 
-Define and verify the **minimal trunk contract** for a T-large Bug: the build,
-the critical entry-point smoke checks, and the core data-pipeline golden path.
-The baseline proves that a fix did not break the trunk.
+Define and verify the evidence that a change must not break:
+
+- **Bug mode** — the minimal trunk contract for a T-large Bug: build, critical
+  entry-point smoke checks, and the core data-pipeline golden path.
+- **Refactor mode** — the behavior baseline for a refactor: the public behavior
+  contract, the full suite, characterization tests, and the golden paths.
 
 ## When / When not
 
@@ -17,15 +20,17 @@ Use for:
 
 - Bug T-large `record`, after the impact analysis and before the full scan;
 - Bug T-large `verify`, after every child delivery and at integrated
-  acceptance.
+  acceptance;
+- Refactor `record`, before the first structural change;
+- Refactor `verify`, after every batch and at integrated acceptance.
 
 Do not use for a Feature, a T-small/T-medium Bug, a broad test-suite redesign,
 or a product behavior change.
 
 ## Inputs
 
-- The parent Bug Spec.
-- The impact scan's golden paths.
+- The parent Bug Spec and impact scan, or the Refactor Spec and its behavior
+  contract.
 - README, manifests, CI config, and the board row.
 - The project's documented verification commands.
 
@@ -33,16 +38,24 @@ or a product behavior change.
 
 1. Discover the build, test, and critical entry-point commands from the
    documented sources. Do not invent commands.
-2. Identify the critical entry-point smoke checks and the core data-pipeline
-   golden path from the impact scan.
-3. `record`: write the exact commands, expected results, current observed
-   result, commit, and timestamp into `## Mainline baseline` in the parent Bug
-   Spec.
-4. Run the baseline once. If it is already red, record the failure and the P0
-   containment option. Never record a false green.
-5. `verify`: run the exact recorded commands, compare the results, and append
-   the result with commit and timestamp. A child that breaks the baseline is
-   not done.
+2. **Bug mode:** identify the critical entry-point smoke checks and the core
+   data-pipeline golden path from the impact scan.
+3. **Refactor mode:** identify the public behavior contract (interfaces,
+   persisted formats, CLI/API responses, observable side effects); run the full
+   suite; add public-behavior characterization tests where coverage is missing.
+   Internal probes may be temporary, but their evidence stays in the Spec.
+4. `record`: write the exact commands, expected results, current observed
+   result, commit, and timestamp into `## Mainline baseline` (Bug) or
+   `## Behavior baseline` (refactor).
+5. Run the baseline once. If it is already red, record the failure. For a Bug,
+   the P0 containment option applies; for a refactor, a red baseline blocks the
+   work and the red is fixed through a Bug first. Never record a false green.
+6. `verify`: run the exact recorded commands, compare the results, and append
+   the result with commit and timestamp. A child or batch that breaks the
+   baseline is not done.
+7. Tests may move to a new seam, but assertions about public behavior must not
+   change. If an assertion must change, the behavior changed: stop and
+   re-triage.
 
 ## Output shape
 
@@ -53,37 +66,49 @@ or a product behavior change.
 |---|---|---|---|---|---|
 ```
 
+```markdown
+## Behavior baseline
+
+| Behavior | Test/command | Expected | Before | After | Result |
+|---|---|---|---|---|---|
+```
+
 ## Outputs
 
-- `## Mainline baseline` in the parent Bug Spec.
+- `## Mainline baseline` in the parent Bug Spec, or `## Behavior baseline` in
+  the Refactor Spec.
 - Verify results in the parent Spec and the worklog.
 
 ## Gates
 
 - The baseline gate: commands and expected results exist and pass before
-  architecture design.
-- The verify gate: the baseline stays green after every child and at
+  architecture/target design.
+- The verify gate: the baseline stays green after every child/batch and at
   integrated acceptance.
-- P0 containment is the only exception; it is recorded and counted in the
-  budget.
+- P0 containment is the only Bug exception; it is recorded and counted in the
+  budget. A refactor has no red-baseline exception.
 
 ## Failure and stop rules
 
 - A command that cannot be discovered is an open question for the AM, not a
   guess.
-- A baseline that cannot pass blocks design unless the P0 containment
+- A Bug baseline that cannot pass blocks design unless the P0 containment
   exception applies.
+- A red refactor baseline blocks until a Bug fix restores green.
+- No reliable behavior signal and no feasible characterization test blocks the
+  refactor.
 - A flaky check is recorded as flaky with its observed run count; it is not
   silently dropped.
 
 ## Done and evidence
 
-Show the command table, expected/observed results, commit, timestamp, and
-pass/fail for every run.
+Show the command/behavior table, expected/observed results, commit, timestamp,
+and pass/fail for every run.
 
 ## Boundaries
 
 - No new test framework or product behavior change.
-- No broad refactor and no false green.
+- No broad refactor inside the baseline; it records and verifies.
+- No false green.
 - No Handoff section; routing belongs to the role preflight and
   `.osp/capabilities.md`.

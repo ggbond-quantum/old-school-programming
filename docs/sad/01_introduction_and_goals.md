@@ -17,7 +17,7 @@ produce durable documents; execution roles work in small, evidence-bearing
 steps. The workflow must continue across sessions without relying on old chat
 history.
 
-The system supports five work types in two families:
+The system supports six work types in two families:
 
 | Family | Type | Primary document | Human role |
 |---|---|---|---|
@@ -25,11 +25,12 @@ The system supports five work types in two families:
 | Decision | Algorithm | Algorithm Note | owner + acceptor |
 | Delivery / evidence | Feature | Spec | requirement owner + acceptor |
 | Delivery / evidence | Bug | Bug Spec (or `.osp/plan.md` for T-small) | problem reporter + acceptor |
+| Delivery / evidence | Refactor | Refactor Spec | goal owner + acceptor |
 | Delivery / evidence | Experiment | Spec with pre-registration | metric definer + verdict acceptor |
 
-Five user-facing workflows route these types: `osp-feature`, `osp-bug`,
-`osp-experiment`, `osp-architecture`, and `osp-algorithm`; `osp-workflow` is the
-shared core.
+Six user-facing workflows route these types: `osp-feature`, `osp-bug`,
+`osp-refactor`, `osp-experiment`, `osp-architecture`, and `osp-algorithm`;
+`osp-workflow` is the shared core.
 
 ## Quality goals
 

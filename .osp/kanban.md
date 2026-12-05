@@ -70,3 +70,5 @@
 | K62 | Roundtable triggers and meeting minutes decision | architecture | done | docs/adr/2026-12-05-roundtable-and-minutes.md | 2026-12-05T13:10:00 | accepted c6fe1ca |  |
 | K63 | Roundtable and minutes implementation | feature | done | docs/specs/2026-12-05-roundtable-minutes-implementation.md | 2026-12-05T13:10:00 | satisfied 754ffe5..4e9ea79 |  |
 | K64 | Role package slimming and context injection | feature | done | docs/specs/2026-12-05-role-package-slimming.md | 2026-12-05T11:20:00 | accepted 64d0b03..f4ea596 |  |
+| K65 | Refactor sixth workflow decision | architecture | done | docs/adr/2026-12-05-refactor-as-sixth-workflow.md | 2026-12-05T11:32:58 |  |  |
+| K66 | Refactor workflow implementation | feature | done | docs/specs/2026-12-05-refactor-workflow-design.md | 2026-12-05T11:32:58 |  |  |

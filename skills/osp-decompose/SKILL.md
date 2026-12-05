@@ -91,5 +91,7 @@ and open gaps.
 
 - No implementation, new architecture decision, or full child Specs.
 - No per-child branch and no pure refactor child.
+- A standalone refactor uses one Refactor Spec with tickets; it is not
+  decomposed into child Ks.
 - No Handoff section; routing belongs to the role preflight and
   `.osp/capabilities.md`.

@@ -212,9 +212,9 @@ leave the row unchanged. Board mutations reach git only through the commit gate.
 ## Skills and hooks
 
 `skills/old-school-programming` carries the execution discipline;
-the five type workflows (`osp-feature`, `osp-bug`, `osp-experiment`,
-`osp-architecture`, `osp-algorithm`) are the AM entry points; `osp-workflow` is
-the internal core. `/osp-triage` classifies a request and `/osp-attention` owns
+The six type workflows (`osp-feature`, `osp-bug`, `osp-refactor`,
+`osp-experiment`, `osp-architecture`, `osp-algorithm`) are the AM entry points;
+`osp-workflow` is the internal core. `/osp-triage` classifies a request and `/osp-attention` owns
 the ticket queue, slots, and checkpoints.`/osp-dispatch` builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
 events back to files (`scripts/osp_events.py`); `/osp-merge` enforces the local
 branch merge gate (`scripts/osp_merge_gate.py`). `/osp-algorithm` runs an
@@ -224,18 +224,22 @@ Algorithm Note with child Experiments and the pre-registered protocol. The other
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
 
-The five user-facing workflows are `osp-feature`, `osp-bug`,
+The six user-facing workflows are `osp-feature`, `osp-bug`, `osp-refactor`,
 `osp-experiment`, `osp-architecture`, and `osp-algorithm`; `osp-workflow` is the
 internal core. The Feature routes live in
 `skills/osp-feature/routes/feature-agile.md` and `feature-architecture.md`; the
 Bug routes live in `skills/osp-bug/routes/bug-agile.md` and
-`bug-architecture.md`; the Experiment routes live in
+`bug-architecture.md`; the Refactor routes live in
+`skills/osp-refactor/routes/refactor-agile.md` and
+`refactor-architecture.md`; the Experiment routes live in
 `skills/osp-experiment/routes/experiment-diagnostic.md` and
 `experiment-validation.md`; shared gates live in `osp-workflow/protocol.md`,
 teaching rules (brief style, re-pitch, checkpoint explanations) in
 `osp-workflow/teaching.md`, and
 the size rubrics in `osp-triage/triage.md`. The architecture lane runs a
-full-repository scan before design. The Architecture and Algorithm routes are
+full-repository scan before design. The Refactor workflow is
+behavior-preserving delivery; its behavior baseline and refactor lens replace
+the RED/GREEN loop. The Architecture and Algorithm routes are
 decision work items: every client gate (one-way door; metric / protocol /
 verdict) opens its ticket only after a plain-language decision brief is written
 into the ADR or Algorithm Note
@@ -271,6 +275,14 @@ artifacts under `.osp/context/scans/`, a change-level TRD, ADR(s) with the
 plain-language summary, and SAD view deltas; child delivery uses the parent
 branch; propagation updates the SAD views/decision log and rebuilds the docs
 index.
+
+The Refactor workflow is behavior-preserving delivery: type `refactor`, entry
+`osp-refactor`, menu `RF`, and two lanes (`refactor-agile` for T-small/T-medium,
+`refactor-architecture` for T-large). It uses a Refactor Spec with eight fixed
+sections, `osp-baseline` mode `refactor`, expand-contract tickets executed by
+`osp-implement-spec` in refactor mode, and the `osp-code-review` refactor lens.
+A refactor is always a separate work item; Feature/Bug link it but never absorb
+it.
 
 The implementation stage keeps `osp-build` for one Spec/change and adds
 `osp-implement-spec` for a ticket frontier, `osp-tdd` for the test contract, and

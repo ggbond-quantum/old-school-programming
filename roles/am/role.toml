@@ -25,6 +25,11 @@ description = "Run a Bug work item"
 skill = "osp-bug"
 
 [[menu]]
+code = "RF"
+description = "Run a Refactor work item"
+skill = "osp-refactor"
+
+[[menu]]
 code = "EX"
 description = "Run an Experiment work item"
 skill = "osp-experiment"

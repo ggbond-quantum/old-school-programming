@@ -60,7 +60,9 @@ is the core invariant behind every lifecycle.
 
 ## S5 — TDD and evidence for delivery work
 
-Feature, Bug, and Experiment work uses RED → GREEN. RED must precede
+Feature, Bug, and Experiment work uses RED → GREEN. A refactor uses a behavior
+baseline instead: the full suite and the public-behavior tests stay green before
+and after, and there is no new-behavior RED. RED must precede
 implementation and its output is evidence. For an Experiment, TDD targets the
 **instrument**, not the hypothesis: a rejected hypothesis is still a successful
 experiment; an untrustworthy instrument is the failure. The workflow requires

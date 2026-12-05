@@ -32,6 +32,20 @@ defines the gates and the artifacts they touch.
 - A Bug Spec is a Spec variant (`type: spec`); it is not a new artifact type.
 - Root cause is written before GREEN; the regression test stays.
 
+## Document tiers (Refactor)
+
+| Tier | Durable artifact | Living project docs | Session mirror |
+|---|---|---|---|
+| T-small | Refactor Spec from `templates/refactor-spec.md` (eight sections) | Change the SAD only when the structure changes -> ADR/change TRD | `.osp/plan.md` |
+| T-medium | Refactor Spec + targeted inventory | Update the SAD/change TRD only when the structure changes | Mirror |
+| T-large | Parent Refactor Spec + change-level TRD + ADR(s) | Update the affected SAD views and decision log at write-back | Mirror |
+
+- A Refactor Spec is a Spec variant (`type: spec`); it is not a new artifact type.
+- The eight sections are fixed: goal/non-goals, behavior contract, current
+  inventory, target structure, batch plan, baseline evidence, acceptance, and
+  review/write-back.
+- A refactor is behavior-preserving; a behavior change is a Feature.
+
 ## Document tiers (Experiment)
 
 | Tier | Durable artifact | Evidence | Session mirror |
@@ -80,6 +94,23 @@ defines the gates and the artifacts they touch.
   test exercises the root cause, and the diff contains only root-cause files,
   the test, and necessary writeback.
 - The AM never signs the Bug evidence gate.
+
+## Review matrix (Refactor)
+
+| Tier | Default | Mandatory review | If review is skipped |
+|---|---|---|---|
+| T-small | Refactor lens | Always | Never skipped |
+| T-medium | Refactor lens | Always | Never skipped |
+| T-large | Refactor lens + design review + integrated acceptance | Always; every batch, the change TRD/ADR, and the parent result | Never skipped |
+
+- The refactor lens checks behavior preservation (the baseline is green before
+  and after; public assertions did not change), the structure goal (deletion
+  test, coupling/locality), scope discipline (no behavior change or drive-by
+  fix), and rollback.
+- A behavior change is a Blocker; re-triage to `osp-feature`.
+- `osp-doc-review` checks the Refactor Spec, change TRD, ADR, and SAD before the
+  target decision and after propagation at T-large.
+- The AM never signs the refactor evidence gate.
 
 ## Review matrix (Experiment)
 
@@ -217,6 +248,8 @@ Every commit goes through `.osp/commit-request.json`:
   `osp-implement-spec` commit on the parent branch, run the parent verification
   after the child (Bug baseline `verify` or the Feature project suite), and
   never create a child branch or per-child merge.
+- A refactor uses `refactor/K<n>-<slug>`; a T-large refactor keeps one branch
+  with expand -> migrate -> contract tickets and one merge. No child Ks.
 - Every working branch is based on `main`/`master`, never on `main` itself.
 
 ## T-large architecture lane gates
@@ -250,6 +283,31 @@ scan -> design review -> client decision -> decomposition -> child delivery
 - **Integrated acceptance**: `osp-integrated-acceptance` builds the evidence
   table, runs the full suite, checks the SAD/change-TRD updates, and prepares
   the merge+accept ticket; `osp-merge` merges.
+
+## Refactor lane gates
+
+A refactor is delivery work with a behavior-preservation contract:
+
+```text
+intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
+     -> target design -> target decision (T-large/one-way) -> batches
+     -> verify + refactor review -> propagation/post review (T-large)
+     -> integrated acceptance -> merge -> writeback -> close
+```
+
+- T-small/T-medium use `refactor-agile.md`: a targeted inventory, a target, and
+  expand/migrate/contract batches; T-small batches the target into acceptance.
+- T-large uses `refactor-architecture.md`: full scan, behavior baseline,
+  `osp-codebase-design` + `osp-architecture-design`, `osp-doc-review`, a target
+  ticket when one-way, expand-contract tickets on one branch,
+  `osp-propagate`, post-propagation review, and `osp-integrated-acceptance`.
+- `osp-baseline` mode `refactor` records and verifies the behavior contract; a
+  red baseline blocks the refactor.
+- `osp-decompose` is not used; a refactor is one Spec with tickets, never child
+  Ks. Feature/Bug can link a standalone refactor only through
+  `blocked_by`/`informed_by`.
+- A behavior change or a public API/schema/data change exits the refactor
+  workflow: Feature or Architecture plus delivery.
 
 ## Handoffs (Bug children)
 
@@ -325,6 +383,8 @@ scan -> design review -> client decision -> decomposition -> child delivery
   framing separate.
 - A Bug shares merge and acceptance in one ticket at every tier; T-small Bugs
   may batch framing, merge, and acceptance in one checkpoint.
+- A refactor shares merge and acceptance in one ticket at every tier; T-small
+  batches the target into the same checkpoint.
 - Never auto-merge; silence blocks.
 
 ## Writeback and close
@@ -360,11 +420,13 @@ scan -> design review -> client decision -> decomposition -> child delivery
 
 - Type-aware: a Feature checks its Spec criteria; a Bug checks RED reproduction,
   GREEN regression, root cause, and no unrelated changes (a T-large Bug also
-  checks the mainline baseline and integrated acceptance); an Experiment checks
-  the frozen pre-registration, instrument evidence, a reproducible result, and
-  the recorded verdict/finding (a child also updates its parent document); an
-  Architecture/Algorithm row checks its accepted document; legacy keeps the old
-  rule.
+  checks the mainline baseline and integrated acceptance); a refactor checks the
+  behavior baseline, the structure goal, and the refactor lens (a T-large
+  refactor also checks the tickets and integrated acceptance); an
+  Experiment checks the frozen pre-registration, instrument evidence, a
+  reproducible result, and the recorded verdict/finding (a child also updates
+  its parent document); an Architecture/Algorithm row checks its accepted
+  document; legacy keeps the old rule.
 - Parent done = all children done + parent Spec's integration criteria checked +
   living PRD/SAD/ADR updated (plus a change TRD when needed) + docs index
   rebuilt + client integrated acceptance + writeback.

@@ -37,7 +37,7 @@ flowchart TB
         Execution[engineer, reviewer]
     end
     subgraph Skills[skills/]
-        Five[five type workflows]
+        Six[six type workflows]
         Core[osp-workflow core]
         Support[doc, research, review, role skills]
     end
@@ -139,7 +139,7 @@ by `osp_brief.py` at brief build time.
 
 | Group | Skills | Responsibility |
 |---|---|---|
-| Type workflows | `osp-feature`, `osp-bug`, `osp-experiment`, `osp-architecture`, `osp-algorithm` | User-facing entry points for the five work types. |
+| Type workflows | `osp-feature`, `osp-bug`, `osp-refactor`, `osp-experiment`, `osp-architecture`, `osp-algorithm` | User-facing entry points for the six work types. |
 | Architecture lane | `osp-architecture-scan`, `osp-baseline`, `osp-doc-review`, `osp-bug-framing`, `osp-decompose`, `osp-propagate`, `osp-integrated-acceptance` | T-large Feature/Bug evidence, review, decomposition, write-back, and acceptance. |
 | Core | `osp-workflow` | Shared spine, gates, triage, routes, teaching, roundtable triggers. |
 | Document | `osp-doc`, `osp-prd`, `osp-product-brief`, `osp-ux`, `osp-domain-modeling`, `osp-codebase-design`, `osp-architecture-design` | Produce and validate durable documents. |

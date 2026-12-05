@@ -26,7 +26,7 @@ editing.
 
 ## Inputs
 
-- The parent Spec, SAD, ADR, and change-level TRD.
+- The parent Spec or Refactor Spec, SAD, ADR, and change-level TRD.
 - The PRD, UX `user-flows.md` / `features.md`, Plan, and Algorithm Note.
 - `docs/CONTEXT.md`, both READMEs, and the docs index.
 - The scan artifacts and the repository at HEAD.

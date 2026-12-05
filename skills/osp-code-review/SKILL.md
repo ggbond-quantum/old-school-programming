@@ -13,8 +13,10 @@ recorded. Findings are written to the Spec so the review survives the session.
 
 ## When to use / when not
 
-Use after implementation, before declaring a Spec satisfied. Not for generating tests
-(`skills/osp-qa-generate-e2e-tests/SKILL.md`) or implementing a fix.
+Use after implementation, before declaring a Spec satisfied. For a
+behavior-preserving refactor, use the `refactor` depth and the Refactor lens.
+Not for generating tests (`skills/osp-qa-generate-e2e-tests/SKILL.md`) or
+implementing a fix.
 
 ## Review layers
 
@@ -26,18 +28,21 @@ Use after implementation, before declaring a Spec satisfied. Not for generating 
 | Acceptance auditor | Checks the diff against the Spec's criteria and constraints | with a Spec |
 | Standards | Checks the repo's documented rules plus the Fowler smell baseline; the repo standard overrides the baseline; smells are judgement calls | thorough |
 | Structure | Checks module dependencies, cycles, layer violations, public interfaces, and data flow (source -> transform -> store/output), ownership, validation, error paths, and side effects | thorough |
+| Refactor | Checks behavior preservation, structure-goal attainment, scope discipline, and rollback; a behavior change is a Blocker | refactor work or a refactor-mode review |
 
 ## Depth and timing
 
 | Depth | Lenses | When |
 |---|---|---|
 | `quick` | Blind + Acceptance (+ Spec) | After a green slice; optional and non-blocking |
-| `thorough` | All six | After implementation and tests are green, before merge; mandatory for cross-module, public-interface, security, data-loss, or T-large work |
+| `thorough` | All six (+ Refactor for refactor work) | After implementation and tests are green, before merge; mandatory for cross-module, public-interface, security, data-loss, or T-large work |
+| `refactor` | Blind, Edge, Verification, Acceptance, Refactor, Structure | A behavior-preserving refactor; baseline green before and after |
 
 - ADR/TRD review runs before the architecture decision.
 - The gate review happens after tests are green; never review a red tree as the
   merge gate.
-- T-large child and integrated review details are owned by a separate session.
+- T-large child and integrated review details are owned by the architecture lane
+  routes; a refactor uses the `refactor` depth and the Refactor lens.
 
 ## Step 1: Gather context
 
@@ -92,6 +97,10 @@ and wait for all. If not, run the layers sequentially and label each layer's fin
 - **Acceptance auditor** — compare the diff to each Spec criterion and constraint;
   report violations, deviations from intent, and missing specified behavior, quoting the
   criterion.
+- **Refactor** — for a refactor work item, check that the behavior baseline is green
+  before and after, public-behavior assertions did not change, the structure goal is met
+  (deletion test, coupling/locality), the diff contains no behavior change or drive-by
+  fix, and the batch is rollback-able. A behavior change is a Blocker.
 
 If a layer fails or returns nothing, record its name as failed and continue. A review
 with failed layers is not a clean review.

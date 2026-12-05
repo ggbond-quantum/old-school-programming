@@ -26,12 +26,13 @@ intake → framing → specify → dispatch → execute → review → accept �
 
 Types do not change the spine; they insert or replace stages.
 
-### Five lifecycles
+### Six lifecycles
 
 | Type | Lifecycle | Type-specific gate |
 |---|---|---|
 | Feature | intake → framing → specify → dispatch → **RED** → implement → **GREEN** → review → accept → writeback → close | Spec readiness; merge gate |
 | Bug | intake → framing → **RED (reproduce)** → fix → **GREEN (regression)** → review → accept → writeback → close | Reproduction evidence; no unrelated changes |
+| Refactor | intake → framing + Refactor Spec → inventory/scan → **behavior baseline** → target design → batches → review → accept → writeback → close | Behavior baseline; refactor lens |
 | Experiment | intake → framing → protocol → **instrument RED→GREEN** → run → measure → analyze → verdict → writeback → close | Pre-registration; reproducible results |
 | Architecture | intake → framing → design (ADR + SAD views) → decide → propagate → close | One-way-door decision; downstream consistency |
 | Algorithm | intake → framing → protocol → experiments (child `K`) → analyze → verdict → propagate → close | Human-defined metric; protocol approved before running |
@@ -53,7 +54,7 @@ T-large), and at child decomposition. The Bug rubric lives in
 |---|---|---|---|---|
 | intake | AM | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
 | framing | r-analyst / architect / algo-designer | Confirmed framing record | framing gate | **Yes (mandatory)** |
-| specify | Same | Primary document: Spec / ADR + SAD views / Algorithm Note | readiness gate | One-way doors only |
+| specify | Same | Primary document: Spec / Refactor Spec / ADR + SAD views / Algorithm Note | readiness gate | One-way doors only |
 | dispatch | AM | Tasks + self-contained briefs | readiness gate | No |
 | execute | engineer | Branch + commits + evidence | commit gate | No |
 | review | reviewer + AM | Review verdict + branch first-pass opinion | merge gate | **Yes (final merge)** |
@@ -63,13 +64,15 @@ T-large), and at child decomposition. The Bug rubric lives in
 
 ### T-large architecture lane
 
-Feature and Bug T-large share one evidence chain:
+Feature, Bug, and Refactor T-large share the same evidence chain, with product /
+UX / `osp-decompose` replaced by the refactor target and tickets:
 
 ```text
-intake -> problem definition / Bug framing -> scan (impact for Bug)
-     -> baseline record (Bug) -> architecture design (change TRD + ADR +
-     SAD view deltas) -> design review -> client decision -> decomposition
-     -> child delivery on the parent branch -> propagation
+intake -> problem definition / Bug framing / refactor framing -> scan
+     -> baseline record (Bug mainline or refactor behavior) -> architecture or
+     target design (change TRD + ADR + SAD view deltas) -> design review
+     -> client decision -> decomposition (Feature/Bug) or tickets (Refactor)
+     -> child or ticket delivery on the parent branch -> propagation
      -> post-propagation review -> integrated acceptance -> merge
      -> writeback -> close
 ```
@@ -82,7 +85,8 @@ intake -> problem definition / Bug framing -> scan (impact for Bug)
   the decision and after propagation.
 - `osp-decompose` enforces T-small/T-medium children, `parent`,
   `covers`/`verify`, and one parent branch; `osp-build`/`osp-implement-spec`
-  run in parent-branch mode.
+  run in parent-branch mode. A refactor does not use `osp-decompose`; it uses
+  one Refactor Spec with expand-contract tickets.
 - `osp-propagate` updates the change TRD, SAD views/decision log, and docs
   index; `osp-integrated-acceptance` prepares the merge+accept ticket, and
   `osp-merge` merges.
@@ -93,6 +97,7 @@ intake -> problem definition / Bug framing -> scan (impact for Bug)
 |---|---|---|
 | Feature | The smallest failing test expressing the acceptance criterion | The same test passes; the full suite does not regress |
 | Bug | A failing test that reproduces the defect | The same test passes; the regression test stays |
+| Refactor | None; the behavior baseline is recorded first | The same baseline passes; the structure goal is met |
 | Experiment | A failing test for the evaluation tool/data pipeline (**instrument correctness**) | The instrument test passes; the hypothesis is judged by the verdict, not by GREEN |
 
 Three hard rules:
@@ -105,7 +110,7 @@ Three hard rules:
    failure.
 3. **Do not write a second TDD spec.** Every delivery task loads the existing
    `old-school-programming` skill; the workflow only requires it and checks its
-   evidence.
+   evidence. A Refactor uses the behavior baseline, not a new-behavior RED.
 
 ### Three gate groups
 
@@ -143,6 +148,7 @@ Three hard rules:
 |---|---|---|---|
 | Feature | All Spec acceptance criteria green, tests pass, writeback complete; review is risk-based and mandatory for cross-module or public-interface changes; if skipped for a reversible change, the AM signs the evidence gate | Does the result solve the stated need? | Both gates pass |
 | Bug | RED reproduction + GREEN regression + root cause + no unrelated changes (T-large: mainline baseline green) | Is the observed behavior fixed? (T-small may be batch-confirmed) | Both gates pass |
+| Refactor | Behavior baseline green before/after, public assertions unchanged, structure goal met, refactor lens, no behavior change | Does the structure meet the goal? | Both gates pass |
 | Experiment | Instrument TDD evidence + pre-registration + reproducible result; a diagnostic finding is reviewer-signed | Does the verdict hold? (a validation Experiment; a diagnostic finding is confirmed at the parent's acceptance) | Both gates pass |
 | Architecture | ADR written, invariants falsifiable, SAD views updated, downstream Specs updated or marked unaffected | The decision itself (human chooses) | ADR accepted + downstream closed |
 | Algorithm | Problem formalized, human-defined metric, baseline, candidates, protocol, reproducible results | Protocol approved + verdict (human chooses) | Protocol and verdict recorded |
@@ -173,6 +179,7 @@ T-large never skip review
 | Feature | 1–3 / 1–5 / 1–10 (by tier) | 0–2 | 1 | 1 | T-small 3–5; T-medium 3–9; T-large 3–14 |
 | Bug (T-small/T-medium) | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
 | Bug (T-large) | 1 | 1 | 1 (+ P0 containment) | 1 | 3–4 |
+| Refactor (T-small / T-medium / T-large) | 0 / 1 / 1 | 0 / 0 / 0–1 | 1 / 1 / 1 | 0 | 1 / 2 / 2–3 |
 | Experiment | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
 | Architecture | 1 | 1 (decision is acceptance) | 0 | 0 | 2 |
 | Algorithm | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
@@ -186,7 +193,8 @@ touch). A Bug diagnostic child is capped at T-medium.
 
 Feature framing is tiered: T-small 1–3, T-medium 1–5, T-large 1–10 rounds. The
 caps are ceilings, not targets; the grill stops on the done checklist. One
-framing round is one touch. Experiment re-grades at intake, after protocol,
+framing round is one touch. Refactor merge and acceptance share one ticket.
+Experiment re-grades at intake, after protocol,
 after instrument GREEN, and at child decomposition.
 
 ### Kanban state machine
