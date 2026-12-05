@@ -2,10 +2,12 @@
 # -*- coding: utf-8 -*-
 """osp:brief — build a bounded, self-contained worker brief (Phase 3, L1).
 
-The AM reads the role package, the item's primary document, the last five
-worklog records, and an optional .osp/context/ excerpt, then emits one Markdown
-brief. The brief never copies the repository: only the named files appear, and
-an oversized context is refused instead of truncated silently.
+The AM reads the role package (SOUL.md + role.toml + SKILL.md), the item's
+primary document, the last five worklog records, the AM-curated reads manifest
+(.osp/context/reads/<role>.json), and optional .osp/context/ excerpts, then
+emits one Markdown brief. The brief never copies the repository: only the
+named files appear, and an oversized context is refused instead of truncated
+silently.
 
 Usage:
   python scripts/osp_brief.py --item K41 --role engineer \
@@ -13,6 +15,7 @@ Usage:
       --may-edit scripts/ --may-edit tests/ \
       --evidence "uv run pytest -q" \
       [--context .osp/context/architecture.md] \
+      [--context .osp/context/glossary.md] \
       [--placement "worktree:../wt-K41"] [--size T-medium] \
       [--out .osp/briefs/K41-engineer.md]
 
@@ -38,6 +41,7 @@ MAX_CONTEXT_CHARS = 4000
 MAX_BRIEF_CHARS = 24000
 MAX_PRIMARY_EXCERPT = 1200
 MAX_SUMMARY_CHARS = 160
+MAX_READS = 16
 WORKLOG_TAIL = 5
 SIZES = ("T-small", "T-medium", "T-large")
 ROLE_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -58,24 +62,74 @@ def _clip(text, limit):
 
 
 def _role_package(root, role):
-    """Load roles/<id>/role.toml + SKILL.md; refuse anything incomplete."""
+    """Load roles/<id>/SOUL.md + role.toml + SKILL.md; refuse anything incomplete."""
     if not ROLE_ID.match(role or ""):
         return None, "REFUSED: invalid role id %r" % role
     directory = Path(root) / "roles" / role
+    soul_path = directory / "SOUL.md"
     toml_path = directory / "role.toml"
     skill_path = directory / "SKILL.md"
-    if not toml_path.is_file() or not skill_path.is_file():
-        return None, ("REFUSED: role package roles/%s/ is missing role.toml or SKILL.md"
-                      % role)
+    for path, name in ((soul_path, "SOUL.md"), (toml_path, "role.toml"),
+                       (skill_path, "SKILL.md")):
+        if not path.is_file():
+            return None, ("REFUSED: role package roles/%s/ is missing %s"
+                          % (role, name))
+        if not _read(path).strip():
+            return None, "REFUSED: role package roles/%s/ has an empty %s" % (
+                role, name)
+    soul_text = _read(soul_path)
     toml_text = _read(toml_path)
     skill_text = _read(skill_path)
-    if not toml_text.strip() or not skill_text.strip():
-        return None, "REFUSED: role package roles/%s/ is empty" % role
     try:
         meta = tomllib.loads(toml_text).get("role", {})
     except tomllib.TOMLDecodeError as exc:
         return None, "REFUSED: roles/%s/role.toml is invalid TOML: %s" % (role, exc)
-    return {"id": role, "toml": toml_text, "skill": skill_text, "meta": meta}, None
+    return {"id": role, "soul": soul_text, "toml": toml_text,
+            "skill": skill_text, "meta": meta}, None
+
+
+def _reads_manifest(root, role):
+    """Load .osp/context/reads/<role>.json; absent or empty means no injection.
+
+    Returns (paths, error): paths is None when there is nothing to inject.
+    """
+    path = Path(root) / ".osp" / "context" / "reads" / ("%s.json" % role)
+    if not path.is_file():
+        return None, None
+    text = _read(path).strip()
+    if not text:
+        return None, None
+    try:
+        payload = json.loads(text)
+    except ValueError as exc:
+        return None, ("REFUSED: reads manifest .osp/context/reads/%s.json is "
+                      "invalid JSON: %s" % (role, exc))
+    if not isinstance(payload, dict) or payload.get("role") != role:
+        return None, ("REFUSED: reads manifest .osp/context/reads/%s.json "
+                      "must be an object whose \"role\" is %r" % (role, role))
+    reads = payload.get("reads")
+    if not isinstance(reads, list) or not all(
+            isinstance(entry, str) for entry in reads):
+        return None, ("REFUSED: reads manifest .osp/context/reads/%s.json "
+                      "needs \"reads\" to be a list of path strings" % role)
+    entries = []
+    for entry in reads:
+        cleaned = str(entry).strip().replace("\\", "/")
+        if cleaned and cleaned not in entries:
+            entries.append(cleaned)
+    if len(entries) > MAX_READS:
+        return None, ("REFUSED: reads manifest .osp/context/reads/%s.json "
+                      "has %d entries (limit %d); trim the list"
+                      % (role, len(entries), MAX_READS))
+    for entry in entries:
+        if entry.startswith("/") or (len(entry) > 1 and entry[1] == ":") \
+                or ".." in Path(entry).parts:
+            return None, ("REFUSED: reads entry must be a repo-relative path "
+                          "inside the repository: %s" % entry)
+        if not (Path(root) / entry).is_file():
+            return None, ("REFUSED: reads entry not found: %s "
+                          "(fix .osp/context/reads/%s.json)" % (entry, role))
+    return entries, None
 
 
 def _worklog_tail(root, role, limit=WORKLOG_TAIL):
@@ -140,13 +194,16 @@ def _normalize_edits(may_edit):
 
 
 def build(root, item, role, target, change, constraints, may_edit, evidence,
-          context="", placement="", size="T-medium", primary_doc=""):
+          contexts=(), placement="", size="T-medium", primary_doc=""):
     """Compose the brief; return (markdown, None) or (None, refusal)."""
     root = Path(root).resolve()
     if size not in SIZES:
         return None, ("REFUSED: unknown size %r (use %s)"
                       % (size, " | ".join(SIZES)))
     package, error = _role_package(root, role)
+    if error:
+        return None, error
+    reads, error = _reads_manifest(root, role)
     if error:
         return None, error
     row = _item_row(root, item)
@@ -181,9 +238,13 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
     if not edits:
         return None, "REFUSED: brief needs at least one May edit path"
 
-    excerpt, error = _context_excerpt(root, context)
-    if error:
-        return None, error
+    excerpt_pairs = []
+    for context in contexts:
+        excerpt, error = _context_excerpt(root, context)
+        if error:
+            return None, error
+        if excerpt:
+            excerpt_pairs.append((str(context).strip(), excerpt))
 
     constraints = str(constraints).strip() or (
         "Follow the repo conventions; change only the May edit paths; no "
@@ -223,10 +284,21 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "## Context",
         "",
         "- Primary document: %s" % (primary or "none — T-small"),
-        "- Role package: roles/%s/role.toml + roles/%s/SKILL.md" % (role, role),
+        "- Role package: roles/%s/SOUL.md + roles/%s/role.toml"
+        " + roles/%s/SKILL.md" % (role, role, role),
         "- Worklog: .osp/roles/%s/worklog.jsonl (last %d records)"
         % (role, len(tail)),
     ]
+    if reads:
+        lines += [
+            "",
+            "### Role reads (AM-curated)",
+            "",
+            "Before starting, read these files; they are part of your"
+            " working set:",
+            "",
+        ]
+        lines += ["- %s" % entry for entry in reads]
     if primary_text:
         lines += [
             "",
@@ -235,9 +307,13 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
             _clip(primary_text, MAX_PRIMARY_EXCERPT),
         ]
     lines += ["", "### Recent worklog", ""] + tail_lines
-    if excerpt:
+    for context, excerpt in excerpt_pairs:
         lines += ["", "### Context excerpt (%s)" % context, "", excerpt]
     lines += [
+        "",
+        "## Role soul (SOUL.md)",
+        "",
+        package["soul"].rstrip(),
         "",
         "## Role package (role.toml)",
         "",
@@ -279,7 +355,7 @@ def main(argv=None):
     parser.add_argument("--constraints", default="")
     parser.add_argument("--may-edit", action="append", default=[])
     parser.add_argument("--evidence", required=True)
-    parser.add_argument("--context", default="")
+    parser.add_argument("--context", action="append", default=[])
     parser.add_argument("--placement", default="")
     parser.add_argument("--size", default="T-medium")
     parser.add_argument("--primary-doc", default="")
@@ -290,7 +366,7 @@ def main(argv=None):
     brief, error = build(
         args.root, args.item, args.role, args.target, args.change,
         args.constraints, args.may_edit, args.evidence,
-        context=args.context, placement=args.placement, size=args.size,
+        contexts=args.context, placement=args.placement, size=args.size,
         primary_doc=args.primary_doc,
     )
     if error:
