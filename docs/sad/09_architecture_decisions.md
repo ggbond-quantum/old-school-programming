@@ -27,6 +27,7 @@ applies_to: 0.3.1
 
 | Date | Decision | Record | Status | Supersedes |
 |---|---|---|---|---|
+| 2026-12-05 | The injection manifest converges to worklog-record selection (`.osp/context/manifests/<id>.json`, parallel `worklog` selectors, cap 20); the `reads` field is deleted; worklog entries are the preferred context channel. | [ADR 2026-12-05 worklog-first injection](../adr/2026-12-05-worklog-first-injection.md) | accepted | Amends the 2026-12-05 role package ADR (reads manifest, cap 16). |
 | 2026-12-05 | Refactor is the sixth user-facing workflow: behavior-preserving delivery, two lanes, one Refactor Spec with expand-contract tickets, client target + acceptance. | [ADR 2026-12-05 refactor](../adr/2026-12-05-refactor-as-sixth-workflow.md) | accepted | Amends the five-type count in the 2026-12-03 five-workflow split. |
 | 2026-12-05 | The role package is SOUL.md (persona) + role.toml (machine config) + SKILL.md; briefs embed SOUL-first; the AM injects context via `.osp/context/reads/<id>.json` (cap 16) and repeatable `--context`. | [ADR 2026-12-05 role package](../adr/2026-12-05-role-package-soul-and-context-injection.md) | accepted | — |
 | 2026-12-05 | Roundtable triggers are suggestion-tier (must-propose) with evidence discipline; meeting minutes become a durable document type at `docs/meetings/`. | [ADR 2026-12-05 roundtable and minutes](../adr/2026-12-05-roundtable-and-minutes.md) | accepted | Amends the "no new artifact types" constraint of the 2026-12-03 decision-support ADR. |
@@ -68,6 +69,7 @@ status line does not make them current over a newer decision.
 
 | ADR | Status |
 |---|---|
+| [2026-12-05 Worklog-first injection and manifest convergence](../adr/2026-12-05-worklog-first-injection.md) | accepted |
 | [2026-12-05 Refactor as the sixth workflow](../adr/2026-12-05-refactor-as-sixth-workflow.md) | accepted |
 | [2026-12-05 Role package SOUL and context injection](../adr/2026-12-05-role-package-soul-and-context-injection.md) | accepted |
 | [2026-12-05 Roundtable and meeting minutes](../adr/2026-12-05-roundtable-and-minutes.md) | accepted |

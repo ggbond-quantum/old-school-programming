@@ -129,9 +129,10 @@ Communication style, Principles — the first file a bot receives),
 `role.toml` (machine config: `id`, `name`, `title`, mission, `menu`), and
 `SKILL.md` (operating procedure). Worklogs live in
 `.osp/roles/<id>/worklog.jsonl`, not in the role package. The AM curates
-per-role context injection in `.osp/context/reads/<id>.json` (object schema,
-repo-relative paths, cap 16), validated and injected as a must-read path list
-by `osp_brief.py` at brief build time.
+per-role worklog-record selection in `.osp/context/manifests/<id>.json`
+(object schema, parallel `worklog` selectors, cap 20 records), validated and
+injected by `osp_brief.py` at brief build time — worklog entries are the
+preferred context channel; documents fill only what the log cannot answer.
 
 ### BB3 — Process skills (`skills/`)
 

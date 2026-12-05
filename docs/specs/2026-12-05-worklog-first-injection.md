@@ -61,8 +61,8 @@ last-five tail with 160-character summaries.
 
 ## Acceptance criteria
 
-- [ ] AC1 `tests/test_osp_brief.py` covers: parallel selectors (tail/items/match), zero-match REFUSED with selector echo, replace-default-tail, per-record rendering with evidence, 8-path Files cap with explicit "+N more" pointer, ≤20-entry and ≤4000-character budgets REFUSED, role mismatch / invalid JSON / bad selector REFUSED, and manifest absent = unchanged behavior; the suite passes.
-- [ ] AC2 No `reads` reference remains in `scripts/`, `tests/test_osp_brief.py`, `skills/osp-dispatch/SKILL.md`, `skills/osp-workflow/SKILL.md`, or `docs/sad/`.
-- [ ] AC3 AC text and decisions D4/D5 of the K64 spec are amended; the K64 ADR and `docs/sad/09_architecture_decisions.md` record the amendment; SAD views 05, data-and-state, and 06 match the shipped manifest path and schema.
-- [ ] AC4 `skills/osp-dispatch/SKILL.md` and `skills/osp-workflow/SKILL.md` carry the worklog-first preference rule.
-- [ ] AC5 A dry run with a real manifest (e.g. `{"tail": 2}` on an active role) produces a brief whose selected records include evidence and a Files sub-list, replacing the default tail.
+- [x] AC1 `tests/test_osp_brief.py` covers: parallel selectors (tail/items/match), zero-match REFUSED with selector echo, replace-default-tail, per-record rendering with evidence, 8-path Files cap with explicit "+N more" pointer, ≤20-entry and ≤4000-character budgets REFUSED, role mismatch / invalid JSON / bad selector REFUSED, and manifest absent = unchanged behavior; the suite passes. (23 brief tests green; full suite 223 passed)
+- [x] AC2 No `reads` reference remains in `scripts/`, `tests/test_osp_brief.py`, `skills/osp-dispatch/SKILL.md`, `skills/osp-workflow/SKILL.md`, or `docs/sad/`. (decision-log history rows and amendment banners intentionally keep the old path as record)
+- [x] AC3 AC text and decisions D4/D5 of the K64 spec are amended; the K64 ADR and `docs/sad/09_architecture_decisions.md` record the amendment; SAD views 05, data-and-state, and 06 match the shipped manifest path and schema.
+- [x] AC4 `skills/osp-dispatch/SKILL.md` and `skills/osp-workflow/SKILL.md` carry the worklog-first preference rule.
+- [x] AC5 A dry run with a real manifest (e.g. `{"tail": 2}` on an active role) produces a brief whose selected records include evidence and a Files sub-list, replacing the default tail. (K51/engineer, 7467 chars, "### Worklog records (AM-selected)" present, evidence + capped Files rendered, default tail absent; also confirmed: a BOM-prefixed manifest is REFUSED)

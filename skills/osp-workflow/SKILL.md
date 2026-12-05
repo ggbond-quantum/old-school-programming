@@ -53,7 +53,10 @@ five-signal size rubrics live in `osp-triage`.
    Optional in `.osp/plan.md`. A missing required capability is
    `BLOCKED: missing <capability>`.
 7. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1:
-   run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers. Record the
+   run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers. Prefer
+   worklog entries over documents when assembling context: select records via
+   `.osp/context/manifests/<id>.json` (parallel `worklog` selectors), and use
+   `--context` excerpts only for what the log cannot answer. Record the
    dispatch with `scripts/osp_events.py worker-start`.
 8. **Execute** — the engineer runs TDD (RED → GREEN) using `osp-build` /
    `osp-implement-spec` / `osp-tdd`; a refactor uses the behavior baseline

@@ -401,9 +401,9 @@ agents while its worklog stays attributed to the same `role_id`.
 Before dispatch, the AM reads files and assembles three things:
 
 1. **Role package:** `roles/<id>/SOUL.md` + `role.toml` + `SKILL.md`, embedded
-   SOUL-first, plus the last five worklog entries and the reads manifest
-   `.osp/context/reads/<id>.json` if present (injected as a must-read path
-   list).
+   SOUL-first, plus the role's worklog — the default last five records, or the
+   AM-selected records from `.osp/context/manifests/<id>.json` (rendered with
+   evidence and capped `files` path lists).
 2. **Work-item context:** primary document path, related ADR/SAD view/Algorithm
    Note, and the `.osp/context/` digest.
 3. **Task brief:** target, change, constraints, editable scope, done evidence,

@@ -10,6 +10,13 @@ created: 2026-12-05
 
 # Spec: Role Package Slimming and Context Injection
 
+> **Amended 2026-12-05 (K65):** decisions D4–D7 below describe the
+> `.osp/context/reads/<id>.json` document-reads manifest (cap 16). That
+> mechanism is replaced by worklog-record selection at
+> `.osp/context/manifests/<id>.json` — see
+> [Spec 2026-12-05 worklog-first injection](2026-12-05-worklog-first-injection.md).
+> The package contract (D1–D3) stands unchanged.
+
 - Date: 2026-12-05
 - Status: accepted
 - Traces to: [ADR 2026-12-05 role package soul and context injection](../adr/2026-12-05-role-package-soul-and-context-injection.md);

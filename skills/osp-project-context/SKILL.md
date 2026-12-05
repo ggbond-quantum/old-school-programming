@@ -77,7 +77,7 @@ Prefer a hook, lint rule, or CI check over prose: `.trae/hooks.json` enforces bo
 
 The sample is filled from this repository's observed evidence; never copy a line into another repository without re-running it.
 
-**Loading:** no role package reads this file automatically; role bundles carry the `architecture.md` excerpt. To make a role use it, add `file:.osp/context/project-context.md` to that role's `persistent_facts` with `osp-customize`. Otherwise it is the committed reference that humans and agents read on demand.
+**Loading:** no role package reads this file automatically; role bundles carry the `architecture.md` excerpt. To make a role use it, list the path in that role's `--context` excerpts at dispatch, or reference it from a worklog record selected by the injection manifest (`.osp/context/manifests/<role>.json`). Otherwise it is the committed reference that humans and agents read on demand.
 
 ## Record
 

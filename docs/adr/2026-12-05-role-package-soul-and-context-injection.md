@@ -10,6 +10,12 @@ created: 2026-12-05
 
 # ADR: Role package contract — SOUL.md persona and AM context injection
 
+> **Amended 2026-12-05 (K65):** decision 4's document-reads manifest
+> (`.osp/context/reads/<id>.json`, cap 16) is replaced by worklog-record
+> selection at `.osp/context/manifests/<id>.json` — see
+> [ADR 2026-12-05 worklog-first injection](2026-12-05-worklog-first-injection.md).
+> The package contract (decisions 1–3) stands unchanged.
+
 - Date: 2026-12-05
 - Status: accepted
 
