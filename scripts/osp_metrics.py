@@ -23,11 +23,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 try:
-    from scripts import osp_attention, osp_board, osp_watchdog
+    from scripts import osp_attention, osp_board, osp_watchdog, osp_worklog
 except ImportError:  # direct execution: python scripts/osp_metrics.py
     import osp_attention
     import osp_board
     import osp_watchdog
+    import osp_worklog
 
 FAILURE_CLASSES = {
     "attention_silence", "ambiguous_answer", "slot_overflow", "queue_overflow",
@@ -60,9 +61,10 @@ def _worklogs(root, cutoff_date):
         return entries, roles
     for path in sorted(roles_dir.glob("*/worklog.jsonl")):
         roles.add(path.parent.name)
-        for record in osp_watchdog._read_jsonl(path):
-            date = str(record.get("date") or "")
-            if date >= cutoff_date:
+        for record in osp_worklog.iter_records(path):
+            # Records may carry a date-only or a minute-stamp date; both
+            # count for the day via the normalized YYYY-MM-DD prefix.
+            if osp_worklog.record_day(record) >= cutoff_date:
                 entries += 1
     return entries, roles
 

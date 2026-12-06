@@ -49,11 +49,11 @@ def test_worker_start_writes_worklog_and_board_note(tmp_path):
         root, "worker-start", item="K41", role="engineer", run="R1",
         dispatch="w1", summary="build the module")
     assert error is None
-    assert result["session_ref"] == "orca:run/R1/dispatch/w1"
+    assert result["orca_session_id"] == "orca:run/R1/dispatch/w1"
     line = records(root)[-1]
     assert line["item"] == "K41"
     assert line["summary"] == "worker-start: build the module"
-    assert line["session_ref"] == "orca:run/R1/dispatch/w1"
+    assert line["orca_session_id"] == "orca:run/R1/dispatch/w1"
     row = osp_events.board_item(root, "K41")
     assert "dispatch=orca:run/R1/dispatch/w1" in row["note"]
 
@@ -77,7 +77,7 @@ def test_worker_done_records_summary_files_commit_and_evidence(tmp_path):
     line = records(root)[-1]
     assert line["summary"] == "worker-done: module built"
     assert line["files"] == ["scripts/x.py"]
-    assert line["commit_hash"] == "abc1234"
+    assert line["commit"] == "abc1234"
     assert line["evidence"] == "pytest -q -> 5 passed"
     assert "done=abc1234" in osp_events.board_item(root, "K41")["note"]
 
@@ -167,7 +167,7 @@ def test_merge_requires_an_approved_ticket_and_records_once(tmp_path):
     assert error is None
     assert result["status"] == "recorded"
     line = records(root, "am")[-1]
-    assert line["commit_hash"] == "deadbeef"
+    assert line["commit"] == "deadbeef"
     assert line["decision"] == "merge"
     assert "merge=deadbeef" in osp_events.board_item(root, "K41")["note"]
     index = root / ".osp" / "docs" / "index.jsonl"
@@ -208,10 +208,10 @@ def test_recover_rehydrates_refs_tickets_and_orphans(tmp_path):
                      options=["core", "docs"])
     result = osp_events.recover(root)
     assert result["mode"] == "L1"
-    assert result["session_refs"] == [{
-        "item": "K41", "session_ref": "orca:run/R1/dispatch/w1"}]
+    assert result["orca_session_ids"] == [{
+        "item": "K41", "orca_session_id": "orca:run/R1/dispatch/w1"}]
     assert result["slots"] == {"used": 1, "open_tickets": ["D1"]}
-    assert result["orphans"] == result["session_refs"]
+    assert result["orphans"] == result["orca_session_ids"]
 
     degraded = osp_events.recover(root, orca_unavailable=True,
                                   note="Orca stopped")

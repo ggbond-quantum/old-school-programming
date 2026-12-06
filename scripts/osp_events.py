@@ -4,15 +4,17 @@
 
 Orca events are triggers; files are the truth. The AM is the only writer:
 
-- worker-start -> worklog line with session_ref + board note dispatch=<ref>
+- worker-start -> worklog line with the Orca session id + board note dispatch=<ref>
 - worker-done  -> worklog line with summary/files/commit/evidence
 - ask          -> within authority: worklog decision; outside: inbox ticket
 - escalation   -> worklog line + item blocked + incident ticket
 - merge        -> worklog line + board note + docs index refresh
 
 Re-running the same event is idempotent. An unknown event is a refusal
-(non-zero exit). The `recover` command rehydrates slots, session_refs, and
-orphans after an AM restart, and records an L0 fallback when Orca is down.
+(non-zero exit). The `recover` command rehydrates slots, Orca session ids,
+and orphans after an AM restart, and records an L0 fallback when Orca is
+down. Worklog records are schema v2 (see skills/osp-worklog/SKILL.md); older
+generations on disk are read through scripts/osp_worklog.py, never rewritten.
 
 Usage:
   python scripts/osp_events.py worker-start --item K41 --role engineer \
@@ -38,10 +40,11 @@ from datetime import datetime
 from pathlib import Path
 
 try:
-    from scripts import osp_board, osp_docs_index
+    from scripts import osp_board, osp_docs_index, osp_worklog
 except ImportError:  # direct execution: python scripts/osp_events.py
     import osp_board
     import osp_docs_index
+    import osp_worklog
 
 EVENTS = ("worker-start", "worker-done", "ask", "escalation", "merge")
 APPROVED = ("approve", "approved", "yes")
@@ -49,10 +52,6 @@ APPROVED = ("approve", "approved", "yes")
 
 def _now():
     return datetime.now().astimezone().isoformat(timespec="seconds")
-
-
-def _today():
-    return datetime.now().date().isoformat()
 
 
 def _read_jsonl(path):
@@ -85,7 +84,8 @@ def _worklog_path(root, role):
 
 
 def _worklog_records(root, role):
-    return _read_jsonl(_worklog_path(root, role))
+    """The role's worklog records, normalized to the v2 view (read-only)."""
+    return list(osp_worklog.iter_records(_worklog_path(root, role)))
 
 
 def _role_exists(root, role):
@@ -100,9 +100,14 @@ def board_item(root, item):
     return None
 
 
-def _session_ref(run, dispatch, session_ref):
-    if session_ref:
-        return session_ref.strip()
+def _orca_session_id(run, dispatch, orca_session_id):
+    """Resolve the Orca session identifier for a dispatch.
+
+    An explicit Orca session id wins; otherwise the run/dispatch pair builds
+    the orca: composite that the dispatch context provides.
+    """
+    if orca_session_id:
+        return orca_session_id.strip()
     if run and dispatch:
         return "orca:run/%s/dispatch/%s" % (run, dispatch)
     return ""
@@ -123,16 +128,26 @@ def _set_note(root, item, key, value):
 
 
 def _append_worklog(root, role, item, summary, files=None, commit="",
-                    evidence="", session="", session_ref="", decision=None):
+                    evidence="", session="", spec="", orca_session_id="",
+                    worktree_id="", decision=None):
+    """Append one schema-v2 worklog record (append-only, never a rewrite).
+
+    Machine fields are auto-filled here: `role_id` derives from the worklog
+    file path; `orca_session_id` and `worktree_id` arrive from the dispatch
+    context when the caller has one. An empty `item` records as `ad-hoc`.
+    """
     record = {
-        "date": _today(),
-        "item": item,
+        "date": datetime.now().strftime("%Y-%m-%dT%H:%M"),
+        "role_id": osp_worklog.role_id_from_path(_worklog_path(root, role)),
+        "item": str(item).strip() or "ad-hoc",
         "summary": summary,
         "files": list(files or []),
-        "commit_hash": commit,
-        "session": session,
-        "session_ref": session_ref,
+        "commit": commit,
         "evidence": evidence,
+        "session": session,
+        "spec": spec,
+        "orca_session_id": orca_session_id,
+        "worktree_id": worktree_id,
         "decision": decision,
     }
     _append_jsonl(_worklog_path(root, role), record)
@@ -145,8 +160,8 @@ def evidence_for_commit(root, item, commit):
     if not commit:
         return None
     for path in sorted((Path(root) / ".osp" / "roles").glob("*/worklog.jsonl")):
-        for record in _read_jsonl(path):
-            recorded = str(record.get("commit_hash") or "").strip()
+        for record in osp_worklog.iter_records(path):
+            recorded = record.get("commit") or ""
             if (record.get("item") == item and record.get("evidence")
                     and recorded
                     and (commit.startswith(recorded) or recorded.startswith(commit))):
@@ -271,8 +286,8 @@ def approved_merge_ticket(root, ticket_id, item=None, branch=None,
     return record, None
 
 
-def _apply_worker_start(root, item, role, run, dispatch, session_ref, summary,
-                        session, evidence):
+def _apply_worker_start(root, item, role, run, dispatch, orca_session_id,
+                        summary, session, evidence):
     row = board_item(root, item)
     if row is None:
         return None, "REFUSED: work item %s is not on the board" % item
@@ -281,36 +296,36 @@ def _apply_worker_start(root, item, role, run, dispatch, session_ref, summary,
                       % (item, row.get("status")))
     if not _role_exists(root, role):
         return None, "REFUSED: role package roles/%s/ is missing" % role
-    ref = _session_ref(run, dispatch, session_ref)
+    ref = _orca_session_id(run, dispatch, orca_session_id)
     if not ref:
-        return None, "REFUSED: worker-start needs --run/--dispatch or --session-ref"
+        return None, "REFUSED: worker-start needs --run/--dispatch or --orca-session-id"
     existing = next((record for record in _worklog_records(root, role)
                      if record.get("item") == item
-                     and record.get("session_ref") == ref
+                     and record.get("orca_session_id") == ref
                      and str(record.get("summary") or "").startswith("worker-start")),
                     None)
     if existing:
         return {"event": "worker-start", "status": "already-recorded",
-                "session_ref": ref}, None
+                "orca_session_id": ref}, None
     text = str(summary or "").strip() or "dispatch"
     record = _append_worklog(
         root, role, item, "worker-start: " + text,
-        session=session, session_ref=ref, evidence=evidence,
+        session=session, orca_session_id=ref, evidence=evidence,
     )
     _set_note(root, item, "dispatch", ref)
     return {"event": "worker-start", "status": "recorded",
-            "session_ref": ref, "worklog": record}, None
+            "orca_session_id": ref, "worklog": record}, None
 
 
-def _apply_worker_done(root, item, role, run, dispatch, session_ref, summary,
-                       files, commit, evidence):
+def _apply_worker_done(root, item, role, run, dispatch, orca_session_id,
+                       summary, files, commit, evidence):
     if board_item(root, item) is None:
         return None, "REFUSED: work item %s is not on the board" % item
     if not _role_exists(root, role):
         return None, "REFUSED: role package roles/%s/ is missing" % role
-    ref = _session_ref(run, dispatch, session_ref)
+    ref = _orca_session_id(run, dispatch, orca_session_id)
     if not ref:
-        return None, "REFUSED: worker-done needs --run/--dispatch or --session-ref"
+        return None, "REFUSED: worker-done needs --run/--dispatch or --orca-session-id"
     for name, value in (("summary", summary), ("commit", commit),
                         ("evidence", evidence)):
         if not str(value).strip():
@@ -320,21 +335,21 @@ def _apply_worker_done(root, item, role, run, dispatch, session_ref, summary,
         return None, error
     existing = next((record for record in _worklog_records(root, role)
                      if record.get("item") == item
-                     and record.get("session_ref") == ref
-                     and record.get("commit_hash") == commit
+                     and record.get("orca_session_id") == ref
+                     and record.get("commit") == commit
                      and str(record.get("summary") or "").startswith("worker-done")),
                     None)
     if existing:
         return {"event": "worker-done", "status": "already-recorded",
-                "session_ref": ref, "commit": commit}, None
+                "orca_session_id": ref, "commit": commit}, None
     record = _append_worklog(
         root, role, item, "worker-done: " + str(summary).strip(),
         files=normalized, commit=commit, evidence=evidence,
-        session_ref=ref,
+        orca_session_id=ref,
     )
     _set_note(root, item, "done", commit[:12])
     return {"event": "worker-done", "status": "recorded",
-            "session_ref": ref, "commit": commit, "worklog": record}, None
+            "orca_session_id": ref, "commit": commit, "worklog": record}, None
 
 
 def _apply_ask(root, item, role, question, authority, answer, options,
@@ -420,7 +435,7 @@ def _apply_merge(root, item, role, branch, main, merge_commit, ticket,
         return None, error
     existing = next((record for record in _worklog_records(root, role)
                      if record.get("item") == item
-                     and record.get("commit_hash") == merge_commit
+                     and record.get("commit") == merge_commit
                      and str(record.get("summary") or "").startswith("merge ")),
                     None)
     if existing:
@@ -443,19 +458,20 @@ def _apply_merge(root, item, role, branch, main, merge_commit, ticket,
             "worklog": record, "docs_index": index_note}, None
 
 
-def apply(root, event, item="", role="am", run="", dispatch="", session_ref="",
-          summary="", session="", files=None, commit="", evidence="",
-          question="", authority="", answer="", options=None,
+def apply(root, event, item="", role="am", run="", dispatch="",
+          orca_session_id="", summary="", session="", files=None, commit="",
+          evidence="", question="", authority="", answer="", options=None,
           recommendation="", reversibility="two-way", default_action="block",
           branch="", main="main", merge_commit="", ticket=""):
     """Apply one event to files; return (result, None) or (None, refusal)."""
     root = Path(root).resolve()
     if event == "worker-start":
-        return _apply_worker_start(root, item, role, run, dispatch, session_ref,
-                                   summary, session, evidence)
+        return _apply_worker_start(root, item, role, run, dispatch,
+                                   orca_session_id, summary, session, evidence)
     if event == "worker-done":
-        return _apply_worker_done(root, item, role, run, dispatch, session_ref,
-                                  summary, files, commit, evidence)
+        return _apply_worker_done(root, item, role, run, dispatch,
+                                  orca_session_id, summary, files, commit,
+                                  evidence)
     if event == "ask":
         return _apply_ask(root, item, role, question, authority, answer,
                           options, recommendation, evidence, reversibility,
@@ -471,7 +487,7 @@ def apply(root, event, item="", role="am", run="", dispatch="", session_ref="",
 
 
 def recover(root, orca_unavailable=False, note=""):
-    """Rehydrate slots, session_refs, and orphans after an AM restart."""
+    """Rehydrate slots, Orca session ids, and orphans after an AM restart."""
     root = Path(root).resolve()
     refs = []
     for row in osp_board.load(root):
@@ -479,7 +495,7 @@ def recover(root, orca_unavailable=False, note=""):
             continue
         match = re.search(r"(?<!\S)dispatch=(\S+)", row.get("note") or "")
         if match:
-            refs.append({"item": row["id"], "session_ref": match.group(1)})
+            refs.append({"item": row["id"], "orca_session_id": match.group(1)})
     tickets = load_tickets(root)
     open_tickets = sorted(ticket_id for ticket_id, record in tickets.items()
                           if record.get("_last_status") == "open")
@@ -487,13 +503,13 @@ def recover(root, orca_unavailable=False, note=""):
     roles_dir = root / ".osp" / "roles"
     if roles_dir.is_dir():
         for path in sorted(roles_dir.glob("*/worklog.jsonl")):
-            records.extend(_read_jsonl(path))
+            records.extend(osp_worklog.iter_records(path))
     orphans = []
     for ref in refs:
-        started = any(record.get("session_ref") == ref["session_ref"]
+        started = any(record.get("orca_session_id") == ref["orca_session_id"]
                       and str(record.get("summary") or "").startswith("worker-start")
                       for record in records)
-        done = any(record.get("session_ref") == ref["session_ref"]
+        done = any(record.get("orca_session_id") == ref["orca_session_id"]
                    and str(record.get("summary") or "").startswith("worker-done")
                    for record in records)
         if started and not done:
@@ -508,7 +524,7 @@ def recover(root, orca_unavailable=False, note=""):
     return {
         "mode": mode,
         "slots": {"used": len(open_tickets), "open_tickets": open_tickets},
-        "session_refs": refs,
+        "orca_session_ids": refs,
         "orphans": orphans,
     }
 
@@ -523,7 +539,7 @@ def main(argv=None):
     parser.add_argument("--role", default="am")
     parser.add_argument("--run", default="")
     parser.add_argument("--dispatch", default="")
-    parser.add_argument("--session-ref", default="")
+    parser.add_argument("--orca-session-id", default="")
     parser.add_argument("--summary", default="")
     parser.add_argument("--session", default="")
     parser.add_argument("--file", action="append", default=[], dest="files")
@@ -559,7 +575,8 @@ def main(argv=None):
         return 1
     result, error = apply(
         args.root, args.event, item=args.item, role=args.role,
-        run=args.run, dispatch=args.dispatch, session_ref=args.session_ref,
+        run=args.run, dispatch=args.dispatch,
+        orca_session_id=args.orca_session_id,
         summary=args.summary, session=args.session,
         files=args.files, commit=args.commit, evidence=args.evidence,
         question=args.question, authority=args.authority, answer=args.answer,

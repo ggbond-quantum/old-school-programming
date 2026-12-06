@@ -33,9 +33,10 @@ from datetime import datetime
 from pathlib import Path
 
 try:
-    from scripts import osp_board
+    from scripts import osp_board, osp_worklog
 except ImportError:  # direct execution: python scripts/osp_brief.py
     import osp_board
+    import osp_worklog
 
 MAX_CONTEXT_CHARS = 4000
 MAX_BRIEF_CHARS = 24000
@@ -146,22 +147,15 @@ def _injection_manifest(root, role):
 
 
 def _select_worklog(root, role, selection):
-    """Apply parallel selectors to the role's worklog; return (records, error)."""
+    """Apply parallel selectors to the role's worklog; return (records, error).
+
+    Records are normalized through the shared dual-read helper, so legacy
+    generations select and render identically to schema v2.
+    """
     if selection is None:
         return None, None
     path = Path(root) / ".osp" / "roles" / role / "worklog.jsonl"
-    records = []
-    if path.is_file():
-        for raw in _read(path).splitlines():
-            raw = raw.strip()
-            if not raw:
-                continue
-            try:
-                record = json.loads(raw)
-            except ValueError:
-                continue
-            if isinstance(record, dict):
-                records.append(record)
+    records = list(osp_worklog.iter_records(path))
     tail = selection.get("tail")
     items = selection.get("items")
     match = selection.get("match")
@@ -207,8 +201,8 @@ def _render_selected_records(role, records):
             "- %s | %s | %s%s" % (
                 record.get("date") or "?", record.get("item") or "-",
                 summary,
-                " | commit %s" % record["commit_hash"]
-                if record.get("commit_hash") else ""),
+                " | commit %s" % record["commit"]
+                if record.get("commit") else ""),
         ]
         if evidence:
             block.append("  evidence: %s" % evidence)
@@ -232,18 +226,7 @@ def _render_selected_records(role, records):
 def _worklog_tail(root, role, limit=WORKLOG_TAIL):
     """The last `limit` parsable worklog records (legacy lines tolerated)."""
     path = Path(root) / ".osp" / "roles" / role / "worklog.jsonl"
-    records = []
-    if path.is_file():
-        for raw in _read(path).splitlines():
-            raw = raw.strip()
-            if not raw:
-                continue
-            try:
-                record = json.loads(raw)
-            except ValueError:
-                continue
-            if isinstance(record, dict):
-                records.append(record)
+    records = list(osp_worklog.iter_records(path))
     return records[-limit:]
 
 
@@ -358,7 +341,7 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         tail_lines.append("- %s | %s | %s" % (
             record.get("date") or "?",
             summary or "(no summary)",
-            record.get("commit_hash") or "-",
+            record.get("commit") or "-",
         ))
     if not tail_lines:
         tail_lines.append("- (no previous worklog records)")

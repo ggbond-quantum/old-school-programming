@@ -208,7 +208,7 @@ def test_merge_no_ff_and_records_the_event(tmp_path):
     worklog = root / ".osp" / "roles" / "am" / "worklog.jsonl"
     lines = [json.loads(line) for line in
              worklog.read_text(encoding="utf-8").splitlines() if line.strip()]
-    assert lines[-1]["commit_hash"] == merge_commit
+    assert lines[-1]["commit"] == merge_commit
     assert lines[-1]["decision"] == "merge"
     assert report["record"]["status"] == "recorded"
     assert (root / ".osp" / "docs" / "index.jsonl").is_file()
