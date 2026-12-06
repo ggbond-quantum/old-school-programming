@@ -6,6 +6,8 @@
 
 | id | task | type | status | primary_doc | updated | note | parent |
 |---|---|---|---|---|---|---|---|
+| K67 | Document management system — osp-doc upgrade, template taxonomy, TRD chapters | architecture | doing | docs/specs/2026-12-05-doc-management-skill.md | 2026-12-06T10:30:00 | accepted 2026-12-05-document-management-system |  |
+| K68 | Worklog schema v2 and the dedicated osp-worklog skill | feature | doing | docs/specs/2026-12-06-worklog-skill.md | 2026-12-06T10:30:00 | accepted 2026-12-06-worklog-schema-and-skill |  |
 | K1 | Lightweight kanban (cross-session task pool) | legacy | done | docs/specs/2026-10-23-lightweight-kanban.md | 2026-12-01T10:32:57 |  |  |
 | K2 | Fix osp_graph Regenerate hint (script-relative) | legacy | done |  | 2026-10-23T14:50:23 |  |  |
 | K3 | Role system M1 — roles, database, API, roleloader | legacy | done | docs/specs/2026-10-27-role-system-m1.md | 2026-10-27T18:49:07 |  |  |
@@ -71,5 +73,5 @@
 | K63 | Roundtable and minutes implementation | feature | done | docs/specs/2026-12-05-roundtable-minutes-implementation.md | 2026-12-05T13:10:00 | satisfied 754ffe5..4e9ea79 |  |
 | K64 | Role package slimming and context injection | feature | done | docs/specs/2026-12-05-role-package-slimming.md | 2026-12-05T11:20:00 | accepted 64d0b03..f4ea596 |  |
 | K65 | Worklog-first context injection | feature | done | docs/specs/2026-12-05-worklog-first-injection.md | 2026-12-05T18:40:00 | accepted 6acd46e..f539b8d |  |
-| K65 | Refactor sixth workflow decision | architecture | done | docs/adr/2026-12-05-refactor-as-sixth-workflow.md | 2026-12-05T11:32:58 |  |  |
+| K69 | Refactor sixth workflow decision | architecture | done | docs/adr/2026-12-05-refactor-as-sixth-workflow.md | 2026-12-05T11:32:58 |  |  |
 | K66 | Refactor workflow implementation | feature | done | docs/specs/2026-12-05-refactor-workflow-design.md | 2026-12-05T11:32:58 |  |  |

@@ -1,7 +1,7 @@
 ---
 id: adr-2026-12-05-refactor-as-sixth-workflow
 type: adr
-work_item: K65
+work_item: K69
 status: accepted
 supersedes: null
 owner: architect
