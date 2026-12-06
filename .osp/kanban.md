@@ -6,8 +6,8 @@
 
 | id | task | type | status | primary_doc | updated | note | parent |
 |---|---|---|---|---|---|---|---|
-| K67 | Document management system — osp-doc upgrade, template taxonomy, TRD chapters | architecture | doing | docs/specs/2026-12-05-doc-management-skill.md | 2026-12-06T10:30:00 | accepted 2026-12-05-document-management-system |  |
-| K68 | Worklog schema v2 and the dedicated osp-worklog skill | feature | doing | docs/specs/2026-12-06-worklog-skill.md | 2026-12-06T10:30:00 | accepted 2026-12-06-worklog-schema-and-skill |  |
+| K67 | Document management system — osp-doc upgrade, template taxonomy, TRD chapters | architecture | done | docs/specs/2026-12-05-doc-management-skill.md | 2026-12-06T11:58:00 | satisfied 4856fef..0107835; accepted 2026-12-05-document-management-system |  |
+| K68 | Worklog schema v2 and the dedicated osp-worklog skill | feature | done | docs/specs/2026-12-06-worklog-skill.md | 2026-12-06T11:58:00 | satisfied 68c8ed4..411394e; accepted 2026-12-06-worklog-schema-and-skill |  |
 | K1 | Lightweight kanban (cross-session task pool) | legacy | done | docs/specs/2026-10-23-lightweight-kanban.md | 2026-12-01T10:32:57 |  |  |
 | K2 | Fix osp_graph Regenerate hint (script-relative) | legacy | done |  | 2026-10-23T14:50:23 |  |  |
 | K3 | Role system M1 — roles, database, API, roleloader | legacy | done | docs/specs/2026-10-27-role-system-m1.md | 2026-10-27T18:49:07 |  |  |
@@ -75,3 +75,4 @@
 | K65 | Worklog-first context injection | feature | done | docs/specs/2026-12-05-worklog-first-injection.md | 2026-12-05T18:40:00 | accepted 6acd46e..f539b8d |  |
 | K69 | Refactor sixth workflow decision | architecture | done | docs/adr/2026-12-05-refactor-as-sixth-workflow.md | 2026-12-05T11:32:58 |  |  |
 | K66 | Refactor workflow implementation | feature | done | docs/specs/2026-12-05-refactor-workflow-design.md | 2026-12-05T11:32:58 |  |  |
+| K70 | osp-help beginner usage guide | feature | doing | docs/specs/2026-12-06-osp-help-beginner-guide.md | 2026-12-06T10:46:40 |  |  |
