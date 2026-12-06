@@ -159,8 +159,18 @@ detail stays in the document
 ## 8.12 Legacy and migration
 
 - Legacy documents are marked `legacy`, never rewritten.
-- Legacy worklog lines may lack `item` or `session_ref`; readers tolerate missing
-  fields and treat old lines as `legacy/unknown`.
+- Worklog records are append-only history in schema v2: `date` is a
+  minute-stamp (`YYYY-MM-DDTHH:MM`, local, no timezone), and the field set is
+  `date`, `role_id`, `item`, `summary`, `files`, `commit`, `evidence`,
+  `session`, `spec`, `orca_session_id`, `worktree_id`, `decision`. The
+  machine fields `role_id`, `orca_session_id`, and `worktree_id` are
+  auto-filled by the writer; humans never hand-fill them. The full schema,
+  write discipline, and consumers live in `skills/osp-worklog/SKILL.md`.
+- Readers tolerate every record generation through one dual-read helper
+  (`scripts/osp_worklog.py`): legacy `commit_hash` resolves to `commit`,
+  `session_ref` to `orca_session_id`, and date-only vs minute-stamp `date`
+  both count for a day. Legacy records (including the `run_id` era) are never
+  rewritten, backfilled, or migrated; a missing field reads as empty.
 - `.osp/roles.db` stays frozen; no migration.
 - The project-level TRD 01–07 are archived, not deleted; links point to the SAD
   or to the archive redirect.
