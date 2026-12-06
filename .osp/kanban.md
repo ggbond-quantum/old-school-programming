@@ -75,4 +75,4 @@
 | K65 | Worklog-first context injection | feature | done | docs/specs/2026-12-05-worklog-first-injection.md | 2026-12-05T18:40:00 | accepted 6acd46e..f539b8d |  |
 | K69 | Refactor sixth workflow decision | architecture | done | docs/adr/2026-12-05-refactor-as-sixth-workflow.md | 2026-12-05T11:32:58 |  |  |
 | K66 | Refactor workflow implementation | feature | done | docs/specs/2026-12-05-refactor-workflow-design.md | 2026-12-05T11:32:58 |  |  |
-| K70 | osp-help beginner usage guide | feature | doing | docs/specs/2026-12-06-osp-help-beginner-guide.md | 2026-12-06T10:46:40 |  |  |
+| K70 | osp-help beginner usage guide | feature | done | docs/specs/2026-12-06-osp-help-beginner-guide.md | 2026-12-06T18:40:27 |  |  |

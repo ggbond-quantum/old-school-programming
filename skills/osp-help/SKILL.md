@@ -1,150 +1,64 @@
 ---
 name: osp-help
-description: 'Explain where the user is in the OSP workflow and which role, menu item, skill, or command to use next, grounded in the real state files. Use when the user asks for help, "what do I do next?", "which role should I use?", or "where am I?".'
+description: 'Explain how to use OSP: the six user-facing workflows — Feature, Bug, Refactor, Experiment, Architecture, and Algorithm — with when to use each, when not to, the first step, and what the user decides. Use when the user explicitly asks how to use OSP, which workflow to choose, or where to start. This skill does not read project state and does not list roles or skills.'
 ---
 
 # OSP Help
 
-Answer "where am I, and what next?" from observed state, not from a catalog dump. Surface only what matters at the current stage.
+Answer in the user's language. Keep menu codes and command names unchanged. Use
+plain words first; explain a term only when it is needed. Do not list roles or
+skills.
 
-## Desired outcomes
+## How to start
 
-When this skill completes, the user:
+OSP has six user-facing workflows. All six start with `/osp-triage`, which
+classifies the request and creates a work item. `osp-workflow` is the shared
+engine behind them, not a seventh choice.
 
-1. Knows which role or command owns their intent and why.
-2. Knows what is already done, backed by files.
-3. Knows the next step and the exact way to invoke it.
-4. Gets a quick start when one step is clearly next.
-5. Feels oriented, not buried under every role and skill.
+In every workflow, OSP first confirms the problem and what "done" means, then
+works in small steps and shows you proof that each step works, then asks you for
+the decision or acceptance that workflow needs. If this project has no `.osp/`
+yet, run `/osp-init` first.
 
-## Data sources
+## The six workflows
 
-| Need | Source |
-|---|---|
-| Role catalog | folders under `roles/`, each with `role.toml` |
-| Role detail | `roles/<id>/role.toml`, `roles/<id>/SKILL.md`, and the last records in `.osp/roles/<id>/worklog.jsonl` |
-| Session state | `.osp/state.md` (current task, last action, next), `.osp/plan.md` (criteria), `.osp/contract.json` (OBSERVING or ARMED) |
-| Task pool | `.osp/kanban.md` |
-| Commit gate | `.osp/commit-request.json` and the installed Git hooks |
-| Documents | `docs/prd/`, `docs/trd/`, `docs/specs/`, `docs/plans/`, `docs/adr/`; tier rules in `docs/README.md` |
-| Project digest | `.osp/context/architecture.md`, `.osp/context/project-context.md` when present |
+| Workflow (menu code) | Use it when | Don't use it when | First step | What you decide |
+|---|---|---|---|---|
+| **Feature** [FT] | You want a new or changed product behavior: a capability, a flow, or a visible result. | Something existing is broken (Bug), you only restructure code (Refactor), or you need evidence rather than product code (Experiment). | `/osp-triage`, then confirm the problem and what done means. | What problem to solve, what counts as done, and the final acceptance. |
+| **Bug** [BG] | Existing behavior is wrong and you can reproduce it: a defect, a regression, a crash, or a wrong result. | You want new or changed behavior (Feature), a behavior-preserving restructure (Refactor), or the cause is not reproducible yet (a separate diagnostic Experiment). | `/osp-triage`; OSP records a reproduction before fixing. | The observed problem and the fix acceptance. |
+| **Refactor** [RF] | You want to restructure, split, merge, rename, or remove internal code without changing public behavior. | The behavior changes (Feature), a defect is being fixed (Bug), or there is no code to change (Architecture). | `/osp-triage`; OSP records how the current behavior works before changing the structure. | The structural target and the final result. |
+| **Experiment** [EX] | You need evidence for a question: diagnose a non-deterministic bug, validate a hypothesis, or compare candidates; no product code. | You want production behavior (Feature), a reproducible fix (Bug), or a metric-driven algorithm comparison (Algorithm). | `/osp-triage`; for a validation, OSP agrees the test plan with you before running. | The metric and test plan (validation), or confirm the finding (diagnostic). |
+| **Architecture** [AR] | You need a standalone structural decision: module boundaries, a migration shape, or a public contract, with no product feature. | The work delivers product behavior (Feature) or code restructuring (Refactor), or it is part of a specific Feature/Bug that has its own architecture step. | `/osp-triage`; OSP writes a decision record with a plain-language summary. | The architecture decision itself. |
+| **Algorithm** [AL] | You want to formalize a problem, define a metric, compare candidates, and prove the result with experiments. | You only need one hypothesis tested (Experiment), or you want production feature work (Feature). | `/osp-triage`; OSP formalizes the problem before asking you to approve the metric. | The metric, the test plan, and the final conclusion. |
 
-Never paraphrase a menu code you did not read from `roles/<id>/role.toml`: codes are role-local and can repeat across roles.
+## If you are not sure
 
-## Completion detection
+Describe your situation in one sentence; OSP will classify it. For "where am I /
+what's next", use `/osp-status`. For "why did this happen / explain again", use
+`/osp-why`.
 
-- A file existing means the step started, not that it finished.
-- Look for explicit evidence: checked `- [ ]` criteria in the active Spec or `.osp/plan.md`, a Spec with `Status: satisfied`, a kanban row in `done`, an ADR with a decision.
-- A draft, an empty scaffold, or an unchecked box means still in progress.
-- Honor completion the user states in the conversation. When evidence is missing, say so and ask; never advance on file presence alone.
+For details, read `docs/sad/06_runtime_view.md` (the six lifecycles) and the
+matching workflow skill: `skills/osp-feature/SKILL.md`,
+`skills/osp-bug/SKILL.md`, `skills/osp-refactor/SKILL.md`,
+`skills/osp-experiment/SKILL.md`, `skills/osp-architecture/SKILL.md`,
+`skills/osp-algorithm/SKILL.md`. Never invent a seventh workflow or a menu code.
 
 ## Procedure
 
-1. **Orient in one batch.** Read `.osp/state.md`, `.osp/plan.md`, and `.osp/kanban.md`. List `docs/specs/*.md` and `docs/adr/*.md`. Do not read role packages yet.
-2. **Locate the stage.** Use `.osp/plan.md` `Stage:` when present; otherwise infer from the strongest artifact (an accepted Spec with unchecked criteria is dev; no Spec for T-medium work is spec; a vague request is requirement).
-3. **Map the intent** with the tables below. If two entries are genuinely close, ask one short question, not a confirmation ritual.
-4. **Read the chosen role's package** (`role.toml` + `SKILL.md`); use its menu codes and titles verbatim.
-5. **Recommend**: optional items first, then the next required step, clearly labeled. Attach the one-sentence evidence (`Spec has 3 unchecked criteria`).
-6. **Offer a quick start** when one step is clearly next: offer the role files as a handoff bundle, or name the exact skill. Offer, do not launch unasked.
-7. **Answer general questions** from the documents in `docs/` and the role packages. If the answer is not in reachable files, say so; never invent behavior or a command.
-
-## Role map (ten packages)
-
-| id | Persona | Owns | Menu codes |
-|---|---|---|---|
-| `b-analyst` | 📊 Mary | ideation, research, product briefs | BP MR DR TR TS CR UV CB WB PC |
-| `architect` | 🏗️ Winston | architecture spine, readiness | CA IR |
-| `builder` | 🛠️ Builder | role package creation, analysis | BC BE BA |
-| `dev` | 💻 Amelia | implement, test, review, sprint | BD QA CR SP ER |
-| `engineer` | 🔧 Engineer | smallest runnable steps, bug fixes | STEP BUG |
-| `r-analyst` | 🔎 Analyst | one-batch requirement mining | REQ |
-| `osp-architect` | 🧭 Architect | SAD views, Spec traces, ADRs | DOC ADR |
-| `pm` | 📋 John | PRD, epics and stories, course correction | PRD CE IR CC |
-| `reviewer` | ✅ Reviewer | write-back and evidence gate | WB |
-| `ux-designer` | 🎨 Sally | UX plan and flows | CU |
-
-## Skill map (`osp-*` skills)
-
-| Skill | Use for | Usual owner |
-|---|---|---|
-| `osp-brainstorming` | guided idea generation | `b-analyst` BP |
-| `osp-deep-recon` | market, domain, technical, competitive, user-voice research | `b-analyst` MR DR TR TS CR UV |
-| `osp-product-brief` | one-page product concept | `b-analyst` CB |
-| `osp-prfaq` | working-backwards concept stress test | `b-analyst` WB |
-| `osp-project-context` | repository agent instructions, verified commands | `b-analyst` PC |
-| `osp-prd` | create, update, validate a PRD | `pm` PRD |
-| `osp-create-epics-and-stories` | break a PRD into buildable work | `pm` CE |
-| `osp-sprint-planning` | readiness gate, board seeding, status | `pm` IR, `architect` IR, `dev` SP |
-| `osp-correct-course` | decide how to proceed after a mid-build discovery | `pm` CC |
-| `osp-feature` | Feature workflow; size route and lanes | `am` FT |
-| `osp-bug` | Bug workflow; repro first, agile and architecture lanes | `am` BG |
-| `osp-refactor` | Refactor workflow; behavior-preserving structure and two lanes | `am` RF |
-| `osp-experiment` | Experiment workflow; diagnostic and validation lanes | `am` EX |
-| `osp-architecture` | Architecture work item (ADR/TRD) | `am` AR |
-| `osp-algorithm` | Algorithm work item (metric/experiments) | `am` AL |
-| `osp-workflow` | internal core; shared stages, not user-facing | - |
-| `osp-architecture-design` | architecture spine, NFR sweep, component map, ADRs | `architect` CA |
-| `osp-architecture-scan` | full-repo or impact scan with file:line evidence and a receipt | `architect` CA |
-| `osp-codebase-design` | deep-module design and the module/seam map | `architect` CD |
-| `osp-domain-modeling` | domain glossary and bounded contexts | `architect` DM |
-| `osp-prototype` | throwaway prototype for one design question | `architect` PT |
-| `osp-doc-review` | SAD/ADR/change-TRD/PRD/Spec consistency review | `reviewer` CR |
-| `osp-decompose` | parent-to-child decomposition with covers/verify | `am` FT/BG |
-| `osp-propagate` | change TRD, SAD views/decision log, docs index write-back | `architect` CA |
-| `osp-baseline` | T-large Bug mainline baseline record/verify | `architect` + `engineer` BG |
-| `osp-integrated-acceptance` | parent evidence table, baseline verify, merge+accept ticket | `am` FT/BG |
-| `osp-bug-framing` | six-item Bug framing and parent Bug Spec | `r-analyst` BG |
-| `osp-ux` | UX plan that informs architecture | `ux-designer` CU |
-| `osp-build` | implement one feature, fix, or story; stop at built/review | `engineer` STEP |
-| `osp-implement-spec` | multi-ticket Spec frontier and implementers | `engineer` SPEC |
-| `osp-tdd` | TDD seam reference and anti-patterns | `engineer` TDD |
-| `osp-wizard` | human-only setup or migration wizard | `engineer` WIZ |
-| `osp-qa-generate-e2e-tests` | API and end-to-end tests | `engineer` QA |
-| `osp-code-review` | multi-facet code review | `reviewer` CR |
-| `osp-receive-review` | review response protocol | `engineer` RR |
-| `osp-pr` | stage PR and AM first pass | `am` PR |
-| `osp-retrospective` | evidence-based epic review | `dev` ER |
-| `osp-customize` | change a role's persona, menu, or procedure | `builder` BE |
-| `osp-help` | this orientation skill | any role |
-| `osp-advanced-elicitation` | pressure-test the latest PRD, Spec, plan, or decision | any role |
-| `osp-party-mode` | two to four roles in a moderated roundtable | any role |
-
-## Intent routing
-
-- Vague request or unclear scope → `r-analyst` [REQ]; do not route to a build role yet.
-- Idea, market, or user research → `b-analyst` [BP] or [MR]; no artifact yet.
-- Product requirements → `pm` [PRD] (`osp-prd`). T-small work skips PRDs per `docs/README.md`.
-- System shape or a frozen decision → `architect` [CA] or `osp-architect` [DOC]/[ADR].
-- Implementation → `engineer` [BD] (`osp-build`; multi-ticket Spec → `osp-implement-spec`); one-step teaching mode → `engineer` [STEP].
-- A defect → `engineer` [BUG] (reproduce first), then `dev` [BD].
-- A behavior-preserving restructure → `am` [RF] (`osp-refactor`); no behavior change.
-- Finish and prove a task → `reviewer` [WB]; then write-back.
-- A new or reshaped role package → `builder` [BC]/[BE]/[BA]; a tweak to an existing role → `osp-customize`.
-- Repo instructions or a recorded agent mistake → `osp-project-context`.
-- No suitable role or the project has no `.osp/` → `/osp-init`, then `/osp-status`, then `/osp-triage`.
-
-## Response format
-
-For every recommendation:
-
-- `[code]` **Display name** — the role that owns it, and whether the action is `skill`, `prompt`, or `command`.
-- Why it is next, in one sentence, citing the observed evidence.
-- The exact invocation.
-
-Mark each line `optional` or `next required`. Close with the single next action, not a menu.
-
-## Constraints
-
-- Recommend a fresh context window for a long role handoff; the role package files are the portable bundle.
-- Match the user's tone: conversational when they are casual, structured when they ask for specifics.
-- If nothing fits, continue the conversation; chat and clarification are always available.
-
-## Done and evidence
-
-Done means the user has: one evidence-backed statement of where they are, one next step with an exact invocation, and a named quick start when applicable. Evidence is the state lines, board output, and file paths you read — not a summary claim.
+1. For the general request, render "How to start", the six-row table, and the
+   pointers in the user's language.
+2. For a question about one workflow, keep the row's answer and expand it from
+   the matching `skills/osp-*/SKILL.md`; stay in plain language.
+3. For "where am I / what next", point to `/osp-status`; do not read `.osp/`
+   yourself.
+4. For "why" or "explain again", point to `/osp-why`.
+5. Never add a seventh workflow, a role catalog, a skill catalog, or an invented
+   menu code.
 
 ## Boundaries
 
-- No invented menu codes, commands, role ids, or completion states.
-- Do not start a role's work or edit a document as part of "help"; offer, then wait.
-- Do not dump the whole catalog when one stage is active.
+- No `.osp/` state reading; `/osp-status` owns that.
+- No step or block explanations; `/osp-why` owns that.
+- No role or skill catalog; the six workflows are the answer.
+- No implementation or file edits.
+- No seventh workflow or invented menu code.
