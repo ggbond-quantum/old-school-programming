@@ -1,3 +1,9 @@
+---
+type: sad
+version: 0.3.1
+applies_to: 0.3.1
+---
+
 # Code conventions — naming
 
 Authoritative source: [ADR 2026-12-06-code-naming-conventions](../../adr/2026-12-06-code-naming-conventions.md).
