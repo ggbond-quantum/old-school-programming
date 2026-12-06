@@ -92,6 +92,8 @@ worklog.
   `views/` subdirectory.
 - Commit messages are Conventional Commits in English; the commit gate reserves
   the message check for a later rule.
+- Code naming (variables, classes, functions, files, data fields) follows
+  [views/code-conventions.md](views/code-conventions.md) — advisory only.
 
 ## 8.6 Evidence and TDD
 

@@ -27,6 +27,7 @@ applies_to: 0.3.1
 
 | Date | Decision | Record | Status | Supersedes |
 |---|---|---|---|---|
+| 2026-12-06 | Code naming is governed by `docs/sad/views/code-conventions.md`: five language-neutral principles + a per-language instantiation table (Python, JavaScript); cross-file data fields are always `snake_case`; advisory only, new languages join by ADR. | [ADR 2026-12-06 code naming](../adr/2026-12-06-code-naming-conventions.md) | accepted | Supersedes the naming section of the archived 2026-10-22-osp conventions. |
 | 2026-12-06 | `osp-init` is a state bootstrapper with a read-only `.osp/` integrity checker; unsafe paths are refused; malformed state degrades without overwriting; the skill uses a fixed output skeleton, state-based handoff, and a Never boundary. | [ADR 2026-12-06 osp-init v2](../adr/2026-12-06-osp-init-spec-v2.md) | accepted | — |
 | 2026-12-06 | MVP is the seventh user-facing workflow: a first product from an empty repository, a full PRD/SAD/TRD/ADR set, four client gates, and one foundation plus vertical-slice children. | [ADR 2026-12-06 MVP](../adr/2026-12-06-mvp-as-seventh-workflow.md) | accepted | Amends the six-type count in the 2026-12-05 refactor ADR. |
 | 2026-12-06 | The worklog contract moves to a dedicated `osp-worklog` skill; schema v2 (minute-stamp `date`, `role_id`, `commit`, `spec`, `orca_session_id`, `worktree_id`, `decision`-marked records); consumers dual-read legacy generations; no migration and no mechanical gate. | [ADR 2026-12-06 worklog schema](../adr/2026-12-06-worklog-schema-and-skill.md) | accepted | Amends the 2026-12-05 worklog-first injection ADR (`session_ref` → `orca_session_id`). |
@@ -74,6 +75,7 @@ status line does not make them current over a newer decision.
 | ADR | Status |
 |---|---|
 | [2026-12-06 MVP as the seventh workflow](../adr/2026-12-06-mvp-as-seventh-workflow.md) | accepted |
+| [2026-12-06 Code naming conventions](../adr/2026-12-06-code-naming-conventions.md) | accepted |
 | [2026-12-06 Worklog schema v2 and the osp-worklog skill](../adr/2026-12-06-worklog-schema-and-skill.md) | accepted |
 | [2026-12-05 Document management system](../adr/2026-12-05-document-management-system.md) | accepted |
 | [2026-12-05 Worklog-first injection and manifest convergence](../adr/2026-12-05-worklog-first-injection.md) | accepted |

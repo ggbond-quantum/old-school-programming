@@ -27,6 +27,7 @@ Then pick the document type by question:
 - "In what order?" → **Plan** (sequencing only, never a truth source).
 - "What does this one change require technically?" → **TRD** (change-level, never living).
 - "What is the product / the architecture as it is now?" → the living **PRD** / **SAD** — update in place, never create a dated copy.
+- "How do I name variables / classes / functions / files?" → `docs/sad/views/code-conventions.md` (advisory; not a scaffoldable document).
 
 ## 2. Living documents and the sync workflow (SAD and PRD)
 

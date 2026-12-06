@@ -130,6 +130,7 @@ work item's primary document remains its Spec, ADR, or Algorithm Note.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
+| 0.3.1 | 2026-12-06 | Code-naming conventions view added; 8.5 references it | ADR 2026-12-06-code-naming-conventions |
 | 0.3.1 | 2026-12-06 | Worklog contract example in views/data-and-state.md updated to schema v2 | ADR 2026-12-06-worklog-schema-and-skill |
 | 0.3.1 | 2026-12-04 | SAD introduced as the top-level architecture document | ADR 2026-12-04-sad-as-top-level-architecture |
 
