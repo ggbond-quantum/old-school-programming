@@ -51,7 +51,7 @@ The room closes with a moderator summary; nothing is written unasked. With
 user approval:
 
 1. **Minutes** — the session may be recorded at
-   `docs/meetings/<date>-<slug>.md` (`templates/minutes.md`), approved by the
+   `docs/meetings/<date>-<slug>.md` (`templates/process/minutes.md`), approved by the
    user, then committed.
 2. **Decisions reach an ADR only by handoff** — the AM hands off (message +
    minutes path + checklist) to the owning writer skill, e.g.

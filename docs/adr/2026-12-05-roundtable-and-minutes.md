@@ -60,7 +60,7 @@ types", which this decision amends in part.
    evidence-backed decisions enter the closing table, the rest degrade to
    unresolved conflicts.
 3. **Meeting minutes as a new durable document type.** `docs/meetings/<date>-<slug>.md`
-   with template `templates/minutes.md` records: topic, cast, main conflicts
+   with template `templates/process/minutes.md` records: topic, cast, main conflicts
    (with the consensus-check result), evidence-backed conclusions, unresolved
    items, and next action. Front-matter: `type: minutes`, `date`, `work_item`
    (when convened inside a work item). **This amends the "no new artifact

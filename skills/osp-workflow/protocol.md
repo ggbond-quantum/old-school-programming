@@ -26,7 +26,7 @@ defines the gates and the artifacts they touch.
 | Tier | Durable artifact | Living project docs | Session mirror |
 |---|---|---|---|
 | T-small | `.osp/plan.md` (primary document; RED evidence and one-line root cause) | Change only when the defect exposes a real decision -> ADR | `.osp/plan.md` |
-| T-medium | `docs/specs/<date>-<slug>.md` from `templates/bug-spec.md` | Update the PRD/SAD only when the expectation is undocumented or the root cause changes a convention; add a change TRD when needed | Mirror |
+| T-medium | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md` | Update the PRD/SAD only when the expectation is undocumented or the root cause changes a convention; add a change TRD when needed | Mirror |
 | T-large | Parent Bug Spec + child Bug Specs + ADR(s) | Update the project-level PRD and SAD; add a change TRD and ADRs | Mirror |
 
 - A Bug Spec is a Spec variant (`type: spec`); it is not a new artifact type.
@@ -36,7 +36,7 @@ defines the gates and the artifacts they touch.
 
 | Tier | Durable artifact | Living project docs | Session mirror |
 |---|---|---|---|
-| T-small | Refactor Spec from `templates/refactor-spec.md` (eight sections) | Change the SAD only when the structure changes -> ADR/change TRD | `.osp/plan.md` |
+| T-small | Refactor Spec from `templates/spec/refactor-spec.md` (eight sections) | Change the SAD only when the structure changes -> ADR/change TRD | `.osp/plan.md` |
 | T-medium | Refactor Spec + targeted inventory | Update the SAD/change TRD only when the structure changes | Mirror |
 | T-large | Parent Refactor Spec + change-level TRD + ADR(s) | Update the affected SAD views and decision log at write-back | Mirror |
 
@@ -51,7 +51,7 @@ defines the gates and the artifacts they touch.
 | Tier | Durable artifact | Evidence | Session mirror |
 |---|---|---|---|
 | T-small | `docs/specs/<date>-<slug>.md` (a diagnostic aims <=500 words) | `experiments/K<n>-<slug>/` plus `evidence.json` | `.osp/plan.md` mirrors the criteria |
-| T-medium | `docs/specs/<date>-<slug>.md` from `templates/experiment-spec.md` | Same | Mirror |
+| T-medium | `docs/specs/<date>-<slug>.md` from `templates/spec/experiment-spec.md` | Same | Mirror |
 | T-large | Full Spec plus a reviewer protocol design review before the run | Same | Mirror |
 
 - Every size gets a durable Spec; `.osp/plan.md` is never the Experiment's
@@ -181,9 +181,12 @@ Every commit goes through `.osp/commit-request.json`:
 
 ## Worklog and docs index
 
-- Worklog: `.osp/roles/<id>/worklog.jsonl`, append-only. Fields: `date`,
-  `item`, `summary`, `files`, `commit_hash`, `session`, `session_ref`,
-  `evidence`, `decision`.
+- Worklog: `.osp/roles/<id>/worklog.jsonl`, append-only. Schema v2 fields:
+  `date` (minute-stamp), `role_id`, `item`, `summary`, `files`, `commit`,
+  `evidence`, `session`, `spec`, `orca_session_id`, `worktree_id`,
+  `decision`. The schema, write discipline, and consumers are owned by
+  `skills/osp-worklog/SKILL.md`; legacy records are read via
+  `scripts/osp_worklog.py`, never rewritten.
 - Each stage produces an artifact commit and a worklog commit. The worklog
   commit's evidence cites the artifact commit hash. Worklog commits may be
   batched at a checkpoint, never later than close.

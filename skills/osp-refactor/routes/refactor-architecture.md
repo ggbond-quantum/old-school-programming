@@ -75,4 +75,4 @@ and UX work.
 - Baseline: `../../osp-baseline/SKILL.md`
 - Decompose boundary: `../../osp-decompose/SKILL.md`
 - Integrated acceptance: `../../osp-integrated-acceptance/SKILL.md`
-- Refactor Spec template: `templates/refactor-spec.md`
+- Refactor Spec template: `templates/spec/refactor-spec.md`

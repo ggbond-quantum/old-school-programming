@@ -3,7 +3,7 @@
 - Date: 2026-12-01
 - Status: satisfied
 - traces_to: ADR docs/adr/2026-12-01-osp-scope-after-orca.md
-- Tech refs: TRD docs/trd/2026-10-27-role-management-system/conventions.md
+- Tech refs: TRD docs/trd/archive/2026-10-27-role-management-system/conventions.md
 
 ## Background
 

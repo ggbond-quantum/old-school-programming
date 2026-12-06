@@ -25,7 +25,7 @@ item is a child; create `K<n>` and move it to `doing`. Then use the Bug rubric i
 | Size | Lane | Notes |
 |---|---|---|
 | T-small | `routes/bug-agile.md` | `.osp/plan.md` is the primary document; client confirmation is batched |
-| T-medium | `routes/bug-agile.md` | Bug Spec from `templates/bug-spec.md`; one framing confirmation |
+| T-medium | `routes/bug-agile.md` | Bug Spec from `templates/spec/bug-spec.md`; one framing confirmation |
 | T-large | `routes/bug-architecture.md` | `osp-bug-framing`, `osp-architecture-scan` impact/full, `osp-baseline`, `osp-doc-review`, `osp-decompose`, `osp-propagate`, `osp-integrated-acceptance`, child Bugs |
 
 A T-large Bug keeps the Bug type; it does not switch to `osp-architecture`. Its
@@ -42,7 +42,7 @@ full scan -> architecture design -> `osp-doc-review` -> client decision ->
   N-run signature or instrumentation evidence. A Bug with no recorded signature
   at all is not a Bug; return to problem definition or triage it as a Feature.
 - **Primary document.** T-medium/T-large use a Spec at
-  `docs/specs/<date>-<slug>.md` from `templates/bug-spec.md`; T-small uses
+  `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; T-small uses
   `.osp/plan.md` and records the RED evidence and a one-line root cause.
 - **Smallest fix.** Fix the defect, not the surrounding design. No drive-by
   refactors, no new dependencies without approval. The fix touches only the

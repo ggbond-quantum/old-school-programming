@@ -7,7 +7,7 @@
 
 Orca (`https://github.com/stablyai/orca`, v1.4.282 on this machine) is an MIT multi-agent IDE: a coordinator splits work, starts workers in isolated worktrees, runs any CLI agent, exposes remote and mobile control, and stores bot identity in `SOUL.md` / `MEMORY.md`. It owns the execution layer.
 
-OSP still ships its own execution layer. [skills/osp-workflow/SKILL.md](../../skills/osp-workflow/SKILL.md) steps 6–10 open a `run-start`, launch one sub-agent per role sequentially, and close the run; the server stores `workflow_runs.roles`; the console exposes a Board tab (F13 in the [role-system PRD features](../prd/2026-10-27-role-management-system/features.md)). These duplicate Orca's stronger orchestration and a generic task UI, and they pull maintenance away from the parts Orca does not provide.
+OSP still ships its own execution layer. [skills/osp-workflow/SKILL.md](../../skills/osp-workflow/SKILL.md) steps 6–10 open a `run-start`, launch one sub-agent per role sequentially, and close the run; the server stores `workflow_runs.roles`; the console exposes a Board tab (F13 in the [role-system PRD features](../prd/archive/2026-10-27-role-management-system/features.md)). These duplicate Orca's stronger orchestration and a generic task UI, and they pull maintenance away from the parts Orca does not provide.
 
 The [2026-10-29 scope ADR](2026-10-29-osp-scope-after-trae-review.md) narrowed OSP against Trae but deliberately kept role dispatch and the console. Orca changes that calculus: execution is commoditized, while project-level accountability, gates, and architecture evaluation are not.
 

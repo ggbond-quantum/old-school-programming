@@ -2,8 +2,8 @@
 
 - Date: 2026-10-27
 - Status: active
-- traces_to: PRD docs/prd/2026-10-27-role-management-system/ (F11)
-- Tech refs: TRD docs/trd/2026-10-27-role-management-system/
+- traces_to: PRD docs/prd/archive/2026-10-27-role-management-system/ (F11)
+- Tech refs: TRD docs/trd/archive/2026-10-27-role-management-system/
 
 ## Background
 

@@ -3,7 +3,7 @@
 - Date: 2026-12-01
 - Status: satisfied
 - traces_to: ADR docs/adr/2026-12-01-module-analysis-split.md
-- Tech refs: TRD docs/trd/2026-10-27-role-management-system/architecture.md
+- Tech refs: TRD docs/trd/archive/2026-10-27-role-management-system/architecture.md
 
 ## Background
 

@@ -128,7 +128,7 @@ Write `docs/adr/2026-12-03-five-workflow-split.md`; status accepted.
   metric, stopping rule, budget) → instrument TDD (RED/GREEN) → run → verdict →
   writeback to the parent.
 - Primary doc: `docs/specs/<date>-<slug>.md` from
-  `templates/experiment-spec.md`; child row with `parent` and `blocked_by`.
+  `templates/spec/experiment-spec.md`; child row with `parent` and `blocked_by`.
 - No production code.
 
 ### 7. `osp-architecture` (basic)

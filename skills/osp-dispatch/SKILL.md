@@ -74,7 +74,7 @@ python scripts/osp_events.py worker-start --item K<n> --role <role> \
   --session <primary-doc>
 ```
 
-This appends the `session_ref` to the role worklog and writes
+This appends the Orca session id to the role worklog and writes
 `dispatch=orca:run/<run>/dispatch/<dispatch>` into the board note.
 
 ## 5. Monitor
@@ -115,7 +115,7 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
 
 - On AM restart run `python scripts/osp_events.py recover`, then
   `orca orchestration run-list` / `worker-list`; adopt or close every orphan and
-  correct `session_refs` and slots from files.
+  correct the recorded Orca session ids and slots from files.
 - If Orca is unavailable run
   `python scripts/osp_events.py recover --orca-unavailable --note "<reason>"`,
   mark `L0` in `.osp/state.md`, run sequentially, and reconcile when Orca

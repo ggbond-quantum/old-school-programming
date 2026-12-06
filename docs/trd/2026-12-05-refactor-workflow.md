@@ -41,7 +41,7 @@ integrated-acceptance skills.
 
 - **New skill:** `osp-refactor` with `routes/refactor-agile.md` and
   `routes/refactor-architecture.md`.
-- **New template:** `templates/refactor-spec.md` with eight fixed sections.
+- **New template:** `templates/spec/refactor-spec.md` with eight fixed sections.
 - **New modes:** `osp-baseline` refactor mode, `osp-build` /
   `osp-implement-spec` refactor mode, `osp-code-review` refactor lens,
   `osp-integrated-acceptance` refactor mode.

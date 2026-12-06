@@ -41,7 +41,7 @@ Rules:
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | `K<n>`, severity, size T-medium | intake | No |
-| 2 | framing + Spec | r-analyst + client | `docs/specs/<date>-<slug>.md` from `templates/bug-spec.md`; six framing items; at most one clarification round | framing + readiness | Yes, once |
+| 2 | framing + Spec | r-analyst + client | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; six framing items; at most one clarification round | framing + readiness | Yes, once |
 | 3 | RED reproduce | engineer (`osp-tdd`) | Failing test or deterministic script with output | commit | No |
 | 4 | fix | engineer | Code; root cause written before GREEN | commit | No |
 | 5 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | commit | No |
@@ -99,6 +99,6 @@ branch or merge is created. The parent returns to `review`.
 - Entry: `../SKILL.md`
 - Protocol: `../../osp-workflow/protocol.md`
 - Size rubric: `../../osp-triage/triage.md`
-- Bug Spec template: `templates/bug-spec.md`
+- Bug Spec template: `templates/spec/bug-spec.md`
 - T-large lane: `bug-architecture.md`
 - Attention tickets: `/osp-attention`

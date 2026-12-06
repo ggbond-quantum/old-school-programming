@@ -169,7 +169,7 @@ def test_protocol_has_refactor_contracts():
 
 
 def test_refactor_spec_template_has_eight_sections():
-    text = read("templates/refactor-spec.md")
+    text = read("templates/spec/refactor-spec.md")
     for heading in (
         "## Goal and non-goals",
         "## Behavior contract",

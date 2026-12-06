@@ -217,5 +217,5 @@ def test_protocol_and_entry_skills_name_the_lane_skills():
         assert name in readme, name
 
     help_text = read("skills/osp-help/SKILL.md")
-    for name in LANE_SKILLS:
-        assert name in help_text, name
+    assert "**Architecture** [AR]" in help_text
+    assert "skills/osp-architecture/SKILL.md" in help_text

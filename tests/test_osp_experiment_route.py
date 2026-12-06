@@ -98,7 +98,9 @@ def test_docs_and_help_name_the_two_lanes():
     assert "frozen_at" in readme
     assert "experiments/K<n>-<slug>/" in readme
     help_text = _read(SKILLS / "osp-help" / "SKILL.md")
-    assert "diagnostic and validation lanes" in help_text
+    assert "**Experiment** [EX]" in help_text
+    assert "diagnose" in help_text
+    assert "validation" in help_text
 
 
 def test_no_stale_basic_experiment_wording():

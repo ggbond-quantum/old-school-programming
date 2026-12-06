@@ -30,7 +30,7 @@ The Feature and Bug T-large lanes already have stage tables in
 - propagation;
 - integrated acceptance.
 
-Bug framing is also prose plus `templates/bug-spec.md`.
+Bug framing is also prose plus `templates/spec/bug-spec.md`.
 
 Since this ADR was accepted, the top-level document system changed. The SAD at
 `docs/sad/` is now the current architecture truth, the project-level TRD 01–07
@@ -109,11 +109,11 @@ state under `.osp/`; beginner-friendly explanations; human touches unchanged
     out of scope here. The parent branch, scan, document review, propagation, and
     integrated acceptance are reusable for a future refactoring item.
 11. **Document-system alignment.** The architecture stage writes a change-level
-    TRD (`docs/trd/<date>-<change>.md`, `templates/trd-change.md`) and ADR(s)
+    TRD (`docs/trd/<date>-<change>.md`, `templates/trd/`) and ADR(s)
     with the mandatory plain-language summary; the architect updates the
     affected SAD views and the decision log at write-back. The old project-level
     TRD directory is not used. The architecture skills' output headings are
-    aligned with `templates/trd-change.md` and `docs/sad/` in the
+    aligned with `templates/trd/` and `docs/sad/` in the
     implementation.
 
 ## Plain-language summary (mandatory, ≤ 150 words)
@@ -173,7 +173,7 @@ or luck.
   SAD synthesizes, so the team must keep both current.
 - Follow-ups: implement the seven skills and two extensions under K60; update the
   two route files, the shared protocol, `docs/README.md`, `osp-help`, and tests;
-  align the architecture skills' output headings with `templates/trd-change.md`
+  align the architecture skills' output headings with `templates/trd/`
   and `docs/sad/`; update SAD views 05/06/09 and the decision log at write-back;
   run a tabletop walkthrough of both lanes; keep the SAD at 0.3.1 unless a
   release and run the SAD check only when the version pair moves; rebuild the
@@ -196,8 +196,8 @@ old project-level TRD directory is not used.
 - SAD decision log: [09_architecture_decisions.md](../sad/09_architecture_decisions.md)
 - SAD decision: [2026-12-04-sad-as-top-level-architecture.md](2026-12-04-sad-as-top-level-architecture.md)
 - Decision-support and teaching: [2026-12-03-decision-support-and-teaching-layer.md](2026-12-03-decision-support-and-teaching-layer.md)
-- Change TRD template: [templates/trd-change.md](../../templates/trd-change.md)
-- ADR template: [templates/adr.md](../../templates/adr.md)
+- Change TRD template: [templates/trd/](../../templates/trd/index.md)
+- ADR template: [templates/adr/adr.md](../../templates/adr/adr.md)
 - Feature route: [feature-architecture.md](../../skills/osp-feature/routes/feature-architecture.md)
 - Bug route: [bug-architecture.md](../../skills/osp-bug/routes/bug-architecture.md)
 - Shared protocol: [protocol.md](../../skills/osp-workflow/protocol.md)

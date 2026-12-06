@@ -60,4 +60,4 @@ rubric lives in `../../osp-triage/triage.md`.
 - Size rubric: `../../osp-triage/triage.md`
 - Baseline: `../../osp-baseline/SKILL.md`
 - Code review: `../../osp-code-review/SKILL.md`
-- Refactor Spec template: `templates/refactor-spec.md`
+- Refactor Spec template: `templates/spec/refactor-spec.md`

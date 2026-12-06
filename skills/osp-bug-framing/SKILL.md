@@ -25,7 +25,7 @@ Do not use for a new capability (`osp-feature`), a hypothesis
 - `K<n>`, the report verbatim, and the severity.
 - The PRD, SAD, change TRD, Spec, or contract that owns the expectation.
 - Read-only access to the affected code.
-- `templates/bug-spec.md`.
+- `templates/spec/bug-spec.md`.
 
 ## Procedure
 
@@ -49,7 +49,7 @@ Do not use for a new capability (`osp-feature`), a hypothesis
 
 ## Outputs
 
-- `docs/specs/<date>-<slug>.md` from `templates/bug-spec.md`.
+- `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`.
 - Front-matter `parent` for a child; severity, size, and size history.
 - A framing record in the worklog.
 

@@ -13,7 +13,7 @@ created: 2026-12-03
 - Date: 2026-12-03
 - Status: satisfied
 - traces_to: ADR [Experiment route structure](../adr/2026-12-03-experiment-route-structure.md); ADR [Five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [01](../sad/05_building_block_view.md) / [02](../sad/06_runtime_view.md) / [05](../sad/views/data-and-state.md)
-- Tech refs: `skills/osp-experiment/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `templates/experiment-spec.md`, `boundaries/` handoff lines in `osp-bug`, `osp-feature`, `osp-algorithm`
+- Tech refs: `skills/osp-experiment/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `templates/spec/experiment-spec.md`, `boundaries/` handoff lines in `osp-bug`, `osp-feature`, `osp-algorithm`
 
 ## Background
 
@@ -33,7 +33,7 @@ existing role, commit, review, merge, and attention gates.
   the basic-content status).
 - Add `skills/osp-experiment/routes/experiment-diagnostic.md` and
   `experiment-validation.md`.
-- Upgrade `templates/experiment-spec.md` with the mode/freeze/protocol_source
+- Upgrade `templates/spec/experiment-spec.md` with the mode/freeze/protocol_source
   front-matter and the full section set.
 - Add the Experiment five-signal rubric, lane map, budget, framing owner, and
   routing conditions to `skills/osp-triage/triage.md` and
@@ -189,7 +189,7 @@ the Algorithm `protocol_source` reuse, and the Feature spike child.
   index and worklog appended; the parent closes only after every child is done.
 - Remove Experiment from the "types without a route file" generic sequence.
 
-### Template — `templates/experiment-spec.md`
+### Template — `templates/spec/experiment-spec.md`
 
 Front-matter: the seven standard keys plus `mode: diagnostic | validation`,
 `frozen_at: <commit> | none`, and `protocol_source: K<n> | none`. Sections:
@@ -239,7 +239,7 @@ budget: aim <=800; a T-small diagnostic aims <=500. `type` stays `spec`.
 | 3 | Validation lane | `routes/experiment-validation.md`: stage table, pre-registration, freeze, three-layer instrument, run record, analysis, verdict, standalone merge, AM checklist |
 | 4 | Triage | `skills/osp-triage/triage.md`: Experiment rubric, lane map, re-grade, upgrade/downgrade; `SKILL.md`: mode, budget, framing owner, routing conditions |
 | 5 | Protocol | `skills/osp-workflow/protocol.md`: Experiment document tiers, review matrix, branch model, budget/handoffs, freeze/evidence, done gate |
-| 6 | Template | `templates/experiment-spec.md`: front-matter and sections |
+| 6 | Template | `templates/spec/experiment-spec.md`: front-matter and sections |
 | 7 | Handoffs | `skills/osp-bug/SKILL.md`, `skills/osp-algorithm/SKILL.md`, `skills/osp-feature/SKILL.md` |
 | 8 | Docs | `docs/README.md`, `skills/osp-help/SKILL.md`, TRD 01/02/05 |
 | 9 | Tests | `tests/test_osp_experiment_route.py`; update `tests/test_osp_templates.py` |
@@ -253,7 +253,7 @@ budget: aim <=800; a T-small diagnostic aims <=500. `type` stays `spec`.
 - [x] `skills/osp-triage/triage.md` is titled for all rubrics, keeps the Feature and Bug sections, and adds the Experiment five-signal rubric, lane map, re-grade boundaries, upgrade/downgrade rules, and the `size_history` format.
 - [x] `skills/osp-triage/SKILL.md` records the mode, shows the Experiment budget (standalone 2–3; child 0 unless the envelope/scope changes), names the framing owner by parent, and carries the diagnostic/validation, Bug cap, Algorithm `protocol_source`, and Feature spike routing conditions.
 - [x] `skills/osp-workflow/protocol.md` carries the Experiment document tiers, review matrix, branch model (`algo/`, `exp/`, child-on-parent), parent-covered budget, freeze/evidence, handoffs, and done gate; the generic sequence no longer lists Experiment.
-- [x] `templates/experiment-spec.md` has the additive front-matter keys and every required section; a test parses them and checks the freeze and three-layer instrument statements.
+- [x] `templates/spec/experiment-spec.md` has the additive front-matter keys and every required section; a test parses them and checks the freeze and three-layer instrument statements.
 - [x] `skills/osp-bug/SKILL.md`, `skills/osp-algorithm/SKILL.md`, and `skills/osp-feature/SKILL.md` carry the diagnostic cap, `protocol_source`, and spike-child lines.
 - [x] `skills/osp-help/SKILL.md` and `docs/README.md` list the two lanes, the mode, the freeze, and the evidence bundle.
 - [x] TRD 01/02/05 carry the Experiment-specific amendments; unrelated TRD content is unchanged.
@@ -348,7 +348,7 @@ Implementation (2026-12-03):
 - Re-read `git status`, the board, and every target file before staging; other
   sessions may have changed them.
 - Do not touch the pre-existing unrelated modifications (`.osp/contract.json`,
-  `docs/trd/2026-10-27-role-management-system/conventions.md`,
+  `docs/trd/archive/2026-10-27-role-management-system/conventions.md`,
   `roles/architect/SOUL.md`, untracked handoff/plan/spec files).
 - Stage exactly the request files; never `git add -A`; never `--no-verify`.
 - The board row is AM-owned; document commits include only the row they create or

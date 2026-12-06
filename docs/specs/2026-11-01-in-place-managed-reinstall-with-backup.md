@@ -4,7 +4,7 @@
 - Status: satisfied
 - Size: T-medium
 - Board: K22
-- Tech refs: TRD docs/trd/2026-10-27-role-management-system/conventions.md
+- Tech refs: TRD docs/trd/archive/2026-10-27-role-management-system/conventions.md
 - ADR: docs/adr/2026-11-01-in-place-managed-reinstall-with-backup.md
 
 ## Background

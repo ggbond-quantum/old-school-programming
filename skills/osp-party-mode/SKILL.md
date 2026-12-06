@@ -82,7 +82,7 @@ When the user signals done, or the room has clearly exhausted the question:
 2. **Owners.** One role id per decision. Never assign work to a role that was not in the room unless the user agrees.
 3. **Unresolved conflicts.** Name them plainly; do not pretend consensus.
 4. **Next action.** One concrete step with its invocation (`osp-prd`, `osp-architecture-design`, `osp-build`, or a board row).
-5. **Optional record.** Offer a short Markdown recap in the conversation, or offer to append a board row to `.osp/kanban.md` (with the Spec path when one exists). With user approval, offer to record **minutes** at `docs/meetings/<date>-<slug>.md` (`../../templates/minutes.md`): topic, cast, main conflicts (with the consensus-check result), evidence-backed conclusions, unresolved, next action — approved item by item, then committed. Conclusions reach an ADR only through the **handoff**: the AM passes the minutes path to the owning writer skill (`osp-architecture-design` or the route's writer); if no ADR exists yet, they serve as plain-language brief material. The room never writes the ADR itself. Wait for approval; never write unasked.
+5. **Optional record.** Offer a short Markdown recap in the conversation, or offer to append a board row to `.osp/kanban.md` (with the Spec path when one exists). With user approval, offer to record **minutes** at `docs/meetings/<date>-<slug>.md` (`../../templates/process/minutes.md`): topic, cast, main conflicts (with the consensus-check result), evidence-backed conclusions, unresolved, next action — approved item by item, then committed. Conclusions reach an ADR only through the **handoff**: the AM passes the minutes path to the owning writer skill (`osp-architecture-design` or the route's writer); if no ADR exists yet, they serve as plain-language brief material. The room never writes the ADR itself. Wait for approval; never write unasked.
 6. **Drop back.** Return to the active role and normal mode.
 
 ```
@@ -99,7 +99,7 @@ When the user signals done, or the room has clearly exhausted the question:
 - The round contains at least one real clash, and each voice is traceable to its loaded persona.
 - The consensus check ran: either opposition happened, or the devil's-advocate round ran and its result (including why there was none) is recorded.
 - Key claims carry evidence or are marked as opinion; the close states decisions, owners, unresolved conflicts, and one next action, with only evidence-backed decisions listed.
-- Any file or board change was approved first and its path is shown; minutes, if written, follow `templates/minutes.md`.
+- Any file or board change was approved first and its path is shown; minutes, if written, follow `templates/process/minutes.md`.
 
 Evidence is the loaded bundles and the closing table, not "the panel agreed".
 

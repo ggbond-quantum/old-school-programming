@@ -99,7 +99,7 @@ that reaches the client without its brief is blocked, not answered from chat.
   python scripts/osp_board.py move K<child> doing
   ```
 
-  Write the child Spec from `templates/experiment-spec.md` and record
+  Write the child Spec from `templates/spec/experiment-spec.md` and record
   `blocked_by` the parent's protocol approval. Record
   `protocol_source: K<algorithm>` in the child Spec. If the child stays within
   the approved metric, direction, threshold, stopping rule, and budget, it adds

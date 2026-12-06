@@ -40,7 +40,7 @@ radius, seam/interface change, reversibility, and test/characterization gap.
   persisted data formats, CLI/API responses, and observable side effects.
   Tests may move to a new seam, but public-behavior assertions must not change.
 - **Eight-section Spec.** The primary document is a Refactor Spec at
-  `docs/specs/<date>-refactor-<slug>.md` from `templates/refactor-spec.md`:
+  `docs/specs/<date>-refactor-<slug>.md` from `templates/spec/refactor-spec.md`:
   goal/non-goals, behavior contract, current inventory, target structure, batch
   plan, baseline evidence, acceptance criteria, review/write-back. Missing a
   section means not ready.

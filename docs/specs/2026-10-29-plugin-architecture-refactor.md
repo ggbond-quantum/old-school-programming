@@ -3,7 +3,7 @@
 - Date: 2026-10-29
 - Status: satisfied
 - traces_to: none — T-medium
-- Tech refs: TRD docs/trd/2026-10-22-osp/
+- Tech refs: TRD docs/trd/archive/2026-10-22-osp/
 
 ## Background
 

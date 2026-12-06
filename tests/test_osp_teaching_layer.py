@@ -83,8 +83,8 @@ def test_osp_algorithm_route_has_stage_table_and_three_brief_gates():
 
 
 def test_templates_carry_mandatory_plain_language_summary():
-    adr = _read("templates", "adr.md")
-    note = _read("templates", "algorithm-note.md")
+    adr = _read("templates", "adr", "adr.md")
+    note = _read("templates", "spec", "algorithm-note.md")
     for text in (adr, note):
         assert "## Plain-language summary (mandatory" in text
         assert "150 words" in text

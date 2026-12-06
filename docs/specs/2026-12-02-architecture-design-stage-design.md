@@ -249,7 +249,7 @@ what would settle it.
     codebase → architecture → prototype → review → decision; the full-repo scan
     remains the first step.
   - `tests/test_osp_routing.py` and any skill-count or reference test.
-- Add `templates/context.md` for `docs/CONTEXT.md`.
+- Add `templates/context/context.md` for `docs/CONTEXT.md`.
 - Rebuild the plugin after the Phase 4/5 work lands; do not package uncommitted
   Phase 5 work.
 - Verification: skill front-matter/reference scan, docs index rebuild, no

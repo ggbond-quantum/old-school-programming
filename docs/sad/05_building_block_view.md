@@ -153,6 +153,9 @@ preferred context channel; documents fill only what the log cannot answer.
 **Interface:** every skill has `name` and `description` front-matter and a
 `SKILL.md`; the host loads only the skill it needs.
 
+`osp-help` is a static, user-invoked beginner guide to the six workflows; it
+reads no project state and lists no roles or skills.
+
 ### BB4 — Deterministic scripts (`scripts/`)
 
 **Purpose:** enforce contracts without a server. All shipped scripts are
@@ -198,12 +201,13 @@ layout and contracts are detailed in
 
 ### BB6 — Canonical templates (`templates/`)
 
-**Purpose:** make document creation consistent. `templates/sad/` holds the SAD
-index, twelve section stubs, and the views placeholder; `templates/trd-change.md`
-is the one-file change TRD; `templates/minutes.md` is the roundtable minutes
-record. PRD, Spec, ADR, Algorithm Note, Plan, and context
-templates keep their existing locations. The retired `templates/trd/` directory
-is archived under `templates/archive/trd/`.
+**Purpose:** make document creation consistent. Templates are grouped by
+document type: `templates/adr/`, `templates/spec/` (spec + bug-spec +
+refactor-spec + experiment-spec + algorithm-note), `templates/trd/` (change-TRD
+index + 15 chapter files with quick/standard/full scale tiers),
+`templates/plan/`, `templates/context/`, and `templates/process/` (minutes);
+the living-doc templates `templates/sad/` and `templates/prd/` scaffold the two
+living documents. Obsolete templates are git history, not assets.
 
 ### BB7 — Generated plugin package (`plugin/`)
 

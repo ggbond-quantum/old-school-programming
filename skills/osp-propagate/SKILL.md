@@ -29,7 +29,7 @@ Do not use for a one-off typo fix or a document review (use `osp-doc-review`).
 1. Inventory the changed decisions, behavior, and structure from the child
    commits and Specs.
 2. Update the change-level TRD (`docs/trd/<date>-<change>.md`,
-   `templates/trd-change.md`) and its links to the SAD/ADR/Spec. A new decision
+   `templates/trd/`) and its links to the SAD/ADR/Spec. A new decision
    becomes a new ADR; never rewrite a decided ADR in place.
 3. Update `docs/CONTEXT.md` terms; update the PRD/UX only when behavior changed.
 4. Update the README and `docs/README.md` sections; refresh the module map with

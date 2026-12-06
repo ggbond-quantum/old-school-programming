@@ -40,7 +40,7 @@ def test_roundtable_contract_references_neighbors_without_restating_them():
     text = _read("skills", "osp-workflow", "roundtable.md")
     assert "osp-party-mode" in text
     assert "teaching.md" in text
-    assert "templates/minutes.md" in text
+    assert "templates/process/minutes.md" in text
 
 
 def test_party_mode_keeps_name_and_gains_effectiveness_mechanisms():
@@ -66,7 +66,7 @@ def test_party_mode_keeps_name_and_gains_effectiveness_mechanisms():
 
 
 def test_minutes_template_has_front_matter_and_six_sections():
-    text = _read("templates", "minutes.md")
+    text = _read("templates", "process", "minutes.md")
     fields = parse_front_matter(text)
     assert fields["type"] == "minutes"
     assert fields["date"] == "<yyyy-mm-dd>"

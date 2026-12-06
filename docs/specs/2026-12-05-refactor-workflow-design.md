@@ -13,7 +13,7 @@ created: 2026-12-05
 - Date: 2026-12-05
 - Status: satisfied (implemented 2026-12-05)
 - traces_to: ADR [Refactor as the sixth OSP workflow](../adr/2026-12-05-refactor-as-sixth-workflow.md); ADR [Five workflow split](../adr/2026-12-03-five-workflow-split.md); ADR [T-large architecture lane](../adr/2026-12-03-t-large-architecture-lane-skills.md); SAD [06 Runtime view](../sad/06_runtime_view.md); SAD [09 Architecture decisions](../sad/09_architecture_decisions.md)
-- Tech refs: `skills/osp-refactor/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `skills/osp-baseline/SKILL.md`, `skills/osp-build/SKILL.md`, `skills/osp-implement-spec/SKILL.md`, `skills/osp-code-review/SKILL.md`, `skills/osp-integrated-acceptance/SKILL.md`, `templates/refactor-spec.md`, `docs/README.md`
+- Tech refs: `skills/osp-refactor/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `skills/osp-baseline/SKILL.md`, `skills/osp-build/SKILL.md`, `skills/osp-implement-spec/SKILL.md`, `skills/osp-code-review/SKILL.md`, `skills/osp-integrated-acceptance/SKILL.md`, `templates/spec/refactor-spec.md`, `docs/README.md`
 
 ## Background
 
@@ -146,7 +146,7 @@ Refactor Spec. The parent branch stays single; no child Ks; no per-ticket merge.
 ### Refactor Spec (type `spec`)
 
 Path: `docs/specs/<yyyy-mm-dd>-refactor-<slug>.md`, from
-`templates/refactor-spec.md`. Fixed sections:
+`templates/spec/refactor-spec.md`. Fixed sections:
 
 1. Goal and non-goals.
 2. Behavior contract (public interfaces, persisted formats, CLI/API responses,
@@ -202,7 +202,7 @@ plain-language summary.
 | `skills/osp-refactor/SKILL.md` | New entry: trigger, first step, size route, contract, boundaries. |
 | `skills/osp-refactor/routes/refactor-agile.md` | New T-small/T-medium stage table and checklist. |
 | `skills/osp-refactor/routes/refactor-architecture.md` | New T-large stage table and checklist. |
-| `templates/refactor-spec.md` | New eight-section Spec template. |
+| `templates/spec/refactor-spec.md` | New eight-section Spec template. |
 | `skills/osp-triage/SKILL.md` | Add type row, budget row, routing, boundary rules. |
 | `skills/osp-triage/triage.md` | Add the refactor five-signal rubric and lanes. |
 | `skills/osp-baseline/SKILL.md` | Add `refactor` mode: behavior contract, full suite, characterization tests, golden paths. |
@@ -275,7 +275,7 @@ merges exist. It is a desk-check, not a real refactor pilot.
 - `python scripts/osp_sad_check.py` -> `sad: OK (14 files, version 0.3.1)`.
 - Change-level TRD: `docs/trd/2026-12-05-refactor-workflow.md`.
 - New skill/routes/template: `osp-refactor`, `refactor-agile.md`,
-  `refactor-architecture.md`, `templates/refactor-spec.md`.
+  `refactor-architecture.md`, `templates/spec/refactor-spec.md`.
 - Modes/lens: baseline refactor, build/implement-spec refactor, code-review
   refactor lens, integrated-acceptance refactor.
 - The tabletop is recorded above.

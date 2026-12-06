@@ -13,7 +13,7 @@ created: 2026-12-03
 - Date: 2026-12-03
 - Status: satisfied (implemented 2026-12-05)
 - traces_to: ADR [T-large architecture lane — phase skill contracts](../adr/2026-12-03-t-large-architecture-lane-skills.md); SAD [06 Runtime view](../sad/06_runtime_view.md); SAD [09 Architecture decisions](../sad/09_architecture_decisions.md); ADR [SAD as the top-level architecture document](../adr/2026-12-04-sad-as-top-level-architecture.md); Feature route ADR [2026-12-02](../adr/2026-12-02-feature-route-structure.md); Bug route ADR [2026-12-03](../adr/2026-12-03-bug-route-structure.md)
-- Tech refs: `skills/osp-feature/routes/feature-architecture.md`, `skills/osp-bug/routes/bug-architecture.md`, `skills/osp-workflow/protocol.md`, `skills/osp-build/SKILL.md`, `skills/osp-implement-spec/SKILL.md`, `templates/bug-spec.md`, `templates/trd-change.md`, `templates/adr.md`, `docs/sad/index.md`, `skills/osp-workflow/teaching.md`, `docs/trd/2026-12-05-t-large-architecture-lane-skills.md`, `docs/README.md`
+- Tech refs: `skills/osp-feature/routes/feature-architecture.md`, `skills/osp-bug/routes/bug-architecture.md`, `skills/osp-workflow/protocol.md`, `skills/osp-build/SKILL.md`, `skills/osp-implement-spec/SKILL.md`, `templates/spec/bug-spec.md`, `templates/trd/`, `templates/adr/adr.md`, `docs/sad/index.md`, `skills/osp-workflow/teaching.md`, `docs/trd/2026-12-05-t-large-architecture-lane-skills.md`, `docs/README.md`
 
 ## Background
 
@@ -87,7 +87,7 @@ the document review checks SAD-decision consistency.
 | # | Stage | Owner skill | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | `osp-triage` | `K<n>` with severity/size/route | intake | P0 notification |
-| 2 | framing + parent Spec | `osp-bug-framing` | parent Bug Spec from `templates/bug-spec.md` | framing | Yes, once |
+| 2 | framing + parent Spec | `osp-bug-framing` | parent Bug Spec from `templates/spec/bug-spec.md` | framing | Yes, once |
 | 3 | impact analysis | `osp-architecture-scan` mode `impact` | `.osp/context/scans/K<n>-impact.md` + receipt | impact | No |
 | 4 | mainline baseline | `osp-baseline` mode `record` | `## Mainline baseline` in the parent Spec | baseline | P0 containment only |
 | 5 | full-repo scan | `osp-architecture-scan` mode `full` | `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
@@ -108,7 +108,7 @@ the document review checks SAD-decision consistency.
 - Full scan: `.osp/context/scans/K<n>-architecture-scan.md`.
 - Impact analysis: `.osp/context/scans/K<n>-impact.md`.
 - Both scan artifacts end with `## Receipt`.
-- Change-level TRD: `docs/trd/<date>-<change>.md` from `templates/trd-change.md`;
+- Change-level TRD: `docs/trd/<date>-<change>.md` from `templates/trd/`;
   one file per change.
 - SAD view updates: `docs/sad/` views and `docs/sad/09_architecture_decisions.md`
   at write-back; the SAD is not a `primary_doc`.
@@ -396,7 +396,7 @@ compressed route and `.osp/plan.md`. Do not use for a new capability
 decision.
 
 **Inputs.** `K<n>`, the report verbatim, severity, PRD/SAD/change TRD/Spec/
-contract, read-only access to the affected code, and `templates/bug-spec.md`.
+contract, read-only access to the affected code, and `templates/spec/bug-spec.md`.
 
 **Procedure.**
 
@@ -414,7 +414,7 @@ contract, read-only access to the affected code, and `templates/bug-spec.md`.
    questions and the size history.
 5. Hand off to impact analysis for T-large or RED for T-medium.
 
-**Outputs.** `docs/specs/<date>-<slug>.md` from `templates/bug-spec.md` with the
+**Outputs.** `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md` with the
 parent fields; front-matter `parent` for a child; framing record in the worklog.
 
 **Gates.** The framing gate: all six items are complete, the expectation source
@@ -505,7 +505,7 @@ README, `docs/CONTEXT.md`, child Specs, and child commits.
 1. Inventory the changed decisions, behavior, and structure from the child
    commits and Specs.
 2. Update the change-level TRD (`docs/trd/<date>-<change>.md`,
-   `templates/trd-change.md`) and its links to the SAD/ADR/Spec. A new decision
+   `templates/trd/`) and its links to the SAD/ADR/Spec. A new decision
    becomes a new ADR; never rewrite a decided ADR in place.
 3. Update `docs/CONTEXT.md` terms; update the PRD/UX only when behavior changed.
 4. Update the README and `docs/README.md` sections; refresh the module map with
@@ -605,7 +605,7 @@ both routes before editing; parallel workflow sessions may have shifted a row.
 - Stage 3: replace the prose with `osp-architecture-scan` mode `full` and the
   per-K path `.osp/context/scans/K<n>-architecture-scan.md`.
 - Stages 5-7: the domain, codebase, and architecture skills write a change-level
-  TRD (`templates/trd-change.md`), ADR(s) with the mandatory plain-language
+  TRD (`templates/trd/`), ADR(s) with the mandatory plain-language
   summary, and SAD view deltas; the old project-level TRD directory is not
   used.
 - Stage 9: replace the review prose with `osp-doc-review` (pre-decision).
@@ -627,7 +627,7 @@ both routes before editing; parallel workflow sessions may have shifted a row.
 - Stage 4: replace the baseline prose with `osp-baseline` mode `record`.
 - Stage 5: replace the scan prose with `osp-architecture-scan` mode `full`.
 - Stage 6: the architecture skills write a change-level TRD
-  (`templates/trd-change.md`), ADR(s) with the plain-language summary, and SAD
+  (`templates/trd/`), ADR(s) with the plain-language summary, and SAD
   view deltas; the old project-level TRD directory is not used.
 - Stage 7: replace the review prose with `osp-doc-review` (pre-decision).
 - Stage 9: replace the decomposition prose with `osp-decompose`.
@@ -680,7 +680,7 @@ both routes before editing; parallel workflow sessions may have shifted a row.
   and the no-merge/no-`done` rule.
 - `skills/osp-architecture-design/SKILL.md`, `skills/osp-codebase-design/SKILL.md`,
   and `skills/osp-domain-modeling/SKILL.md`: align the procedure headings and
-  inputs with `templates/trd-change.md` and `docs/sad/`; remove the stale
+  inputs with `templates/trd/` and `docs/sad/`; remove the stale
   `architecture.md` / `conventions.md` output wording.
 - `docs/README.md`: add the seven skills to the skills section and update the
   T-large description with the SAD/change-TRD hierarchy, the per-K scan path,
@@ -719,7 +719,7 @@ The implementation plan (produced after this Spec is approved) will:
 3. Update the two route files, the shared protocol, the two entry skills,
    `docs/README.md`, and `osp-help`.
 4. Align the architecture skills' output headings and inputs with
-   `templates/trd-change.md` and `docs/sad/`.
+   `templates/trd/` and `docs/sad/`.
 5. Add or update tests for the stage-to-skill mapping, per-K paths, receipt
    schema, document review section, decomposition coverage, baseline
    record/verify, propagation, SAD/change-TRD checks, integrated acceptance, and
@@ -795,7 +795,7 @@ desk-check, not a real T-large pilot.
       verification, calls the Bug baseline verify, checks the change-TRD/SAD
       updates, and leaves the merge to `osp-merge`.
 - [x] The architecture stage writes a change-level TRD from
-      `templates/trd-change.md`, ADR(s) with the mandatory
+      `templates/trd/`, ADR(s) with the mandatory
       `## Plain-language summary`, and SAD view deltas; the archived
       project-level TRD is not referenced.
 - [x] `osp-doc-review` checks SAD-vs-latest-decision consistency, the ADR

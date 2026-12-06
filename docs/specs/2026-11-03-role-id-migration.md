@@ -3,7 +3,7 @@
 - Date: 2026-11-03
 - Status: active
 - traces_to: ADR docs/adr/2026-11-03-role-identity-and-rename.md; design docs/plans/2026-11-03-role-id-migration.md
-- Tech refs: TRD docs/trd/2026-10-27-role-management-system/
+- Tech refs: TRD docs/trd/archive/2026-10-27-role-management-system/
 
 ## Background
 

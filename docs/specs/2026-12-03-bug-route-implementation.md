@@ -13,7 +13,7 @@ created: 2026-12-03
 - Date: 2026-12-03
 - Status: draft
 - traces_to: ADR [Bug route structure](../adr/2026-12-03-bug-route-structure.md); ADR [Five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [01](../sad/05_building_block_view.md) / [02](../sad/06_runtime_view.md) / [05](../sad/views/data-and-state.md); Feature route [Spec](2026-12-02-feature-route-implementation.md)
-- Tech refs: `skills/osp-bug/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `skills/osp-help/SKILL.md`, `templates/bug-spec.md`, `docs/README.md`
+- Tech refs: `skills/osp-bug/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `skills/osp-help/SKILL.md`, `templates/spec/bug-spec.md`, `docs/README.md`
 
 ## Background
 
@@ -27,7 +27,7 @@ The five-workflow split made `osp-bug` a user-facing entry with an interface-onl
 - Add `skills/osp-bug/routes/bug-agile.md` (T-small / T-medium) and `skills/osp-bug/routes/bug-architecture.md` (T-large).
 - Add the Bug five-signal rubric to `skills/osp-triage/triage.md`; update `skills/osp-triage/SKILL.md` for the rubric reference, budget, and routing conditions.
 - Add the Bug sections to `skills/osp-workflow/protocol.md`.
-- Add `templates/bug-spec.md` and its reference test.
+- Add `templates/spec/bug-spec.md` and its reference test.
 - Update `skills/osp-help/SKILL.md`, `docs/README.md`, and TRD 01/02/05 for Bug-specific statements.
 - Pilot: one real T-medium Bug end-to-end and one T-small Bug through the batched checkpoint; the T-large lane is verified by a recorded tabletop walkthrough.
 
@@ -90,7 +90,7 @@ T-medium:
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | `K<n>`, severity, T-medium | intake | No |
-| 2 | framing + Spec | r-analyst + client | `docs/specs/<date>-<slug>.md` from `templates/bug-spec.md`; six framing items; at most one clarification round | framing + readiness | Yes, once |
+| 2 | framing + Spec | r-analyst + client | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; six framing items; at most one clarification round | framing + readiness | Yes, once |
 | 3 | RED reproduce | engineer (`osp-tdd`) | Failing test or deterministic script with output | commit | No |
 | 4 | fix | engineer | Code; root cause written before GREEN | commit | No |
 | 5 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | commit | No |
@@ -122,7 +122,7 @@ T-large stage table:
 
 Rules: impact analysis precedes the full scan; the baseline is the minimal trunk contract and is not a new artifact type; one parent branch with sequential child commits and one merge; P0 containment is the only extra merge and counts against the 3–4 budget; new user-visible behavior is a Feature child (`parent=K<bug>`), not a child Bug; the T-large parent stays a Bug and does not switch to `osp-architecture`.
 
-### Template — `templates/bug-spec.md`
+### Template — `templates/spec/bug-spec.md`
 
 - Front-matter: the seven standard keys plus `severity`, `size`, `size_history`.
 - Sections: Background; Observed vs expected (with **Expectation source**); Impact; Reproduction (RED); Root cause; Fix scope; Regression (GREEN); Mainline baseline (T-large only); Acceptance criteria; Review; Write-back check.
@@ -157,7 +157,7 @@ Rules: impact analysis precedes the full scan; the baseline is the minimal trunk
 | 3 | Architecture lane | `skills/osp-bug/routes/bug-architecture.md`: T-large table, impact/baseline/scan/decision/decomposition, AM checklist |
 | 4 | Triage rubric | `skills/osp-triage/triage.md`: Bug five signals, classification, lanes, re-grade, upgrade/downgrade; `SKILL.md`: step 2, budget, routing, severity record |
 | 5 | Protocol | `skills/osp-workflow/protocol.md`: Bug tiers, review, branch, batch, P0, handoffs, done gate |
-| 6 | Template | `templates/bug-spec.md`: front-matter, sections, word budget |
+| 6 | Template | `templates/spec/bug-spec.md`: front-matter, sections, word budget |
 | 7 | Docs | `skills/osp-help/SKILL.md`, `docs/README.md`, TRD 01/02/05 |
 | 8 | Tests | `tests/test_osp_bug_route.py`; adjust existing routing/package assertions |
 | 9 | Pilot | One T-medium Bug end-to-end, one T-small Bug batch, T-large tabletop |
@@ -170,7 +170,7 @@ Rules: impact analysis precedes the full scan; the baseline is the minimal trunk
 - [x] `skills/osp-triage/triage.md` is titled for both rubrics, keeps the Feature section, and adds the Bug five-signal rubric, the three-way classification, the lane map, the re-grade boundaries, and the upgrade/downgrade rules.
 - [x] `skills/osp-triage/SKILL.md` references both rubrics, records severity, shows the Bug budget as T-small/T-medium 2–3 and T-large 3–4, and carries the Experiment/Feature child routing conditions.
 - [x] `skills/osp-workflow/protocol.md` carries the Bug document tiers, review matrix, `fix/` branch, batch rule, P0 containment, handoff table, and done gate; the generic sequence no longer lists Bug.
-- [x] `templates/bug-spec.md` has the required front-matter keys and sections; a test parses them and checks the root-cause-before-GREEN and T-large baseline statements.
+- [x] `templates/spec/bug-spec.md` has the required front-matter keys and sections; a test parses them and checks the root-cause-before-GREEN and T-large baseline statements.
 - [x] `skills/osp-help/SKILL.md` lists the full Bug workflow, not the interface.
 - [x] TRD 01/02/05 and `docs/README.md` carry Bug-specific amendments; unrelated TRD content is unchanged.
 - [x] `uv run pytest -q` is green; a reference scan finds no stale `osp-workflow/routes/bug-` paths and no server/CLI instructions in the new files (the standard prohibition line is allowed).
@@ -254,12 +254,12 @@ pipeline execution, which the dedicated pilot will cover.
 4. `feat(bug): add the Bug architecture lane` — `routes/bug-architecture.md`.
 5. `feat(triage): add the Bug rubric, budget, and routing conditions` — `osp-triage/triage.md` + `osp-triage/SKILL.md`.
 6. `feat(protocol): add the Bug document, review, branch, and done contracts` — `osp-workflow/protocol.md`.
-7. `feat(templates): add the Bug Spec template and update docs` — `templates/bug-spec.md` + `osp-help` + `docs/README.md` + TRD 01/02/05 + tests.
+7. `feat(templates): add the Bug Spec template and update docs` — `templates/spec/bug-spec.md` + `osp-help` + `docs/README.md` + TRD 01/02/05 + tests.
 
 ## Migration safety and concurrent work
 
 - Re-read `git status`, the board, and every target file before staging; other sessions may have changed them.
-- Do not touch the pre-existing unrelated modifications (`.osp/contract.json`, `docs/trd/2026-10-27-role-management-system/conventions.md`, `roles/architect/SOUL.md`, untracked handoff/plan/spec files).
+- Do not touch the pre-existing unrelated modifications (`.osp/contract.json`, `docs/trd/archive/2026-10-27-role-management-system/conventions.md`, `roles/architect/SOUL.md`, untracked handoff/plan/spec files).
 - Stage exactly the request files; never `git add -A`; never `--no-verify`.
 - The board row is AM-owned; document commits include only the row they create or close.
 - The plugin rebuild stays a follow-up until the other workflow sessions' WIP lands.

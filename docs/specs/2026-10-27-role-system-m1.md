@@ -2,8 +2,8 @@
 
 - Date: 2026-10-27
 - Status: active
-- traces_to: PRD docs/prd/2026-10-27-role-management-system/ (T-large)
-- Tech refs: TRD docs/trd/2026-10-27-role-management-system/conventions.md
+- traces_to: PRD docs/prd/archive/2026-10-27-role-management-system/ (T-large)
+- Tech refs: TRD docs/trd/archive/2026-10-27-role-management-system/conventions.md
 
 ## Background
 
@@ -29,7 +29,7 @@ M1 turns the four thin stage cards into ten role packages, adds the local SQLite
 After all criteria pass, close the loop before declaring done:
 
 - [x] New architectural decision made? → write an ADR (docs/adr/2026-10-27-role-system-database-and-server.md is already drafted; confirm or amend)
-- [x] Conventions or architecture changed? → update the TRD (docs/trd/2026-10-27-role-management-system/)
+- [x] Conventions or architecture changed? → update the TRD (docs/trd/archive/2026-10-27-role-management-system/)
 - [x] Project structure changed? → refresh the digest: `python scripts/osp_init.py`
 
 ## Out of scope (moved to M2/M3)

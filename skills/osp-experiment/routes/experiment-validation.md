@@ -96,4 +96,4 @@ lives in `../../osp-triage/triage.md`.
 - Protocol: `../../osp-workflow/protocol.md`
 - Rubric: `../../osp-triage/triage.md`
 - Diagnostic lane: `experiment-diagnostic.md`
-- Template: `../../templates/experiment-spec.md`
+- Template: `../../templates/spec/experiment-spec.md`

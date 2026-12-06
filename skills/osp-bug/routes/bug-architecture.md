@@ -10,7 +10,7 @@ sequence, the artifacts, the gates, and the human decisions.
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | Parent Bug `K<n>`, size T-large, severity | intake | P0 notification |
-| 2 | framing + parent Spec | r-analyst + client | `osp-bug-framing`: parent Bug Spec from `templates/bug-spec.md`; six framing items; `osp-problem-definition` only when the expectation is contested | framing | Yes, once |
+| 2 | framing + parent Spec | r-analyst + client | `osp-bug-framing`: parent Bug Spec from `templates/spec/bug-spec.md`; six framing items; `osp-problem-definition` only when the expectation is contested | framing | Yes, once |
 | 3 | impact analysis | architect | `osp-architecture-scan` mode `impact`: `.osp/context/scans/K<n>-impact.md` + receipt | impact | No |
 | 4 | mainline baseline | architect + engineer | `osp-baseline` mode `record`: `## Mainline baseline` in the parent Spec (build, critical entry smoke, core pipeline golden path) | baseline (+ P0 containment exception) | P0 containment only |
 | 5 | full-repo scan | architect | `osp-architecture-scan` mode `full`: `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
@@ -160,7 +160,7 @@ design**.
 - Protocol: `../../osp-workflow/protocol.md`
 - Size rubric: `../../osp-triage/triage.md`
 - Agile child lane: `bug-agile.md`
-- Bug Spec template: `templates/bug-spec.md`
+- Bug Spec template: `templates/spec/bug-spec.md`
 - Lane skills: `osp-bug-framing`, `osp-architecture-scan`, `osp-baseline`,
   `osp-doc-review`, `osp-decompose`, `osp-propagate`,
   `osp-integrated-acceptance`

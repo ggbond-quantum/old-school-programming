@@ -62,8 +62,8 @@ truth; the ledger stores scheduling metadata only.
 
 | # | Work | Concrete changes |
 |---|---|---|
-| 1 | Algorithm Note template | `templates/algorithm-note.md`: front-matter, problem, metric, baseline, candidates, protocol, instrument TDD, results, verdict, propagation, links |
-| 2 | Experiment template | `templates/experiment-spec.md`: hypothesis, data/split, metric, instrument tests, pre-registered protocol, stopping rule, budget, results, verdict, parent link |
+| 1 | Algorithm Note template | `templates/spec/algorithm-note.md`: front-matter, problem, metric, baseline, candidates, protocol, instrument TDD, results, verdict, propagation, links |
+| 2 | Experiment template | `templates/spec/experiment-spec.md`: hypothesis, data/split, metric, instrument tests, pre-registered protocol, stopping rule, budget, results, verdict, parent link |
 | 3 | Global ledger | `scripts/osp_attention.py`: reserve/release/expire/status/rebuild/digest; `~/.osp/attention.jsonl`; lock; fallback to `.osp/attention.jsonl`; project-prefixed rendering |
 | 4 | Algorithm skill | `skills/osp-algorithm/SKILL.md`: metric gate, protocol ticket, child experiments, instrument TDD, verdict, propagation |
 | 5 | Wiring | `roles/algo-designer/role.toml` menu `AL`; `skills/osp-attention/SKILL.md` ledger commands; `skills/osp-workflow/SKILL.md` algorithm/experiment route; `skills/osp-triage/SKILL.md` child links |
@@ -75,7 +75,7 @@ truth; the ledger stores scheduling metadata only.
 
 ### Algorithm Note
 
-`templates/algorithm-note.md` follows the document front-matter contract:
+`templates/spec/algorithm-note.md` follows the document front-matter contract:
 `id / type: algorithm / work_item / status / supersedes / owner / created`.
 `status` is `draft` or `accepted`; only the human accepts.
 
@@ -104,7 +104,7 @@ An Experiment is a child work item:
 
 - board row: `type=experiment`, `parent=K<algorithm>`, `primary_doc` pointing
   at its Spec;
-- primary document: `templates/experiment-spec.md`, with a **Pre-registration**
+- primary document: `templates/spec/experiment-spec.md`, with a **Pre-registration**
   section frozen before the run;
 - links: `blocked_by` the parent's protocol approval; `informed_by` the
   Algorithm Note;
@@ -175,7 +175,7 @@ Algorithm+Experiment pilot remains a follow-up work item.
 
 ## Acceptance criteria
 
-- [x] `templates/algorithm-note.md` and `templates/experiment-spec.md` exist with valid front-matter and every required section; a schema test validates both.
+- [x] `templates/spec/algorithm-note.md` and `templates/spec/experiment-spec.md` exist with valid front-matter and every required section; a schema test validates both.
 - [x] `scripts/osp_attention.py` implements reserve / release / expire / status / rebuild / digest with the event schema and lock; tests pass.
 - [x] The slot limit is 3 by default and configurable 2–5; a two-project fixture proves shared slots, refusal at 3, idempotent release, and no double-booking.
 - [x] `rebuild` reproduces the active set from ledger events; `--scan` reconstructs from project inboxes and reports overflow as queued.
@@ -204,7 +204,7 @@ Algorithm+Experiment pilot remains a follow-up work item.
 ## Evidence (2026-12-02)
 
 - `uv run pytest -q` → **125 passed** (109 pre-existing + 16 Phase 4 tests).
-- New files: `templates/algorithm-note.md`, `templates/experiment-spec.md`,
+- New files: `templates/spec/algorithm-note.md`, `templates/spec/experiment-spec.md`,
   `scripts/osp_attention.py`, `skills/osp-algorithm/SKILL.md`.
 - `tests/test_osp_attention.py` (8): reserve/release/expire/status, quota,
   idempotency, rebuild fold, scan rebuild, digest, fallback, event schema, CLI.

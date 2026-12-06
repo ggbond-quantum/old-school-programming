@@ -150,7 +150,7 @@ ADRs, Specs, and skills; no broken links.
 
 - `templates/sad/`: index + twelve section stubs + `views/` placeholder; add
   `sad` to the `osp-doc` skill.
-- `templates/trd-change.md`: one-file change-level TRD (context, SAD views
+- `templates/trd/`: change-level TRD (context, SAD views
   touched, interfaces/data, constraints, alternatives, test strategy, rollout/
   rollback, links to Spec/ADR/SAD). Archive `templates/trd/`.
 - `docs/README.md`: add SAD; redefine TRD as change-level technical requirements.
@@ -162,7 +162,7 @@ ADRs, Specs, and skills; no broken links.
 
 - [x] `docs/sad/` exists with `index.md`, the twelve arc42 sections, and `views/data-and-state.md`; every file has `type: sad`, `version: 0.3.1`, and `applies_to: 0.3.1`.
 - [x] The old TRD 01–07 content is migrated according to the map; no key content is lost; the old directory is archived with a redirect.
-- [x] `templates/sad/`, `templates/trd-change.md`, `docs/README.md`, and the `osp-doc` skill are updated; the old `templates/trd/` is archived.
+- [x] `templates/sad/`, `templates/trd/`, `docs/README.md`, and the `osp-doc` skill are updated; the old `templates/trd/` is archived.
 - [x] The docs index includes `sad` and infers SAD entries from `docs/sad/**` with type/version front-matter; the docs index check passes.
 - [x] A deterministic SAD version check verifies a single `version`/`applies_to` across the SAD and its match with `scripts/version.py`; the release checklist references it.
 - [x] `scripts/version.py`, `pyproject.toml`, and the plugin version are `0.3.1`; `uv run pytest -q` is green.

@@ -128,7 +128,7 @@ def test_protocol_has_bug_contracts_and_no_bug_in_generic_sequence():
 
 
 def test_bug_spec_template_has_required_sections_and_frontmatter():
-    text = read("templates/bug-spec.md")
+    text = read("templates/spec/bug-spec.md")
     fields = frontmatter(text)
     for key in ("severity", "size", "size_history"):
         assert key in fields, key
@@ -150,7 +150,8 @@ def test_bug_spec_template_has_required_sections_and_frontmatter():
 
 def test_help_and_readme_reference_the_bug_routes():
     help_text = read("skills/osp-help/SKILL.md")
-    assert "Bug workflow; repro first" in help_text
+    assert "**Bug** [BG]" in help_text
+    assert "reproduction" in help_text
     assert "Bug workflow interface" not in help_text
     readme = read("docs/README.md")
     assert "skills/osp-bug/routes/bug-agile.md" in readme

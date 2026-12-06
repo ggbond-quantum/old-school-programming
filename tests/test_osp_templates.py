@@ -9,7 +9,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def test_algorithm_note_template_has_front_matter_and_sections():
-    text = (REPO / "templates" / "algorithm-note.md").read_text(encoding="utf-8")
+    text = (REPO / "templates" / "spec" / "algorithm-note.md").read_text(encoding="utf-8")
     fields = parse_front_matter(text)
     assert fields["type"] == "algorithm"
     assert fields["owner"] == "algo-designer"
@@ -21,7 +21,7 @@ def test_algorithm_note_template_has_front_matter_and_sections():
 
 
 def test_experiment_spec_template_has_front_matter_and_sections():
-    text = (REPO / "templates" / "experiment-spec.md").read_text(encoding="utf-8")
+    text = (REPO / "templates" / "spec" / "experiment-spec.md").read_text(encoding="utf-8")
     fields = parse_front_matter(text)
     assert fields["type"] == "spec"
     assert fields["mode"] == "diagnostic | validation"

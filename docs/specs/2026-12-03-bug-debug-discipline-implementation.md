@@ -13,7 +13,7 @@ created: 2026-12-03
 - Date: 2026-12-03
 - Status: draft
 - traces_to: ADR [Bug debug discipline](../adr/2026-12-03-bug-debug-discipline.md); ADR [Bug route structure](../adr/2026-12-03-bug-route-structure.md); ADR [Five workflow split](../adr/2026-12-03-five-workflow-split.md); TRD [01](../sad/05_building_block_view.md) / [02](../sad/06_runtime_view.md) / [05](../sad/views/data-and-state.md)
-- Tech refs: `skills/osp-debug/`, `skills/osp-bug/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `templates/bug-spec.md`, `scripts/osp_capabilities.py`, `tests/`
+- Tech refs: `skills/osp-debug/`, `skills/osp-bug/`, `skills/osp-triage/`, `skills/osp-workflow/protocol.md`, `templates/spec/bug-spec.md`, `scripts/osp_capabilities.py`, `tests/`
 
 ## Background
 
@@ -27,7 +27,7 @@ The Bug route has a repro precondition, a root cause before GREEN, and a reviewe
 - Update `skills/osp-bug/SKILL.md` and both Bug routes with the `diagnose` stage and the `osp-debug` reference.
 - Update `skills/osp-triage/triage.md` and `SKILL.md` for the revised non-deterministic condition and the three-failure escalation.
 - Update `skills/osp-workflow/protocol.md` with verification-before-completion and the Bug diagnosis evidence/done/handoff rules.
-- Update `templates/bug-spec.md` with `## Diagnosis` and the new word budget.
+- Update `templates/spec/bug-spec.md` with `## Diagnosis` and the new word budget.
 - Add the `debugging` capability domain and update the routing tests (12 → 13 domains).
 - Update `skills/osp-help/SKILL.md`, `docs/README.md`, and TRD 01/02/05.
 - A seeded dry run: a throwaway failing test walked through the six phases and the three-failure escalation.
@@ -115,7 +115,7 @@ The Bug route has a repro precondition, a root cause before GREEN, and a reviewe
 | 2 | Bug entry and lanes | `osp-bug/SKILL.md`, `bug-agile.md`, `bug-architecture.md`: diagnose stage, `osp-debug` reference, escalation |
 | 3 | Triage | `osp-triage/triage.md`, `SKILL.md`: rate-raising rule, three-failure escalation |
 | 4 | Protocol | `osp-workflow/protocol.md`: verification-before-completion, diagnosis evidence, done gate, handoff |
-| 5 | Template | `templates/bug-spec.md`: `## Diagnosis`, word budget |
+| 5 | Template | `templates/spec/bug-spec.md`: `## Diagnosis`, word budget |
 | 6 | Capability domain | `scripts/osp_capabilities.py`, `tests/test_osp_routing.py`, `tests/test_osp_debug_skill.py` |
 | 7 | Docs and TRD | `osp-help`, `docs/README.md`, TRD 01/02/05 |
 | 8 | Dry run | Seeded failing test through the six phases and the three-failure escalation |
@@ -128,7 +128,7 @@ The Bug route has a repro precondition, a root cause before GREEN, and a reviewe
 - [ ] `bug-architecture.md` shows the diagnose stage before impact analysis and the Architecture-child escalation; the table is renumbered.
 - [ ] `osp-triage/triage.md` and `SKILL.md` carry the revised non-deterministic rule and the three-failure escalation.
 - [ ] `osp-workflow/protocol.md` carries the verification-before-completion section, the diagnosis evidence in the Bug review matrix, the done gate, and the Bug → Architecture handoff.
-- [ ] `templates/bug-spec.md` has `## Diagnosis` with all fields between Reproduction and Root cause; the word budget is 800.
+- [ ] `templates/spec/bug-spec.md` has `## Diagnosis` with all fields between Reproduction and Root cause; the word budget is 800.
 - [ ] `scripts/osp_capabilities.py` has the `debugging` domain; `tests/test_osp_routing.py` expects 13 domains and `osp-debug` in the domain-skill check; `tests/test_osp_debug_skill.py` passes.
 - [ ] `osp-help` and `docs/README.md` list `osp-debug` and the debugging domain; TRD 01/02/05 carry the diagnose-stage and diagnosis-section amendments.
 - [ ] `uv run pytest -q` is green; the docs index rebuilt twice is byte-identical; the plugin is not rebuilt.
@@ -179,12 +179,12 @@ _(to be filled during implementation)_
 5. `feat(bug): add the diagnose stage and reference osp-debug` — `osp-bug/SKILL.md`, both lanes.
 6. `feat(triage): revise the non-deterministic and escalation routing` — `osp-triage/triage.md`, `SKILL.md`.
 7. `feat(protocol): add verification-before-completion and diagnosis evidence` — `osp-workflow/protocol.md`.
-8. `feat(templates): add the Diagnosis section` — `templates/bug-spec.md`.
+8. `feat(templates): add the Diagnosis section` — `templates/spec/bug-spec.md`.
 9. `feat(capabilities): add the debugging domain and update docs/tests` — `osp_capabilities.py`, routing/debug tests, `osp-help`, `docs/README.md`, TRD 01/02/05.
 
 ## Migration safety and concurrent work
 
 - Re-read `git status`, the board, and every target file before staging; other sessions may have changed them.
-- Do not touch the pre-existing unrelated modifications (`.osp/contract.json`, `docs/trd/2026-10-27-role-management-system/conventions.md`, `roles/architect/SOUL.md`, untracked handoff/plan/spec files).
+- Do not touch the pre-existing unrelated modifications (`.osp/contract.json`, `docs/trd/archive/2026-10-27-role-management-system/conventions.md`, `roles/architect/SOUL.md`, untracked handoff/plan/spec files).
 - Stage exactly the request files; never `git add -A`; never `--no-verify`.
 - The plugin rebuild stays a follow-up until the other workflow sessions' WIP lands.
