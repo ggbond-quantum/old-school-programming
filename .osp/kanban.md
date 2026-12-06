@@ -76,3 +76,6 @@
 | K69 | Refactor sixth workflow decision | architecture | done | docs/adr/2026-12-05-refactor-as-sixth-workflow.md | 2026-12-05T11:32:58 |  |  |
 | K66 | Refactor workflow implementation | feature | done | docs/specs/2026-12-05-refactor-workflow-design.md | 2026-12-05T11:32:58 |  |  |
 | K70 | osp-help beginner usage guide | feature | done | docs/specs/2026-12-06-osp-help-beginner-guide.md | 2026-12-06T18:40:27 |  |  |
+| K71 | MVP workflow - seventh type, greenfield design and delivery | feature | doing | docs/specs/2026-12-06-mvp-workflow-design.md | 2026-12-06T14:29:57 |  |  |
+| K72 | Fix osp_board.py rejects the refactor type | bug | backlog | docs/specs/2026-12-06-refactor-board-type.md | 2026-12-06T14:52:28 |  |  |
+| K73 | osp-init v2 — integrity checker, safe paths, never-fail degradation | feature | done | docs/specs/2026-12-06-osp-init-spec-v2.md | 2026-12-06T16:01:14 |  |  |

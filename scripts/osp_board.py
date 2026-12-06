@@ -35,7 +35,8 @@ else:
     import fcntl
 
 STATUSES = ("backlog", "doing", "blocked", "parked", "done")
-TYPES = ("feature", "bug", "experiment", "architecture", "algorithm", "legacy")
+TYPES = ("feature", "bug", "experiment", "architecture", "algorithm", "mvp",
+         "legacy")
 COLUMNS = ("id", "task", "type", "status", "primary_doc", "updated", "note", "parent")
 OLD_COLUMNS = ("id", "task", "type", "status", "primary_doc", "updated", "note")
 LEGACY_COLUMNS = ("id", "task", "status", "spec", "updated", "note")

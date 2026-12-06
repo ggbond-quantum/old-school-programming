@@ -1,12 +1,12 @@
-"""osp-help: the static beginner guide for the six user-facing workflows."""
+"""osp-help: the static beginner guide for the seven user-facing workflows."""
 
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 HELP = REPO / "skills" / "osp-help" / "SKILL.md"
 
-WORKFLOWS = ("Feature", "Bug", "Refactor", "Experiment", "Architecture", "Algorithm")
-MENU_CODES = ("[FT]", "[BG]", "[RF]", "[EX]", "[AR]", "[AL]")
+WORKFLOWS = ("Feature", "Bug", "Refactor", "Experiment", "Architecture", "Algorithm", "MVP")
+MENU_CODES = ("[FT]", "[BG]", "[RF]", "[EX]", "[AR]", "[AL]", "[MV]")
 COLUMNS = (
     "Workflow (menu code)",
     "Use it when",
@@ -21,6 +21,7 @@ SKILL_PATHS = (
     "skills/osp-experiment/SKILL.md",
     "skills/osp-architecture/SKILL.md",
     "skills/osp-algorithm/SKILL.md",
+    "skills/osp-mvp/SKILL.md",
 )
 
 
@@ -28,7 +29,7 @@ def read_help():
     return HELP.read_text(encoding="utf-8")
 
 
-def test_help_is_a_static_six_workflow_guide():
+def test_help_is_a_static_seven_workflow_guide():
     text = read_help()
     assert text.startswith("---")
     assert "name: osp-help" in text
@@ -39,19 +40,19 @@ def test_help_is_a_static_six_workflow_guide():
     for code in MENU_CODES:
         assert code in text, code
     rows = [line for line in text.splitlines() if line.startswith("| **")]
-    assert len(rows) == 6
+    assert len(rows) == 7
     for column in COLUMNS:
         assert column in text, column
 
 
 def test_help_starts_every_workflow_with_triage_and_points_to_the_boundaries():
     text = read_help()
-    assert text.count("/osp-triage") >= 6
+    assert text.count("/osp-triage") >= 7
     assert "/osp-status" in text
     assert "/osp-why" in text
     assert "/osp-init" in text
     assert "osp-workflow" in text
-    assert "not a seventh choice" in text
+    assert "not a separate choice" in text
     assert "Answer in the user's language" in text
     assert "docs/sad/06_runtime_view.md" in text
     for path in SKILL_PATHS:

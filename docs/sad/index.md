@@ -41,7 +41,7 @@ to files, and only then closed.
 ### Path B — How does a change flow through the system?
 
 1. [04 Solution strategy](04_solution_strategy.md) — the organising ideas.
-2. [06 Runtime view](06_runtime_view.md) — the five lifecycles, attention
+2. [06 Runtime view](06_runtime_view.md) — the seven lifecycles, attention
    protocol, dispatch/merge flow, and watchdog.
 3. [views/data-and-state.md](views/data-and-state.md) — where state lives and
    which file wins on conflict.

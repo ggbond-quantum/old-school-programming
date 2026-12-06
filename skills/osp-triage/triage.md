@@ -4,6 +4,20 @@ Run `/osp-triage` first for the type, family, decision class, attention budget,
 links, and capabilities. This file adds the per-type **size rubrics** and the
 **lane choice**; it does not duplicate the generic triage.
 
+## MVP entry checklist
+
+`mvp` is always T-large; there is no MVP five-signal rubric. Before creating
+the work item, confirm all three checks:
+
+- `.osp/` exists; otherwise run `/osp-init` first.
+- The repository has no runnable product code; a `prototype/<K>-<slug>` branch
+  does not count as product code.
+- No accepted product SAD exists under `docs/sad/`.
+
+A failing check refuses `mvp` and names the correct route: existing code is a
+Feature, an existing SAD is a Feature or Bug, and a decision with no product is
+Architecture. An MVP never re-grades below T-large.
+
 ## Feature rubric
 
 ### Five signals (take the highest)

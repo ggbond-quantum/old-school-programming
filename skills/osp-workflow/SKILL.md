@@ -1,17 +1,17 @@
 ---
 name: osp-workflow
-description: 'Internal core for the six OSP type workflows. It carries the shared stages and gates; the user-facing entries are osp-feature, osp-bug, osp-refactor, osp-experiment, osp-architecture, and osp-algorithm. Do not invoke this skill directly.'
+description: 'Internal core for the seven OSP type workflows. It carries the shared stages and gates; the user-facing entries are osp-feature, osp-bug, osp-refactor, osp-experiment, osp-architecture, osp-algorithm, and osp-mvp. Do not invoke this skill directly.'
 ---
 
 # OSP Workflow Core
 
 ## Overview
 
-This is the shared core, not a user-facing entry. The six type workflows own
+This is the shared core, not a user-facing entry. The seven type workflows own
 their triggers, primary documents, and type-specific stage tables; this core
 owns the stages and gates they all use.
 
-## Six workflows
+## Seven workflows
 
 | Type | Workflow |
 |---|---|
@@ -21,6 +21,7 @@ owns the stages and gates they all use.
 | experiment | `osp-experiment` |
 | architecture | `osp-architecture` |
 | algorithm | `osp-algorithm` |
+| mvp | `osp-mvp` |
 
 Every workflow starts with `/osp-triage`; the type -> workflow table and the
 five-signal size rubrics live in `osp-triage`.
@@ -40,7 +41,9 @@ five-signal size rubrics live in `osp-triage`.
    - Spec for feature / bug / experiment;
    - Refactor Spec for refactor;
    - ADR + TRD for architecture;
-   - Algorithm Note for algorithm.
+   - Algorithm Note for algorithm;
+   - parent Spec plus the living PRD, living SAD, change TRD, and ADR(s) for
+     mvp.
    Specs use checkable `- [ ]` criteria; an ADR or Algorithm Note needs an
    accepted status and a recorded decision.
 4. **Session checklist and board** — refresh `.osp/plan.md` with Task / Spec /
@@ -96,7 +99,7 @@ five-signal size rubrics live in `osp-triage`.
 
 ## Boundaries
 
-- This core has no user trigger; it is invoked by one of the six workflows.
+- This core has no user trigger; it is invoked by one of the seven workflows.
 - No type-specific stage table; the workflow owns it.
 - No product, architecture, algorithm, or code decision.
 - No Handoff section; external routing belongs to the role preflight and

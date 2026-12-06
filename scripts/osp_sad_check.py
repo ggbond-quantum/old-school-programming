@@ -3,11 +3,12 @@
 """osp:sad-check — verify the living-document contract (SAD and PRD).
 
 Every Markdown file under ``docs/sad/`` must carry ``type: sad`` and one
-``version`` / ``applies_to`` pair, and that pair must match the shipped software
-version. PRD files directly under ``docs/prd/`` must carry ``type: prd`` and a
-``version``. Both living indexes carry a ``## Revision history`` section, and no
-archived document may still claim ``status: active``. This is a release check,
-not a per-commit gate.
+``version`` / ``applies_to`` pair, and that pair must match the target
+repository's version. The version is read from a root ``VERSION`` file first,
+then ``scripts/version.py``, then the shipped OSP version. PRD files directly
+under ``docs/prd/`` must carry ``type: prd`` and a ``version``. Both living
+indexes carry a ``## Revision history`` section, and no archived document may
+still claim ``status: active``. This is a release check, not a per-commit gate.
 
 Usage:
   python scripts/osp_sad_check.py [--root <repo>]
@@ -35,8 +36,15 @@ ACTIVE_STATUS_RE = re.compile(r"status\s*:\s*active\b", re.IGNORECASE)
 
 
 def read_version(root):
-    """Read the software version from the target repo, or the shipped constant."""
-    path = Path(root) / "scripts" / "version.py"
+    """Read the target repo's version: root VERSION, scripts/version.py, shipped."""
+    root = Path(root)
+    version_file = root / "VERSION"
+    if version_file.is_file():
+        for line in version_file.read_text(encoding="utf-8").splitlines():
+            value = line.strip()
+            if value and not value.startswith("#"):
+                return value
+    path = root / "scripts" / "version.py"
     if path.is_file():
         match = re.search(
             r'^\s*VERSION\s*=\s*["\']([^"\']+)["\']',

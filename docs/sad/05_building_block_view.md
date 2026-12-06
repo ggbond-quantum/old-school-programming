@@ -37,7 +37,7 @@ flowchart TB
         Execution[engineer, reviewer]
     end
     subgraph Skills[skills/]
-        Six[six type workflows]
+        Seven[seven type workflows]
         Core[osp-workflow core]
         Support[doc, research, review, role skills]
     end
@@ -140,7 +140,7 @@ preferred context channel; documents fill only what the log cannot answer.
 
 | Group | Skills | Responsibility |
 |---|---|---|
-| Type workflows | `osp-feature`, `osp-bug`, `osp-refactor`, `osp-experiment`, `osp-architecture`, `osp-algorithm` | User-facing entry points for the six work types. |
+| Type workflows | `osp-feature`, `osp-bug`, `osp-refactor`, `osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp` | User-facing entry points for the seven work types. |
 | Architecture lane | `osp-architecture-scan`, `osp-baseline`, `osp-doc-review`, `osp-bug-framing`, `osp-decompose`, `osp-propagate`, `osp-integrated-acceptance` | T-large Feature/Bug evidence, review, decomposition, write-back, and acceptance. |
 | Core | `osp-workflow` | Shared spine, gates, triage, routes, teaching, roundtable triggers. |
 | Document | `osp-doc`, `osp-prd`, `osp-product-brief`, `osp-ux`, `osp-domain-modeling`, `osp-codebase-design`, `osp-architecture-design` | Produce and validate durable documents. |
@@ -153,7 +153,7 @@ preferred context channel; documents fill only what the log cannot answer.
 **Interface:** every skill has `name` and `description` front-matter and a
 `SKILL.md`; the host loads only the skill it needs.
 
-`osp-help` is a static, user-invoked beginner guide to the six workflows; it
+`osp-help` is a static, user-invoked beginner guide to the seven workflows; it
 reads no project state and lists no roles or skills.
 
 ### BB4 — Deterministic scripts (`scripts/`)
@@ -170,10 +170,11 @@ standard-library Python.
 | `osp_brief.py` | Build a bounded, self-contained dispatch brief. |
 | `osp_events.py` | Write Orca events back to worklogs and Spec checkboxes. |
 | `osp_docs_index.py` | Rebuild/check the derived docs index from front-matter. |
-| `osp_sad_check.py` | Verify SAD `type: sad` and a single `version`/`applies_to` matching `scripts/version.py`. |
+| `osp_sad_check.py` | Verify SAD `type: sad` and a single `version`/`applies_to` matching the target version (`VERSION`, then `scripts/version.py`). |
 | `osp_watchdog.py` | Gate, index, front-matter, board, attention, bypass, and worktree health. |
 | `osp_metrics.py` | Attention, flow, and quality counts; retro prompts. |
-| `osp_init.py` | Bootstrap the `.osp/` structure and context digests. |
+| `osp_init.py` | Bootstrap or refresh the `.osp/` structure and context digests. |
+| `osp_check.py` | Read-only integrity check of `.osp/`: existence, parseability, minimal schema, and unsafe paths. |
 | `osp_cleanup.py` | Remove only generated legacy paths. |
 | `osp_install.py` | Install hooks and runtime config into a project. |
 | `osp_package.py` | Build the portable plugin tree and install it into the local registry. |
@@ -250,7 +251,7 @@ K<n>
 
 Roles are executors, not work state; they do not appear in the object model.
 
-### Two families and five types
+### Two families and seven types
 
 | Family | Type | Primary document | Human role |
 |---|---|---|---|
@@ -258,7 +259,9 @@ Roles are executors, not work state; they do not appear in the object model.
 | Decision | Algorithm | Algorithm Note (protocol + conclusion) | owner + acceptor |
 | Delivery / evidence | Feature | Spec | requirement owner + acceptor |
 | Delivery / evidence | Bug | Bug Spec (`.osp/plan.md` for T-small) | problem reporter + acceptor |
+| Delivery / evidence | Refactor | Refactor Spec | goal owner + acceptor |
 | Delivery / evidence | Experiment | Spec (pre-registration + results) | metric definer + verdict acceptor |
+| Delivery / evidence | MVP | Parent Spec (+ PRD / SAD / TRD / ADR) | product owner + acceptor |
 
 Only two link types exist:
 

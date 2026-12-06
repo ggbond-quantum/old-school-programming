@@ -45,6 +45,11 @@ description = "Run an Algorithm work item"
 skill = "osp-algorithm"
 
 [[menu]]
+code = "MV"
+description = "Run an MVP work item"
+skill = "osp-mvp"
+
+[[menu]]
 code = "PR"
 description = "Open or update the stage PR for AM first pass"
 skill = "osp-pr"

@@ -7,8 +7,9 @@ description: 'Run a Refactor work item: a behavior-preserving structural change 
 
 ## Overview
 
-Refactor is the sixth user-facing workflow. It is delivery work: the public
-behavior must not change, while the internal structure reaches a named target.
+Refactor is one of the seven user-facing workflows. It is delivery work: the
+public behavior must not change, while the internal structure reaches a named
+target.
 It is always a separate work item; Feature and Bug may link it, but never absorb
 it.
 

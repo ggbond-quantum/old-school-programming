@@ -1,6 +1,6 @@
 ---
 name: osp-triage
-description: 'Account Manager intake triage: classify a request into one of the six work types, set family, size, decision class, attention budget, links, and capabilities, then create the work item. Use when the AM receives a new request, a proposal, or a P0 signal.'
+description: 'Account Manager intake triage: classify a request into one of the seven work types, set family, size, decision class, attention budget, links, and capabilities, then create the work item. Use when the AM receives a new request, a proposal, or a P0 signal.'
 ---
 
 # OSP Triage
@@ -18,7 +18,7 @@ have to decide?**
 
 ## Steps
 
-1. **Classify the type** (one of six):
+1. **Classify the type** (one of seven):
 
 | Type | Family | Default primary doc | Framing specialist |
 |---|---|---|---|
@@ -28,12 +28,13 @@ have to decide?**
 | experiment | evidence | Spec | by parent: Algorithm → algo-designer; Bug diagnostic → engineer; Feature/standalone → r-analyst |
 | architecture | decision | ADR (+ SAD update / change TRD) | architect |
 | algorithm | decision | Algorithm Note | algo-designer |
+| mvp | delivery | Parent Spec (+ PRD / SAD / TRD / ADR) | PM + r-analyst |
 
 2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`.
    Feature, Bug, Experiment, and Refactor use their five-signal rubrics in
-   `triage.md`; Architecture and Algorithm use the generic size. A Bug also
-   records severity P0/P1/P2; an Experiment also records mode `diagnostic` or
-   `validation`.
+   `triage.md`; Architecture and Algorithm use the generic size. An MVP is
+   always T-large and has no size rubric. A Bug also records severity
+   P0/P1/P2; an Experiment also records mode `diagnostic` or `validation`.
 3. **Set the decision class**:
    - one-way: schema/migration, deletion, public API, new dependency, security,
      scope change, or a refactor target that removes a widely used seam or
@@ -53,6 +54,7 @@ have to decide?**
 | experiment (standalone) | 1 | 1 | 0 | 1 | 2–3 |
 | architecture | 1 | 1 | 0 | 0 | 2 |
 | algorithm | 1 | 1 | 0 | 1 | 3 |
+| mvp | 1 (grill ≤6 rounds) | 2 (scope + architecture) | 0 (folded) | 1 (with merge) | 4 |
 
 Child experiments are covered by the parent's gates: an Algorithm child within
 the approved protocol envelope, a Feature spike within the parent framing, and a
@@ -96,6 +98,7 @@ After the type is recorded, load the matching workflow:
 | experiment | `osp-experiment` | Diagnostic reproduction or pre-registered validation; a child of Bug / Feature / Algorithm or standalone |
 | architecture | `osp-architecture` | Standalone structural decision; no product feature |
 | algorithm | `osp-algorithm` | Formalized algorithm design, metric, baseline, child experiments |
+| mvp | `osp-mvp` | A first product from an empty repository: no runnable product code and no accepted product SAD |
 
 Condition rules:
 
@@ -122,6 +125,12 @@ Condition rules:
   architecture lanes are internal.
 - A standalone architecture decision with no product feature is
   `osp-architecture`, not `osp-feature`.
+- An `mvp` request requires all three entry checks: `.osp/` exists, no
+  runnable product code (a prototype branch does not count), and no accepted
+  product SAD under `docs/sad/`. A failing check refuses `mvp` and names the
+  correct route: existing code is a Feature, an existing SAD is a Feature or
+  Bug, and a decision with no product is Architecture.
+- An MVP never re-grades below T-large; a request that small is a Feature.
 
 ## Rules
 

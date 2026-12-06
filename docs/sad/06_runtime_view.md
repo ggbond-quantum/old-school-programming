@@ -26,7 +26,7 @@ intake → framing → specify → dispatch → execute → review → accept �
 
 Types do not change the spine; they insert or replace stages.
 
-### Six lifecycles
+### Seven lifecycles
 
 | Type | Lifecycle | Type-specific gate |
 |---|---|---|
@@ -36,11 +36,14 @@ Types do not change the spine; they insert or replace stages.
 | Experiment | intake → framing → protocol → **instrument RED→GREEN** → run → measure → analyze → verdict → writeback → close | Pre-registration; reproducible results |
 | Architecture | intake → framing → design (ADR + SAD views) → decide → propagate → close | One-way-door decision; downstream consistency |
 | Algorithm | intake → framing → protocol → experiments (child `K`) → analyze → verdict → propagate → close | Human-defined metric; protocol approved before running |
+| MVP | intake → problem definition → **scope** → greenfield recon → design (PRD + SAD + TRD + ADR) → review → **decision** → decomposition → foundation → child features → propagation → acceptance → writeback → close | Entry checks; SAD/PRD consistency; clean-environment quickstart; client demo |
 
 Architecture and Algorithm have no `execute/review` code segment; their
 "execution" is decision and propagation. Algorithm experiments are child work
 items linked to the parent via `blocked_by`, not stuffed into the parent's
-execution stage.
+execution stage. MVP is a delivery type with a decision segment; its TDD
+execution lives in its child Features, while the foundation child's smoke test
+is its own RED/GREEN.
 
 Bug rating is two-dimensional: **severity** (P0/P1/P2) drives urgency and
 interruption; **size** (T-small/T-medium/T-large) drives ceremony. Re-grade at
@@ -54,7 +57,7 @@ T-large), and at child decomposition. The Bug rubric lives in
 |---|---|---|---|---|
 | intake | AM | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
 | framing | r-analyst / architect / algo-designer | Confirmed framing record | framing gate | **Yes (mandatory)** |
-| specify | Same | Primary document: Spec / Refactor Spec / ADR + SAD views / Algorithm Note | readiness gate | One-way doors only |
+| specify | Same | Primary document: Spec / Refactor Spec / ADR + SAD views / Algorithm Note / MVP parent Spec + PRD/SAD/TRD/ADR | readiness gate | One-way doors only |
 | dispatch | AM | Tasks + self-contained briefs | readiness gate | No |
 | execute | engineer | Branch + commits + evidence | commit gate | No |
 | review | reviewer + AM | Review verdict + branch first-pass opinion | merge gate | **Yes (final merge)** |
@@ -64,14 +67,15 @@ T-large), and at child decomposition. The Bug rubric lives in
 
 ### T-large architecture lane
 
-Feature, Bug, and Refactor T-large share the same evidence chain, with product /
-UX / `osp-decompose` replaced by the refactor target and tickets:
+Feature, Bug, Refactor, and MVP T-large share the same evidence chain, with
+product / UX / `osp-decompose` replaced by the refactor target and tickets for
+a refactor, and with the greenfield recon replacing the full scan for an MVP:
 
 ```text
 intake -> problem definition / Bug framing / refactor framing -> scan
      -> baseline record (Bug mainline or refactor behavior) -> architecture or
      target design (change TRD + ADR + SAD view deltas) -> design review
-     -> client decision -> decomposition (Feature/Bug) or tickets (Refactor)
+     -> client decision -> decomposition (Feature/Bug/MVP) or tickets (Refactor)
      -> child or ticket delivery on the parent branch -> propagation
      -> post-propagation review -> integrated acceptance -> merge
      -> writeback -> close
@@ -90,6 +94,10 @@ intake -> problem definition / Bug framing / refactor framing -> scan
 - `osp-propagate` updates the change TRD, SAD views/decision log, and docs
   index; `osp-integrated-acceptance` prepares the merge+accept ticket, and
   `osp-merge` merges.
+- An MVP uses `osp-architecture-scan` mode `greenfield` instead of `full`, has
+  no baseline record, and decomposes into one foundation child plus vertical
+  slices; it produces the living PRD, the living SAD at `0.1.0`, a change TRD,
+  and ADR(s) with the plain-language summary.
 
 ### TDD is the execution discipline for delivery/evidence types
 
@@ -98,6 +106,7 @@ intake -> problem definition / Bug framing / refactor framing -> scan
 | Feature | The smallest failing test expressing the acceptance criterion | The same test passes; the full suite does not regress |
 | Bug | A failing test that reproduces the defect | The same test passes; the regression test stays |
 | Refactor | None; the behavior baseline is recorded first | The same baseline passes; the structure goal is met |
+| MVP (children) | The child Feature's RED | The child Feature's GREEN; the foundation's smoke test is its own RED/GREEN |
 | Experiment | A failing test for the evaluation tool/data pipeline (**instrument correctness**) | The instrument test passes; the hypothesis is judged by the verdict, not by GREEN |
 
 Three hard rules:
@@ -152,6 +161,7 @@ Three hard rules:
 | Experiment | Instrument TDD evidence + pre-registration + reproducible result; a diagnostic finding is reviewer-signed | Does the verdict hold? (a validation Experiment; a diagnostic finding is confirmed at the parent's acceptance) | Both gates pass |
 | Architecture | ADR written, invariants falsifiable, SAD views updated, downstream Specs updated or marked unaffected | The decision itself (human chooses) | ADR accepted + downstream closed |
 | Algorithm | Problem formalized, human-defined metric, baseline, candidates, protocol, reproducible results | Protocol approved + verdict (human chooses) | Protocol and verdict recorded |
+| MVP | Walking skeleton, every in-scope capability demoable through a real entry point, full suite, clean-environment quickstart, SAD/PRD consistency, no Blocker/High | Does the MVP solve the stated need, and does the demo work when the client runs it? | Both gates pass |
 
 The core is the **two-gate model**: the reviewer owns evidence, the human owns
 value; the AM may sign neither. Feature-route exception: when review is skipped
@@ -183,6 +193,7 @@ T-large never skip review
 | Experiment | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
 | Architecture | 1 | 1 (decision is acceptance) | 0 | 0 | 2 |
 | Algorithm | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
+| MVP | 1 (grill ≤6 rounds) | 2 (scope + architecture) | 0 (folded) | 1 (with merge) | 4 |
 
 Over budget triggers a retrospective, not silent overtime. This table is also
 the basis for the attention slot limit. An Experiment's 3 touches apply to a
@@ -193,7 +204,9 @@ touch). A Bug diagnostic child is capped at T-medium.
 
 Feature framing is tiered: T-small 1–3, T-medium 1–5, T-large 1–10 rounds. The
 caps are ceilings, not targets; the grill stops on the done checklist. One
-framing round is one touch. Refactor merge and acceptance share one ticket.
+framing round is one touch. MVP framing is one ticket containing up to six
+grill rounds; the rounds are dialogue inside that ticket, not separate gates.
+Refactor merge and acceptance share one ticket.
 Experiment re-grades at intake, after protocol,
 after instrument GREEN, and at child decomposition.
 

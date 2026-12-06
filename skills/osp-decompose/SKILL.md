@@ -1,6 +1,6 @@
 ---
 name: osp-decompose
-description: 'Decompose an accepted ADR/change TRD/SAD views and parent Spec into child Features or Bugs: vertical slices, T-small/T-medium cap, parent links, covers/verify, and one parent branch. Not for PRD-to-epic planning, implementation, or pure refactor children.'
+description: 'Decompose an accepted ADR/change TRD/SAD views and parent Spec into child Features or Bugs: vertical slices, T-small/T-medium cap, parent links, covers/verify, and one parent branch. Allows the mandatory foundation child under an MVP parent. Not for PRD-to-epic planning, implementation, or pure refactor children.'
 ---
 
 # OSP Decompose
@@ -13,8 +13,8 @@ requirement; the children are the smallest independently verifiable slices.
 
 ## When / When not
 
-Use after the client decision and before child delivery for Feature T-large and
-Bug T-large.
+Use after the client decision and before child delivery for Feature T-large,
+Bug T-large, and MVP T-large.
 
 Do not use for PRD-to-epic planning (`osp-create-epics-and-stories`), a single
 child that is already small, or implementation.
@@ -34,7 +34,8 @@ child that is already small, or implementation.
 2. Slice vertically: one child is one user-value outcome or one defect
    containment slice, end-to-end verifiable in one session. Do not slice by
    layer or theme. Do not create a standalone setup, go-live, or pure refactor
-   child.
+   child; the one exception is the mandatory foundation child under an MVP
+   parent (see below).
 3. Enforce the child size cap: T-small or T-medium only. A child that needs
    T-large means the decomposition failed; return to architecture design and
    split again.
@@ -53,6 +54,23 @@ child that is already small, or implementation.
    index` and the board `parent` column. Keep one parent branch.
 8. Present the coverage matrix and the order to the AM. The client decision
    already happened; decomposition adds no client touch.
+
+## MVP parent (greenfield)
+
+When the parent row's type is `mvp`, add these constraints:
+
+- Exactly one foundation child, created first. It delivers the repository
+  scaffold, dependency manifest, a runnable test framework with one passing
+  smoke test, lint/format, a reproducible local verify command, CI
+  configuration, the root `VERSION` file, a hello-world entry point, and the
+  README quickstart. It does not deliver product features, deployment, or
+  monitoring.
+- Two to five vertical-slice children after the foundation; six children in
+  total at most.
+- Every child is a Feature and T-small or T-medium; a T-large child means the
+  decomposition failed.
+- The parent Spec holds the MVP scope checklist and the integration criteria;
+  one parent branch; one merge.
 
 ## Output shape
 
@@ -73,7 +91,9 @@ child that is already small, or implementation.
 ## Gates
 
 The decomposition gate: coverage complete, every child is T-small/T-medium,
-every child has `parent`, one parent branch, and no pure refactor child.
+every child has `parent`, one parent branch, and no pure refactor child. An MVP
+parent additionally has exactly one foundation child first, at most six
+children, and the foundation contract above.
 
 ## Failure and stop rules
 

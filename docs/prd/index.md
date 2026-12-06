@@ -1,6 +1,6 @@
 ---
 type: prd
-version: 0.1.0
+version: 0.1.1
 applies_to: 0.3.1
 ---
 
@@ -29,4 +29,5 @@ across sessions.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
+| 0.1.1 | 2026-12-06 | Adds the seventh MVP workflow | ADR 2026-12-06-mvp-as-seventh-workflow |
 | 0.1.0 | 2026-12-06 | Skeleton created from SAD 01/03/04 | ADR 2026-12-05-document-management-system |

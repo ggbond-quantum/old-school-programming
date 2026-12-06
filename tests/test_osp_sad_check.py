@@ -36,6 +36,33 @@ def test_valid_sad_passes(tmp_path):
     assert osp_sad_check.main(["--root", str(root)]) == 0
 
 
+def test_root_version_file_takes_precedence(tmp_path):
+    root = make_root(tmp_path, version="0.3.1", files={
+        "index.md": SAD_FRONT % ("0.1.0", "0.1.0") + "\n## Revision history\n",
+        "01_introduction_and_goals.md": SAD_FRONT % ("0.1.0", "0.1.0"),
+    })
+    write(root / "VERSION", "0.1.0\n")
+    assert osp_sad_check.read_version(root) == "0.1.0"
+    assert osp_sad_check.check(root) == []
+
+
+def test_scripts_version_used_when_root_version_missing(tmp_path):
+    root = make_root(tmp_path, version="0.4.0")
+    assert osp_sad_check.read_version(root) == "0.4.0"
+    assert osp_sad_check.check(root) == []
+
+
+def test_shipped_version_is_the_last_fallback(tmp_path):
+    root = tmp_path / "repo"
+    write(
+        root / "docs" / "sad" / "index.md",
+        SAD_FRONT % (osp_sad_check.VERSION, osp_sad_check.VERSION)
+        + "\n## Revision history\n",
+    )
+    assert osp_sad_check.read_version(root) == osp_sad_check.VERSION
+    assert osp_sad_check.check(root) == []
+
+
 def test_missing_type_is_reported(tmp_path):
     root = make_root(tmp_path, files={
         "index.md": "---\nversion: 0.3.1\napplies_to: 0.3.1\n---\n",

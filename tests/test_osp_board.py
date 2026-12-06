@@ -171,6 +171,25 @@ def test_add_supports_type_and_primary_doc(tmp_path):
     assert row["status"] == "backlog"
 
 
+def test_add_supports_mvp_type(tmp_path):
+    row, error = osp_board.add(tmp_path, "MVP", "docs/specs/mvp.md", "mvp")
+    assert error is None
+    assert row["type"] == "mvp"
+
+
+def test_done_gate_for_mvp_checks_spec_items(tmp_path):
+    doc = tmp_path / "docs" / "specs" / "mvp.md"
+    doc.parent.mkdir(parents=True)
+    doc.write_text("- [ ] demo path\n", encoding="utf-8")
+    osp_board.add(tmp_path, "MVP", "docs/specs/mvp.md", "mvp")
+    _, error = osp_board.move(tmp_path, "K1", "done")
+    assert error and "unchecked" in error
+    doc.write_text("- [x] demo path\n", encoding="utf-8")
+    row, error = osp_board.move(tmp_path, "K1", "done")
+    assert error is None
+    assert row["status"] == "done"
+
+
 def test_parked_status_is_accepted(tmp_path):
     osp_board.add(tmp_path, "Park me")
     row, error = osp_board.move(tmp_path, "K1", "parked")

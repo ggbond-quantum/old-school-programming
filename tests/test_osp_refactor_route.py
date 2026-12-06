@@ -92,7 +92,7 @@ def test_triage_has_the_refactor_type_and_rubric():
         "| refactor | `osp-refactor` |",
         "refactor (T-small)",
         "refactor (T-large)",
-        "six work types",
+        "seven work types",
     ):
         assert token in skill, token
 
@@ -207,12 +207,12 @@ def test_feature_bug_architecture_boundaries_point_to_refactor():
         assert "osp-refactor" in read(rel), rel
 
 
-def test_sad_records_the_sixth_type_and_decision():
+def test_sad_records_the_type_portfolio_and_decision():
     sad_01 = read("docs/sad/01_introduction_and_goals.md")
-    assert "six work types" in sad_01
+    assert "seven work types" in sad_01
     assert "Refactor" in sad_01
     sad_06 = read("docs/sad/06_runtime_view.md")
-    assert "Six lifecycles" in sad_06
+    assert "Seven lifecycles" in sad_06
     assert "| Refactor |" in sad_06
     sad_09 = read("docs/sad/09_architecture_decisions.md")
     assert "2026-12-05-refactor-as-sixth-workflow" in sad_09

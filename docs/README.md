@@ -52,9 +52,10 @@ override a decision.
 - **Trivial change:** do not edit the SAD; record "no architecture change" in
   the release checklist.
 - **Release check:** `python scripts/osp_sad_check.py` verifies that every SAD
-  file has `type: sad`, the same `version`/`applies_to`, and that the pair matches
-  `scripts/version.py`. Then run `python scripts/osp_docs_index.py rebuild` and
-  `check`.
+  file has `type: sad`, the same `version`/`applies_to`, and that the pair
+  matches the target version: a root `VERSION` file first, then
+  `scripts/version.py`, then the shipped OSP version. Then run
+  `python scripts/osp_docs_index.py rebuild` and `check`.
 - **Not a gate:** the SAD is not a `primary_doc` and does not participate in the
   commit, merge, evidence, or done gates.
 
@@ -112,7 +113,9 @@ tiers below summarize it.
   ADR(s), a parent Spec, and child Specs. The architecture lane runs a per-K
   full-repository scan (`osp-architecture-scan`) before design; a T-large Bug
   adds a targeted impact analysis and a minimal mainline baseline
-  (`osp-baseline`).
+  (`osp-baseline`). An **MVP** uses this tier and the full document set; its
+  SAD is created in bootstrap mode from `templates/sad/` at the product version.
+  An MVP never re-grades below T-large.
 
 Bug severity is a separate axis from size: **P0** (red mainline/build, data loss,
 security, gate offline), **P1** (wrong behavior, no workaround or high
@@ -233,8 +236,9 @@ leave the row unchanged. Board mutations reach git only through the commit gate.
 ## Skills and hooks
 
 `skills/old-school-programming` carries the execution discipline;
-The six type workflows (`osp-feature`, `osp-bug`, `osp-refactor`,
-`osp-experiment`, `osp-architecture`, `osp-algorithm`) are the AM entry points;
+The seven type workflows (`osp-feature`, `osp-bug`, `osp-refactor`,
+`osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp`) are the AM
+entry points;
 `osp-workflow` is the internal core. `/osp-triage` classifies a request and `/osp-attention` owns
 the ticket queue, slots, and checkpoints.`/osp-dispatch` builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
 events back to files (`scripts/osp_events.py`); `/osp-merge` enforces the local
@@ -245,23 +249,25 @@ Algorithm Note with child Experiments and the pre-registered protocol. The other
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
 
-`/osp-help` is a static, user-invoked beginner guide to the six workflows; use
+`/osp-help` is a static, user-invoked beginner guide to the seven workflows; use
 `/osp-status` for state and `/osp-why` for explanations.
 
-The six user-facing workflows are `osp-feature`, `osp-bug`, `osp-refactor`,
-`osp-experiment`, `osp-architecture`, and `osp-algorithm`; `osp-workflow` is the
-internal core. The Feature routes live in
+The seven user-facing workflows are `osp-feature`, `osp-bug`, `osp-refactor`,
+`osp-experiment`, `osp-architecture`, `osp-algorithm`, and `osp-mvp`;
+`osp-workflow` is the internal core. The Feature routes live in
 `skills/osp-feature/routes/feature-agile.md` and `feature-architecture.md`; the
 Bug routes live in `skills/osp-bug/routes/bug-agile.md` and
 `bug-architecture.md`; the Refactor routes live in
 `skills/osp-refactor/routes/refactor-agile.md` and
 `refactor-architecture.md`; the Experiment routes live in
 `skills/osp-experiment/routes/experiment-diagnostic.md` and
-`experiment-validation.md`; shared gates live in `osp-workflow/protocol.md`,
-teaching rules (brief style, re-pitch, checkpoint explanations) in
-`osp-workflow/teaching.md`, and
+`experiment-validation.md`; the MVP route lives in
+`skills/osp-mvp/routes/mvp-greenfield.md`; shared gates live in
+`osp-workflow/protocol.md`, teaching rules (brief style, re-pitch, checkpoint
+explanations) in `osp-workflow/teaching.md`, and
 the size rubrics in `osp-triage/triage.md`. The architecture lane runs a
-full-repository scan before design. The Refactor workflow is
+full-repository scan before design; the MVP lane runs a greenfield recon
+instead. The Refactor workflow is
 behavior-preserving delivery; its behavior baseline and refactor lens replace
 the RED/GREEN loop. The Architecture and Algorithm routes are
 decision work items: every client gate (one-way door; metric / protocol /
@@ -307,6 +313,19 @@ sections, `osp-baseline` mode `refactor`, expand-contract tickets executed by
 `osp-implement-spec` in refactor mode, and the `osp-code-review` refactor lens.
 A refactor is always a separate work item; Feature/Bug link it but never absorb
 it.
+
+The MVP workflow is the seventh delivery type for a first product from an empty
+repository: type `mvp`, entry `osp-mvp`, menu `MV`, one route
+(`mvp-greenfield` for T-large only), and four client gates (framing, MVP scope,
+architecture one-way doors, integrated acceptance plus merge). It produces a
+living PRD, a living SAD at `0.1.0`, a full change TRD, ADR(s) with the
+plain-language summary, and a parent Spec; `osp-architecture-scan` runs in
+`greenfield` mode, `osp-codebase-design` in blank-slate mode,
+`osp-architecture-design` in bootstrap mode, and `osp-integrated-acceptance` in
+`mvp` mode. `osp-decompose` produces one foundation child plus two to five
+vertical slices (six at most). Entry requires `.osp/`, no runnable product
+code, and no accepted product SAD; boundary cases route to Feature, Bug, or
+Architecture.
 
 The implementation stage keeps `osp-build` for one Spec/change and adds
 `osp-implement-spec` for a ticket frontier, `osp-tdd` for the test contract, and

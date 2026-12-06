@@ -1,6 +1,6 @@
 ---
 name: osp-architecture-design
-description: 'Produce the architecture spine: paradigm, binding invariants, NFR coverage, component-boundary map, and ADRs that keep independently built units consistent. Consumes the scan, UX, domain, and codebase-design deltas; the architect is the sole SAD/change-TRD writer. Not for module interface design, UX flows, or code changes.'
+description: 'Produce the architecture spine: paradigm, binding invariants, NFR coverage, component-boundary map, and ADRs that keep independently built units consistent. Consumes the scan, UX, domain, and codebase-design deltas; the architect is the sole SAD/change-TRD writer. In bootstrap mode, creates the first full SAD for an MVP from the templates. Not for module interface design, UX flows, or code changes.'
 ---
 
 # OSP Architecture Design
@@ -29,10 +29,22 @@ with no cross-unit choice.
 Not for module-interface design (`osp-codebase-design`), domain vocabulary
 (`osp-domain-modeling`), UX flows (`osp-ux`), or code changes.
 
+## Bootstrap mode (MVP)
+
+When the board row's type is `mvp`, there is no existing SAD to extend. Use the
+canonical `templates/sad/` skeleton to create all twelve sections, `index.md`,
+and `views/data-and-state.md` at the product version (`0.1.0`). Seed
+`09_architecture_decisions.md` with the MVP architecture-baseline ADR and mark
+every section known / assumed / unknown. Do not invent facts the greenfield
+recon did not establish; an unknown stays an unknown with what would settle it.
+After this first version, the normal delta and update rules resume.
+
 ## Inputs
 
 - The confirmed problem definition and the Spec.
 - `.osp/context/architecture-scan.md` for T-large work.
+- For an MVP, the greenfield recon, the living PRD, and the MVP scope instead
+  of an existing codebase.
 - The UX contract and its SAD/change-TRD delta proposals.
 - `docs/CONTEXT.md` and the domain delta.
 - The codebase-design module/seam delta.
@@ -57,13 +69,15 @@ Before writing any invariant, ask:
 - `docs/sad/08_crosscutting_concepts.md` — code rules engineers and reviewers
   treat as the baseline.
 - `docs/sad/index.md` — navigation entry.
+- `docs/sad/` — the full twelve-section skeleton in bootstrap mode.
 - `docs/trd/<yyyy-mm-dd>-<change>.md` — a change-level technical requirement
   when the change needs one.
 - `docs/adr/<yyyy-mm-dd>-<slug>.md` — one four-section ADR per non-obvious
   decision.
 
-Scaffold the SAD with `/osp-doc sad` (one living directory); scaffold a change
-TRD with `/osp-doc trd`; scaffold each ADR with `/osp-doc adr`.
+Scaffold the SAD with `/osp-doc sad` (one living directory); in bootstrap mode,
+create the full SAD from `templates/sad/`. Scaffold a change TRD with
+`/osp-doc trd`; scaffold each ADR with `/osp-doc adr`.
 
 ## Procedure
 
@@ -124,7 +138,8 @@ open question. Never silently drop a delta.
 ### 8. Write the SAD building-block view delta
 
 Write only the affected SAD sections; the SAD is a synthesis, not a competing
-architecture document.
+architecture document. In bootstrap mode, create the full SAD from the
+template instead; in update mode, write only the affected sections.
 
 ```markdown
 # SAD view delta — <change title>
@@ -221,10 +236,12 @@ overrides a PRD or Spec, offer to update that source too.
 ## Done and evidence
 
 Done means the change-level TRD and the affected SAD view deltas exist at the
-scaffolded paths; every invariant is adopted, deferred, or open; every NFR and
-structural dimension is swept; every delta is merged; every non-obvious
-decision has a four-section ADR and the mandatory plain-language summary; and
-the reviewer lens ran with findings resolved.
+scaffolded paths; in bootstrap mode, the full SAD skeleton exists at `0.1.0`
+with every section marked known / assumed / unknown; every invariant is
+adopted, deferred, or open; every NFR and structural dimension is swept; every
+delta is merged; every non-obvious decision has a four-section ADR and the
+mandatory plain-language summary; and the reviewer lens ran with findings
+resolved.
 
 Show the file paths, the ADR list, the NFR table, the component map, and the
 reviewer findings with their resolution.

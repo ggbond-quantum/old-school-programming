@@ -80,10 +80,10 @@ flowchart TB
 
 ## Scope
 
-**Inside:** the six work types and their lifecycles; the attention protocol; the
-execution protocol and Orca mapping; file contracts and state layout; failure
-handling and the watchdog; document types and the SAD; metrics and rollout;
-installation, packaging, and versioning.
+**Inside:** the seven work types and their lifecycles; the attention protocol;
+the execution protocol and Orca mapping; file contracts and state layout;
+failure handling and the watchdog; document types and the SAD; metrics and
+rollout; installation, packaging, and versioning.
 
 **Outside:** TopoCodology internals; any server, database, console, or terminal
 CLI; multi-user teams, RBAC, and permissions; IM/Slack/email integration;

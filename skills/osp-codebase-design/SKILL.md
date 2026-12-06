@@ -1,6 +1,6 @@
 ---
 name: osp-codebase-design
-description: 'Design deep modules: a small interface with a large implementation at a clean seam. Use when designing a module interface, finding a deepening opportunity, or deciding where a seam goes. Not for the architecture spine, NFR sweep, or final ADR decisions.'
+description: 'Design deep modules: a small interface with a large implementation at a clean seam. Use when designing a module interface, finding a deepening opportunity, deciding where a seam goes, or sketching the initial module map for a new product in blank-slate mode. Not for the architecture spine, NFR sweep, or final ADR decisions.'
 ---
 
 # OSP Codebase Design
@@ -53,6 +53,16 @@ interface, ask:
 - **Internal seams belong to the implementation**, used by its own tests; they
   are not part of the public interface.
 
+## Blank-slate mode (MVP)
+
+When the board row's type is `mvp`, there is no existing code. Read the living
+PRD, the confirmed MVP scope, the greenfield recon, and the SAD/change-TRD
+drafts instead of real code. Design the initial module map, interfaces, seams,
+and allowed dependency directions; run the deletion test on every proposed
+module; mark a seam with no real variation across it as hypothetical. The
+output is a SAD 05/08 proposal plus a TRD module chapter. Do not analyse or
+invent existing code; the recon already recorded that no product code exists.
+
 ## Designing for testability
 
 1. Accept dependencies; do not create them inside the module.
@@ -74,7 +84,8 @@ merges it in `osp-architecture-design`; one writer per SAD file.
 ## Procedure
 
 1. Read the confirmed problem definition, the full-repo scan, the active Specs,
-   and the real code.
+   and the real code; in blank-slate mode, read the greenfield recon, the PRD,
+   and the MVP scope instead of real code.
 2. Map the current or proposed modules, interfaces, seams, and adapters.
 3. Run the deletion test on each candidate module and seam.
 4. Propose the smallest interface that carries the behaviour.
@@ -98,4 +109,6 @@ merges it in `osp-architecture-design`; one writer per SAD file.
 - Every proposed seam has a stated variation or is marked hypothetical.
 - Every non-obvious seam decision has an ADR.
 - The client has seen the load-bearing choices; the rest is recorded.
+- In blank-slate mode, every module and seam traces to a PRD requirement or an
+  MVP scope item, and the map does not claim existing-code facts.
 - Evidence: the map, the delta path, the ADR list, and the open questions.

@@ -20,15 +20,15 @@ terms.
 | **Decision ticket (`D<n>`)** | The only object allowed to consume human attention. Append-only in `.osp/inbox.jsonl`. |
 | **Slot** | An attention seat held by a work item in a human-facing stage. The default limit is 3 per human, shared across projects. |
 | **Checkpoint** | A scheduled moment when the AM presents open tickets in a batch digest. |
-| **Framing** | The mandatory human–agent conversation before a work item enters execution. One grill round is one framing ticket and one touch. |
+| **Framing** | The mandatory human–agent conversation before a work item enters execution. One grill round is one framing ticket and one touch; the MVP route records up to six rounds inside its single framing ticket. |
 | **Two-gate model** | Reviewer evidence gate + human acceptance gate. The AM may sign neither (Feature reversible exception aside). |
 | **Definition / execution / completion gates** | Intake, framing, readiness; commit, merge; acceptance, write-back, done. |
 | **Commit gate** | The file-based request plus Git hooks that validate and archive a commit. |
 | **Merge gate** | The AM's branch first pass, a mandatory human ticket, and a local no-ff merge. |
 | **Evidence** | A commit hash plus a command output or other proof recorded in the worklog, Spec checkboxes, or commit request. |
 | **Done gate** | The type-aware rule that a work item may move to `done`: Spec criteria checked, ADR/Algorithm Note accepted, and children done. |
-| **Feature / Bug / Refactor / Experiment / Architecture / Algorithm** | The six work types. Feature, Bug, Refactor, and Experiment are delivery/evidence; Architecture and Algorithm are decision types. |
-| **Family** | `decision` (Architecture, Algorithm) or `delivery` (Feature, Bug, Refactor, Experiment); derived from type. |
+| **Feature / Bug / Refactor / Experiment / Architecture / Algorithm / MVP** | The seven work types. Feature, Bug, Refactor, Experiment, and MVP are delivery/evidence; Architecture and Algorithm are decision types. |
+| **Family** | `decision` (Architecture, Algorithm) or `delivery` (Feature, Bug, Refactor, Experiment, MVP); derived from type. |
 | **T-small / T-medium / T-large** | Size tiers that scale ceremony, not gates. |
 | **P0 / P1 / P2** | Bug severity: urgency and interruption, independent of size. |
 | **RED / GREEN** | TDD states: a failing test first, then the same test passing. For an Experiment, RED/GREEN apply to the instrument. |
@@ -61,4 +61,4 @@ terms.
 | **Circuit breaker** | `normal → degraded → frozen`; leaving `frozen` requires a human ticket. |
 | **Legacy** | A document, role, worklog line, or row kept for history and not rewritten. |
 | **Change TRD** | See **TRD (change-level)**. |
-| **SAD version pair** | `version` and `applies_to`, identical across every SAD file and matching `scripts/version.py`. |
+| **SAD version pair** | `version` and `applies_to`, identical across every SAD file and matching the target version (root `VERSION`, then `scripts/version.py`). |

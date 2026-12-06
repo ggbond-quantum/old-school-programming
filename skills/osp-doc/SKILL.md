@@ -15,6 +15,11 @@ Decide from the work-item size tier set at triage:
 | T-medium | Update the living PRD + the Spec; add a change TRD when the technical requirements are non-trivial. |
 | T-large | Living PRD + SAD + TRD + ADR(s) + parent/child Specs. |
 
+An `mvp` item uses the T-large set. Its SAD is created in bootstrap mode from
+`templates/sad/` (twelve sections + `index.md` + `views/data-and-state.md`) at
+the product version in the root `VERSION` file; its PRD is the living six-file
+set. After the first version, the normal in-place update rules apply.
+
 Then pick the document type by question:
 
 - "What was decided and why?" → **ADR** (one per decision, never edited after acceptance; an Algorithm decision uses an Algorithm Note instead).
@@ -38,7 +43,7 @@ Then pick the document type by question:
 | spec (incl. bug-spec, refactor-spec, experiment-spec, algorithm-note) | `templates/spec/` | `docs/specs/<yyyy-mm-dd>-<slug>.md` |
 | trd | `templates/trd/` — scale rule: quick = ONE single file (≤ 300 words), standard/full = chapter directories (≤ 600 / ≤ 1200); create only the chapters the scale includes | `docs/trd/<yyyy-mm-dd>-<slug>.md` (quick) or `docs/trd/<yyyy-mm-dd>-<slug>/` (standard/full) |
 | prd | `templates/prd/` (living — update in place) | `docs/prd/` |
-| sad | `templates/sad/` (living — update in place) | `docs/sad/` |
+| sad | `templates/sad/` (living — update in place; create the full skeleton in MVP bootstrap mode) | `docs/sad/` |
 | context | `templates/context/` | `docs/CONTEXT.md` |
 | minutes | `templates/process/` | `docs/meetings/<yyyy-mm-dd>-<slug>.md` |
 
