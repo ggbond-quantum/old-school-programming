@@ -128,12 +128,16 @@ the document wins; rebuild fixes it.
 ### `worklog.jsonl` (each role writes, committed, append-only)
 
 ```json
-{"date":"2026-12-02","item":"K37","summary":"...","files":["a","b"],"commit_hash":"abc","session":"docs/specs/x.md","session_ref":"orca:run/<run>/dispatch/<id>","evidence":"pytest -q -> 10 passed","decision":"D12=accept"}
+{"date":"2026-12-06T11:56","role_id":"engineer","item":"K68","summary":"...","files":["a","b"],"commit":"abc1234","evidence":"pytest -q -> 10 passed","session":"docs/specs/x.md","spec":"docs/specs/x.md","orca_session_id":"orca:run/<run>/dispatch/<id>","worktree_id":"","decision":"D12=accept"}
 ```
 
-Each role has a lock file; no bare concurrent writes. Legacy lines use `date /
-summary / files / commit_hash / run_id`; do not rewrite history. Readers tolerate
-missing fields; a line without `item` is treated as `legacy/unknown`.
+Schema v2 contract: `skills/osp-worklog/SKILL.md`. `role_id`, `orca_session_id`,
+and `worktree_id` are auto-filled by the writer; `commit` replaces
+`commit_hash` and `date` is a minute-stamp. Each role has a lock file; no bare
+concurrent writes. Legacy lines (`date / summary / files / commit_hash /
+run_id` / `session_ref` / date-only) are never rewritten; readers normalize
+both shapes through `scripts/osp_worklog.py::normalize_record`; a line without
+`item` is treated as `legacy/unknown`.
 
 ### Document front-matter (producing specialist writes, committed)
 
