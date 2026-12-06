@@ -1,0 +1,32 @@
+---
+type: prd
+version: 0.1.0
+applies_to: 0.3.1
+---
+
+# Product Requirements Document — Old-School Programming (OSP)
+
+- Status: living (current product intent, not a dated snapshot; update in place)
+- Applies to: OSP 0.3.1
+- Owner: `pm`; updates run through the `osp-doc` skill and add one revision-history row.
+
+## In one sentence
+
+OSP is a file-based workflow framework that routes human attention only to
+product, architecture, and algorithm decisions plus final acceptance, while
+agent roles execute work items in small, evidence-gated steps that survive
+across sessions.
+
+## Reading paths
+
+1. [Business](business.md) — problem, goals, users, and scope.
+2. [Features](features.md) — what the product provides, per work type.
+3. [User flows](user-flows.md) — how each party moves through the system.
+4. [Roadmap](roadmap.md) — priorities and milestones (to be filled by the product owner).
+5. [Structure](structure.md) — product structure and boundaries.
+
+## Revision history
+
+| Version | Date | Change summary | Source |
+|---|---|---|---|
+| 0.1.0 | 2026-12-06 | Skeleton created from SAD 01/03/04 | ADR 2026-12-05-document-management-system |

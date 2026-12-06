@@ -1,4 +1,4 @@
-"""SAD type and version contract tests."""
+"""Living-document contract tests (SAD and PRD)."""
 
 from scripts import osp_sad_check
 
@@ -8,18 +8,25 @@ def write(path, text):
     path.write_text(text, encoding="utf-8")
 
 
+SAD_FRONT = "---\ntype: sad\nversion: %s\napplies_to: %s\n---\n"
+PRD_FRONT = "---\ntype: prd\nversion: 0.1.0\napplies_to: %s\n---\n"
+
+
 def make_root(tmp_path, version="0.3.1", files=None):
     root = tmp_path / "repo"
     write(root / "scripts" / "version.py", 'VERSION = "%s"\n' % version)
     files = files or {
-        "index.md": "---\ntype: sad\nversion: %s\napplies_to: %s\n---\n" % (
-            version, version),
-        "01_introduction_and_goals.md":
-            "---\ntype: sad\nversion: %s\napplies_to: %s\n---\n" % (
-                version, version),
+        "index.md": SAD_FRONT % (version, version) + "\n## Revision history\n",
+        "01_introduction_and_goals.md": SAD_FRONT % (version, version),
     }
     for name, text in files.items():
         write(root / "docs" / "sad" / name, text)
+    return root
+
+
+def add_prd(root, files):
+    for name, text in files.items():
+        write(root / "docs" / "prd" / name, text)
     return root
 
 
@@ -68,3 +75,114 @@ def test_missing_directory_is_reported(tmp_path):
     root = tmp_path / "empty"
     root.mkdir()
     assert osp_sad_check.check(root) == ["missing docs/sad/"]
+
+
+def test_missing_sad_revision_history_is_reported(tmp_path):
+    root = make_root(tmp_path, files={
+        "index.md": SAD_FRONT % ("0.3.1", "0.3.1") + "\n# SAD\n",
+    })
+    problems = osp_sad_check.check(root)
+    assert any(
+        problem == "docs/sad/index.md: missing '## Revision history'"
+        for problem in problems)
+    assert osp_sad_check.main(["--root", str(root)]) == 1
+
+
+def test_valid_prd_passes(tmp_path):
+    root = make_root(tmp_path)
+    add_prd(root, {
+        "index.md": PRD_FRONT % "0.3.1" + "\n# PRD\n\n## Revision history\n",
+        "business.md": PRD_FRONT % "0.3.1",
+    })
+    assert osp_sad_check.check(root) == []
+    assert osp_sad_check.main(["--root", str(root)]) == 0
+
+
+def test_prd_file_missing_type_is_reported(tmp_path):
+    root = add_prd(make_root(tmp_path), {
+        "business.md": "---\nversion: 0.1.0\n---\n",
+    })
+    problems = osp_sad_check.check(root)
+    assert any(
+        "docs/prd/business.md: type must be 'prd'" in problem
+        for problem in problems)
+    assert osp_sad_check.main(["--root", str(root)]) == 1
+
+
+def test_prd_file_missing_version_is_reported(tmp_path):
+    root = add_prd(make_root(tmp_path), {
+        "business.md": "---\ntype: prd\n---\n",
+    })
+    problems = osp_sad_check.check(root)
+    assert any(
+        problem == "docs/prd/business.md: missing version"
+        for problem in problems)
+
+
+def test_prd_file_without_front_matter_is_reported(tmp_path):
+    root = add_prd(make_root(tmp_path), {
+        "business.md": "# Business\n",
+    })
+    problems = osp_sad_check.check(root)
+    assert any(
+        problem == "docs/prd/business.md: missing front-matter"
+        for problem in problems)
+
+
+def test_prd_index_missing_revision_history_is_reported(tmp_path):
+    root = add_prd(make_root(tmp_path), {
+        "index.md": PRD_FRONT % "0.3.1" + "\n# PRD\n",
+    })
+    problems = osp_sad_check.check(root)
+    assert any(
+        problem == "docs/prd/index.md: missing '## Revision history'"
+        for problem in problems)
+
+
+def test_prd_missing_index_is_reported(tmp_path):
+    root = add_prd(make_root(tmp_path), {
+        "business.md": PRD_FRONT % "0.3.1",
+    })
+    assert "missing docs/prd/index.md" in osp_sad_check.check(root)
+
+
+def test_prd_redirect_readme_is_ignored(tmp_path):
+    root = add_prd(make_root(tmp_path), {
+        "index.md": PRD_FRONT % "0.3.1" + "\n## Revision history\n",
+        "README.md": "# Archived PRD (2026-12-06)\n",
+    })
+    assert osp_sad_check.check(root) == []
+
+
+def test_archive_active_status_is_reported(tmp_path):
+    root = make_root(tmp_path)
+    write(root / "docs" / "trd" / "archive" / "2026-01-01-old" / "index.md",
+          "# Old\n\n- Status: active\n")
+    problems = osp_sad_check.check(root)
+    assert any(
+        problem.endswith(": archived doc still has status 'active'")
+        and "docs/trd/archive/2026-01-01-old/index.md" in problem
+        for problem in problems)
+    assert osp_sad_check.main(["--root", str(root)]) == 1
+
+
+def test_prd_archive_active_status_is_reported(tmp_path):
+    root = make_root(tmp_path)
+    write(root / "docs" / "prd" / "archive" / "2026-01-01-old" / "index.md",
+          "# Old\n\n- Status: ACTIVE\n")
+    problems = osp_sad_check.check(root)
+    assert any(
+        "docs/prd/archive/2026-01-01-old/index.md" in problem
+        and problem.endswith(": archived doc still has status 'active'")
+        for problem in problems)
+
+
+def test_archive_superseded_status_passes(tmp_path):
+    root = add_prd(make_root(tmp_path), {
+        "index.md": PRD_FRONT % "0.3.1" + "\n## Revision history\n",
+    })
+    write(root / "docs" / "trd" / "archive" / "2026-01-01-old" / "index.md",
+          "- Status: superseded — see docs/sad/ (SAD 0.3.1)\n")
+    write(root / "docs" / "prd" / "archive" / "2026-01-01-old" / "README.md",
+          "# Archived PRD\n\n- Status: superseded\n")
+    assert osp_sad_check.check(root) == []

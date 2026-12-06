@@ -126,6 +126,12 @@ work item's primary document remains its Spec, ADR, or Algorithm Note.
 5. **Docs index** — after any documentation change, rebuild
    `python scripts/osp_docs_index.py rebuild` and run `check`.
 
+## Revision history
+
+| Version | Date | Change summary | Source |
+|---|---|---|---|
+| 0.3.1 | 2026-12-04 | SAD introduced as the top-level architecture document | ADR 2026-12-04-sad-as-top-level-architecture |
+
 ## How to extend this document
 
 - Add a new deep-dive view under `docs/sad/views/`; keep this index as the

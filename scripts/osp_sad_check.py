@@ -1,10 +1,13 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""osp:sad-check — verify the SAD type and version contract.
+"""osp:sad-check — verify the living-document contract (SAD and PRD).
 
 Every Markdown file under ``docs/sad/`` must carry ``type: sad`` and one
 ``version`` / ``applies_to`` pair, and that pair must match the shipped software
-version. This is a release check, not a per-commit gate.
+version. PRD files directly under ``docs/prd/`` must carry ``type: prd`` and a
+``version``. Both living indexes carry a ``## Revision history`` section, and no
+archived document may still claim ``status: active``. This is a release check,
+not a per-commit gate.
 
 Usage:
   python scripts/osp_sad_check.py [--root <repo>]
@@ -23,7 +26,12 @@ except ImportError:  # direct execution: python scripts/osp_sad_check.py
     from version import VERSION
 
 SAD_REL = Path("docs") / "sad"
-INDEX_REL = "docs/sad/index.md"
+SAD_INDEX_REL = "docs/sad/index.md"
+PRD_REL = Path("docs") / "prd"
+PRD_INDEX_REL = "docs/prd/index.md"
+ARCHIVE_RELS = ("docs/trd/archive", "docs/prd/archive")
+REVISION_HEADING = "## Revision history"
+ACTIVE_STATUS_RE = re.compile(r"status\s*:\s*active\b", re.IGNORECASE)
 
 
 def read_version(root):
@@ -65,8 +73,8 @@ def check(root, expected=None):
         return ["docs/sad/ has no Markdown files"]
 
     problems = []
-    if not any(relative == INDEX_REL for relative, _ in files):
-        problems.append("missing %s" % INDEX_REL)
+    if not any(relative == SAD_INDEX_REL for relative, _ in files):
+        problems.append("missing %s" % SAD_INDEX_REL)
 
     pairs = set()
     for relative, text in files:
@@ -103,6 +111,65 @@ def check(root, expected=None):
 
     if len(pairs) > 1:
         problems.append("mixed version pair: " + ", ".join(sorted(pairs)))
+
+    problems.extend(check_revision_history(root))
+    problems.extend(check_prd(root))
+    problems.extend(check_archives(root))
+    return problems
+
+
+def check_revision_history(root):
+    """Both living indexes must carry a ``## Revision history`` section."""
+    problems = []
+    sad_index = root / SAD_INDEX_REL
+    if sad_index.is_file() and REVISION_HEADING not in sad_index.read_text(
+            encoding="utf-8"):
+        problems.append("%s: missing '%s'" % (SAD_INDEX_REL, REVISION_HEADING))
+    prd_index = root / PRD_INDEX_REL
+    if prd_index.is_file() and REVISION_HEADING not in prd_index.read_text(
+            encoding="utf-8"):
+        problems.append("%s: missing '%s'" % (PRD_INDEX_REL, REVISION_HEADING))
+    return problems
+
+
+def check_prd(root):
+    """Living PRD files directly under docs/prd/ need ``type: prd`` + version."""
+    prd_dir = root / PRD_REL
+    if not prd_dir.is_dir():
+        return []
+    problems = []
+    files = [path for path in sorted(prd_dir.glob("*.md"))
+             if path.name != "README.md"]
+    if not any(path.name == "index.md" for path in files):
+        problems.append("missing %s" % PRD_INDEX_REL)
+    for path in files:
+        relative = path.relative_to(root).as_posix()
+        fields = osp_docs_index.parse_front_matter(
+            path.read_text(encoding="utf-8"))
+        if fields is None:
+            problems.append("%s: missing front-matter" % relative)
+            continue
+        if fields.get("type") != "prd":
+            problems.append(
+                "%s: type must be 'prd' (got %r)"
+                % (relative, fields.get("type")))
+        if not fields.get("version"):
+            problems.append("%s: missing version" % relative)
+    return problems
+
+
+def check_archives(root):
+    """No archived document may still claim ``status: active``."""
+    problems = []
+    for rel in ARCHIVE_RELS:
+        archive = root / rel
+        if not archive.is_dir():
+            continue
+        for path in sorted(archive.rglob("*.md")):
+            if ACTIVE_STATUS_RE.search(path.read_text(encoding="utf-8")):
+                problems.append(
+                    "%s: archived doc still has status 'active'"
+                    % path.relative_to(root).as_posix())
     return problems
 
 
