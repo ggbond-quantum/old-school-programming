@@ -16,8 +16,13 @@ Outputs (written under .osp/):
 The L1 enhancement layer (archex: AST dependency graph / blast radius /
 context bundles) is a separate, optional integration; when absent we degrade
 silently to this L0 — init never fails because a tool is missing.
+
+The only hard failure is an `.osp` path that is unsafe (a symlink or a regular
+file) or cannot be created at all. A malformed contract is preserved and
+reported, never overwritten.
 """
 
+import argparse
 import io
 import json
 import os
@@ -39,6 +44,42 @@ DEFAULT_CONTRACT = {
     "_note": "mode: OBSERVING record-only / ARMED machine-enforced; files_scope: null=unrestricted or whitelist; deps/hash: ask=confirm-first allow=pass-through. Modify via /osp-arm.",
 }
 
+STATE_TEXT = (
+    "# OSP state (machine-maintained; do not edit by hand; view via /osp-status)\n\n"
+    "| Current task | (not set) |\n"
+    "| Last action | - |\n"
+    "| Next step | (pending) |\n"
+    "| Steps | 0 |\n"
+    "| Enforcement | OBSERVING |\n"
+    "| Health | (pending) |\n"
+)
+
+
+def git_state(root):
+    """Return (is_repository, commit_count); never raises."""
+    is_repo = False
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--is-inside-work-tree"],
+            cwd=root, capture_output=True, timeout=10,
+        )
+        is_repo = (proc.returncode == 0
+                   and proc.stdout.decode("utf-8", "replace").strip() == "true")
+    except Exception:
+        is_repo = False
+    commits = 0
+    if is_repo:
+        try:
+            proc = subprocess.run(
+                ["git", "rev-list", "--count", "HEAD"],
+                cwd=root, capture_output=True, timeout=10,
+            )
+            if proc.returncode == 0:
+                commits = int(proc.stdout.decode("utf-8", "replace").strip() or 0)
+        except Exception:
+            commits = 0
+    return is_repo, commits
+
 
 def git_summary(root):
     """Distill git history: store conclusions + pointers, never full logs."""
@@ -52,7 +93,8 @@ def git_summary(root):
         text = out.stdout.decode("utf-8", "replace").strip()
         if not text:
             return None, 0
-        rows = [l.split("|", 2) for l in text.splitlines() if l.count("|") >= 2]
+        rows = [line.split("|", 2) for line in text.splitlines()
+                if line.count("|") >= 2]
         total = subprocess.run(["git", "rev-list", "--count", "HEAD"],
                                cwd=root, capture_output=True, timeout=10)
         total_n = int(total.stdout.decode("utf-8", "replace").strip() or 0)
@@ -114,22 +156,110 @@ def mermaid_graph(repo_name, entries):
     return "\n".join(lines)
 
 
-def main():
-    root = os.environ.get("TRAE_PROJECT_DIR") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="osp_init", description="Initialize or refresh the .osp/ state directory")
+    parser.add_argument("--root", default=None,
+                        help="project root (default: TRAE_PROJECT_DIR, CLAUDE_PROJECT_DIR, or cwd)")
+    return parser.parse_args(argv)
+
+
+def _check_module():
+    try:
+        from scripts import osp_check
+    except ImportError:
+        try:
+            import osp_check
+        except ImportError:
+            return None
+    return osp_check
+
+
+def main(argv=None):
+    args = parse_args([] if argv is None else argv)
+    root = os.path.abspath(
+        args.root
+        or os.environ.get("TRAE_PROJECT_DIR")
+        or os.environ.get("CLAUDE_PROJECT_DIR")
+        or os.getcwd()
+    )
     osp = os.path.join(root, ".osp")
-    os.makedirs(os.path.join(osp, "context"), exist_ok=True)
+    osp_check = _check_module()
+
+    if os.path.islink(osp) or (os.path.exists(osp) and not os.path.isdir(osp)):
+        print("osp-init refused: .osp is a symlink or not a directory; "
+              "nothing was written.")
+        return 1
+
+    osp_preexisting = os.path.isdir(osp)
+    contract_path = os.path.join(osp, "contract.json")
+    state_path = os.path.join(osp, "state.md")
+    contract_exists = os.path.exists(contract_path)
+    state_exists = os.path.exists(state_path)
+    pre = None
+    if osp_check is not None:
+        try:
+            pre = osp_check.check(root)
+        except Exception:
+            pre = None
+    if not osp_preexisting:
+        scenario = "first init"
+    elif pre is not None and pre["status"] == "healthy":
+        scenario = "refresh"
+    elif contract_exists and state_exists:
+        scenario = "refresh"
+    else:
+        scenario = "partial completion"
+
+    try:
+        os.makedirs(os.path.join(osp, "context"), exist_ok=True)
+    except Exception as exc:
+        print(f"osp-init failed: cannot create {osp}: {exc}")
+        return 1
 
     repo_name = os.path.basename(os.path.normpath(root))
     now = datetime.now().isoformat(timespec="seconds")
 
+    written = []
+    preserved = []
+    skipped = []
+    failures = []
+
+    def write_text(rel, content):
+        path = os.path.join(osp, *rel.split("/"))
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(content)
+            written.append(rel)
+        except Exception as exc:
+            failures.append(f"{rel}: {exc}")
+
     # 1. git digest
-    git_md, total_commits = git_summary(root)
+    is_repo, commits = git_state(root)
+    git_md, digest_commits = git_summary(root) if is_repo else (None, 0)
+    commit_total = max(commits, digest_commits)
     if git_md:
-        with open(os.path.join(osp, "context", "git-summary.md"), "w", encoding="utf-8") as f:
-            f.write(git_md)
+        write_text("context/git-summary.md", git_md)
+        git_line = (f"{commit_total} commits; latest 20 distilled into "
+                    ".osp/context/git-summary.md")
+    elif is_repo and commit_total == 0:
+        skipped.append("context/git-summary.md (git repository has no commits)")
+        git_line = "0 commits; git repository has no history to distill"
+    elif is_repo:
+        skipped.append("context/git-summary.md (digest unavailable)")
+        git_line = f"{commit_total} commits; history digest unavailable"
+    else:
+        skipped.append("context/git-summary.md (no git repository)")
+        git_line = "no git repository; history skipped"
 
     # 2. structure scan + mermaid
-    entries, root_files = scan_structure(root)
+    try:
+        entries, root_files = scan_structure(root)
+    except Exception as exc:
+        entries, root_files = [], []
+        failures.append(f"structure scan: {exc}")
+    empty_project = not entries and not root_files
     arch_lines = [
         f"# Project architecture (L0 structural analysis · {now})",
         "",
@@ -144,47 +274,65 @@ def main():
         "",
         "## Directory details (evidence inventory)",
         "",
-        f"- Root files ({len(root_files)}): " + ", ".join(root_files[:20]) + ("…" if len(root_files) > 20 else ""),
+        f"- Root files ({len(root_files)}): " + (
+            ", ".join(root_files[:20]) + ("…" if len(root_files) > 20 else "")
+            if root_files else "(none)"),
     ]
     for name, files in entries[:MAX_DIRS]:
         arch_lines.append((f"- `{name}/` ({len(files)} entries): "
                            + ", ".join(files[:12])
                            + ("…" if len(files) > 12 else "")).rstrip())
-    with open(os.path.join(osp, "context", "architecture.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(arch_lines) + "\n")
+    write_text("context/architecture.md", "\n".join(arch_lines) + "\n")
 
     # 3. Receipt (freshness / scope / omissions / next)
     scanned = sum(len(files) for _, files in entries) + len(root_files)
+    recommended = ("Run /osp-help to choose a workflow (MVP for an empty repository)"
+                   if empty_project else
+                   "Use the external TopoCodology CLI for an import-level graph (optional)")
     receipt = {
         "generator": "osp-init L0",
         "timestamp": now,
         "repo": repo_name,
+        "scenario": scenario,
         "files_scanned": scanned,
         "dirs": len(entries),
-        "git_commits_total": total_commits,
+        "empty_project": empty_project,
+        "git_repository": is_repo,
+        "git_commits_total": commit_total,
         "dependency_analysis": "not_performed",
         "dependency_analysis_reason": "L0 structural analysis has no import/dependency graph",
         "skipped_dirs": sorted(SKIP_DIRS),
-        "recommended_next_action": "Use the external TopoCodology CLI for an import-level graph (optional)",
+        "recommended_next_action": recommended,
     }
-    with open(os.path.join(osp, "context", "receipt.json"), "w", encoding="utf-8") as f:
-        json.dump(receipt, f, ensure_ascii=False, indent=2)
+    write_text("context/receipt.json",
+               json.dumps(receipt, ensure_ascii=False, indent=2))
 
-    # 4. Contract + state + ledger (idempotent: existing contract is never overwritten)
-    contract_path = os.path.join(osp, "contract.json")
-    if not os.path.exists(contract_path):
-        with open(contract_path, "w", encoding="utf-8") as f:
-            json.dump(DEFAULT_CONTRACT, f, ensure_ascii=False, indent=2)
-    with open(contract_path, encoding="utf-8") as f:
-        effective_mode = json.load(f).get("mode", DEFAULT_CONTRACT["mode"])
-    state_path = os.path.join(osp, "state.md")
-    if not os.path.exists(state_path):
-        with open(state_path, "w", encoding="utf-8") as f:
-            f.write("# OSP state (machine-maintained; do not edit by hand; view via /osp-status)\n\n"
-                    "| Current task | (not set) |\n| Last action | - |\n| Next step | (pending) |\n| Steps | 0 |\n| Enforcement | OBSERVING |\n| Health | (pending) |\n")
-    ledger = os.path.join(osp, "ledger.jsonl")
-    if not os.path.exists(ledger):
-        open(ledger, "a", encoding="utf-8").close()
+    # 4. Contract + state + ledger (existing files are never overwritten)
+    mode_note = None
+    if not contract_exists:
+        write_text("contract.json",
+                   json.dumps(DEFAULT_CONTRACT, ensure_ascii=False, indent=2))
+        effective_mode = DEFAULT_CONTRACT["mode"]
+    else:
+        preserved.append("contract.json")
+        try:
+            with open(contract_path, encoding="utf-8-sig") as handle:
+                effective_mode = json.load(handle).get(
+                    "mode", DEFAULT_CONTRACT["mode"])
+        except Exception:
+            effective_mode = DEFAULT_CONTRACT["mode"]
+            mode_note = "contract unreadable; left untouched; mode unverified"
+
+    if not state_exists:
+        write_text("state.md", STATE_TEXT)
+    else:
+        preserved.append("state.md")
+
+    ledger_path = os.path.join(osp, "ledger.jsonl")
+    if not os.path.exists(ledger_path):
+        write_text("ledger.jsonl", "")
+    else:
+        preserved.append("ledger.jsonl")
 
     # 5. Kanban board (write the canonical empty board only when missing;
     #    an existing board is never overwritten or re-rendered)
@@ -196,13 +344,18 @@ def main():
             import osp_board
         if not os.path.exists(osp_board.board_path(root)):
             osp_board.save(root, [])
+            written.append("kanban.md")
             board_note = "created (canonical empty board)"
+        else:
+            preserved.append("kanban.md")
     except Exception as exc:
         board_note = "skipped (warning above)"
+        failures.append(f"kanban.md: {exc}")
         print(f"- board warning: {exc}")
 
     # 6. Capability handoff table (native skills / plugins / MCP / CLIs)
     capability_data = None
+    capability_path = None
     try:
         try:
             from scripts import osp_capabilities
@@ -212,17 +365,25 @@ def main():
         capability_path = osp_capabilities.write(
             root, Path.home(), result=capability_data
         )
+        written.append("capabilities.md")
     except Exception as exc:
-        capability_path = None
         print(f"- capability scan warning: {exc}")
+        skipped.append("capabilities.md (scan failed)")
 
     # stdout digest (relayed by the /osp-init command)
     print(f"OSP L0 initialization complete: {repo_name}")
-    print(f"- Scanned {scanned} files across {len(entries)} directories (skipped: {', '.join(sorted(SKIP_DIRS)[:6])}…)")
-    print(f"- git history: {total_commits} commits; latest 20 distilled into .osp/context/git-summary.md")
+    print(f"- Root: {root}")
+    print(f"- Scenario: {scenario}")
+    print(f"- Scanned {scanned} files across {len(entries)} directories "
+          f"(skipped: {', '.join(sorted(SKIP_DIRS)[:6])}…)")
+    if empty_project:
+        print("- Empty project: 0 directories, 0 files (no structure yet)")
+    print(f"- git history: {git_line}")
     print("- Structure map (directory-level): .osp/context/architecture.md (mermaid previewable)")
     print("- Receipt: .osp/context/receipt.json (dependency analysis = not performed, L0 honest boundary)")
-    print(f"- Enforcement mode: {effective_mode} (switch via /osp-arm)")
+    print(f"- Enforcement mode: {effective_mode}")
+    if mode_note:
+        print(f"- Contract: {mode_note}")
     print("- Three-line status: .osp/state.md | ledger: .osp/ledger.jsonl")
     print(f"- Kanban: .osp/kanban.md — {board_note}; created only when missing, existing rows preserved")
     if capability_data is not None and capability_path is not None:
@@ -238,6 +399,31 @@ def main():
         )
         missing = capability_data["missing"] or ["none"]
         print("  missing domains: " + ", ".join(missing))
+    else:
+        print("- Capability handoff: skipped (scan failed)")
+    print("- Written: " + (", ".join(written) if written else "(none)"))
+    print("- Preserved: " + (", ".join(preserved) if preserved else "(none)"))
+    print("- Skipped: " + (", ".join(skipped) if skipped else "(none)"))
+    if failures:
+        print("- Failed: " + "; ".join(failures))
+
+    if osp_check is not None:
+        try:
+            post = osp_check.check(root)
+            issues = len(post["missing"]) + len(post["corrupt"])
+            print(f"- Check: {post['status']} "
+                  + (f"({issues} issue(s))" if issues else "(ok)"))
+        except Exception as exc:
+            print(f"- Check: skipped ({exc})")
+    else:
+        print("- Check: skipped (checker unavailable)")
+
+    if failures and not written:
+        print("- Next: fix permissions on .osp and rerun; nothing was written.")
+        return 1
+    if failures:
+        print("- Next: fix the failed writes above and rerun when convenient.")
+    return 0
 
 
 if __name__ == "__main__":
@@ -247,4 +433,4 @@ if __name__ == "__main__":
         )
     except Exception:
         pass
-    main()
+    sys.exit(main(sys.argv[1:]))

@@ -1,24 +1,85 @@
 ---
 name: osp-init
-description: 'Initialize OSP — build the .osp/ state directory, a distilled git summary, a directory-level structure map (mermaid), a native capability handoff table, and an honest receipt. Use on first entry to a project or to refresh the architecture view.'
+description: 'Initialize OSP — create or refresh the .osp/ state directory in an empty or unfamiliar project, verify its integrity with a read-only checker, and hand off to the right next workflow. Use on first entry or when the project structure changed.'
 ---
 
 # OSP Init
 
-Perform the following:
+## Trigger
 
-1. Run the local init script `python scripts/osp_init.py` (zero dependencies, always runs). It also bootstraps `.osp/kanban.md` as a canonical empty board when missing, and never overwrites an existing board.
-2. Report the capability handoff table it writes:
-   - Path: `.osp/capabilities.md`
-   - Source counts: project / user / builtin / plugin skills, plugins, MCP servers, CLIs
-   - Missing capability domains (empty is fine)
-   The table is regenerated on EVERY run: the script always rescans and overwrites it — never skip this step because the file already exists.
-3. Read the command's output summary and present to the user:
-   - The three-line status (current task / last action / next step)
-   - Key structure points (directories found and their entry counts)
-   - The location of `.osp/context/architecture.md` — the structure map is directory-level; the mermaid diagram renders in Markdown preview
-4. State the analysis boundary honestly: L0 covers file structure, git history distillation, and a filesystem/config capability scan only — **no dependency analysis and no network were performed**. For an import-level graph, use the external TopoCodology CLI (`topo graph --root .`); archex remains an optional L1 seam.
-5. If `.osp/` already exists, say this is a refresh operation, then run it anyway (the script is idempotent).
-6. After initialization, mention two optional actions: `/osp-status` to inspect state at any time; `/osp-arm` to switch enforcement modes once familiar.
+Use this skill when:
 
-Keep the output compact — do not expand the architecture graph; the user will open the file when interested.
+- the SessionStart hook says the project is not initialized;
+- `.osp/` is missing or incomplete;
+- the project structure changed and the architecture digest is stale.
+
+Do not use it for dependency analysis, project scaffolding, or installing OSP
+into another project.
+
+## Preflight (required)
+
+1. **Choose the project root.** If the directory is not in a git repository,
+   use the current directory. If it is in a git repository and the current
+   directory is not the top level, ask once: "Initialize the repository root or
+   the current subdirectory?" Never silently choose the top level.
+2. **Locate the init script.** Try in this order and use the first that exists:
+   a. `.osp/install.json` → `osp_root` → `<osp_root>/scripts/osp_init.py`;
+   b. `<project root>/scripts/osp_init.py`;
+   c. this skill's own directory → `../../scripts/osp_init.py`.
+   If none exists, stop and report "OSP payload not found" with the install
+   command. Never continue with a guessed path.
+3. **Refuse an unsafe `.osp`.** If `.osp` is a symlink or a regular file, stop.
+   Do not delete it and do not write through it.
+4. **Name the scenario.** Missing `.osp` = first init; `.osp` present but
+   missing `contract.json` or `state.md` = partial completion; both present =
+   refresh.
+
+## Procedure
+
+1. Run the script with the chosen root:
+   `python "<resolved>/osp_init.py" --root "<project root>"`.
+2. Do not hand-edit generated files. The script is idempotent: it preserves
+   `contract.json`, `state.md`, and `kanban.md`; it rewrites the context
+   digests and rescans capabilities on every run.
+3. If the script reports failed writes, report them exactly. Do not retry with
+   a destructive workaround.
+4. The script prints its own `Check:` line from the read-only
+   `scripts/osp_check.py`; do not repair or delete state by hand.
+
+## Output contract
+
+Render these seven fields in the user's language, in at most ten lines:
+
+- **scenario**: first init / partial completion / refresh;
+- **written**: files created or refreshed;
+- **preserved**: files left untouched;
+- **skipped**: files not written and why;
+- **structure**: N directories / M files; git: yes (X commits) / no;
+- **boundary and check**: directory-level only, no dependency analysis, no
+  network; `check: ok` or `check: N issue(s)`;
+- **next**: the handoff below.
+
+Hard rules: never list a file as written if it was not; never claim a git
+summary when git is absent or has no commits; a zero-directory project reads
+"empty project, no structure yet"; do not expand the mermaid graph.
+
+## Handoff
+
+- Empty project (0 directories, 0 files) or no code files → `/osp-help`; the
+  MVP route is reached through `/osp-triage`.
+- Code files present, or the answer is unclear → `/osp-help`; use
+  `/osp-status` for "where am I".
+- Refresh → continue the original task; if there is none, use `/osp-status`.
+- Do not recommend `/osp-arm` on a first initialization.
+
+## Never
+
+- Do not create source files, documents, a README, or a git repository; only
+  `.osp/`.
+- Do not overwrite existing `contract.json`, `state.md`, or `kanban.md`, and do
+  not change the enforcement mode.
+- Do not auto-install hooks, auto-arm, or auto-triage.
+- Do not perform dependency analysis, make network calls, or install tools.
+- Do not present the directory map as a dependency graph, and do not invent
+  missing results.
+- The checker is read-only: do not repair or delete state files.
