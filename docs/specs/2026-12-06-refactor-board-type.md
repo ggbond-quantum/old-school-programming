@@ -2,7 +2,7 @@
 id: spec-2026-12-06-refactor-board-type
 type: spec
 work_item: K72
-status: draft
+status: satisfied
 supersedes: null
 owner: r-analyst
 created: 2026-12-06
@@ -14,7 +14,7 @@ size_history: none
 # Spec: Bug — `osp_board.py` rejects the `refactor` type
 
 - Date: 2026-12-06
-- Status: draft
+- Status: satisfied (fixed 2026-12-06)
 - Traces to: ADR
   [2026-12-05-refactor-as-sixth-workflow](../adr/2026-12-05-refactor-as-sixth-workflow.md);
   Refactor workflow Spec
@@ -64,30 +64,49 @@ tuple, and no board test asserted the full type vocabulary.
   that the refusal message lists the seven workflow types.
 - No other file changes; no new document type.
 
-Adjacent defects are new Bug items. The MVP workflow change only adds `mvp` to
-`TYPES`; it does not fix this omission.
+Adjacent defects are new Bug items. The MVP workflow change only added `mvp`
+to `TYPES`; this Bug adds the missing `refactor` and keeps the accepted refactor
+ADR's vocabulary whole.
 
 ## Regression (GREEN)
 
-A new board test adds a `refactor` row and asserts the type; the full suite
-stays green.
+`tests/test_osp_board.py` adds a successful `refactor` add and an exact
+unknown-type refusal check.
+
+- RED (before the fix):
+  `osp_board.add(root, "refactor probe", "", "refactor")` ->
+  `REFUSED: unknown type 'refactor' (use feature | bug | experiment |
+  architecture | algorithm | mvp)`.
+- GREEN:
+  `.venv/Scripts/python.exe -m pytest -q tests/test_osp_board.py` ->
+  `17 passed in 19.60s`.
+- Full suite: `.venv/Scripts/python.exe -m pytest -q` ->
+  `286 passed, 2 skipped in 275.09s`.
+- `python scripts/osp_docs_index.py rebuild` / `check` and
+  `python scripts/osp_sad_check.py` -> green after this update.
 
 ## Acceptance criteria
 
-- [ ] `osp_board.add(..., "refactor")` returns a row with `type == "refactor"`.
-- [ ] The unknown-type refusal message lists
+- [x] `osp_board.add(..., "refactor")` returns a row with `type == "refactor"`.
+- [x] The unknown-type refusal message lists
       `feature | bug | refactor | experiment | architecture | algorithm | mvp`.
-- [ ] The new board test fails before the fix and passes after it.
-- [ ] The full test suite, docs index check, and SAD check are green.
+- [x] The new board test fails before the fix and passes after it.
+- [x] The full test suite, docs index check, and SAD check are green.
 
 ## Review
 
-<Reviewer verdict after the fix: RED failed before, GREEN passes, and the diff
-contains only the tuple and the board test.>
+Independent reviewer (read-only subagent) verdict: PASS. It confirmed the diff
+contains only the `TYPES` tuple and the two board tests, the tuple matches the
+accepted refactor ADR, and the tests cover a successful `refactor` add and the
+exact seven-type refusal message; `pytest -q tests/test_osp_board.py` -> 17
+passed. Findings: Low (the refusal test initially used substring assertions,
+tightened to the exact `feature | bug | refactor | ...` string) and Low (the
+Spec checkboxes and status were open, closed in this update). No Blocker or
+High.
 
 ## Write-back check
 
-- [ ] New architectural decision made? → No; this restores the accepted
+- [x] New architectural decision made? → No; this restores the accepted
       refactor ADR's type vocabulary.
-- [ ] The expectation was undocumented? → No.
-- [ ] Project structure changed? → No.
+- [x] The expectation was undocumented? → No.
+- [x] Project structure changed? → No.

@@ -177,6 +177,20 @@ def test_add_supports_mvp_type(tmp_path):
     assert row["type"] == "mvp"
 
 
+def test_add_supports_refactor_type(tmp_path):
+    row, error = osp_board.add(
+        tmp_path, "Refactor", "docs/specs/refactor.md", "refactor")
+    assert error is None
+    assert row["type"] == "refactor"
+
+
+def test_unknown_type_refusal_lists_every_workflow_type(tmp_path):
+    _, error = osp_board.add(tmp_path, "Nope", "", "nope")
+    expected = ("feature | bug | refactor | experiment | architecture | "
+                "algorithm | mvp")
+    assert error and expected in error
+
+
 def test_done_gate_for_mvp_checks_spec_items(tmp_path):
     doc = tmp_path / "docs" / "specs" / "mvp.md"
     doc.parent.mkdir(parents=True)
