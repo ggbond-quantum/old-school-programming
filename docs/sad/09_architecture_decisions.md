@@ -27,6 +27,8 @@ applies_to: 0.3.1
 
 | Date | Decision | Record | Status | Supersedes |
 |---|---|---|---|---|
+| 2026-12-06 | The worklog contract moves to a dedicated `osp-worklog` skill; schema v2 (minute-stamp `date`, `role_id`, `commit`, `spec`, `orca_session_id`, `worktree_id`, `decision`-marked records); consumers dual-read legacy generations; no migration and no mechanical gate. | [ADR 2026-12-06 worklog schema](../adr/2026-12-06-worklog-schema-and-skill.md) | accepted | Amends the 2026-12-05 worklog-first injection ADR (`session_ref` → `orca_session_id`). |
+| 2026-12-05 | `osp-doc` is the document-management skill: living SAD + PRD carry revision history; templates are grouped one directory per document type; the TRD stays change-level, aligned to the external guide (15 chapter files, quick/standard/full tiers); legacy docs are archived with redirects; enforcement is advisory plus extended `osp_sad_check`. | [ADR 2026-12-05 document management](../adr/2026-12-05-document-management-system.md) | accepted | Extends the 2026-12-04 SAD decision (TRD directory form; living PRD; archive policy). |
 | 2026-12-05 | The injection manifest converges to worklog-record selection (`.osp/context/manifests/<id>.json`, parallel `worklog` selectors, cap 20); the `reads` field is deleted; worklog entries are the preferred context channel. | [ADR 2026-12-05 worklog-first injection](../adr/2026-12-05-worklog-first-injection.md) | accepted | Amends the 2026-12-05 role package ADR (reads manifest, cap 16). |
 | 2026-12-05 | Refactor is the sixth user-facing workflow: behavior-preserving delivery, two lanes, one Refactor Spec with expand-contract tickets, client target + acceptance. | [ADR 2026-12-05 refactor](../adr/2026-12-05-refactor-as-sixth-workflow.md) | accepted | Amends the five-type count in the 2026-12-03 five-workflow split. |
 | 2026-12-05 | The role package is SOUL.md (persona) + role.toml (machine config) + SKILL.md; briefs embed SOUL-first; the AM injects context via `.osp/context/reads/<id>.json` (cap 16) and repeatable `--context`. | [ADR 2026-12-05 role package](../adr/2026-12-05-role-package-soul-and-context-injection.md) | accepted | — |
@@ -69,6 +71,8 @@ status line does not make them current over a newer decision.
 
 | ADR | Status |
 |---|---|
+| [2026-12-06 Worklog schema v2 and the osp-worklog skill](../adr/2026-12-06-worklog-schema-and-skill.md) | accepted |
+| [2026-12-05 Document management system](../adr/2026-12-05-document-management-system.md) | accepted |
 | [2026-12-05 Worklog-first injection and manifest convergence](../adr/2026-12-05-worklog-first-injection.md) | accepted |
 | [2026-12-05 Refactor as the sixth workflow](../adr/2026-12-05-refactor-as-sixth-workflow.md) | accepted |
 | [2026-12-05 Role package SOUL and context injection](../adr/2026-12-05-role-package-soul-and-context-injection.md) | accepted |
@@ -121,7 +125,7 @@ their primary document; the SAD is updated at write-back.
 
 ## How to add or change a decision
 
-1. Write an ADR under `docs/adr/` (template: `templates/adr.md`) or a dated
+1. Write an ADR under `docs/adr/` (template: `templates/adr/adr.md`) or a dated
    decision-log entry here. State context, decision, alternatives, and
    consequences.
 2. Get human acceptance; set `status: accepted` and, when needed,

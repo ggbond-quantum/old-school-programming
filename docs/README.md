@@ -14,14 +14,18 @@ regenerable `.osp/context/` digests. Personal research and design inputs live in
 | Plan | `docs/plans/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | ADR | `docs/adr/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | Spec | `docs/specs/` | `<yyyy-mm-dd>-<title>.md` | single file |
-| PRD | `docs/prd/` | `<yyyy-mm-dd>-<title>/` | directory: index / business / features / user-flows / roadmap / structure |
-| TRD | `docs/trd/` | `<yyyy-mm-dd>-<change>.md` | single file: change-level technical requirements |
+| PRD | `docs/prd/` | fixed living files (`index.md` + five sections) + `archive/` | living directory: index / business / features / user-flows / roadmap / structure; front-matter `type: prd`, `version`, `applies_to`; updated in place, one Revision history row per update |
+| TRD | `docs/trd/` | `<yyyy-mm-dd>-<slug>/` (standard/full) or `<yyyy-mm-dd>-<slug>.md` (quick) | change-level technical requirements: only the chapters the scale tier includes; see `templates/trd/index.md` |
 | Algorithm Note | `docs/algorithms/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | Minutes | `docs/meetings/` | `<yyyy-mm-dd>-<title>.md` | single file: roundtable record; front-matter `type: minutes`, `date`, optional `work_item` |
 
 Titles: lowercase ASCII slugs, hyphenated. Scaffold any type with the `/osp-doc`
-skill; canonical templates live in [`templates/`](../templates/) (each carries a
-word budget).
+skill; canonical templates live in one directory per document type under
+[`templates/`](../templates/) (`templates/adr/`, `templates/spec/`,
+`templates/trd/`, `templates/plan/`, `templates/context/`, `templates/process/`,
+`templates/sad/`, `templates/prd/`; each carries a word budget). Superseded
+dated documents are archived under their type's `archive/` with a redirect
+README — never mix historical and active files at the top level.
 
 ## Software Architecture Document (SAD)
 
@@ -67,10 +71,12 @@ override a decision.
 
 The archived project-level TRD 01–07 is at
 [`docs/trd/archive/2026-12-02-super-agent-workflow/`](trd/archive/2026-12-02-super-agent-workflow/README.md).
-Future TRDs are change-level: one file per feature or bug change.
+Future TRDs are change-level: standard/full tiers are directories of chapter
+files, the quick tier is a single file — the scale table lives in
+[`templates/trd/index.md`](../templates/trd/index.md).
 
 The domain glossary lives at `docs/CONTEXT.md` (template:
-`templates/context.md`). It is a glossary, not a dated document; create it when
+`templates/context/context.md`). It is a glossary, not a dated document; create it when
 the first term is resolved. An **Experiment** uses the Spec type in `docs/specs/`
 and is an evidence work item (a child of a Bug, Feature, or Algorithm, or a
 standalone hypothesis). It has two lanes: `diagnostic` (a cause or a
@@ -84,19 +90,25 @@ document for an algorithm item and is accepted by the client.
 
 ## Size tiers — right-size the process
 
+The `/osp-doc` skill owns the authoritative when-to-write decision tree; the
+tiers below summarize it.
+
 - **T-small** (tiny Feature or bug fix): a Feature gets a small durable Spec in
   `docs/specs/<date>-<slug>.md` (canonical template, aim <=400 words); a Bug may
   use `.osp/plan.md` with the RED evidence and a one-line root cause.
   `.osp/plan.md` always mirrors the Spec's `- [ ]` criteria. Add an ADR only if a
-  real architectural decision was made.
+  real architectural decision was made. No TRD by default; a quick single-file
+  TRD is written only when architecture impact overflows the Spec.
 - **T-medium** (a normal Feature or Bug): update the project-level living PRD;
   update the affected SAD views and decision log when architecture changes; add a
-  change-level TRD when the technical requirements are non-trivial; add a Spec. A
-  Bug uses `templates/bug-spec.md`; a Feature uses the canonical Spec. The SAD is
+  change-level TRD (standard tier) when the technical requirements are
+  non-trivial; add a Spec. A
+  Bug uses `templates/spec/bug-spec.md`; a Feature uses the canonical Spec. The SAD is
   the project-level living architecture document; do not create per-feature
   copies.
 - **T-large** (a Feature or Bug that changes module boundaries, data flow, or
-  public contracts): update the living PRD and SAD; add a change-level TRD,
+  public contracts): update the living PRD and SAD; add a change-level TRD
+  (full tier),
   ADR(s), a parent Spec, and child Specs. The architecture lane runs a per-K
   full-repository scan (`osp-architecture-scan`) before design; a T-large Bug
   adds a targeted impact analysis and a minimal mainline baseline
@@ -190,11 +202,20 @@ A missing hook means the gate is offline; `python scripts/osp_install.py
 
 ## Work logs
 
-Canonical ledger: `.osp/roles/<id>/worklog.jsonl`, append-only:
+Canonical ledger: `.osp/roles/<id>/worklog.jsonl`, append-only. Schema v2
+(contract: [`skills/osp-worklog/SKILL.md`](../skills/osp-worklog/SKILL.md)):
+`date` is a minute-stamp (`YYYY-MM-DDTHH:MM`), `role_id`/`orca_session_id`/
+`worktree_id` are auto-filled by the writer, `commit` carries the artifact
+commit prefix, `evidence` carries the proof, and a non-empty `decision` marks a
+decision record:
 
 ```json
-{"date":"YYYY-MM-DD","summary":"...","files":["a"],"commit_hash":"<hash>","session":"docs/specs/<file>.md"}
+{"date":"YYYY-MM-DDTHH:MM","role_id":"engineer","item":"K<n>","summary":"...","files":["a"],"commit":"<hash-prefix>","evidence":"uv run pytest -q -> 243 passed","session":"docs/specs/<file>.md","spec":"docs/specs/<file>.md","orca_session_id":"","worktree_id":"","decision":null}
 ```
+
+Legacy generations (`run_id`, `commit_hash`, `session_ref`, date-only `date`)
+are never rewritten; consumers read both shapes through
+`scripts/osp_worklog.py::normalize_record`.
 
 Role definitions live in `roles/`; worklogs live in `.osp/roles/`. `.osp/roles.db` is frozen legacy data.
 
@@ -223,6 +244,9 @@ Algorithm Note with child Experiments and the pre-registered protocol. The other
 `scripts/osp_hook.py` handles SessionStart,
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
+
+`/osp-help` is a static, user-invoked beginner guide to the six workflows; use
+`/osp-status` for state and `/osp-why` for explanations.
 
 The six user-facing workflows are `osp-feature`, `osp-bug`, `osp-refactor`,
 `osp-experiment`, `osp-architecture`, and `osp-algorithm`; `osp-workflow` is the
@@ -258,7 +282,7 @@ conflict in framing, a T-large option comparison, and a one-way-door stress
 test — the AM must propose convening one; the user decides. It is never a gate
 and never opens an attention ticket. Claims carry evidence or are marked as
 opinion; only evidence-backed decisions enter the closing table. A session can
-leave minutes under `docs/meetings/` (template `templates/minutes.md`), and its
+leave minutes under `docs/meetings/` (template `templates/process/minutes.md`), and its
 conclusions reach an ADR only through the AM handoff to the owning writer skill
 ([ADR: roundtable and minutes](adr/2026-12-05-roundtable-and-minutes.md)).
 
@@ -359,6 +383,7 @@ The old `.osp/context/graphs/` and `metrics/` outputs remain as legacy files.
 The FastAPI server, SQLite index, `/api/*`, `osp` CLI, `roleloader.mjs`, web
 console, and Windows runtime installer were removed on 2026-12-01. See ADR
 [2026-12-01-remove-runtime-cli](adr/2026-12-01-remove-runtime-cli.md). The
-historical PRD/TRD under `docs/prd/2026-10-27-*` and `docs/trd/2026-10-27-*`
-document the retired runtime; roles, work logs, gates, documents, and the board
-remain current.
+historical PRD/TRD archived under
+`docs/prd/archive/2026-10-27-role-management-system/` and
+`docs/trd/archive/2026-10-27-role-management-system/` document the retired
+runtime; roles, work logs, gates, documents, and the board remain current.
