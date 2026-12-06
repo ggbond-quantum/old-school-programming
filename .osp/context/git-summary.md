@@ -1,24 +1,24 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `5e7ee42` (2026-12-06) feat(init): add safe paths and honest degradation
+- `20a811b` (2026-12-06) feat(check): add a read-only .osp integrity checker
+- `b6765b6` (2026-12-06) docs(spec): pin the osp-init v2 acceptance criteria
+- `0581834` (2026-12-06) docs(adr): record the osp-init v2 decision
+- `61336a9` (2026-12-06) chore(worklog): close K72
+- `b1064bf` (2026-12-06) fix(board): accept the refactor work type
+- `f285e11` (2026-12-06) chore(worklog): close K71 and record the MVP workflow
+- `14faad5` (2026-12-06) feat(workflow): add the seventh MVP workflow
+- `cfed4ac` (2026-12-06) docs(worklog): record K70 osp-help beginner guide
+- `7ded345` (2026-12-06) feat(osp-help): replace the orientation catalog with the six-workflow beginner g
+- `aecb60c` (2026-12-06) role: am - K67/K68 done, worklog schema v2 records, board and context refresh
+- `fb2dab3` (2026-12-06) docs(trd): complete the TRD archive moves (K67 follow-up)
+- `a2995f1` (2026-12-06) docs(readme): document-type table, worklog section, decision log rows (K67/K68)
+- `411394e` (2026-12-06) docs(worklog): osp-worklog skill and SAD crosscutting contract (K68)
+- `68c8ed4` (2026-12-06) feat(worklog): schema v2 writer, dual-read helper, consumer adoption (K68)
+- `0107835` (2026-12-06) docs(system): living PRD skeleton, revision history, legacy archive with redirec
+- `f9317f3` (2026-12-06) docs(templates): group templates by document type; add 15-chapter TRD template (
+- `4856fef` (2026-12-06) docs(k67,k68): accept document-management and worklog-schema ADRs with specs
 - `6c64329` (2026-12-06) role: am — fix K65 id collision: renumber the refactor decision ADR to K69
 - `37f4736` (2026-12-05) role: am — move K65 to done; first engineer injection manifest
-- `f539b8d` (2026-12-05) docs: amend K64 contract to worklog-first injection; wire skills and SAD (K65)
-- `56e3170` (2026-12-05) feat(brief): worklog-record selection manifest replaces the reads manifest (K65)
-- `6acd46e` (2026-12-05) docs: spec + adr for worklog-first context injection (K65)
-- `0ee75d3` (2026-12-05) chore(worklog): record the refactor workflow implementation
-- `d623aa7` (2026-12-05) feat(refactor): add the sixth workflow with two lanes
-- `10b7e5a` (2026-12-05) role: am — move K64 to done on the board
-- `f4ea596` (2026-12-05) docs: wire SOUL-first role loading and reads manifest into skills and SAD (K64)
-- `18847b1` (2026-12-05) refactor(roles): slim role.toml to machine config, add SOUL.md persona to all 12
-- `1217518` (2026-12-05) chore(worklog): record the K62/K63 merge and acceptance
-- `12358f2` (2026-12-05) chore(board): close K62/K63 after the roundtable merge and acceptance
-- `13e5eb2` (2026-12-05) feat(brief): SOUL-first package embedding, reads manifest injection, repeatable 
-- `41bd847` (2026-12-05) chore(worklog): record the roundtable implementation
-- `64d0b03` (2026-12-05) docs: spec + adr for role package slimming and context injection (K64)
-- `4e9ea79` (2026-12-05) docs(roundtable): wire the trigger contract into the routes and satisfy the Spec
-- `6703fd6` (2026-12-05) feat(docs-index): index and watchdog accept meeting minutes (K63)
-- `754ffe5` (2026-12-05) feat(roundtable): add the trigger contract, upgrade party mode, and add minutes 
-- `154a3e4` (2026-12-05) chore(worklog): record the roundtable and minutes decision session
-- `8d69dd1` (2026-12-05) chore(board): open K62/K63 for the roundtable and minutes work
 
-> Total commits: 277. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 295. This file is a pointer-style digest; it does not replace git itself.
