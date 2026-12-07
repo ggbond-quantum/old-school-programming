@@ -81,6 +81,6 @@
 | K73 | osp-init v2 — integrity checker, safe paths, never-fail degradation | feature | done | docs/specs/2026-12-06-osp-init-spec-v2.md | 2026-12-06T16:01:14 |  |  |
 | K74 | Plugin installation — one OSP bundle across coding agents | feature | doing | docs/specs/2026-12-07-plugin-installation.md | 2026-12-07T10:29:45 |  |  |
 | K75 | OSP_ROOT path contract | feature | done | docs/specs/2026-12-07-osp-root-path-contract.md | 2026-12-07T11:39:22 |  | K74 |
-| K76 | Host manifest matrix | feature | backlog | docs/specs/2026-12-07-host-manifest-matrix.md | 2026-12-07T11:08:57 |  | K74 |
+| K76 | Host manifest matrix | feature | doing | docs/specs/2026-12-07-host-manifest-matrix.md | 2026-12-07T11:41:56 |  | K74 |
 | K77 | Installer native scopes and hooks | feature | backlog | docs/specs/2026-12-07-installer-native-scopes.md | 2026-12-07T11:08:57 |  | K74 |
 | K78 | Legacy migration and release verification | feature | backlog | docs/specs/2026-12-07-legacy-migration-verification.md | 2026-12-07T11:08:58 |  | K74 |
