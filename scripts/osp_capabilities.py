@@ -1,103 +1,140 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""osp:capabilities — native capability handoff table (L0).
+"""osp:capabilities — installed agent capability inventory (L0).
 
-Scans the project and the Trae home for skills, plugins, MCP servers, and
-common CLIs, then writes `.osp/capabilities.md` with a capability-domain
-handoff table, per-source counts, missing domains, and an honest boundary.
+Scans each detected agent's home for skills, plugins, and MCP servers, plus
+project skills and common CLIs, then writes `.osp/capabilities.md`. Items are
+listed by agent and kind with names and descriptions; the scan does not
+classify them into domains. The agent matches a task to an item by name and
+description.
 
 Filesystem/config scan only: no network, no live session state. Remote
 marketplace items that are not installed do not appear here. Every read or
-parse failure degrades to a warning in the table; the script always exits 0.
+parse failure degrades to a warning; the script always exits 0.
 """
 
+import argparse
 import json
 import os
 import shutil
 import sys
+import tomllib
 from datetime import datetime
 from pathlib import Path
 
-DOMAINS = {
-    "references": {
-        "primary": ("zotero",),
-        "also": ("paper-lookup", "citation-management"),
-        "handoff": "文献/引用 — bibliographies, citations, BibTeX, paper libraries.",
-        "missing": "install/configure Zotero or a citation skill/MCP.",
+CLI_NAMES = ("node", "python", "uv", "git", "gh", "glab", "docker", "npm", "pnpm")
+
+# Agent-facing install roots. A host is detected when any of its ``homes``
+# exists. The registry is data-driven so a new host can be added without
+# touching the scan logic.
+HOSTS = {
+    "trae": {
+        "label": "Trae / Trae CN",
+        "homes": (".trae-cn", ".trae"),
+        "skills": (".trae-cn/skills", ".trae/skills"),
+        "plugins": (".trae-cn/plugins", ".trae/plugins"),
+        "mcp_metadata": (".trae-cn/mcps", ".trae/mcps"),
+        "mcp_configs": (".trae/mcp.json",),
     },
-    "nvidia": {
-        "primary": ("aiq-deploy", "aiq-research", "omniverse-", "cuopt-",
-                    "dynamo-", "nemoclaw-", "physical-ai-"),
-        "also": ("optimize-for-gpu",),
-        "handoff": "NVIDIA 生态 — GPU/CUDA, Omniverse, NIM, AI-Q, cuOpt.",
-        "missing": "install or enable an NVIDIA skill/plugin/MCP.",
+    "claude": {
+        "label": "Claude Code",
+        "homes": (".claude",),
+        "skills": (".claude/skills",),
+        "plugins": (".claude/plugins",),
+        "mcp_configs": (".claude.json", ".claude/settings.json"),
     },
-    "browser": {
-        "primary": ("browser", "agent-browser", "webapp-testing", "playwright"),
-        "also": ("browse",),
-        "handoff": "浏览器/UI — page automation, scraping, UI tests.",
-        "missing": "install a browser skill/plugin or a Playwright MCP.",
+    "codex": {
+        "label": "Codex CLI",
+        "homes": (".codex",),
+        "skills": (".codex/skills",),
+        "plugins": (),
+        "mcp_configs": (".codex/config.toml",),
     },
-    "deployment": {
-        "primary": ("deployment", "land-and-deploy", "setup-deploy", "canary"),
-        "also": ("ship",),
-        "handoff": "部署/运维 — deploy, release, canary, infra status.",
-        "missing": "install a deployment skill/plugin/MCP.",
+    "qwen": {
+        "label": "Qwen Code",
+        "homes": (".qwen",),
+        "skills": (),
+        "plugins": (".qwen/plugins",),
+        "mcp_configs": (".qwen/settings.json",),
     },
-    "design": {
-        "primary": ("trae-design", "design-", "frontend-design", "figma"),
-        "also": ("design-consultation",),
-        "handoff": "设计/视觉 — UI design, design systems, Figma.",
-        "missing": "install a design skill/plugin or a Figma MCP.",
+    "codebuddy": {
+        "label": "CodeBuddy",
+        "homes": (".codebuddy",),
+        "skills": (".codebuddy/skills-marketplace",),
+        "plugins": (".codebuddy/plugins",),
+        "mcp_configs": (".codebuddy/mcp.json", ".codebuddy/settings.json"),
     },
-    "office_docs": {
-        "primary": ("office-plugin", "docx", "pdf", "xlsx", "doc page"),
-        "also": ("document-generate",),
-        "handoff": "文档/办公 — DOCX/PDF/XLSX/PPTX creation or editing.",
-        "missing": "install an office/document skill or plugin.",
+    "copilot": {
+        "label": "GitHub Copilot",
+        "homes": (".copilot",),
+        "skills": (),
+        "plugins": (),
+        "mcp_configs": (".copilot/config.json",),
     },
-    "security": {
-        "primary": ("security-review", "security-best-practices", "cso"),
-        "also": ("security-audit",),
-        "handoff": "安全 — security review, audit, secret scanning.",
-        "missing": "install a security skill/plugin/MCP.",
+    "opencode": {
+        "label": "OpenCode",
+        "homes": (".config/opencode",),
+        "skills": (".config/opencode/skills",),
+        "plugins": (".config/opencode/plugins",),
+        "mcp_configs": (".config/opencode/opencode.json",),
     },
-    "web_research": {
-        "primary": ("deep-research", "research", "exa-search", "parallel-web",
-                    "web-content-fetcher"),
-        "also": (),
-        "handoff": "外部检索 — market/web search, literature, external evidence.",
-        "missing": "install a web-research skill/plugin/MCP.",
+    "cursor": {
+        "label": "Cursor",
+        "homes": (".cursor",),
+        "skills": (),
+        "plugins": (),
+        "mcp_configs": (".cursor/mcp.json", ".cursor/settings.json"),
     },
-    "issue_tracker": {
-        "primary": ("gh-cli", "pr", "triage"),
-        "also": ("git-commit",),
-        "handoff": "Issue/PR — tracker operations, triage, PR workflows.",
-        "missing": "install a tracker skill/plugin/MCP or the gh CLI.",
+    "gemini": {
+        "label": "Gemini CLI",
+        "homes": (".gemini",),
+        "skills": (),
+        "plugins": (),
+        "mcp_configs": (".gemini/settings.json",),
     },
-    "media": {
-        "primary": ("scientific-slides", "pptx-posters", "infographics",
-                    "generate-image"),
-        "also": ("html-report-presentation",),
-        "handoff": "媒体/演示 — slides, posters, video, images, infographics.",
-        "missing": "install a media/presentation skill/plugin.",
+    "kimi": {
+        "label": "Kimi Code",
+        "homes": (".kimi",),
+        "skills": (),
+        "plugins": (),
+        "mcp_configs": (".kimi/settings.json", ".kimi/mcp.json"),
     },
-    "code_intelligence": {
-        "primary": ("improve-codebase-architecture", "codebase-design", "codebase"),
-        "also": (),
-        "handoff": "代码理解 — codebase index, review, architecture, refactors. "
-                   "Deep module analysis: install the external TopoCodology CLI (`topo`).",
-        "missing": "install a code-intelligence skill/plugin or enable the native index.",
+    "hermes": {
+        "label": "Hermes Agent",
+        "homes": (".hermes",),
+        "skills": (),
+        "plugins": (".hermes/plugins",),
+        "mcp_configs": (".hermes/config.json",),
     },
-    "mcp_external": {
-        "primary": (),
-        "also": (),
-        "handoff": "其他 MCP — MCP servers available outside the domains above.",
-        "missing": "install or configure another MCP server.",
+    "factory": {
+        "label": "Factory Droid",
+        "homes": (".factory",),
+        "skills": (),
+        "plugins": (),
+        "mcp_configs": (".factory/mcp.json", ".factory/settings.json"),
     },
 }
 
-CLI_NAMES = ("node", "python", "uv", "git", "gh", "glab", "docker", "npm", "pnpm")
+
+def detect_agents(home, agents="auto"):
+    """Return the host ids to scan; ``auto`` detects existing home dirs."""
+    home = Path(home)
+    if agents == "all":
+        return list(HOSTS)
+    if agents and agents != "auto":
+        if isinstance(agents, str):
+            requested = [part.strip() for part in agents.split(",") if part.strip()]
+        else:
+            requested = [str(part).strip() for part in agents if str(part).strip()]
+        unknown = [host for host in requested if host not in HOSTS]
+        if unknown:
+            raise ValueError(f"unknown agent(s): {', '.join(unknown)}")
+        return requested
+    found = [
+        host for host, config in HOSTS.items()
+        if any((home / rel).exists() for rel in config["homes"])
+    ]
+    return found or ["trae"]
 
 
 def _warn(warnings, message):
@@ -112,46 +149,6 @@ def _load_json(path, warnings, label):
     except (OSError, ValueError) as exc:
         _warn(warnings, f"{label}: {exc}")
         return None
-
-
-def _pattern_match(text, pattern):
-    """Match a curated domain pattern against a capability name.
-
-    Short tokens (<=4) must match the whole name; a trailing ``-`` means
-    prefix (``omniverse-``); everything else is a substring.
-    """
-    text = text.lower()
-    pattern = pattern.lower()
-    if len(pattern) <= 4:
-        return text == pattern
-    if pattern.endswith("-"):
-        return text.startswith(pattern) or text == pattern[:-1]
-    return pattern in text
-
-
-def _domain_sources(items, domain):
-    """Curated priority matches for one domain; OSP project skills are absent.
-
-    ``items`` only carries external capabilities (user, builtin, plugin, MCP).
-    Ordering is priority list first, then skill/plugin/MCP, then label.
-    """
-    config = DOMAINS[domain]
-    priorities = list(config["primary"]) + list(config["also"])
-    matched = []
-    for item in items:
-        best = None
-        for index, pattern in enumerate(priorities):
-            if _pattern_match(item["name"], pattern) or _pattern_match(item["text"], pattern):
-                best = index
-                break
-        if best is not None:
-            matched.append((best, item["rank"], item["label"]))
-    matched.sort()
-    sources = []
-    for _, _, label in matched:
-        if label not in sources:
-            sources.append(label)
-    return sources
 
 
 def _read_skill(path):
@@ -191,6 +188,199 @@ def _scan_skill_dir(base, source, warnings, only_skills=False):
     except OSError as exc:
         _warn(warnings, f"skill scan failed for {base}: {exc}")
     return results
+
+
+def _host_home(home, config):
+    for rel in config["homes"]:
+        path = home / rel
+        if path.is_dir():
+            return path
+    return home / config["homes"][0]
+
+
+def _scan_host_skills(home, host, config, warnings):
+    results = []
+    for rel in config.get("skills", ()):
+        base = home / rel
+        if base.is_dir():
+            for skill in _scan_skill_dir(base, host, warnings):
+                skill["host"] = host
+                results.append(skill)
+    return _dedupe_skills(results)
+
+
+def _scan_host_plugin_skills(home, host, config, warnings):
+    results = []
+    for rel in config.get("plugins", ()):
+        base = home / rel
+        if base.is_dir():
+            for skill in _scan_skill_dir(base, host, warnings, only_skills=True):
+                skill["host"] = host
+                results.append(skill)
+    return _dedupe_skills(results)
+
+
+def _find_plugin_manifests(base):
+    found = []
+    for pattern in (
+        ".claude-plugin/plugin.json",
+        ".trae-plugin/plugin.json",
+        "plugin.json",
+    ):
+        try:
+            for path in sorted(base.rglob(pattern)):
+                if any(part in ("node_modules", ".git") for part in path.parts):
+                    continue
+                found.append(path)
+        except OSError:
+            continue
+    return sorted(set(found), key=lambda path: str(path))
+
+
+def _manifest_mcp_names(manifest):
+    if not isinstance(manifest, dict):
+        return []
+    mcp = manifest.get("mcpServers")
+    if isinstance(mcp, dict):
+        return [str(name) for name in mcp]
+    if isinstance(mcp, list):
+        return [str(name) for name in mcp]
+    return []
+
+
+def _scan_host_plugins(home, host, config, warnings):
+    results = []
+    seen = set()
+    for rel in config.get("plugins", ()):
+        base = home / rel
+        if not base.is_dir():
+            continue
+        for manifest_path in _find_plugin_manifests(base):
+            data = _load_json(
+                manifest_path, warnings, f"{host} plugin manifest {manifest_path}"
+            )
+            if not isinstance(data, dict):
+                continue
+            name = data.get("name")
+            if not name:
+                continue
+            if manifest_path.parent.name.startswith("."):
+                root = manifest_path.parent.parent
+            else:
+                root = manifest_path.parent
+            key = (host, str(name))
+            if key in seen:
+                continue
+            seen.add(key)
+            results.append({
+                "id": f"{host}:{name}",
+                "name": str(name),
+                "version": data.get("version") or "?",
+                "enabled": "unknown",
+                "description": data.get("description") or "",
+                "mcp": _manifest_mcp_names(data),
+                "path": str(root),
+                "host": host,
+            })
+    return results
+
+
+def _mcp_names_from_json(path, warnings):
+    data = _load_json(path, warnings, f"MCP config {path}")
+    if not isinstance(data, dict):
+        return []
+    spec = None
+    for key in ("mcpServers", "servers", "mcp_servers"):
+        if isinstance(data.get(key), dict):
+            spec = data[key]
+            break
+    if spec is None and isinstance(data.get("mcp"), dict):
+        mcp = data["mcp"]
+        for key in ("servers", "mcpServers"):
+            if isinstance(mcp.get(key), dict):
+                spec = mcp[key]
+                break
+    if not isinstance(spec, dict):
+        return []
+    results = []
+    for name, value in spec.items():
+        description = value.get("description", "") if isinstance(value, dict) else ""
+        results.append((str(name), description))
+    return results
+
+
+def _mcp_names_from_toml(path, warnings):
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        _warn(warnings, f"MCP config {path}: {exc}")
+        return []
+    spec = data.get("mcp_servers") if isinstance(data, dict) else None
+    if not isinstance(spec, dict) and isinstance(data, dict):
+        mcp = data.get("mcp")
+        spec = mcp.get("servers") if isinstance(mcp, dict) else None
+    if not isinstance(spec, dict):
+        return []
+    return [(str(name), "") for name in spec]
+
+
+def _scan_host_mcps(home, host, config, warnings):
+    results = []
+    seen = set()
+    for rel in config.get("mcp_configs", ()):
+        path = home / rel
+        if not path.is_file():
+            continue
+        names = (
+            _mcp_names_from_toml(path, warnings)
+            if path.suffix == ".toml"
+            else _mcp_names_from_json(path, warnings)
+        )
+        for name, description in names:
+            key = name.strip().lower().removeprefix("mcp_")
+            if key in seen:
+                continue
+            seen.add(key)
+            results.append({
+                "name": name,
+                "tools": 0,
+                "sources": [f"{host} config"],
+                "description": description,
+                "host": host,
+            })
+    return results
+
+
+def _merge_mcps(entries):
+    merged = {}
+    for entry in entries:
+        key = str(entry.get("name", "")).strip().lower().removeprefix("mcp_")
+        if not key:
+            continue
+        current = merged.get(key)
+        if current is None:
+            merged[key] = {
+                "name": entry["name"],
+                "tools": entry.get("tools", 0),
+                "sources": list(entry.get("sources", [])),
+                "description": entry.get("description", ""),
+                "host": entry.get("host", ""),
+            }
+            continue
+        current["tools"] = max(current["tools"], entry.get("tools", 0))
+        for source in entry.get("sources", []):
+            if source not in current["sources"]:
+                current["sources"].append(source)
+        if entry.get("description") and not current["description"]:
+            current["description"] = entry["description"]
+    return [merged[key] for key in sorted(merged)]
+
+
+def _short(text, limit=110):
+    text = " ".join(str(text or "").split())
+    if len(text) <= limit:
+        return text
+    return text[: limit - 1] + "…"
 
 
 def _scan_plugins(home, warnings):
@@ -388,157 +578,208 @@ def _display(path, root, home):
     return str(path)
 
 
-def _scope(root, home, data, warnings):
-    base = home / ".trae-cn"
-
-    def row(label, path, count):
-        path = Path(path)
-        if path.exists():
-            status = f"present ({count})" if count is not None else "present"
-        else:
-            status = "absent"
-        return {"label": label, "path": _display(path, root, home), "status": status}
-
-    return [
-        row("project skill files (.trae/skills)", root / ".trae" / "skills",
-            len(data["project_skills"])),
-        row("project skill files (.agents/skills)", root / ".agents" / "skills",
-            len(data["project_skills"])),
-        row("user skill files", base / "skills", len(data["user_skills"])),
-        row("builtin skill files", base / "builtin_skills", len(data["builtin_skills"])),
-        row("plugin skill files", base / "plugins", len(data["plugin_skills"])),
-        row("installed plugins", base / "installed-plugins.json", len(data["plugins"])),
-        row("plugin config", base / "plugin-config.json", None),
-        row("MCP metadata", base / "mcps", len(data["mcp_servers"])),
-        row("project MCP config", root / ".trae" / "mcp.json", None),
-        {
-            "label": "CLIs (PATH)",
-            "path": "-",
-            "status": f"{len(data['clis'])}/{len(CLI_NAMES)} found",
-        },
-    ]
-
-
-def scan(root, home, appdata=None):
-    """Scan project + home for skills, plugins, MCP servers, and CLIs."""
+def scan(root, home, appdata=None, agents="auto"):
+    """Scan the project and the installed agents for skills, plugins, and MCPs."""
     root = Path(root)
     home = Path(home)
     warnings = []
+    selected = detect_agents(home, agents)
 
     project_skills = _scan_skill_dir(root / ".trae" / "skills", "project", warnings)
     project_skills += _scan_skill_dir(root / ".agents" / "skills", "project", warnings)
-    user_skills = _scan_skill_dir(home / ".trae-cn" / "skills", "user", warnings)
-    builtin_skills = _scan_skill_dir(home / ".trae-cn" / "builtin_skills", "builtin", warnings)
-    plugin_skills = _scan_skill_dir(
-        home / ".trae-cn" / "plugins", "plugin", warnings, only_skills=True
-    )
-    plugins = _scan_plugins(home, warnings)
-    disabled_paths = [
-        Path(plugin["path"]) for plugin in plugins
-        if plugin["enabled"] == "disabled" and plugin["path"]
-    ]
-    plugin_skills = [
-        skill for skill in plugin_skills
-        if not any(Path(skill["path"]).is_relative_to(path) for path in disabled_paths)
-    ]
-    mcp_servers = _scan_mcp(home, root, plugins, warnings, appdata)
-    clis = _scan_clis()
 
-    # Domain handoff sources are native capabilities only. Project skills are
-    # OSP process, so they stay in the counts and never become a handoff source.
-    items = []
-    for skills, label in (
-        (user_skills, "user"),
-        (builtin_skills, "builtin"),
-        (plugin_skills, "plugin"),
-    ):
-        for entry in skills:
-            items.append({
-                "kind": "skill",
-                "rank": 0,
-                "label": f"skill:{entry['name']} ({label})",
-                "name": entry["name"],
-                "text": entry["name"],
-            })
-    for plugin in plugins:
-        if plugin["enabled"] == "disabled":
+    agents_data = {}
+    plugins = []
+
+    if "trae" in selected:
+        config = HOSTS["trae"]
+        trae_home = _host_home(home, config)
+        user_skills = _scan_skill_dir(home / ".trae-cn" / "skills", "user", warnings)
+        builtin_skills = _scan_skill_dir(
+            home / ".trae-cn" / "builtin_skills", "builtin", warnings)
+        plugin_skills = _scan_skill_dir(
+            home / ".trae-cn" / "plugins", "plugin", warnings, only_skills=True)
+        trae_plugins = _scan_plugins(home, warnings)
+        disabled_paths = [
+            Path(plugin["path"]) for plugin in trae_plugins
+            if plugin["enabled"] == "disabled" and plugin["path"]
+        ]
+        plugin_skills = [
+            skill for skill in plugin_skills
+            if not any(
+                Path(skill["path"]).is_relative_to(path) for path in disabled_paths
+            )
+        ]
+        trae_mcps = _scan_mcp(home, root, trae_plugins, warnings, appdata)
+        for entry in (
+            user_skills + builtin_skills + plugin_skills + trae_plugins + trae_mcps
+        ):
+            entry["host"] = "trae"
+        plugin_skills = _dedupe_skills(plugin_skills)
+        agents_data["trae"] = {
+            "label": config["label"],
+            "home": _display(trae_home, root, home),
+            "present": trae_home.is_dir(),
+            "skills": user_skills + builtin_skills + plugin_skills,
+            "plugins": trae_plugins,
+            "mcps": trae_mcps,
+        }
+        plugins.extend(trae_plugins)
+
+    for host in selected:
+        if host == "trae":
             continue
-        items.append({
-            "kind": "plugin",
-            "rank": 1,
-            "label": f"plugin:{plugin['id']}",
-            "name": plugin["name"],
-            "text": f"{plugin['id']} {plugin['name']}",
-        })
-    for server in mcp_servers:
-        items.append({
-            "kind": "mcp",
-            "rank": 2,
-            "label": f"mcp:{server['name']}",
-            "name": server["name"],
-            "text": server["name"],
-        })
+        config = HOSTS[host]
+        host_home = _host_home(home, config)
+        host_skills = _scan_host_skills(home, host, config, warnings)
+        host_plugin_skills = _scan_host_plugin_skills(
+            home, host, config, warnings)
+        host_plugins = _scan_host_plugins(home, host, config, warnings)
+        host_mcps = _scan_host_mcps(home, host, config, warnings)
+        for plugin in host_plugins:
+            for name in plugin["mcp"]:
+                host_mcps.append({
+                    "name": name,
+                    "tools": 0,
+                    "sources": [f"plugin:{plugin['id']}"],
+                    "description": "",
+                    "host": host,
+                })
+        agents_data[host] = {
+            "label": config["label"],
+            "home": _display(host_home, root, home),
+            "present": host_home.is_dir(),
+            "skills": host_skills + host_plugin_skills,
+            "plugins": host_plugins,
+            "mcps": _merge_mcps(host_mcps),
+        }
+        plugins.extend(host_plugins)
 
-    domains = {}
-    for domain in DOMAINS:
-        if domain == "mcp_external":
-            domains[domain] = [f"mcp:{server['name']}" for server in mcp_servers]
-        else:
-            domains[domain] = _domain_sources(items, domain)
+    all_mcps = []
+    for info in agents_data.values():
+        all_mcps.extend(info["mcps"])
 
-    data = {
+    return {
         "project_skills": project_skills,
-        "user_skills": user_skills,
-        "builtin_skills": builtin_skills,
-        "plugin_skills": plugin_skills,
+        "agents": agents_data,
         "plugins": plugins,
-        "mcp_servers": mcp_servers,
-        "clis": clis,
-        "domains": domains,
-        "missing": [d for d in DOMAINS if not domains[d]],
+        "mcp_servers": _merge_mcps(all_mcps),
+        "clis": _scan_clis(),
         "warnings": warnings,
     }
-    data["scope"] = _scope(root, home, data, warnings)
-    return data
 
 
-def render(data, root, home):
-    """Render the capability handoff table for ``data``."""
+MAX_COMPACT_PLUGINS = 20
+
+
+def _dedupe_skills(skills):
+    seen = set()
+    results = []
+    for skill in skills:
+        key = (skill.get("host", ""), skill.get("name", ""))
+        if key in seen:
+            continue
+        seen.add(key)
+        results.append(skill)
+    return results
+
+
+def _format_items(items, name_key="name", desc_key="description", limit=None):
+    if not items:
+        return "none"
+    shown = items if limit is None else items[:limit]
+    parts = []
+    for item in shown:
+        name = item.get(name_key) or item.get("id") or "?"
+        description = _short(item.get(desc_key) or "")
+        parts.append(f"`{name}`" + (f" — {description}" if description else ""))
+    text = "; ".join(parts)
+    if limit is not None and len(items) > limit:
+        text += f"; … and {len(items) - limit} more"
+    return text
+
+
+def _format_plugins(items, limit=None):
+    if not items:
+        return "none"
+    shown = items if limit is None else items[:limit]
+    parts = []
+    for item in shown:
+        name = item.get("name") or item.get("id") or "?"
+        version = item.get("version") or "?"
+        description = _short(item.get("description") or "")
+        suffix = f" {version}" if version != "?" else ""
+        parts.append(f"`{name}`{suffix}" + (f" — {description}" if description else ""))
+    text = "; ".join(parts)
+    if limit is not None and len(items) > limit:
+        text += f"; … and {len(items) - limit} more"
+    return text
+
+
+def _format_mcps(items, limit=None):
+    if not items:
+        return "none"
+    shown = items if limit is None else items[:limit]
+    parts = []
+    for item in shown:
+        name = item.get("name") or "?"
+        description = _short(item.get("description") or "")
+        parts.append(
+            f"`{name}` ({item.get('tools', 0)} tools)"
+            + (f" — {description}" if description else "")
+        )
+    text = "; ".join(parts)
+    if limit is not None and len(items) > limit:
+        text += f"; … and {len(items) - limit} more"
+    return text
+
+
+def render(data, root, home, full=False):
+    """Render the per-agent capability inventory for ``data``."""
     now = datetime.now().isoformat(timespec="seconds")
     lines = [
-        f"# Capability handoff ({now})",
+        f"# Capability inventory ({now})",
         "",
         "> Honest boundary: **filesystem and config scan only** — no network.",
         "> Session caches may be stale; remote marketplace items that are not",
-        "> installed are absent. Regenerate with `python scripts/osp_capabilities.py`",
-        "> or `python scripts/osp_init.py`.",
+        "> installed are absent. Items are listed by agent and kind; match a",
+        "> task by name and description.",
+        "> Regenerate with `python scripts/osp_capabilities.py`; `--full` writes",
+        "> `.osp/capabilities-full.md` with every skill, plugin, and MCP.",
         "",
-        "## Scan scope",
+        "## Agents",
         "",
-        "| Scope | Path | Status |",
-        "|---|---|---|",
+        "| Agent | Home | Present | Skills | Plugins | MCPs |",
+        "|---|---|---|---|---|---|",
     ]
-    for entry in data["scope"]:
-        lines.append(f"| {entry['label']} | `{entry['path']}` | {entry['status']} |")
+    agents = data.get("agents", {})
+    for info in agents.values():
+        present = "yes" if info.get("present") else "no"
+        lines.append(
+            f"| {info.get('label', '?')} | `{info.get('home', '?')}` | "
+            f"{present} | {len(info.get('skills', []))} | "
+            f"{len(info.get('plugins', []))} | {len(info.get('mcps', []))} |"
+        )
 
-    lines += [
-        "",
-        "## Capability domains",
-        "",
-        "| Domain | Available | Detected source(s) | When to hand off |",
-        "|---|---|---|---|",
-    ]
-    for domain, config in DOMAINS.items():
-        hits = data["domains"].get(domain, [])
-        available = "Available" if hits else "-"
-        if hits:
-            detected = f"Primary: {hits[0]}"
-            also = hits[1:4]
-            if also:
-                detected += " — also: " + "; ".join(also)
+    lines += ["", "## Per-agent inventory", ""]
+    for info in agents.values():
+        lines.append(f"### {info.get('label', '?')}")
+        lines.append("")
+        lines.append(f"- Home: `{info.get('home', '?')}`")
+        skills = info.get("skills", [])
+        plugins = info.get("plugins", [])
+        if full:
+            lines.append(f"- Skills ({len(skills)}): {_format_items(skills)}")
+            lines.append(f"- Plugins ({len(plugins)}): {_format_plugins(plugins)}")
         else:
-            detected = "-"
-        lines.append(f"| `{domain}` | {available} | {detected} | {config['handoff']} |")
+            lines.append(
+                f"- Skills: {len(skills)} installed (run `--full` for the list)"
+            )
+            lines.append(
+                f"- Plugins: {_format_plugins(plugins, limit=MAX_COMPACT_PLUGINS)}"
+            )
+        lines.append(f"- MCPs: {_format_mcps(info.get('mcps', []))}")
+        lines.append("")
 
     enabled = sum(1 for p in data["plugins"] if p["enabled"] == "enabled")
     disabled = sum(1 for p in data["plugins"] if p["enabled"] == "disabled")
@@ -549,56 +790,17 @@ def render(data, root, home):
         "## Counts",
         "",
         f"- project skill files (nested included): {len(data['project_skills'])}",
-        f"- user skill files (nested included): {len(data['user_skills'])}",
-        f"- builtin skill files (nested included): {len(data['builtin_skills'])}",
-        f"- plugin skill files (nested included): {len(data['plugin_skills'])}",
+        f"- agents: {len(agents)}",
+        f"- installed skills (per-agent sum): "
+        f"{sum(len(info.get('skills', [])) for info in agents.values())}",
         f"- plugins: {len(data['plugins'])} (enabled: {enabled}, disabled: {disabled}, "
         f"unknown: {unknown})",
         f"- MCP servers: {len(data['mcp_servers'])}",
         f"- CLIs available: {len(data['clis'])}/{len(CLI_NAMES)} ({cli_names})",
         "",
-        "## Missing domains",
+        "## Warnings",
         "",
     ]
-    if data["missing"]:
-        for domain in data["missing"]:
-            lines.append(f"- `{domain}` — {DOMAINS[domain]['missing']}")
-    else:
-        lines.append("- (none)")
-
-    lines += [
-        "",
-        "## Plugins",
-        "",
-        "| id | version | enabled | MCP servers |",
-        "|---|---|---|---|",
-    ]
-    if data["plugins"]:
-        for plugin in data["plugins"]:
-            lines.append(
-                f"| `{plugin['id']}` | {plugin['version']} | {plugin['enabled']} | "
-                f"{len(plugin['mcp'])} |"
-            )
-    else:
-        lines.append("| (none) | - | - | - |")
-
-    lines += [
-        "",
-        "## MCP servers",
-        "",
-        "| server | tools | source |",
-        "|---|---|---|",
-    ]
-    if data["mcp_servers"]:
-        for server in data["mcp_servers"]:
-            lines.append(
-                f"| `{server['name']}` | {server['tools']} | "
-                f"{'; '.join(server['sources'])} |"
-            )
-    else:
-        lines.append("| (none) | - | - |")
-
-    lines += ["", "## Warnings", ""]
     if data["warnings"]:
         for warning in data["warnings"]:
             lines.append(f"- {warning}")
@@ -608,39 +810,40 @@ def render(data, root, home):
     return "\n".join(lines) + "\n"
 
 
-def write(root, home=None, result=None, appdata=None):
+def write(root, home=None, result=None, appdata=None, agents="auto", full=False):
     """Write `.osp/capabilities.md` and return its path."""
     root = Path(root)
     home = Path(home) if home is not None else Path.home()
-    data = result if result is not None else scan(root, home, appdata)
+    data = result if result is not None else scan(
+        root, home, appdata, agents=agents)
     path = root / ".osp" / "capabilities.md"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render(data, root, home), encoding="utf-8")
+    path.write_text(render(data, root, home, full=False), encoding="utf-8")
+    if full:
+        full_path = root / ".osp" / "capabilities-full.md"
+        full_path.write_text(render(data, root, home, full=True), encoding="utf-8")
     return path
 
 
 def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--agents", default="auto")
+    parser.add_argument("--full", action="store_true")
+    args = parser.parse_args(argv)
     root = Path(os.environ.get("TRAE_PROJECT_DIR") or os.getcwd())
     home = Path.home()
     appdata = os.environ.get("APPDATA")
     try:
-        data = scan(root, home, appdata)
-        path = write(root, home, result=data, appdata=appdata)
-        enabled = sum(1 for p in data["plugins"] if p["enabled"] == "enabled")
-        print(f"Capability handoff written: {path}")
+        data = scan(root, home, appdata, agents=args.agents)
+        path = write(root, home, result=data, appdata=appdata, full=args.full)
+        print(f"Capability inventory written: {path}")
         print(
-            f"- skills: project {len(data['project_skills'])}, "
-            f"user {len(data['user_skills'])}, "
-            f"builtin {len(data['builtin_skills'])}, "
-            f"plugin {len(data['plugin_skills'])}"
-        )
-        print(
-            f"- plugins: {len(data['plugins'])} (enabled: {enabled}); "
+            f"- agents: {len(data['agents'])}; "
+            f"project skills: {len(data['project_skills'])}; "
+            f"plugins: {len(data['plugins'])}; "
             f"MCP servers: {len(data['mcp_servers'])}; "
-            f"CLIs available: {len(data['clis'])}/{len(CLI_NAMES)}"
+            f"CLIs: {len(data['clis'])}/{len(CLI_NAMES)}"
         )
-        missing = data["missing"] or ["none"]
-        print("- missing domains: " + ", ".join(missing))
     except Exception as exc:  # honest degradation: never break the agent flow
         print(f"capability scan degraded: {exc}")
     return 0

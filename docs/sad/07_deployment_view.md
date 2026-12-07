@@ -108,7 +108,7 @@ always project-level. Legacy plugin copies are detected and removed only with
    ├─ docs/index.jsonl            # derived docs index
    ├─ state.md                    # derived AM state
    ├─ plan.md                     # session checklist
-   ├─ capabilities.md             # generated capability table
+   ├─ capabilities.md             # generated capability inventory
    ├─ context/                    # rebuildable digests and scans
    ├─ experiments/K<n>/runs/      # ignored raw experiment data
    ├─ commit-request.json         # gate input

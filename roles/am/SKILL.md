@@ -32,12 +32,14 @@ not do the deep work, write code, or decide one-way doors.
 
 1. Read `.osp/capabilities.md`. If it is missing, run `python scripts/osp_init.py`
    or `python scripts/osp_capabilities.py` before any work.
-2. Check the **Required native capabilities** for this task. If any is missing,
-   report `BLOCKED: missing <capability>` to the client and stop.
+2. Check the required capability entries in the inventory for this task. If any
+   is missing, report `BLOCKED: missing <capability>` to the client and stop.
 3. Optional capabilities that are missing: note them; do not block.
 4. Routing check: if the request is not OSP-owned, name the external skill,
    plugin, MCP server, or host mechanism. If you cannot, report `ROUTING_GAP`
    and stop.
+5. A role menu is a responsibility extension, not a tool whitelist; any role
+   may use any capability recorded in `.osp/capabilities.md`.
 
 ## On Activation
 

@@ -53,8 +53,8 @@ def fixture(tmp_path):
     root = tmp_path / "project"
     home = tmp_path / "home"
 
-    # A project OSP skill that mentions Zotero: it must stay in counts and
-    # never appear as a domain handoff source.
+    # A project OSP skill that mentions Zotero: it stays in the project count
+    # and is not listed as an installed user skill.
     _skill(root / ".trae" / "skills" / "foo", "foo", "zotero bibliography helper")
     _skill(root / ".agents" / "skills" / "bar", "bar", "bar helper")
     _skill(
@@ -180,7 +180,7 @@ def _frontmatter(text):
     return fields
 
 
-def test_write_renders_domains_counts_and_tables(tmp_path):
+def test_write_renders_inventory_counts_and_tables(tmp_path):
     root, home, appdata = fixture(tmp_path)
     path = osp_capabilities.write(root, home, appdata=appdata)
 
@@ -188,39 +188,27 @@ def test_write_renders_domains_counts_and_tables(tmp_path):
     text = path.read_text(encoding="utf-8")
 
     assert "Honest boundary" in text
-    assert "Scan scope" in text
-    for domain in osp_capabilities.DOMAINS:
-        assert f"| `{domain}` |" in text, domain
+    assert "## Agents" in text
+    assert "| Trae / Trae CN |" in text
+    assert "### Trae / Trae CN" in text
+    assert "`demo` 1.0.0" in text
+    assert "`nvidia` 1.0.0" in text
+    assert "`mcp_demo` (1 tools)" in text
+    assert "`unreal-mcp` (0 tools)" in text
+    assert "`zotero`" not in text  # skills are count-only in the compact file
 
-    domains = text.split("## Capability domains", 1)[1].split("## Counts", 1)[0]
-    assert "| `references` | Available | Primary: skill:zotero (user)" in domains
-    assert "| `nvidia` | Available | Primary: skill:aiq-deploy (plugin)" in domains
-    assert "| `browser` | Available | Primary: skill:agent-browser (user)" in domains
-    # Project OSP skills are process, never a handoff source.
-    assert "(project)" not in domains
-
-    # Availability needs a domain-specific external source, not a generic match.
-    assert "| `code_intelligence` | - | - |" in domains
-    assert "| `media` | - | - |" in domains
-
-    missing = text.split("## Missing domains", 1)[1]
-    assert "- `media` —" in missing
-    assert "- `code_intelligence` —" in missing
+    for marker in (
+        "Capability domains",
+        "Missing domains",
+        "Optional capabilities",
+    ):
+        assert marker not in text
 
     assert "- project skill files (nested included): 2" in text
-    assert "- user skill files (nested included): 2" in text
-    assert "- builtin skill files (nested included): 1" in text
-    assert "- plugin skill files (nested included): 2" in text
+    assert "- agents: 1" in text
+    assert "- installed skills (per-agent sum): 5" in text
     assert "- plugins: 2 (enabled: 2" in text
     assert "- MCP servers: 6" in text
-
-    assert "| `local:demo` | 1.0.0 | enabled | 1 |" in text
-    assert "| `mcp_demo` | 1 |" in text
-    assert "| `unreal-mcp` | 0 | trae user config |" in text
-
-    covered = sum(1 for d in osp_capabilities.DOMAINS if f"| `{d}` |" in text)
-    print(f"routing coverage: {covered}/{len(osp_capabilities.DOMAINS)} domains")
-    assert covered == len(osp_capabilities.DOMAINS) == 12
 
 
 def test_disabled_plugin_contributes_no_advertised_capabilities(tmp_path):
@@ -246,13 +234,12 @@ def test_disabled_plugin_contributes_no_advertised_capabilities(tmp_path):
 
     data = osp_capabilities.scan(root, home, appdata)
     server_names = [server["name"] for server in data["mcp_servers"]]
+    trae_skills = [skill["name"] for skill in data["agents"]["trae"]["skills"]]
 
-    assert (
-        [skill["name"] for skill in data["plugin_skills"]],
-        "disabled-nvidia-mcp" in server_names,
-        data["domains"]["nvidia"],
-        "demo-mcp" in server_names,
-    ) == (["demo"], False, [], True)
+    assert "aiq-deploy" not in trae_skills
+    assert "demo" in trae_skills
+    assert "disabled-nvidia-mcp" not in server_names
+    assert "demo-mcp" in server_names
 
 
 def test_domain_skills_have_no_handoff_sections():
@@ -311,5 +298,5 @@ def test_init_writes_capability_table(tmp_path, monkeypatch):
     table = root / ".osp" / "capabilities.md"
     assert table.is_file()
     text = table.read_text(encoding="utf-8")
-    assert "| `references` |" in text
-    assert "| `unreal-mcp` |" in text
+    assert "## Agents" in text
+    assert "`unreal-mcp` (0 tools)" in text

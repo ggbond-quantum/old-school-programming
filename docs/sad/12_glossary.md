@@ -62,3 +62,7 @@ terms.
 | **Legacy** | A document, role, worklog line, or row kept for history and not rewritten. |
 | **Change TRD** | See **TRD (change-level)**. |
 | **SAD version pair** | `version` and `applies_to`, identical across every SAD file and matching the target version (root `VERSION`, then `scripts/version.py`). |
+| **Capability routing** | The mandatory pre-planning check that reads the per-agent inventory in `.osp/capabilities.md`, matches a task by name and description, and records capability, tool, fallback, and required/optional in `.osp/plan.md`; considers MCPs, functionally non-overlapping plugins, and functionally non-overlapping skills. |
+| **Capability inventory** | The generated per-agent list of installed skills, plugins, MCP servers, and CLIs in `.osp/capabilities.md` (compact) and `.osp/capabilities-full.md` (full); no domain classification. |
+| **Role menu** | A `[[menu]]` entry in `role.toml`; a responsibility extension, not a tool whitelist. |
+| **Overlapping skill spec** | An external skill whose function OSP already absorbed; not a dependency. |

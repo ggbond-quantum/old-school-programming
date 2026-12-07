@@ -104,7 +104,8 @@ existing keys.
 
 ### BB2 — Role packages (`roles/<id>/`)
 
-**Purpose:** define who does what and which skills a role may use. A role is
+**Purpose:** define who does what. A role menu surfaces common responsibilities
+and never restricts which capabilities a role may use. A role is
 decoupled from any particular agent id.
 
 | Layer | Roles | Human-visible | Responsibility |
@@ -172,6 +173,7 @@ standard-library Python.
 | `osp_brief.py` | Build a bounded, self-contained dispatch brief. |
 | `osp_events.py` | Write Orca events back to worklogs and Spec checkboxes. |
 | `osp_trigger.py` | Normalize external triggers, apply the source/duplicate/item fast path, and expose thread and pending views. |
+| `osp_capabilities.py` | Scan each detected agent's skills, plugins, and MCP configs, and write the per-agent capability inventory. |
 | `osp_docs_index.py` | Rebuild/check the derived docs index from front-matter. |
 | `osp_sad_check.py` | Verify SAD `type: sad` and a single `version`/`applies_to` matching the target version (`VERSION`, then `scripts/version.py`). |
 | `osp_watchdog.py` | Gate, index, front-matter, board, attention, bypass, and worktree health. |

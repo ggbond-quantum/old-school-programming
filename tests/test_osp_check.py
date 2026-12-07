@@ -33,9 +33,9 @@ def _healthy(root):
     osp_board.save(str(root), [])
     _write(
         osp / "capabilities.md",
-        "# Capability handoff\n\n## Capability domains\n\n"
-        "| Domain | Available | Detected source(s) | When to hand off |\n"
-        "|---|---|---|---|\n",
+        "# Capability inventory\n\n## Agents\n\n"
+        "| Agent | Home | Present | Skills | Plugins | MCPs |\n"
+        "|---|---|---|---|---|---|\n",
     )
     _write(
         osp / "context" / "architecture.md",

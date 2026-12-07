@@ -77,8 +77,14 @@ merge and acceptance share one ticket.
    spike decision. A Bug child follows the handoff table in
    `../osp-bug/SKILL.md`: a Feature child uses `--parent K<bug>` and
    `blocked_by` the scope-change framing decision.
-6. **Capabilities**: map the task to `.osp/capabilities.md`. If a required
-   capability is missing, report `BLOCKED: missing <capability>` and stop.
+6. **Capabilities**: read `.osp/capabilities.md`. It lists each agent's
+   installed skills, plugins, and MCP servers by name and description; there is
+   no fixed domain table. Match the task by name and description, preferring an
+   MCP, then a functionally non-overlapping plugin or skill, then the OSP
+   fallback. For each match, record `capability`, `tool`, `fallback`, and
+   `required|optional` in `.osp/plan.md`. A missing required capability is
+   `BLOCKED: missing <capability>`; a missing optional capability records `none`
+   and uses the OSP fallback. Serena is optional (fallback: file reads + grep).
 7. **Create the work item**:
    `python scripts/osp_board.py add "<task>" --spec <primary_doc> --type <type>
    [--parent K<n>]` then `python scripts/osp_board.py move K<n> doing`.

@@ -27,6 +27,7 @@ applies_to: 0.3.2
 
 | Date | Decision | Record | Status | Supersedes |
 |---|---|---|---|---|
+| 2026-12-07 | Keep every OSP skill independent; dedup wording with one owner per rule; make capability routing mandatory over a per-agent inventory that considers MCP, non-overlapping plugins, and non-overlapping skills; a role menu is an extension, not a whitelist. Amends the 2026-10-30 native capability routing decision. | [ADR 2026-12-07 skill surface](../adr/2026-12-07-skill-surface-and-external-tool-boundary.md) | accepted | Amends 2026-10-30 native capability routing. |
 | 2026-12-07 | The legacy `.osp/roles.db` is deleted (client decision, K81): no reader in the current version, cleanup FROZEN opt-in removed, the durable audit trail is the tracked worklogs and specs. | K81 board row; SAD 11 risk D2 resolved | accepted | — |
 | 2026-12-07 | The repository is one OSP bundle installed by each host's native command; user/project scope follows host support; OSP_ROOT is injected; plugin-native hosts are not double-wired; legacy copies need explicit confirmation. | [ADR 2026-12-07 plugin installation](../adr/2026-12-07-plugin-installation.md) | accepted | Amends the 2026-10-29 plugin package and 2026-10-30 install surface decisions. |
 | 2026-12-06 | Code naming is governed by `docs/sad/views/code-conventions.md`: five language-neutral principles + a per-language instantiation table (Python, JavaScript); cross-file data fields are always `snake_case`; advisory only, new languages join by ADR. | [ADR 2026-12-06 code naming](../adr/2026-12-06-code-naming-conventions.md) | accepted | Supersedes the naming section of the archived 2026-10-22-osp conventions. |
@@ -76,6 +77,7 @@ status line does not make them current over a newer decision.
 
 | ADR | Status |
 |---|---|
+| [2026-12-07 Skill surface and capability routing](../adr/2026-12-07-skill-surface-and-external-tool-boundary.md) | accepted |
 | [2026-12-07 One OSP bundle, installed by each host](../adr/2026-12-07-plugin-installation.md) | accepted |
 | [2026-12-06 MVP as the seventh workflow](../adr/2026-12-06-mvp-as-seventh-workflow.md) | accepted |
 | [2026-12-06 Code naming conventions](../adr/2026-12-06-code-naming-conventions.md) | accepted |

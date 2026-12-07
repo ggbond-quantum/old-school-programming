@@ -18,6 +18,16 @@
 | Plugin hook | Hook events supplied by a host's plugin bundle rather than written into the project config. | native hook |
 | Skill-only install | A host that copies skill folders but not the whole bundle; it needs the project home fallback. | skills install |
 | Legacy plugin | A previously installed Trae/Claude plugin copy that may duplicate the current bundle. | old plugin |
+| Governance layer | The OSP-owned process: work-item types, triage, routes, gates, evidence, attention, roles, board, state, worklogs, and document truth. | framework, workflow engine |
+| Method layer | The OSP-owned coding methods absorbed from external specifications (TDD, review, framing, architecture design); every skill keeps a distinct function and is not merged or delegated. | external method, adapter |
+| Capability layer | An installed MCP, a functionally non-overlapping plugin, or a functionally non-overlapping skill that executes something OSP does not implement; default preference is MCP, then plugin, then skill, then an OSP fallback. | tool, dependency |
+| Role menu | A `[[menu]]` entry in `role.toml` that surfaces a common work responsibility; it extends the role and never restricts which tools or capabilities the role may use. | whitelist, permission |
+| Capability routing | The mandatory check before planning that reads the per-agent capability inventory in `.osp/capabilities.md`, matches a task by name and description, and records capability, tool, fallback, and required/optional in `.osp/plan.md`. | tool discovery, optional check, domain matrix |
+| Overlapping skill spec | An external skill whose function OSP already absorbed; it is not an OSP dependency and the client may remove it. | duplicate skill, dependency |
+| Installed capability baseline | The machine's per-agent inventory of installed skills, plugins, MCP servers, and CLIs recorded in `.osp/capabilities.md`, not remote marketplace items. | available tools, environment |
+
+> Governance layer, Method layer, Capability layer, Capability routing, Role
+> menu, and Overlapping skill spec were accepted in the K84 ADR (2026-12-07).
 
 ## Bounded contexts
 

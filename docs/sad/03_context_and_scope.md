@@ -40,6 +40,9 @@ flowchart LR
 | Workers | Execution layer, no human contact | Self-contained briefs and a clear done condition. |
 | Maintainer | Future reader of this SAD | One current architecture entry and no link rot. |
 
+A role's `[[menu]]` is a responsibility extension, not a tool whitelist; any
+role may use any capability recorded in `.osp/capabilities.md`.
+
 ### Systems
 
 | System | Relationship | Boundary |
@@ -48,6 +51,7 @@ flowchart LR
 | Orca | Optional execution platform: runs, tasks, workers, worktrees. | Orca events are triggers; files are truth. |
 | Plugin host (Trae / Claude) | Loads roles, skills, hooks, and the plugin UI. | The host is replaceable; OSP contracts stay. |
 | TopoCodology | External module-analysis project (`topo graph`, `topo eval`). | OSP consumes CLI/JSON only; no in-process dependency. |
+| Installed external capability (MCP / plugin / skill) | Supplies a capability OSP does not implement; selected by the mandatory capability check. | OSP owns the process and evidence; the external tool executes the capability. Overlapping method specs are not dependencies. |
 | Operating system | Filesystem, home directory, Git hooks, Python runtime. | Single machine; no cross-machine sync. |
 
 ## Technical context
@@ -83,7 +87,7 @@ flowchart TB
 **Inside:** the seven work types and their lifecycles; the attention protocol;
 the execution protocol and Orca mapping; file contracts and state layout;
 failure handling and the watchdog; document types and the SAD; metrics and
-rollout; installation, packaging, and versioning.
+rollout; capability routing; installation, packaging, and versioning.
 
 **Outside:** TopoCodology internals; any server, database, console, or terminal
 CLI; multi-user teams, RBAC, and permissions; IM/Slack/email integration;

@@ -76,7 +76,7 @@ def test_existing_board_is_never_overwritten(tmp_path, monkeypatch):
     assert "| K1 | keep me | feature | backlog |" in board.read_text(encoding="utf-8")
 
 
-def test_capability_table_is_rescanned_on_every_run(tmp_path, monkeypatch):
+def test_capability_inventory_is_rescanned_on_every_run(tmp_path, monkeypatch):
     project, home, appdata = _tree(tmp_path)
     _run_init(monkeypatch, project, home, appdata)
     table = project / ".osp" / "capabilities.md"
@@ -87,7 +87,8 @@ def test_capability_table_is_rescanned_on_every_run(tmp_path, monkeypatch):
     second = table.read_text(encoding="utf-8")
 
     assert second != first
-    assert "skill:zotero (user)" in second
+    assert "| Trae / Trae CN | `~/.trae-cn` | yes | 2 | 0 | 0 |" in second
+    assert "- installed skills (per-agent sum): 2" in second
 
 
 @pytest.mark.parametrize("mode", ["ARMED", "OBSERVING"])

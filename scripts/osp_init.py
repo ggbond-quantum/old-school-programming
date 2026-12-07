@@ -405,7 +405,7 @@ def main(argv=None):
         failures.append(f"kanban.md: {exc}")
         print(f"- board warning: {exc}")
 
-    # 6. Capability handoff table (native skills / plugins / MCP / CLIs)
+    # 6. Capability inventory (per-agent skills / plugins / MCP / CLIs)
     capability_data = None
     capability_path = None
     try:
@@ -445,20 +445,16 @@ def main(argv=None):
     print("- Three-line status: .osp/state.md | ledger: .osp/ledger.jsonl")
     print(f"- Kanban: .osp/kanban.md — {board_note}; created only when missing, existing rows preserved")
     if capability_data is not None and capability_path is not None:
-        print(f"- Capability handoff: {capability_path}")
+        print(f"- Capability inventory: {capability_path}")
         print(
-            f"  skills: project {len(capability_data['project_skills'])}, "
-            f"user {len(capability_data['user_skills'])}, "
-            f"builtin {len(capability_data['builtin_skills'])}, "
-            f"plugin {len(capability_data['plugin_skills'])}; "
+            f"  agents: {len(capability_data['agents'])}; "
+            f"project skills: {len(capability_data['project_skills'])}; "
             f"plugins: {len(capability_data['plugins'])}; "
             f"MCP servers: {len(capability_data['mcp_servers'])}; "
             f"CLIs: {len(capability_data['clis'])}"
         )
-        missing = capability_data["missing"] or ["none"]
-        print("  missing domains: " + ", ".join(missing))
     else:
-        print("- Capability handoff: skipped (scan failed)")
+        print("- Capability inventory: skipped (scan failed)")
     print("- Written: " + (", ".join(written) if written else "(none)"))
     print("- Preserved: " + (", ".join(preserved) if preserved else "(none)"))
     print("- Skipped: " + (", ".join(skipped) if skipped else "(none)"))

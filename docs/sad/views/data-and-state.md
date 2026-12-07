@@ -51,7 +51,7 @@ When the same fact conflicts, the higher layer wins. Examples:
    ├─ docs/index.jsonl            # derived: document index
    ├─ state.md                    # derived: current AM state
    ├─ plan.md                     # session checklist (mirrors the active Spec)
-   ├─ capabilities.md             # generated: capability table
+   ├─ capabilities.md             # generated: capability inventory
    ├─ context/                    # AM-curated: digests, scans, injection manifests
    │  ├─ manifests/<role>.json    # per-role worklog record selectors (cap 20; committed)
    │  └─ scans/K<n>-*.md          # impact and architecture scans (Bug T-large)

@@ -81,7 +81,7 @@ logs.
 ```
 
 - `/osp-init` builds `.osp/` state, the directory structure map, the capability
-  table, and the receipt.
+  inventory, and the receipt.
 - `/osp-workflow` selects roles by reading `roles/<id>/role.toml` and `SKILL.md`,
   writes `.osp/plan.md`, and records the session.
 - Work is committed only through `.osp/commit-request.json` plus the Git hooks.
@@ -89,6 +89,17 @@ logs.
 
 There is no `osp` or `roleloader` command, no `osp serve`, no localhost port, and
 no browser console.
+
+## External tools
+
+Before planning, read `.osp/capabilities.md`. It lists each detected agent's
+installed skills, plugins, and MCP servers by name and description; there is no
+fixed domain table. Match the task by name and description, preferring an MCP,
+then a functionally non-overlapping plugin or skill, then the OSP fallback. An
+overlapping method spec is not a dependency. Record `capability`, `tool`,
+`fallback`, and `required|optional` in `.osp/plan.md`. Serena is optional: use
+it for symbol-level code intelligence when installed, otherwise read files and
+grep.
 
 ## Roles
 
@@ -107,6 +118,9 @@ roles/<id>/
 Read the files directly. The folder name and `[role].id` must match. A display
 rename edits `name`/`title`/`icon`; an id change is an explicit manual migration,
 never an implicit edit.
+
+A `[[menu]]` entry is a responsibility extension, not a tool whitelist; any role
+may use any capability in `.osp/capabilities.md`.
 
 ## Work logs
 

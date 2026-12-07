@@ -191,9 +191,9 @@ def _check_capabilities(path, result):
     except Exception as exc:
         result["corrupt"].append(f"capabilities.md: {exc}")
         return
-    if "## Capability domains" not in text or "| Domain |" not in text:
+    if "## Agents" not in text or "| Agent |" not in text:
         result["corrupt"].append(
-            "capabilities.md: capability domain table is missing")
+            "capabilities.md: per-agent inventory table is missing")
 
 
 def _check_architecture(path, result):

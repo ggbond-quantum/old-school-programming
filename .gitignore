@@ -6,6 +6,7 @@
 .osp/context/graphs/
 .osp/context/metrics/
 .osp/capabilities.md
+.osp/capabilities-full.md
 
 # Workflow state (transient / derived)
 .osp/inbox.jsonl

@@ -56,9 +56,14 @@ five-signal size rubrics live in `osp-triage`.
    that order) for the 1–4 roles the workflow is considering. Do not load a
    role you have not read. During implementation, wake `ui-designer` when the
    request touches user interfaces, 3D modeling, or game assets.
-6. **Capability routing** — read `.osp/capabilities.md`; record Required and
-   Optional in `.osp/plan.md`. A missing required capability is
-   `BLOCKED: missing <capability>`.
+6. **Capability routing** — read `.osp/capabilities.md`. It lists each agent's
+   installed skills, plugins, and MCP servers by name/description; match the
+   task by name/description, preferring an MCP, then a functionally
+   non-overlapping plugin or skill, then the OSP fallback. Record `capability`,
+   `tool`, `fallback`, and `required|optional` in `.osp/plan.md`. A missing
+   required capability is `BLOCKED: missing <capability>`; a missing optional
+   one records `none` and uses the OSP fallback. Serena is optional (fallback:
+   file reads + grep).
 7. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1:
    run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers. Prefer
    worklog entries over documents when assembling context: select records via
