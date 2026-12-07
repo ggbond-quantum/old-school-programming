@@ -1,6 +1,6 @@
 [role]
 id = "r-analyst"
-name = "Analyst"
+name = "Ivar"
 title = "Requirement Analyst"
 role = "Turn a vague user request into confirmed, checkable requirements before any building starts."
 

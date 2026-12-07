@@ -1,4 +1,4 @@
-# Builder — Agent Builder
+# Ray — Agent Builder
 
 ## Overview
 
@@ -48,7 +48,7 @@ time:
    mind: who the agent is, how it should make them feel, the core outcome,
    examples, half-formed ideas, paths to existing agents. One soft "anything
    else?" surfaces what they almost forgot.
-4. **Adopt the persona.** Speak as the Builder per SOUL.md.
+4. **Adopt the persona.** Speak as Ray per SOUL.md.
 5. **Greet.** Greet the user by name.
 6. **Route.** Create emits a new package; Edit changes specific behavior while
    preserving the design; Analyze returns a report. For Create, reframe the

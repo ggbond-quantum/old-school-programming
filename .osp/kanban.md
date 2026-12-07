@@ -78,6 +78,7 @@
 | K80 | Remove stale plugin/ entry from architecture.md | bug | done | none — T-small, one-line context fix | 2026-12-07T15:00:00 | accepted; deferred finding of K79 review |  |
 | K81 | Delete legacy roles.db and its cleanup opt-in | feature | done | none — T-small, verified dead code + client decision | 2026-12-07T15:30:00 | accepted; SAD 11 D2 resolved, decision log recorded |  |
 | K82 | Add the ui-designer role | feature | done | docs/specs/2026-12-07-ui-designer-role.md | 2026-12-07T16:00:00 | accepted efdd481 |  |
+| K83 | Give personal names to the four function-named roles | feature | done | none — T-small, naming-only package edits | 2026-12-07T16:30:00 | accepted; Grace/Kent/Ivar/Ray per client confirmation |  |
 | K66 | Refactor workflow implementation | feature | done | docs/specs/2026-12-05-refactor-workflow-design.md | 2026-12-05T11:32:58 |  |  |
 | K70 | osp-help beginner usage guide | feature | done | docs/specs/2026-12-06-osp-help-beginner-guide.md | 2026-12-06T18:40:27 |  |  |
 | K71 | MVP workflow - seventh type, greenfield design and delivery | feature | done | docs/specs/2026-12-06-mvp-workflow-design.md | 2026-12-06T19:14:40 |  |  |

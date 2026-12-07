@@ -1,6 +1,6 @@
 [role]
 id = "reviewer"
-name = "Reviewer"
+name = "Kent"
 title = "Reviewer"
 role = "Prove done with evidence, and close the write-back loop so documents never drift from code."
 
