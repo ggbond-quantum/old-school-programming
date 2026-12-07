@@ -30,14 +30,15 @@ def commit_without_hooks(root, message):
         message)
 
 
-def ticket_events(ticket_id, branch, message):
+def ticket_events(ticket_id, branch, message, base):
     opened = {
         "ts": "2026-12-02T18:00:00+08:00", "event": "opened", "id": ticket_id,
         "item": "K41", "type": "merge", "human_required": True,
         "reversibility": "two-way", "question": "Merge %s?" % branch,
         "options": [{"label": "approve", "summary": "merge",
                      "consequence": "main moves"}],
-        "recommendation": "approve", "evidence": ["commit:abc"],
+        "recommendation": "approve",
+        "evidence": ["commit:abc", "base:" + base],
         "blast_radius": "main branch", "deadline": None,
         "default_action": "block", "requester": "am", "channel": "am_chat",
         "status": "open", "merge_branch": branch, "merge_message": message,
@@ -67,6 +68,9 @@ def make_repo(tmp_path):
     git(root, "config", "user.name", "Test")
     git(root, "config", "user.email", "test@example.com")
     git(root, "config", "commit.gpgsign", "false")
+    exclude = root / ".git" / "info" / "exclude"
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    exclude.write_text(".osp/inbox.jsonl\n", encoding="utf-8")
     write(root / "docs" / "specs" / "spec.md",
           "---\nid: spec-x\ntype: spec\nwork_item: K41\nstatus: draft\n"
           "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Spec\n")
@@ -96,14 +100,15 @@ def make_repo(tmp_path):
     commit_hash = git(root, "rev-parse", "HEAD").stdout.strip()
     git(root, "checkout", "main")
 
-    events = (ticket_events("D3", "feat/x", MESSAGE)
-              + ticket_events("D4", "feat/conflict", CONFLICT_MESSAGE))
-    write(root / ".osp" / "inbox.jsonl",
-          "\n".join(json.dumps(event) for event in events) + "\n")
     write(root / ".osp" / "roles" / "engineer" / "worklog.jsonl",
           worklog_line(commit_hash) + "\n")
     git(root, "add", "-A")
     commit_without_hooks(root, "state")
+    base = git(root, "rev-parse", "HEAD").stdout.strip()
+    events = (ticket_events("D3", "feat/x", MESSAGE, base)
+              + ticket_events("D4", "feat/conflict", CONFLICT_MESSAGE, base))
+    write(root / ".osp" / "inbox.jsonl",
+          "\n".join(json.dumps(event) for event in events) + "\n")
     return root, commit_hash
 
 
@@ -122,6 +127,11 @@ def add_conflicting_branch(root):
         handle.write(worklog_line(commit_hash) + "\n")
     git(root, "add", "-A")
     commit_without_hooks(root, "state 2")
+    base = git(root, "rev-parse", "HEAD").stdout.strip()
+    events = (ticket_events("D3", "feat/x", MESSAGE, base)
+              + ticket_events("D4", "feat/conflict", CONFLICT_MESSAGE, base))
+    write(root / ".osp" / "inbox.jsonl",
+          "\n".join(json.dumps(event) for event in events) + "\n")
     return commit_hash
 
 
@@ -133,6 +143,7 @@ def test_check_passes_for_an_approved_ticket(tmp_path):
     assert report["files"] == ["a.py"]
     assert report["ticket"] == "D3"
     assert report["checks"][0] == "commit-gate"
+    assert report["base"] == git(root, "rev-parse", "main").stdout.strip()
 
 
 def test_defaults_to_master_when_main_is_absent(tmp_path):
@@ -212,3 +223,101 @@ def test_merge_no_ff_and_records_the_event(tmp_path):
     assert lines[-1]["decision"] == "merge"
     assert report["record"]["status"] == "recorded"
     assert (root / ".osp" / "docs" / "index.jsonl").is_file()
+
+
+def _rewrite_ticket(root, mutate):
+    path = root / ".osp" / "inbox.jsonl"
+    events = [json.loads(line) for line in
+              path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    for event in events:
+        if event.get("id") == "D3" and event.get("event") == "opened":
+            mutate(event)
+    path.write_text(
+        "\n".join(json.dumps(event) for event in events) + "\n",
+        encoding="utf-8")
+
+
+def test_branch_commit_after_the_evidenced_commit_is_refused(tmp_path):
+    root, commit = make_repo(tmp_path)
+    git(root, "checkout", "feat/x")
+    write(root / "b.py", "value = 2\n")
+    git(root, "add", "b.py")
+    commit_without_hooks(root, "feat: later")
+    git(root, "checkout", "main")
+
+    report, error = gate.check(root, "K41", "feat/x", commit, "D3",
+                               MESSAGE, ["a.py", "b.py"])
+    assert report is None
+    assert "non-merge commit(s) after" in error
+
+
+def test_refresh_merge_commit_after_the_evidenced_commit_is_allowed(tmp_path):
+    root, commit = make_repo(tmp_path)
+    git(root, "checkout", "feat/x")
+    empty = root.parent / "empty-hooks"
+    empty.mkdir(exist_ok=True)
+    git(root, "-c", "core.hooksPath=" + empty.as_posix(), "merge", "--no-ff",
+        "main", "-m", "merge main")
+    git(root, "checkout", "main")
+
+    report, error = gate.check(root, "K41", "feat/x", commit, "D3",
+                               MESSAGE, ["a.py"])
+    assert error is None
+    assert report["files"] == ["a.py"]
+
+
+def test_stale_base_is_refused(tmp_path):
+    root, commit = make_repo(tmp_path)
+    write(root / "c.txt", "main moved\n")
+    git(root, "add", "c.txt")
+    commit_without_hooks(root, "chore: main moves")
+
+    report, error = gate.check(root, "K41", "feat/x", commit, "D3",
+                               MESSAGE, ["a.py"])
+    assert report is None
+    assert "stale base" in error
+
+
+def test_ticket_without_base_is_refused(tmp_path):
+    root, commit = make_repo(tmp_path)
+    _rewrite_ticket(root, lambda event: event.update({
+        "evidence": ["commit:abc"]}))
+
+    report, error = gate.check(root, "K41", "feat/x", commit, "D3",
+                               MESSAGE, ["a.py"])
+    assert report is None
+    assert "no base:<sha>" in error
+
+
+def test_ticket_without_merge_branch_is_refused(tmp_path):
+    root, commit = make_repo(tmp_path)
+    _rewrite_ticket(root, lambda event: event.pop("merge_branch", None))
+
+    report, error = gate.check(root, "K41", "feat/x", commit, "D3",
+                               MESSAGE, ["a.py"])
+    assert report is None
+    assert "does not record merge_branch" in error
+
+
+def test_echo_hook_is_offline(tmp_path):
+    root, commit = make_repo(tmp_path)
+    write(root / ".git" / "hooks" / "pre-commit",
+          "#!/bin/sh\necho osp_commit_gate\n")
+
+    online, detail = gate.gate_online(root)
+    assert not online
+    assert "pre-commit" in detail
+    report, error = gate.check(root, "K41", "feat/x", commit, "D3",
+                               MESSAGE, ["a.py"])
+    assert report is None
+    assert "gate offline" in error
+
+
+def test_commented_gate_call_is_offline(tmp_path):
+    root, _ = make_repo(tmp_path)
+    write(root / ".git" / "hooks" / "pre-commit",
+          '#!/bin/sh\n# python "osp_commit_gate.py" --stage pre-commit\n')
+
+    online, detail = gate.gate_online(root)
+    assert not online
+    assert "pre-commit" in detail

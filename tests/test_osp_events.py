@@ -199,6 +199,48 @@ def test_unknown_event_is_refused_and_exits_nonzero(tmp_path):
     assert osp_events.main(["bogus", "--root", str(root)]) == 2
 
 
+def _write_merge_ticket(root, **fields):
+    opened = {
+        "ts": "2026-12-02T18:00:00+08:00", "event": "opened", "id": "D3",
+        "item": "K41", "type": "merge", "human_required": True,
+        "reversibility": "two-way", "question": "Merge feat/x?",
+        "options": [], "recommendation": "approve", "evidence": [],
+        "blast_radius": "main branch", "deadline": None,
+        "default_action": "block", "requester": "am", "channel": "am_chat",
+        "status": "open",
+    }
+    opened.update(fields)
+    answered = {
+        "ts": "2026-12-02T18:05:00+08:00", "event": "answered", "id": "D3",
+        "item": "K41", "answer": "approve", "status": "answered",
+    }
+    (root / ".osp" / "inbox.jsonl").write_text(
+        json.dumps(opened) + "\n" + json.dumps(answered) + "\n",
+        encoding="utf-8")
+
+
+def test_merge_ticket_requires_merge_branch(tmp_path):
+    root = make_project(tmp_path)
+    _write_merge_ticket(root, merge_message="merge: K41")
+
+    result, error = osp_events.apply(
+        root, "merge", item="K41", role="am", branch="feat/x",
+        merge_commit="deadbeef", ticket="D3")
+    assert result is None
+    assert "does not record merge_branch" in error
+
+
+def test_merge_ticket_requires_merge_message(tmp_path):
+    root = make_project(tmp_path)
+    _write_merge_ticket(root, merge_branch="feat/x")
+
+    result, error = osp_events.apply(
+        root, "merge", item="K41", role="am", branch="feat/x",
+        merge_commit="deadbeef", ticket="D3")
+    assert result is None
+    assert "does not record merge_message" in error
+
+
 def test_recover_rehydrates_refs_tickets_and_orphans(tmp_path):
     root = make_project(tmp_path)
     osp_events.apply(root, "worker-start", item="K41", role="engineer",

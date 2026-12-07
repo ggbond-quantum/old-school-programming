@@ -277,12 +277,20 @@ def approved_merge_ticket(root, ticket_id, item=None, branch=None,
     if item and record.get("item") != item:
         return None, ("REFUSED: merge ticket %s is for %s, not %s"
                       % (ticket_id, record.get("item"), item))
-    if branch and record.get("merge_branch") and record["merge_branch"] != branch:
+    ticket_branch = str(record.get("merge_branch") or "").strip()
+    if not ticket_branch:
+        return None, ("REFUSED: merge ticket %s does not record merge_branch"
+                      % ticket_id)
+    if branch and ticket_branch != branch:
         return None, ("REFUSED: merge ticket %s approves branch %s, not %s"
-                      % (ticket_id, record["merge_branch"], branch))
-    if message is not None and record.get("merge_message") != message:
+                      % (ticket_id, ticket_branch, branch))
+    ticket_message = record.get("merge_message")
+    if not str(ticket_message or "").strip():
+        return None, ("REFUSED: merge ticket %s does not record merge_message"
+                      % ticket_id)
+    if message is not None and ticket_message != message:
         return None, ("REFUSED: merge message does not match the approved ticket "
-                      "(ticket: %r)" % record.get("merge_message"))
+                      "(ticket: %r)" % ticket_message)
     return record, None
 
 

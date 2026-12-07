@@ -26,8 +26,9 @@ import sys
 from pathlib import Path
 
 try:
-    from scripts import osp_events
+    from scripts import osp_commit_gate, osp_events
 except ImportError:  # direct execution: python scripts/osp_merge_gate.py
+    import osp_commit_gate
     import osp_events
 
 HOOKS = ("pre-commit", "commit-msg", "post-commit")
@@ -72,7 +73,7 @@ def gate_online(root):
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError as exc:
             return False, "cannot read the %s hook: %s" % (name, exc)
-        if "osp_commit_gate" not in text:
+        if not osp_commit_gate.hook_calls_gate(text, name):
             return False, "%s hook does not call osp_commit_gate" % name
     return True, ""
 
@@ -102,6 +103,26 @@ def _resolve_main(root, main):
     return ""
 
 
+def _ticket_base(record, ticket):
+    """Return the single ``base:<sha>`` evidence from an approved merge ticket."""
+    bases = []
+    for entry in record.get("evidence") or []:
+        text = str(entry).strip()
+        if not text.startswith("base:"):
+            continue
+        value = text[5:].strip()
+        if value:
+            bases.append(value.lower())
+    unique = sorted(set(bases))
+    if not unique:
+        return None, ("REFUSED: merge ticket %s records no base:<sha>; record "
+                      "the integration head at the first pass" % ticket)
+    if len(unique) > 1:
+        return None, ("REFUSED: merge ticket %s records conflicting base "
+                      "evidence: %s" % (ticket, ", ".join(unique)))
+    return unique[0], None
+
+
 def check(root, item, branch, commit, ticket, message, scope, main=""):
     """Run the first pass; return (report, None) or (None, refusal)."""
     root = Path(root).resolve()
@@ -121,12 +142,14 @@ def check(root, item, branch, commit, ticket, message, scope, main=""):
         return None, "REFUSED: cannot resolve the integration branch; pass --main"
     if branch == main:
         return None, "REFUSED: cannot merge %s into itself" % main
-    main_sha = _git(root, "rev-parse", "--verify", main + "^{commit}")
-    if main_sha.returncode != 0:
+    main_sha_result = _git(root, "rev-parse", "--verify", main + "^{commit}")
+    if main_sha_result.returncode != 0:
         return None, "REFUSED: main branch %r not found" % main
-    branch_sha = _git(root, "rev-parse", "--verify", branch + "^{commit}")
-    if branch_sha.returncode != 0:
+    main_sha = main_sha_result.stdout.strip()
+    branch_sha_result = _git(root, "rev-parse", "--verify", branch + "^{commit}")
+    if branch_sha_result.returncode != 0:
         return None, "REFUSED: branch %r not found" % branch
+    branch_sha = branch_sha_result.stdout.strip()
     ahead = _git(root, "rev-list", "--count", "%s..%s" % (main, branch))
     if ahead.returncode != 0:
         return None, "REFUSED: cannot compare %s with %s" % (branch, main)
@@ -141,6 +164,22 @@ def check(root, item, branch, commit, ticket, message, scope, main=""):
     if on_branch.returncode != 0:
         return None, ("REFUSED: commit %s is not on branch %s"
                       % (commit, branch))
+    after = _git(root, "rev-list", "--no-merges", "--first-parent",
+                 "%s..%s" % (full, branch))
+    if after.returncode != 0:
+        return None, ("REFUSED: cannot compare the evidenced commit with %s"
+                      % branch)
+    after_commits = [line.strip() for line in after.stdout.splitlines()
+                     if line.strip()]
+    if after_commits:
+        listing = ", ".join(sha[:8] for sha in after_commits[:5])
+        if len(after_commits) > 5:
+            listing += "…"
+        return None, (
+            "REFUSED: branch %s (head %s) has %d non-merge commit(s) after the "
+            "evidenced commit %s: %s; record worker-done for the final commit "
+            "or remove them before the merge"
+            % (branch, branch_sha[:12], len(after_commits), commit, listing))
 
     online, detail = gate_online(root)
     if not online:
@@ -152,6 +191,14 @@ def check(root, item, branch, commit, ticket, message, scope, main=""):
         root, ticket, item=item, branch=branch, message=message)
     if error:
         return None, error
+    base, error = _ticket_base(record, ticket)
+    if error:
+        return None, error
+    if not main_sha.lower().startswith(base):
+        return None, (
+            "REFUSED: stale base: merge ticket %s records %s, but %s is at %s; "
+            "refresh, re-run the verification and the first pass, and "
+            "re-approve" % (ticket, base, main, main_sha))
     evidence = osp_events.evidence_for_commit(root, item, full)
     if evidence is None:
         return None, ("REFUSED: no worklog evidence for commit %s; the commit "
@@ -188,10 +235,11 @@ def check(root, item, branch, commit, ticket, message, scope, main=""):
         "commit": full,
         "files": files,
         "ticket": ticket,
+        "base": base,
         "message": message,
         "evidence": str(evidence.get("evidence")),
         "checks": ["commit-gate", "branch-ahead", "ticket-approved",
-                   "scope", "conflicts", "clean-main"],
+                   "base-current", "scope", "conflicts", "clean-main"],
     }
     return report, None
 
