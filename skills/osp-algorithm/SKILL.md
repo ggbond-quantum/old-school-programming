@@ -23,24 +23,23 @@ Note; the brief is gate-enforced. Teaching and explanation rules live in
 - The metric is not yet defined by the agent. If the client has not defined it,
   open an algorithm decision ticket and stop; never infer the objective.
 
-## Stage table
+## Route
 
-| # | Stage | Owner | Inputs | Outputs | Gate | Decision-support |
-|---|---|---|---|---|---|---|
-| 1 | Formalize | algo-designer | client question | Problem section (input, output, objective, constraints) | no method yet, no implementation | — |
-| 2 | Metric gate | **client** | Problem + candidate metrics | Metric section finalized | **brief gate**: candidate table in the Note before the ticket | brief (three-piece) |
-| 3 | Baseline and candidates | algo-designer | approved metric | baseline measurement + ≥ 2 candidates with trade-offs | same metric for baseline and candidates | — |
-| 4 | Algorithm Note | algo-designer | stages 1–3 | `docs/algorithms/<date>-<title>.md`, status `draft` | template sections complete | — |
-| 5 | Protocol gate | **client** | Protocol draft | frozen Protocol section | **brief gate**: protocol points explained before the ticket | brief (three-piece) |
-| 6 | Child experiments | algo-designer | frozen protocol | child `K<n>` rows + Specs | every experiment is a child row with `parent` | — |
-| 7 | Instrument TDD | algo-designer | child Specs | RED → GREEN evidence | failing output + passing command recorded | — |
-| 8 | Run, measure, verdict | **client** | recorded results | verdict in Note + child Specs | **brief gate**: verdict options explained before the ticket | brief (three-piece) |
-| 9 | Propagation and write-back | algo-designer | verdict | downstream updates, Note `accepted`, parent `done` | all children `done` before the parent closes | — |
+`routes/algorithm-decision.md` owns the stage table, owners, gates, and
+decision-support column. The route runs eleven stages: intake → framing +
+metric gate → formalize → baseline and candidates → Algorithm Note completion
+→ protocol gate → child experiments → instrument TDD → run/measure/verdict →
+propagation and write-back → close.
+
+The metric gate is part of framing: one client touch confirms the problem,
+constraints, and metric. The protocol and verdict are the other two client
+gates. Algorithm has no code merge and no separate acceptance gate; the verdict
+is the acceptance.
 
 ## The decision briefs
 
-Each client gate follows the same three-piece brief, written into the Algorithm
-Note **before** the ticket opens (≤ 150 words, style rules in
+Each client gate is a **brief gate**: the same three-piece brief is written into
+the Algorithm Note **before** the ticket opens (≤ 150 words, style rules in
 `../osp-workflow/teaching.md`; the ticket carries a reference to the section):
 
 1. **Plain-language restatement** — what this gate is asking, in one or two
@@ -63,7 +62,8 @@ that reaches the client without its brief is blocked, not answered from chat.
 - The first step is `/osp-triage`: record type `algorithm`, family `decision`,
   size, attention budget, links, and create `K<n>`.
 - `../osp-workflow/protocol.md` carries the commit request, worklog, review,
-  merge, and acceptance gates.
+  write-back, and stage-handoff gates; the verdict is the acceptance, with no
+  code merge.
 - `../osp-workflow/teaching.md` carries the style rules and re-pitch protocol
   for all client-facing text.
 - Child Experiments follow `osp-experiment`; the parent closes only after every
@@ -71,16 +71,16 @@ that reaches the client without its brief is blocked, not answered from chat.
 
 ## Stage rules
 
-- **Formalize** writes the Problem section: input, output, objective,
-  constraints. No method yet, no implementation.
-- **Metric gate** is a mandatory decision ticket; the agent may propose options
-  in the brief but may not choose. Record the metric, its direction, and the
-  acceptance threshold in the **Metric** section. When two or more candidate
-  metrics have genuine defenders, the AM **must propose** a stress-test
-  roundtable before the ticket (scenario 3 in
-  `../osp-workflow/roundtable.md`); the user decides whether to convene, it
-  is never a gate, and evidence-backed conclusions feed the brief through the
-  AM handoff — the room never writes the Note or the ticket.
+- **Framing and Metric gate**: the client confirms the problem, constraints,
+  and metric in one touch. The agent may propose metric options in the brief but
+  may not choose. Record the metric, its direction, and the acceptance threshold
+  in the **Metric** section. When two or more candidate metrics have genuine
+  defenders, the AM **must propose** a stress-test roundtable before the ticket
+  (scenario 3 in `../osp-workflow/roundtable.md`); the user decides whether to
+  convene, it is never a gate, and evidence-backed conclusions feed the brief
+  through the AM handoff — the room never writes the Note or the ticket.
+- **Formalize** writes the Problem section from the confirmed framing: input,
+  output, objective, constraints. No method yet, no implementation.
 - **Baseline and candidates**: measure the current method with the same metric
   and record the command and data version; list at least two candidates with
   trade-offs and failure modes. A single candidate is a decision, not an

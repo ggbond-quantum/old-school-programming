@@ -41,27 +41,43 @@ def test_osp_why_gains_repitch_and_defers_style_to_the_contract():
 
 
 def test_osp_architecture_route_has_full_stage_table_and_brief_gate():
-    text = _read("skills", "osp-architecture", "SKILL.md")
-    assert "basic content" not in text.lower()
-    fields = parse_front_matter(text)
+    skill = _read("skills", "osp-architecture", "SKILL.md")
+    text = _read("skills", "osp-architecture", "routes", "architecture-decision.md")
+    assert "basic content" not in skill.lower()
+    fields = parse_front_matter(skill)
     assert fields["name"] == "osp-architecture"
     for stage in (
         "| 1 | Intake",
-        "| 2 | Full-repo scan",
-        "| 3 | Domain model",
-        "| 4 | Codebase design",
-        "| 5 | Architecture design",
-        "| 6 | Review",
-        "| 7 | Decision",
+        "| 2 | Framing",
+        "| 3 | Full-repo scan",
+        "| 4 | Domain model",
+        "| 5 | Codebase design",
+        "| 6 | Architecture design",
+        "| 7 | Review",
+        "| 8 | Decision",
+        "| 9 | Propagation and write-back",
+        "| 10 | Close",
     ):
         assert stage in text
-    assert "## Decision-class compression" in text
-    assert "Two-way door" in text
-    assert "One-way door" in text
-    assert "no brief, no ticket" in text
-    assert "## Plain-language summary" in text
-    assert "../osp-workflow/teaching.md" in text
-    assert "../osp-workflow/protocol.md" in text
+    assert "## Decision-class compression" in skill
+    assert "Two-way door" in skill
+    assert "One-way door" in skill
+    assert "no brief, no ticket" in skill
+    assert "## Plain-language summary" in skill
+    assert "../osp-workflow/teaching.md" in skill
+    assert "../osp-workflow/protocol.md" in skill
+
+
+def test_decision_routes_have_framing_and_close():
+    for rel in (
+        "skills/osp-architecture/routes/architecture-decision.md",
+        "skills/osp-algorithm/routes/algorithm-decision.md",
+    ):
+        text = _read(*rel.split("/"))
+        assert "## Stage table" in text, rel
+        assert "Framing" in text, rel
+        assert "Propagation and write-back" in text, rel
+        assert "Close" in text, rel
 
 
 def test_osp_algorithm_route_has_stage_table_and_three_brief_gates():
