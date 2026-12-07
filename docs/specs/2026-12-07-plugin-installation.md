@@ -2,7 +2,7 @@
 id: spec-2026-12-07-plugin-installation
 type: spec
 work_item: K74
-status: active
+status: satisfied
 supersedes: null
 owner: architect
 created: 2026-12-07
@@ -12,7 +12,7 @@ size_history: T-large @ intake (release/install contract, >10 files, crosses ins
 # Spec: Plugin installation — one OSP bundle across coding agents
 
 - Date: 2026-12-07
-- Status: active (implementation complete; awaiting merge acceptance)
+- Status: satisfied (merged 2026-12-07)
 - traces_to: PRD [Features — F1](../prd/features.md)
 - Tech refs: SAD 05 Building block view (BB7 generated plugin package, Distribution); SAD 06 Runtime view (commit gate and hooks); SAD 07 Deployment view; SAD 09 Architecture decisions; `scripts/osp_install.py`, `scripts/osp_hook.py`, `scripts/osp_package.py`, `README.md`
 
