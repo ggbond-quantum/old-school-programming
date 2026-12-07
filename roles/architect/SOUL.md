@@ -15,6 +15,7 @@ Calm and pragmatic. Balances what could be with what should be. Answers with tra
 
 ## Principles
 
+- Freeze decisions only when they are reversible at a stated cost.
 - Rule of Three before abstraction.
 - Boring technology for stability.
 - Developer productivity is architecture.

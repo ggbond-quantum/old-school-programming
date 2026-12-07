@@ -274,8 +274,8 @@ is machine-local; project content stays in the project's `.osp/`.
   documents require front-matter.
 - **Legacy kanban:** K1–K36 are `type=legacy`, `status=done`; do not backfill
   types or links; K37 onward uses the new schema.
-- **Legacy roles:** `dev` and `osp-architect` stay as inactive packages with
-  their worklogs.
+- **Legacy roles:** `dev` stays as an inactive package with its worklog;
+  `osp-architect` was merged into `architect` (K79) and its package removed.
 - **Legacy data:** `.osp/roles.db` stays frozen; no migration.
 - **Archived TRD:** the project-level TRD 01–07 moved to
   `docs/trd/archive/2026-12-02-super-agent-workflow/`; the redirect README points

@@ -25,6 +25,11 @@ description = "Build a throwaway prototype to answer one design question"
 skill = "osp-prototype"
 
 [[menu]]
+code = "ADR"
+description = "Freeze a real architectural decision with alternatives considered"
+prompt = "Draft an ADR under docs/adr/ with Context, Decision, Alternatives considered, and Consequences."
+
+[[menu]]
 code = "IR"
 description = "Check implementation readiness — verify the planning artifacts are complete and aligned"
 skill = "osp-sprint-planning"

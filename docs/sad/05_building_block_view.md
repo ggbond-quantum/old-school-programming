@@ -121,8 +121,9 @@ decoupled from any particular agent id.
 | Execution | `reviewer` | No | Independent review, evidence, write-back. |
 
 Retired roles keep their directories and worklogs: `dev` (merged into
-`engineer`) and `osp-architect` (split into `architect` and `reviewer`) are
-marked inactive in `role.toml`.
+`engineer`) is marked inactive in `role.toml`. `osp-architect` was merged into
+`architect` in K79 and its package removed; `architect` is the single
+architecture role (it absorbed the ADR-drafting menu entry).
 
 **Package contents:** `SOUL.md` (persona: Basics bootstrap, Identity,
 Communication style, Principles — the first file a bot receives),
