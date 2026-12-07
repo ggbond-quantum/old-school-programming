@@ -36,6 +36,7 @@ project-level install.
 | Kimi Code | user-only | `/plugins install https://github.com/ggbond-quantum/old-school-programming` |
 | Hermes Agent | user-only | `hermes plugins install ggbond-quantum/old-school-programming --enable` |
 | OpenCode | user/project | Follow [.opencode/INSTALL.md](.opencode/INSTALL.md); it links the bundle skills into project or user skill directories |
+| DeepSeek Harness (DSH) | user/project | Follow [.dsh/INSTALL.md](.dsh/INSTALL.md); DSH loads Agent Skills from `.agents/skills`. `dsh plugin` is for Cordis/npm plugins, not this Python bundle |
 | Trae / Trae CN | user-only | `python scripts/osp_package.py --install` (local plugin) |
 | Agent Plugins hosts | user | `npx plugins add ggbond-quantum/old-school-programming` |
 

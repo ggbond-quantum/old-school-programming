@@ -67,7 +67,7 @@ def test_readme_matrix_lists_every_host():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     for host in ("Claude Code", "CodeBuddy", "Codex", "Cursor", "Copilot",
                  "Factory", "Gemini", "Qwen", "Kimi", "Hermes", "OpenCode",
-                 "Trae"):
+                 "DeepSeek Harness", "Trae"):
         assert host in text, host
 
 
@@ -75,3 +75,10 @@ def test_opencode_install_doc_exists():
     text = (ROOT / ".opencode" / "INSTALL.md").read_text(encoding="utf-8")
     assert "OSP_ROOT" in text
     assert "skills" in text
+
+
+def test_dsh_install_doc_exists():
+    text = (ROOT / ".dsh" / "INSTALL.md").read_text(encoding="utf-8")
+    assert ".agents/skills" in text
+    assert "OSP_ROOT" in text
+    assert "dsh plugin" in text
