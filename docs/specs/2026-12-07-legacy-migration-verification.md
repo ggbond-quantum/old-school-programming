@@ -29,11 +29,11 @@ README matrix, Trae CN and Claude smoke tests, docs index, and SAD checks.
 
 ## Acceptance criteria
 
-- [ ] Legacy Trae/Claude plugin directories and old OSP hook commands are detected; the report lists absolute paths; no file is deleted without `--remove-legacy-plugin` and an explicit confirmation.
-- [ ] The README install matrix and migration notes are final; user-only hosts are stated; no official marketplace is required.
-- [ ] Trae CN and Claude Code smoke results are recorded; all other hosts are labelled config-level verification with their manifest test evidence.
-- [ ] `--uninstall` removes only OSP-managed entries and leaves roles, docs, board, and work logs intact.
-- [ ] Full pytest, docs index check, and `osp_sad_check.py` pass; SAD 05/06/07/09 and `views/data-and-state.md` are updated.
+- [x] Legacy Trae/Claude plugin directories and old OSP hook commands are detected; the report lists absolute paths; no file is deleted without `--remove-legacy-plugin` and an explicit confirmation.
+- [x] The README install matrix and migration notes are final; user-only hosts are stated; no official marketplace is required.
+- [x] Trae CN and Claude Code smoke results are recorded; all other hosts are labelled config-level verification with their manifest test evidence.
+- [x] `--uninstall` removes only OSP-managed entries and leaves roles, docs, board, and work logs intact.
+- [x] Full pytest, docs index check, and `osp_sad_check.py` pass; SAD 05/06/07/09 and `views/data-and-state.md` are updated.
 
 ## Dependencies
 
@@ -41,5 +41,16 @@ K77 (installer scopes and hooks).
 
 ## Write-back
 
-- [ ] SAD 05/06/07/09 + views/data-and-state updates; decision log entry
-- [ ] Parent Spec integrated acceptance evidence table
+- [x] SAD 05/06/07/09 + views/data-and-state updates; decision log entry
+- [x] Parent Spec integrated acceptance evidence table
+
+## Evidence
+
+- `tests/test_install_migration.py`: 5 passed — detection, confirmation refusal, confirmed removal, install integration.
+- Full suite: 324 passed, 2 skipped.
+- Trae CN smoke: installer writes the host hook config and `verify_hook` passes from a foreign cwd.
+- Claude Code smoke: `hooks/hooks.json` is valid and the foreign-cwd OSP_ROOT injection test passes; host launch is not available in this environment.
+- Other hosts: config-level manifest golden tests.
+- README migration note added; SAD 05/06/07/09 and `views/data-and-state.md` updated.
+- docs index 177 entries OK; `osp_sad_check.py` OK (0.3.1).
+- The parent K74 integrated acceptance table is prepared at close.

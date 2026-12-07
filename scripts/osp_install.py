@@ -97,6 +97,53 @@ HOST_DIRS = {
     "opencode": ".opencode",
 }
 ALL_HOSTS = tuple(HOST_DIRS)
+LEGACY_PLUGIN_NAME = "old-school-programming"
+
+
+def _legacy_roots(home=None) -> list:
+    home = Path(home or Path.home())
+    return [
+        home / ".trae-cn" / "plugins" / "local",
+        home / ".trae" / "plugins" / "local",
+        home / ".claude" / "plugins" / "cache",
+    ]
+
+
+def detect_legacy_plugins(home=None) -> list:
+    """Return legacy OSP plugin directories under known host roots."""
+    found = []
+    for root in _legacy_roots(home):
+        if not root.is_dir():
+            continue
+        for candidate in root.rglob(LEGACY_PLUGIN_NAME):
+            if candidate.is_dir() and not candidate.is_symlink():
+                found.append(candidate.resolve())
+    return sorted(set(found))
+
+
+def remove_legacy_plugins(paths, confirm=False) -> list:
+    """Delete detected legacy plugin directories only after confirmation."""
+    if not paths:
+        return []
+    if not confirm:
+        raise InstallError(
+            "REFUSED: legacy plugin copies found; review the absolute paths and "
+            "rerun with --confirm-legacy-removal: "
+            + ", ".join(str(path) for path in paths))
+    roots = [root.resolve() for root in _legacy_roots() if root.exists()]
+    removed = []
+    for path in paths:
+        resolved = Path(path).resolve()
+        if resolved.name != LEGACY_PLUGIN_NAME:
+            raise InstallError(f"REFUSED: not an OSP legacy plugin path: {resolved}")
+        if resolved.is_symlink():
+            raise InstallError(f"REFUSED: legacy plugin path is a symlink: {resolved}")
+        if not any(resolved.is_relative_to(root) for root in roots):
+            raise InstallError(
+                f"REFUSED: legacy plugin path is outside the known roots: {resolved}")
+        shutil.rmtree(resolved)
+        removed.append(str(resolved))
+    return removed
 
 
 class InstallError(Exception):
@@ -374,7 +421,8 @@ def _seed_roles(source: Path, target: Path, worklog_root: Path) -> list:
 
 def install(target, repo=None, dry_run=False, hooks=True, git_hooks=True,
             seed_roles=False, scope="project", agents=None,
-            user_hooks=False) -> dict:
+            user_hooks=False, remove_legacy_plugin=False,
+            confirm_legacy_removal=False) -> dict:
     repo = Path(repo or ROOT).resolve()
     target = Path(target).expanduser().resolve()
     if not target.is_dir():
@@ -385,6 +433,22 @@ def install(target, repo=None, dry_run=False, hooks=True, git_hooks=True,
     plan = {"target": str(target), "repo": str(repo), "scope": scope,
             "agents": selected, "actions": [], "git_hooks": [],
             "dry_run": bool(dry_run)}
+
+    legacy = detect_legacy_plugins()
+    plan["legacy_plugins"] = [str(path) for path in legacy]
+    if legacy:
+        plan["actions"].append(
+            "legacy plugin copies found: "
+            + ", ".join(str(path) for path in legacy))
+    if remove_legacy_plugin:
+        if dry_run:
+            plan["removed_legacy"] = []
+            plan["actions"].append("dry-run: legacy plugin removal not performed")
+        else:
+            plan["removed_legacy"] = remove_legacy_plugins(
+                legacy, confirm_legacy_removal)
+    elif not legacy:
+        plan["actions"].append("no legacy plugin copies found")
 
     if scope == "user":
         if not user_hooks:
@@ -544,6 +608,8 @@ def parse_args(argv=None):
     parser.add_argument("--no-git-hook", action="store_true")
     parser.add_argument("--seed-roles", action="store_true", default=False)
     parser.add_argument("--no-seed-roles", dest="seed_roles", action="store_false")
+    parser.add_argument("--remove-legacy-plugin", action="store_true")
+    parser.add_argument("--confirm-legacy-removal", action="store_true")
     parser.add_argument("--uninstall", action="store_true")
     parser.add_argument("--json", action="store_true")
     return parser.parse_args(argv)
@@ -555,7 +621,9 @@ def main(argv=None) -> int:
         result = uninstall(args.target, args.repo, args.dry_run) if args.uninstall else install(
             args.target, args.repo, args.dry_run, hooks=not args.no_hooks,
             git_hooks=not args.no_git_hook, seed_roles=args.seed_roles,
-            scope=args.scope, agents=args.agents, user_hooks=args.user_hooks)
+            scope=args.scope, agents=args.agents, user_hooks=args.user_hooks,
+            remove_legacy_plugin=args.remove_legacy_plugin,
+            confirm_legacy_removal=args.confirm_legacy_removal)
     except InstallError as exc:
         print(f"osp_install: {exc}", file=sys.stderr)
         return 1

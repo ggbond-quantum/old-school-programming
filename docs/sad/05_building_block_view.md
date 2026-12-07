@@ -219,6 +219,13 @@ built by `scripts/osp_package.py` from `skills/`, `roles/`, `templates/`,
 `.claude-plugin/plugin.json`. The directory is generated and gitignored; it is
 not a truth source.
 
+The repository root is now the installable bundle: it carries the host
+manifests (`plugin.json`, `.claude-plugin/`, `.codex-plugin/`,
+`.cursor-plugin/`, `.kimi-plugin/`, `.hermes-plugin/`, `.factory-plugin/`,
+`.trae-plugin/`, `gemini-extension.json`, `qwen-extension.json`) and the Claude
+plugin hook file `hooks/hooks.json`. `osp_package.py` remains a transitional
+builder for the local Trae/Claude registry.
+
 ### BB8 — Global attention ledger (`~/.osp/attention.jsonl`)
 
 **Purpose:** the only cross-project state. It records `reserve`, `release`, and

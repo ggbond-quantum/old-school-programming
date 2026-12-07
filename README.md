@@ -43,6 +43,18 @@ After the host install, run `/osp-init` in the project. It records `osp_root` in
 The SessionStart hook injects `OSP_ROOT` so `scripts/...` and `templates/...`
 resolve against the bundle rather than the project root.
 
+### Migrating a legacy plugin copy
+
+Existing Trae/Claude plugin copies are detected by the installer. Review the
+absolute paths, then remove them explicitly:
+
+```bash
+python scripts/osp_install.py --target . --remove-legacy-plugin --confirm-legacy-removal
+```
+
+Nothing is deleted without both flags. Install the new bundle for the host
+first, then remove the legacy copy.
+
 ## One-time project wiring
 
 ```bash
