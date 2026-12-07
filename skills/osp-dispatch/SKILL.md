@@ -14,6 +14,14 @@ Every Orca event is written back to `.osp/` files by the AM.
 - The framing gate passed; the primary document has checkable criteria.
 - The role package exists at `roles/<id>/` — `SOUL.md` + `role.toml` +
   `SKILL.md`; its worklog is `.osp/roles/<id>/worklog.jsonl`.
+- The item does not carry `parent: K<n>`. Parent-branch mode has no worktree or
+  ticket-level merge; use `osp-implement-spec` on the parent branch instead.
+- The work-item branch exists (`feat/`, `fix/`, `refactor/`, `algo/`, `exp/`, or
+  `mvp/`); the AM creates it from `main`/`master` before the first dispatch.
+  Never base a ticket worktree on `main` directly.
+- The item's new triggers are drained (`osp_trigger.py list --item K<n> --status
+  new`) and the latest thread events are in the brief; `route=am|ticket`
+  triggers are handled before dispatch.
 - One writer per worktree; never dispatch two tasks that touch the same file.
 - Validate the installed Orca surface with `orca orchestration --help` before the
   first dispatch of a session; the command shapes below are pinned to 1.4.x.
@@ -58,9 +66,15 @@ One Run may host several tasks of the same work item. Record the returned
 
 ```
 orca orchestration worker-start --task <task> \
-  --worktree new-child --name <item>-<role> --base-branch main \
+  --worktree new-child --name <item>-<role> --base-branch <work-item-branch> \
   --agent <enabled-agent> --item <n> --json
 ```
+
+`<work-item-branch>` is the item's own branch (`feat/K<n>-<slug>`,
+`fix/K<n>-<slug>`, `refactor/K<n>-<slug>`, `algo/K<n>-<slug>`,
+`exp/K<n>-<slug>`, or `mvp/K<n>-<slug>`), never `main`. The ticket worktree
+integrates back into that branch; only the work-item branch merges to `main` at
+close.
 
 Use an existing worktree with `--worktree path:<path>` only when it is clean and
 dedicated to this task. Never reuse a terminal that still owns another task.
@@ -88,6 +102,10 @@ This appends the Orca session id to the role worklog and writes
 - A worker `ask` follows the AM authority boundary: within authority answer with
   `orca orchestration reply` and record it (`osp_events.py ask --authority within`);
   outside authority open a ticket (`--authority outside`).
+- A new instruction while the worker runs is ingested with `osp_trigger.py
+  ingest --item K<n> --kind instruction`; the AM queues it on the thread and
+  sends a bounded message. A scope change opens a ticket; the worker is not
+  killed.
 - Silence and elapsed time are not proof of exit; use `worker-show` to
   distinguish `lost` from `exited` before any retry. Never auto-retry an
   irreversible operation.
@@ -110,6 +128,10 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
 - Across work items, the attention slots are the limit, not the agent count.
 - The document line and the coding line may run in parallel; inside one module,
   one writer.
+- The same-file rule is a pre-check, not a lease: the merge gate re-checks the
+  diff against the current integration head.
+- After any merge, every other active branch targeting the same integration
+  branch is stale; refresh it onto the new head before its first pass.
 
 ## Recovery
 
@@ -124,6 +146,8 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
 ## Prohibitions
 
 - No client contact from a worker; no dispatch without a brief.
+- No dispatch of an item with `parent: K<n>`; parent-branch mode owns it.
+- No ticket worktree based on `main`; use the work-item branch.
 - No worker `git add`, `commit`, `push`, `reset`, `checkout`, or `--no-verify`.
 - No merging here — that is `/osp-merge`.
 - No treating Orca history as truth; files win.

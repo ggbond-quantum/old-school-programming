@@ -206,8 +206,10 @@ Every commit goes through `.osp/commit-request.json`:
 - `osp_commit_gate.check_commit_message` is reserved for this rule. Enforcement
   is deferred to the hook change; the deferral is recorded in the review/PR ADR.
 
-## Stage PR
+## Stage PR (review artifact)
 
+- The stage PR is a review artifact, never a merge mechanism. It never
+  authorizes a hosted merge; `Merge and accept` is the only integration path.
 - The working branch is created from `main` or `master`; never from another
   working branch.
 - One PR per parent `K<n>`; each stage's commits update it and send the AM a
@@ -251,9 +253,40 @@ Every commit goes through `.osp/commit-request.json`:
   `osp-implement-spec` commit on the parent branch, run the parent verification
   after the child (Bug baseline `verify` or the Feature project suite), and
   never create a child branch or per-child merge.
+- Ticket integration in L1: a work item's own tickets run in worktrees based on
+  that work item's branch, never on `main` directly; `osp-merge` integrates a
+  ticket into the work-item branch, not into `main`. Only the work-item branch
+  merges to `main`, once at close. A child (`parent: K<n>`) never gets a
+  worktree or a ticket-level merge.
 - A refactor uses `refactor/K<n>-<slug>`; a T-large refactor keeps one branch
   with expand -> migrate -> contract tickets and one merge. No child Ks.
-- Every working branch is based on `main`/`master`, never on `main` itself.
+- An MVP uses `mvp/K<n>-<slug>`; its foundation and vertical-slice Feature
+  children commit sequentially on that branch; the parent merges once at close.
+- Every working branch is based on `main`/`master`, never on another working
+  branch.
+
+## Merge queue and cross-work-item refresh
+
+- The AM is the single merge queue. One merge lands on an integration branch at
+  a time; no concurrent merges to `main`/`master` or to a work-item branch.
+- Before a merge ticket, refresh the candidate by merging the current
+  integration head into it (merge-forward), resolve conflicts on the candidate,
+  and re-run its verification. Do not rebase, force-push, or rewrite a reviewed
+  branch; the refresh adds commits and keeps the reviewed range auditable.
+- The first pass records the integration head SHA as `base:<sha>` in the merge
+  ticket evidence. If the head moves after the first pass, the ticket is stale:
+  refresh, re-run the verification and the first pass, and update the evidence.
+  The AM refuses a stale base; it is not a judgment call.
+- The dispatch rule "never dispatch two tasks that touch the same file" is a
+  pre-check; the merge gate re-checks the candidate diff against the current
+  integration head. Same-file or same-module work items serialize; the later
+  item waits or splits.
+- A T-small Bug batch merges one branch at a time in dependency order, then
+  regression risk (highest first), then item id. After each merge, refresh the
+  next branch and re-run its regression and the suite. Bugs that touch the same
+  file or test surface cannot share a checkpoint; the later Bug waits for the
+  next checkpoint. The batch ticket lists the order and the `base:<sha>` for
+  each branch.
 
 ## T-large architecture lane gates
 
@@ -371,12 +404,37 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 - A fresh role session must be able to continue from the primary document, the
   worklog, and the AM message without reading old chat.
 
+## Triggers, threads, and channels
+
+- Every external event enters through `python scripts/osp_trigger.py ingest`
+  and is appended to `.osp/triggers.jsonl`. The trigger script never edits
+  source files, the inbox, or the board.
+- A **thread** is the event stream for one work item or one external thread
+  (PR, IM topic, CI run). The record carries `thread`; a worker is subscribed
+  to its work item's thread. Parallel workers on the same thread see the same
+  events; they do not talk point-to-point.
+- A **channel** is an adapter (Trae chat, IM, GitHub, CI, scheduler). It
+  supplies `source` and `channel`; the AM is the single persona and the only
+  router. A worker never talks to a channel.
+- **Fast path**: `osp_trigger.py` checks source, duplicate external id, item
+  state, and human-required, then routes `worker | am | ticket | drop`. The AM
+  slow path drains `route=am|ticket` at SessionStart, dispatch, and checkpoints.
+- **Full-duplex**: an instruction that arrives while a worker runs is ingested
+  as `kind=instruction` and queued on the thread; the AM acknowledges it and the
+  running worker is not killed. The worker picks it up at its next checkpoint,
+  or the AM sends a bounded message. An instruction that changes scope or
+  acceptance is re-triaged as a ticket, not appended.
+- The AM includes the latest thread events in the worker brief; the brief stays
+  bounded.
+
 ## Merge and accept
 
 - Preconditions: the PR first pass is approved or its decision ticket is
-  resolved; no open Blocker/High; green tests; Spec evidence; the merge gate
-  passes; the merge+accept ticket is approved; a T-large Bug's mainline
-  baseline `verify` is green.
+  resolved; the candidate is refreshed onto the current integration head and its
+  verification re-ran after the refresh; the ticket records `base:<sha>`; no
+  open Blocker/High; green tests; Spec evidence; the merge gate passes; the
+  merge+accept ticket is approved; a T-large Bug's mainline baseline `verify`
+  is green.
 - Order: review gate -> merge+accept ticket -> merge -> writeback -> close.
 - The AM's first pass covers scope, files, evidence, conflicts, and tests. It
   decides "ready for the client", not a deep code review.
@@ -436,9 +494,11 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 - The AM moves the row to `done` only after the gate passes; never hand-edit the
   board.
 
-## Generic gate sequence (types without a route file)
+## Decision workflows (Architecture / Algorithm)
 
-`intake -> framing -> specify -> dispatch -> execute (TDD) -> review -> merge ->
-accept -> writeback -> close`, with the primary document and specialist from
-`osp-triage`. This keeps Architecture / Algorithm working until their route
-files land.
+All seven types have a route file. Architecture and Algorithm are decision
+workflows: their routes are
+`skills/osp-architecture/routes/architecture-decision.md` and
+`skills/osp-algorithm/routes/algorithm-decision.md`. They have no execute/review
+code segment and no merge; the client decision is the acceptance. Their stages
+are owned by those route files, not by a generic fallback.

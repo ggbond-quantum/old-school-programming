@@ -74,9 +74,9 @@ for approval before continuing.
 When the Spec or plan carries `parent: K<n>`, this is a child of a T-large
 parent:
 
-- Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>` or
-  `fix/K<n>-<slug>`). If either is missing, stop and ask the AM; do not invent a
-  branch.
+- Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>`,
+  `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`). If either is missing, stop and ask
+  the AM; do not invent a branch.
 - Commit every child commit on the parent branch in sequence. Do not create a
   child branch, a worktree, or a per-child merge.
 - After the child, run the parent's verification: the Bug baseline `verify` for

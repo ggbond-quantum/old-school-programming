@@ -110,7 +110,7 @@ def test_triage_has_the_bug_rubric_and_budget():
     assert "severity" in skill.lower()
 
 
-def test_protocol_has_bug_contracts_and_no_bug_in_generic_sequence():
+def test_protocol_has_bug_contracts_and_decision_routes():
     text = read("skills/osp-workflow/protocol.md")
     for token in (
         "Document tiers (Bug)",
@@ -121,10 +121,50 @@ def test_protocol_has_bug_contracts_and_no_bug_in_generic_sequence():
         "duplicate-of",
     ):
         assert token in text, token
-    generic = text.split("## Generic gate sequence", 1)[1]
-    assert "Bug / Experiment" not in generic
-    assert "Experiment / Architecture / Algorithm" not in generic
-    assert "Architecture / Algorithm" in generic
+    assert "## Generic gate sequence" not in text
+    assert "skills/osp-architecture/routes/architecture-decision.md" in text
+    assert "skills/osp-algorithm/routes/algorithm-decision.md" in text
+    assert "no execute/review code segment and no merge" in " ".join(text.split())
+
+
+def test_t_small_batch_and_merge_queue_contracts():
+    bug = " ".join(read("skills/osp-bug/routes/bug-agile.md").split())
+    for token in (
+        "Batch merge order",
+        "dependency order",
+        "one branch at a time",
+        "refresh",
+        "shared file/test surface",
+    ):
+        assert token in bug, token
+
+    protocol = " ".join(read("skills/osp-workflow/protocol.md").split())
+    for token in (
+        "## Merge queue and cross-work-item refresh",
+        "single merge queue",
+        "base:<sha>",
+        "stale",
+        "T-small Bug batch merges one branch at a time",
+    ):
+        assert token in protocol, token
+
+    merge = " ".join(read("skills/osp-merge/SKILL.md").split())
+    for token in (
+        "## Merge queue",
+        "one merge lands on an integration branch at a time",
+        "base:<sha>",
+        "stale",
+        "Never rebase",
+    ):
+        assert token in merge, token
+
+    dispatch = " ".join(read("skills/osp-dispatch/SKILL.md").split())
+    assert "same-file rule is a pre-check" in dispatch
+    assert "refresh it onto the new head before its first pass" in dispatch
+
+    implement = " ".join(read("skills/osp-implement-spec/SKILL.md").split())
+    assert "Refresh the ticket onto the current work-item branch head" in implement
+    assert "One ticket merge at a time" in implement
 
 
 def test_bug_spec_template_has_required_sections_and_frontmatter():

@@ -35,6 +35,12 @@ Rules:
 - Review is an evidence check, not a deep code review. The AM never signs it.
 - Up to three T-small Bugs in the same subsystem may share one merge+accept
   checkpoint; each Bug keeps its own commits and regression test.
+- Batch merge order is dependency order, then regression risk (highest first),
+  then item id. Merge one branch at a time; after each merge, refresh the next
+  branch onto the updated integration head and re-run its regression and the
+  suite. A refresh conflict or a shared file/test surface splits the batch: the
+  later Bug waits for the next checkpoint. The batch ticket lists the order and
+  the `base:<sha>` for each branch.
 
 ## T-medium
 

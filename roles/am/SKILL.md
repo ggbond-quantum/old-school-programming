@@ -68,7 +68,7 @@ not do the deep work, write code, or decide one-way doors.
    local branch diff.
 7. **Merge** — `/osp-merge`: `scripts/osp_merge_gate.py check` first, then a
    mandatory merge ticket; the client approves; the AM merges with `--no-ff`.
-   Local branches only, never a PR.
+   Local branches only, never a PR-hosted merge.
 8. **Accept** — the client acceptance gate; reviewer evidence gate.
 9. **Writeback + close** — docs index, worklog, board `done`.
 

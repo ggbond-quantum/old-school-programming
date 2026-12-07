@@ -41,11 +41,11 @@ have to decide?**
      crosses a module boundary.
    - two-way: implementation choices, local reversible refactors, test
      structure.
-4. **Set the attention budget**:
+4. **Set the attention budget** (human touches):
 
 | Type | Framing | Decision | Merge | Acceptance | Total |
 |---|---|---|---|---|---|
-| feature | 1 | 0–2 | 1 | 1 | 3–5 |
+| feature | 1–3 / 1–5 / 1–10 (by tier) | 0–2 | 1 | 1 | T-small 3–5; T-medium 3–9; T-large 3–14 |
 | bug (T-small / T-medium) | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
 | bug (T-large) | 1 | 1 | 1 | 1 | 3–4 |
 | refactor (T-small) | 0 | 0 | 1 | 0 | 1 |
@@ -55,6 +55,10 @@ have to decide?**
 | architecture | 1 | 1 | 0 | 0 | 2 |
 | algorithm | 1 | 1 | 0 | 1 | 3 |
 | mvp | 1 (grill ≤6 rounds) | 2 (scope + architecture) | 0 (folded) | 1 (with merge) | 4 |
+
+Feature framing is tiered: T-small 1–3, T-medium 1–5, T-large 1–10 rounds. One
+framing round is one touch; the caps are ceilings, not targets, and over-budget
+triggers a retrospective.
 
 Child experiments are covered by the parent's gates: an Algorithm child within
 the approved protocol envelope, a Feature spike within the parent framing, and a

@@ -89,7 +89,7 @@ G1 ticket, not separate gates; this accounting is scoped to the MVP route.
 - Every child is a Feature and T-small or T-medium; a child that grows to
   T-large means the decomposition failed and must be split again.
 - Children carry `parent: K<n>`; the parent Spec holds the child index and the
-  integration criteria; one parent branch; one merge.
+  integration criteria; one parent branch (`mvp/K<n>-<slug>`); one merge.
 
 Foundation child acceptance:
 

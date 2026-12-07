@@ -169,6 +169,7 @@ standard-library Python.
 | `osp_attention.py` | Global attention ledger: reserve, release, expire, rebuild, digest. |
 | `osp_brief.py` | Build a bounded, self-contained dispatch brief. |
 | `osp_events.py` | Write Orca events back to worklogs and Spec checkboxes. |
+| `osp_trigger.py` | Normalize external triggers, apply the source/duplicate/item fast path, and expose thread and pending views. |
 | `osp_docs_index.py` | Rebuild/check the derived docs index from front-matter. |
 | `osp_sad_check.py` | Verify SAD `type: sad` and a single `version`/`applies_to` matching the target version (`VERSION`, then `scripts/version.py`). |
 | `osp_watchdog.py` | Gate, index, front-matter, board, attention, bypass, and worktree health. |

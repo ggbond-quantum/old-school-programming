@@ -70,6 +70,7 @@ def test_mvp_route_has_sixteen_stages_and_four_gates():
         "G3",
         "G4",
         "total 4",
+        "mvp/K<n>-<slug>",
     ):
         assert token in body, token
 

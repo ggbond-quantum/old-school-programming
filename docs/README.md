@@ -248,6 +248,11 @@ Algorithm Note with child Experiments and the pre-registered protocol. The other
 `scripts/osp_hook.py` handles SessionStart,
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
+External events enter through `scripts/osp_trigger.py ingest` into
+`.osp/triggers.jsonl`; the fast path routes `worker | am | ticket | drop`, and
+the AM drains `am/ticket` triggers at SessionStart, dispatch, and checkpoints.
+A thread groups events for one work item or external PR/IM topic; the AM includes
+the latest thread events in the bounded brief.
 
 `/osp-help` is a static, user-invoked beginner guide to the seven workflows; use
 `/osp-status` for state and `/osp-why` for explanations.
@@ -261,16 +266,19 @@ Bug routes live in `skills/osp-bug/routes/bug-agile.md` and
 `skills/osp-refactor/routes/refactor-agile.md` and
 `refactor-architecture.md`; the Experiment routes live in
 `skills/osp-experiment/routes/experiment-diagnostic.md` and
-`experiment-validation.md`; the MVP route lives in
-`skills/osp-mvp/routes/mvp-greenfield.md`; shared gates live in
+`experiment-validation.md`; the Architecture route lives in
+`skills/osp-architecture/routes/architecture-decision.md`; the Algorithm route
+lives in `skills/osp-algorithm/routes/algorithm-decision.md`; the MVP route
+lives in `skills/osp-mvp/routes/mvp-greenfield.md`; shared gates live in
 `osp-workflow/protocol.md`, teaching rules (brief style, re-pitch, checkpoint
 explanations) in `osp-workflow/teaching.md`, and
 the size rubrics in `osp-triage/triage.md`. The architecture lane runs a
 full-repository scan before design; the MVP lane runs a greenfield recon
 instead. The Refactor workflow is
 behavior-preserving delivery; its behavior baseline and refactor lens replace
-the RED/GREEN loop. The Architecture and Algorithm routes are
-decision work items: every client gate (one-way door; metric / protocol /
+the RED/GREEN loop. The Architecture and Algorithm workflows are
+decision work items; their routes own the stage tables and have no code merge.
+Every client gate (one-way door; metric / protocol /
 verdict) opens its ticket only after a plain-language decision brief is written
 into the ADR or Algorithm Note
 ([ADR: decision-support and teaching layer](adr/2026-12-03-decision-support-and-teaching-layer.md)),
@@ -319,7 +327,8 @@ repository: type `mvp`, entry `osp-mvp`, menu `MV`, one route
 (`mvp-greenfield` for T-large only), and four client gates (framing, MVP scope,
 architecture one-way doors, integrated acceptance plus merge). It produces a
 living PRD, a living SAD at `0.1.0`, a full change TRD, ADR(s) with the
-plain-language summary, and a parent Spec; `osp-architecture-scan` runs in
+plain-language summary, and a parent Spec; the parent branch is
+`mvp/K<n>-<slug>`; `osp-architecture-scan` runs in
 `greenfield` mode, `osp-codebase-design` in blank-slate mode,
 `osp-architecture-design` in bootstrap mode, and `osp-integrated-acceptance` in
 `mvp` mode. `osp-decompose` produces one foundation child plus two to five
@@ -334,10 +343,11 @@ merge and acceptance are separate gates.
 
 Review uses `osp-code-review` (Standards/Structure lenses, quick/thorough,
 Blocker/High/Medium/Low) and `osp-receive-review`; T-large design review uses
-`osp-doc-review` before the decision and after propagation. `osp-pr` opens one PR
-per parent K from the working branch to `main`/`master`; the AM first-passes it
-and escalates one-way doors. Commits use Conventional Commits in English;
-message lint is reserved in `osp_commit_gate`.
+`osp-doc-review` before the decision and after propagation. `osp-pr` opens one
+stage PR per parent K from the working branch to `main`/`master` as a review
+artifact (a local package in L0, a hosted PR in L1); the AM first-passes it and
+escalates one-way doors. The merge itself stays local. Commits use Conventional
+Commits in English; message lint is reserved in `osp_commit_gate`.
 
 ## Execution transport — L1 and L0
 
@@ -345,10 +355,17 @@ message lint is reserved in `osp_commit_gate`.
 bounded to the role package, the primary document, the last five worklog
 records, and an optional `.osp/context/` excerpt. The AM records `worker-start`,
 `worker-done`, `ask`, `escalation`, and `merge` in `.osp/`; Orca history is
-reference only. **L0** runs the same protocol sequentially without Orca
+reference only. Ticket worktrees are based on the work-item branch and
+integrate back into it; only the work-item branch merges to `main`, once at
+close. **L0** runs the same protocol sequentially without Orca
 (sub-agent or the same agent) and records the degradation. Merge is always a
 local branch: AM first pass, mandatory human ticket, `--no-ff` merge; there is
-no PR path and no auto-merge.
+no PR-hosted merge path and no auto-merge. A stage PR is a review artifact, not
+a merge path. All merges are serialized through the AM; before a merge ticket,
+the candidate refreshes onto the current integration head and re-runs its
+verification. A stale base re-runs the first pass. Refresh is merge-forward, not
+rebase. Same-file or same-module work items serialize; a T-small Bug batch
+merges one branch at a time and same-file Bugs do not share a checkpoint.
 
 ## Global attention ledger
 
@@ -370,7 +387,10 @@ heuristic, and the worktree; it writes one `Health` row and derives the circuit:
 `normal`, `degraded` (finish in flight, start no new dispatch), or `frozen`
 (P0 and human work only). `--repair` rebuilds only the docs index;
 `--record-failures` appends `.osp/failures.jsonl` with the failure class,
-owner, and first response.
+owner, and first response. The same check is the external runner's entry point:
+an Orca automation or OS scheduler may run
+`scripts/osp_watchdog.py check --json --strict` every 30–60 minutes; OSP adds
+no daemon.
 
 `scripts/osp_metrics.py weekly` reports attention, flow, and quality counts and
 the three retro prompts; the monthly review picks one process change.

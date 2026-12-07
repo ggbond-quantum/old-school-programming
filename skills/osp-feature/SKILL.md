@@ -8,7 +8,7 @@ description: 'Run a Feature work item: a new or changed product behavior. Use wh
 ## Overview
 
 Feature is the delivery workflow for new or changed product behavior. It is one
-of the five type workflows; `osp-workflow` is the shared core and `osp-triage`
+of the seven type workflows; `osp-workflow` is the shared core and `osp-triage`
 owns the type/size/router record.
 
 The Feature workflow owns its two lanes:

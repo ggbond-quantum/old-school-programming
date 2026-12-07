@@ -102,7 +102,9 @@ not a decision. The SAD is updated at write-back and version-checked at release.
 Scripts are small, testable, and stdlib-only. The docs index is deterministic;
 the board, attention, merge, watchdog, package, and SAD checks are
 non-interactive. Git hooks are the enforcement point; the watchdog is a duty,
-not a daemon. This keeps L0 usable with no server and no third-party runtime.
+not a daemon. An external runner may invoke `osp_watchdog.py check --json
+--strict`; the script never self-schedules. This keeps L0 usable with no server
+and no third-party runtime.
 
 ## What the strategy deliberately rejects
 

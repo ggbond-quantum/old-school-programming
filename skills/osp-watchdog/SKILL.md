@@ -26,6 +26,19 @@ python scripts/osp_cleanup.py apply
 when a check fails. `--repair` rebuilds only the docs index. `--write` replaces
 only the `Health` row.
 
+## External runner contract
+
+The watchdog is a duty, not a daemon, but an external runner (Orca automation
+or an OS scheduler) may invoke:
+
+```
+python scripts/osp_watchdog.py check --json --strict
+```
+
+every 30–60 minutes. The JSON carries the `normal / degraded / frozen` circuit;
+exit 1 means a failed check. The runner owns scheduling, retries, and alerts;
+the script never self-schedules and adds no dashboard.
+
 ## Checks
 
 | Check | Fail | Warn | Repair |
@@ -89,7 +102,8 @@ local registry. Check both manifests and the skill count.
 
 ## Prohibitions
 
-- No daemon, cron, or dashboard; no watching metrics as a target.
+- No built-in daemon or dashboard; an external runner may call
+  `check --json --strict`.
 - No non-deterministic auto-repair; no history rewrite; no silent deletion.
 - No deleting protected paths or targets outside the project root.
 - No self-approval; a bypass or overreach is a human decision.

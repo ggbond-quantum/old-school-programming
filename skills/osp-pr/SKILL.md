@@ -31,6 +31,8 @@ mistakes it for a hosted review.
 - Create the working branch from `main` or `master`; never from another working
   branch.
 - One PR per parent `K<n>`; stage commits accumulate on the working branch.
+- Ticket worktrees are not stage PR branches. They are based on the work-item
+  branch and integrate back into it; the PR head stays the work-item branch.
 - Each stage sends the AM a stage delta (base SHA -> head SHA), the PR body
   update, and the review verdict.
 - Do not open a PR per child or per commit; one parent, one PR, one final merge.
@@ -76,6 +78,8 @@ mistakes it for a hosted review.
 ## Boundaries
 
 - No auto-merge; no push without approval.
+- No hosted merge; the stage PR is a review artifact and never authorizes the
+  merge.
 - No final merge; `osp-merge` owns the branch merge gate.
 - No deep code review; `osp-code-review` owns it.
 - No PR per child or per commit.

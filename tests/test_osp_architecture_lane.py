@@ -186,6 +186,7 @@ def test_parent_branch_mode_is_in_both_delivery_skills():
         assert "parent: K<n>" in text, rel
         assert "parent branch" in text, rel
         assert "per-child merge" in text, rel
+        assert "mvp/K<n>-<slug>" in text, rel
 
 
 def test_protocol_and_entry_skills_name_the_lane_skills():

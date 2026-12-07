@@ -45,9 +45,12 @@ previous commit. If a pointer can carry it, do not paste it.
 |---|---|---|
 | L0, subagents available | Sequential bounded implementer subagents; one writer per workspace | Main engineer applies/merges; one writer at a time |
 | L0, no subagents | Main engineer implements sequentially | Main engineer |
-| L1 (Orca) | `osp-dispatch` creates a worktree per ticket; implementers may run in parallel | `osp-merge` integrates |
+| L1 (Orca) | `osp-dispatch` creates a worktree per ticket based on the work-item branch; implementers may run in parallel | `osp-merge` integrates each ticket into the work-item branch, never into `main` |
 
 - No parallel writes in one workspace.
+- A child Spec (`parent: K<n>`) never uses this L1 path; parent-branch mode
+  overrides with sequential commits on the parent branch and no worktree.
+- Only the work-item branch merges to `main`, once at close.
 - No subagent capability: degrade to the main engineer; the gates stay the
   same and the run records `no subagent capability`.
 - The main engineer owns the board, commit requests, and worklog; subagents do
@@ -58,9 +61,9 @@ previous commit. If a pointer can carry it, do not paste it.
 When the Spec or plan carries `parent: K<n>`, this is a child of a T-large
 parent:
 
-- Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>` or
-  `fix/K<n>-<slug>`). If either is missing, stop and ask the AM; do not invent a
-  branch.
+- Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>`,
+  `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`). If either is missing, stop and ask
+  the AM; do not invent a branch.
 - Commit each ticket on the parent branch in sequence. Do not create a child
   branch, a worktree, or a per-child merge.
 - After each ticket or child, run the parent's verification: the Bug baseline
@@ -105,9 +108,12 @@ Every implementer gets a bounded brief:
    touches shared behavior.
 4. Open a commit request; the engineer approves and commits.
 5. Review the ticket diff with an independent review subagent when available.
-6. Merge into the parent branch (`osp-merge` in L1; the engineer in L0). When
-   the Spec is a child (`parent: K<n>`), use the T-large parent branch; do not
-   create a child branch or a per-child merge.
+6. Refresh the ticket onto the current work-item branch head and re-run the
+   ticket verification. Then merge into the work-item branch (`osp-merge` in L1
+   with `--main <work-item-branch>`; the engineer in L0). One ticket merge at a
+   time. A ticket never merges to `main`. When the Spec is a child
+   (`parent: K<n>`), use the T-large parent branch; do not create a child branch
+   or a per-child merge.
 7. Recompute the frontier; repeat until no tickets remain.
 8. Run `/osp-code-review` on the integrated branch; fix in-change issues in a
    single implementer pass.
@@ -116,6 +122,8 @@ Every implementer gets a bounded brief:
 ## Failure and stop rules
 
 - Blocked ticket: record the blocking reason and keep it out of the frontier.
+- Stale base: if the work-item branch moved, refresh the ticket and re-run its
+  verification; do not merge on a stale first pass.
 - Intent gap: stop and return to the Spec; do not guess.
 - Failing verification: report the failing output and cause; no workaround.
 - Review does not converge after five loops: stop and escalate.

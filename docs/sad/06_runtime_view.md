@@ -450,8 +450,26 @@ AM                  merge + worklog + docs index + close task
   a time; start the rest as others return.
 - Write conflicts: one writer per worktree; two tasks touching the same file
   must serialize or split into different worktrees.
+- Merge queue: the AM is the only merger; one merge at a time per integration
+  branch. After any merge, other branches refresh onto the new head and re-run
+  the first pass.
+- Batch merge: a T-small Bug batch merges one branch at a time; same-file Bugs
+  do not share a checkpoint.
 - The document line and the coding line may run in parallel; within the coding
   line, the same module still has a single writer.
+
+### Triggers, threads, and channels
+
+External adapters call `scripts/osp_trigger.py ingest`; records land in
+`.osp/triggers.jsonl`. The fast path checks source, duplicate external id, item
+state, and human-required, then routes `worker | am | ticket | drop`. The AM
+slow path drains `am/ticket` at SessionStart, dispatch, and checkpoints.
+
+A **thread** is the event stream for one work item or one external thread (PR,
+IM topic, CI run); a worker is subscribed to its work item's thread through the
+bounded brief. Channels are adapters (Trae chat, IM, GitHub, CI, scheduler); the
+AM is the single persona and router. A new instruction while a worker runs is
+queued, not blocking; a scope change is re-triaged as a ticket.
 
 ### Event-to-file protocol
 

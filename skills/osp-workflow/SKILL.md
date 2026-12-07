@@ -31,6 +31,9 @@ five-signal size rubrics live in `osp-triage`.
 0. **Load the AM role** — read `roles/am/SOUL.md`, `roles/am/role.toml`, and
    `roles/am/SKILL.md`, in that order. The AM is the client's only account entry.
 0a. **Watchdog** — run `/osp-watchdog` before dispatch and at each checkpoint.
+0b. **Triggers** — drain `route=am|ticket` from `.osp/triggers.jsonl` with
+    `osp_trigger.py list`; route each to a work item or a ticket before new
+    work.
 1. **Intake** — the workflow's first step is `/osp-triage`: type, family, size,
    decision class, attention budget, links, capabilities; create `K<n>` and move
    it to `doing`.
@@ -69,17 +72,20 @@ five-signal size rubrics live in `osp-triage`.
 9. **Review** — the reviewer independently verifies the diff, the Spec criteria,
    and the evidence, then records the verdict in the worklog. The AM does the
    first pass on scope, files, evidence, and conflicts.
-10. **Merge** — run `/osp-merge`: `scripts/osp_merge_gate.py check`, then the
-    mandatory merge ticket; the client approves; the AM merges locally with
-    `--no-ff`. Local branches only; no PR, never auto-merge.
+10. **Merge** — for delivery workflows, run `/osp-merge`:
+    `scripts/osp_merge_gate.py check`, then the mandatory merge ticket; the
+    client approves; the AM merges locally with `--no-ff`. Local branches only;
+    no PR-hosted merge, never auto-merge. A decision workflow (Architecture or
+    Algorithm) skips merge; its client decision is the acceptance.
 11. **Accept** — the reviewer evidence gate plus the client acceptance gate, per
-    the type matrix. The AM signs neither gate, except the Feature route's
-    reversible small changes when review is skipped; one-way doors and T-large
-    never skip review.
+    the type matrix. A decision workflow accepts at its decision gate; it has no
+    separate acceptance gate. The AM signs neither gate, except the Feature
+    route's reversible small changes when review is skipped; one-way doors and
+    T-large never skip review.
 12. **Writeback and close** — update the primary document, append the docs index
     event, append the worklog, refresh the digest if the structure changed,
-    check off every criterion, then move the board row to `done` only when both
-    gates pass.
+    check off every criterion, then move the board row to `done` only when the
+    applicable gates pass.
 13. **Report** — the work item, commit hashes, worklog paths, attention touches
     used versus budget, and remaining risks.
 14. **Never argue with the evidence gate** — if the Stop hook bounces the

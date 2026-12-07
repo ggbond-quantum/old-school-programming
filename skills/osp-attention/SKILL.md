@@ -11,6 +11,8 @@ to consume it.
 ## Files
 
 - `.osp/inbox.jsonl` — append-only ticket events; **the AM is the sole writer**.
+- `.osp/triggers.jsonl` — external event intake; `route=ticket` triggers become
+  inbox tickets when the AM drains them.
 - `~/.osp/attention.jsonl` — cross-project slot ledger (metadata only).
 - `.osp/state.md` — `Enforcement` and `Health` rows.
 - `.osp/plan.md` — the active session checklist.
@@ -49,6 +51,8 @@ previous, so at most one framing ticket is open at a time.
   `proceed_with_recommendation` after 24 hours.
 - A reversible choice the agent is fully confident about does **not** become a
   ticket; record it in the worklog.
+- External triggers never open tickets directly. The AM drains
+  `route=am|ticket` from `.osp/triggers.jsonl` and opens the ticket itself.
 
 ## Slots
 
