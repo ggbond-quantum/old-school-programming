@@ -75,6 +75,7 @@
 | K65 | Worklog-first context injection | feature | done | docs/specs/2026-12-05-worklog-first-injection.md | 2026-12-05T18:40:00 | accepted 6acd46e..f539b8d |  |
 | K69 | Refactor sixth workflow decision | architecture | done | docs/adr/2026-12-05-refactor-as-sixth-workflow.md | 2026-12-05T11:32:58 |  |  |
 | K79 | Merge osp-architect into architect | feature | done | docs/specs/2026-12-07-merge-osp-architect.md | 2026-12-07T10:00:00 | accepted de9abe4 |  |
+| K80 | Remove stale plugin/ entry from architecture.md | bug | done | none — T-small, one-line context fix | 2026-12-07T15:00:00 | accepted; deferred finding of K79 review |  |
 | K66 | Refactor workflow implementation | feature | done | docs/specs/2026-12-05-refactor-workflow-design.md | 2026-12-05T11:32:58 |  |  |
 | K70 | osp-help beginner usage guide | feature | done | docs/specs/2026-12-06-osp-help-beginner-guide.md | 2026-12-06T18:40:27 |  |  |
 | K71 | MVP workflow - seventh type, greenfield design and delivery | feature | done | docs/specs/2026-12-06-mvp-workflow-design.md | 2026-12-06T19:14:40 |  |  |

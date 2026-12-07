@@ -9,7 +9,6 @@ graph TD
   ROOT --> _trae[".trae (5 items)"]
   ROOT --> docs["docs (10 items)"]
   ROOT --> evals["evals (4 items)"]
-  ROOT --> plugin["plugin (11 items)"]
   ROOT --> roles["roles (11 items)"]
   ROOT --> rules["rules (1 items)"]
   ROOT --> scripts["scripts (21 items)"]
@@ -25,7 +24,6 @@ graph TD
 - `.trae/` (5 entries): documents/, hooks.json, hooks.json.bak-20261201220049, runtime-reinstall/, trae-sandbox-hardening/
 - `docs/` (10 entries): README.md, adr/, handoff/, intent/, plans/, prd/, research/, sad/, specs/, trd/
 - `evals/` (4 entries): README.md, cases/, run_evals.py, test_osp_board.py
-- `plugin/` (11 entries): .claude-plugin/, .trae-plugin/, AGENTS.md, README.md, assets/, hooks/, roles/, rules/, scripts/, skills/, templates/
 - `roles/` (11 entries): algo-designer/, am/, architect/, b-analyst/, builder/, dev/, engineer/, pm/, r-analyst/, reviewer/, ux-designer/
 - `rules/` (1 entries): osp-core.md
 - `scripts/` (21 entries): __init__.py, osp_attention.py, osp_board.py, osp_bootstrap.py, osp_brief.py, osp_capabilities.py, osp_check.py, osp_cleanup.py, osp_commit_gate.py, osp_docs_index.py, osp_events.py, osp_hook.py…
