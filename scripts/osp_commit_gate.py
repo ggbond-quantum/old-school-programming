@@ -98,6 +98,29 @@ def validate_request(data, staged):
     return data
 
 
+def hook_calls_gate(text, stage):
+    """True when a hook line actually invokes the gate for ``stage``.
+
+    Commented-out calls and plain mentions (for example ``echo
+    osp_commit_gate``) must not make the gate look online.
+    """
+    text = str(text or "").replace("\\\r\n", " ").replace("\\\n", " ")
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        line = line.split(" #", 1)[0]
+        parts = line.split(None, 1)
+        if parts and parts[0].strip("\"'") in ("echo", "printf"):
+            continue
+        if "osp_commit_gate.py" not in line:
+            continue
+        if "--stage" not in line or stage not in line:
+            continue
+        return True
+    return False
+
+
 def pre_commit(root):
     data = read_request(root)
     validate_request(data, staged_files(root))
@@ -142,9 +165,17 @@ def post_commit(root):
     data = read_request(root)
     history = Path(root) / HISTORY
     history.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     role = str(data.get("role", "role")).replace("/", "-").replace("\\", "-")
     target = history / f"{stamp}-{role}.json"
+    suffix = 0
+    while target.exists():
+        suffix += 1
+        if suffix > 9999:
+            raise GateError(
+                "OSP_COMMIT_GATE: cannot find a unique archive name for "
+                f"{stamp}-{role}")
+        target = history / f"{stamp}-{role}-{suffix}.json"
     try:
         path.replace(target)
     except OSError as exc:

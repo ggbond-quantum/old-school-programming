@@ -131,3 +131,37 @@ def test_request_paths_must_be_relative(tmp_path, capsys):
 def test_check_commit_message_reserved_interface():
     assert gate.check_commit_message("feat(gate): reserve message check") == []
     assert gate.check_commit_message("not a conventional message") == []
+
+
+def test_hook_calls_gate_ignores_comments_and_echo():
+    assert gate.hook_calls_gate(
+        'python "x/osp_commit_gate.py" --stage pre-commit', "pre-commit")
+    assert not gate.hook_calls_gate("echo osp_commit_gate", "pre-commit")
+    assert not gate.hook_calls_gate(
+        '# python "x/osp_commit_gate.py" --stage pre-commit', "pre-commit")
+    assert not gate.hook_calls_gate(
+        'python "x/osp_commit_gate.py" --stage commit-msg', "pre-commit")
+
+
+def test_post_commit_archives_do_not_overwrite(tmp_path, capsys, monkeypatch):
+    from datetime import datetime, timezone
+
+    class Frozen:
+        @staticmethod
+        def now(tz=None):
+            return datetime(2026, 12, 7, 12, 0, 0, 123456, tzinfo=timezone.utc)
+
+    monkeypatch.setattr(gate, "datetime", Frozen)
+    root = make_repo(tmp_path)
+    write_request(root, evidence="first")
+    assert run(root, "post-commit", capsys=capsys)[0] == 0
+    write_request(root, evidence="second")
+    assert run(root, "post-commit", capsys=capsys)[0] == 0
+
+    archived = sorted((root / ".osp" / "commit-history").glob("*.json"))
+    assert len(archived) == 2
+    assert any(path.name.endswith("-1.json") for path in archived)
+    evidence = sorted(
+        json.loads(path.read_text(encoding="utf-8"))["evidence"]
+        for path in archived)
+    assert evidence == ["first", "second"]
