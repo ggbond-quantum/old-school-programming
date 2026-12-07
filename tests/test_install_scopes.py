@@ -59,6 +59,53 @@ def test_user_scope_hooks_require_the_flag(tmp_path, monkeypatch):
     assert not (target / ".osp").exists()
 
 
+def test_user_scope_records_a_user_manifest(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    (home / ".trae").mkdir(parents=True)
+    (home / ".trae-cn").mkdir(parents=True)
+    target = tmp_path / "plain"
+    target.mkdir()
+    monkeypatch.setattr(Path, "home", lambda: home)
+
+    osp_install.install(target, repo=REPO, scope="user", agents=["trae"],
+                        user_hooks=True, seed_roles=False)
+
+    manifest = json.loads(
+        (home / ".osp" / "install.json").read_text(encoding="utf-8"))
+    assert manifest["scope"] == "user"
+    assert manifest["user_hooks"] == [
+        (home / ".trae" / "hooks.json").as_posix(),
+        (home / ".trae-cn" / "hooks.json").as_posix(),
+    ]
+
+
+def test_uninstall_removes_recorded_user_hooks(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    (home / ".trae").mkdir(parents=True)
+    user_path = home / ".trae" / "hooks.json"
+    user_path.write_text(json.dumps({
+        "version": 1,
+        "hooks": {"SessionStart": [
+            {"hooks": [{"type": "command", "command": "echo user",
+                        "timeout": 5}]}
+        ]},
+    }), encoding="utf-8")
+    target = tmp_path / "plain"
+    target.mkdir()
+    monkeypatch.setattr(Path, "home", lambda: home)
+
+    osp_install.install(target, repo=REPO, scope="user", agents=["trae"],
+                        user_hooks=True, seed_roles=False)
+    result = osp_install.uninstall(target, repo=REPO)
+
+    data = json.loads(user_path.read_text(encoding="utf-8"))
+    commands = [hook["command"] for groups in data["hooks"].values()
+                for group in groups for hook in group.get("hooks", [])]
+    assert commands == ["echo user"]
+    assert not (home / ".osp" / "install.json").exists()
+    assert any(path.endswith("hooks.json") for path in result["removed"])
+
+
 def test_user_only_host_refuses_project_scope(tmp_path):
     target = tmp_path / "plain"
     target.mkdir()

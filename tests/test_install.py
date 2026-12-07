@@ -89,7 +89,8 @@ def test_install_seeds_missing_roles_without_copying_worklogs(tmp_path):
     assert source_worklog.stat().st_size > 0
 
 
-def test_uninstall_keeps_roles_docs_and_board(tmp_path):
+def test_uninstall_keeps_roles_docs_and_board(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
     target = git_repo(tmp_path / "project")
     osp_install.install(target, repo=REPO, seed_roles=False)
     (target / "roles" / "engineer").mkdir(parents=True)

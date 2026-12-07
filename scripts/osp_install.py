@@ -387,6 +387,57 @@ def _write_user_hooks(repo: Path, selected: list, dry_run: bool, plan: dict) -> 
     return written
 
 
+def _user_manifest_path() -> Path:
+    return Path.home() / ".osp" / "install.json"
+
+
+def _write_user_manifest(repo: Path, selected: list, hook_paths: list) -> Path:
+    """Record user-level managed hooks so uninstall can remove them."""
+    path = _user_manifest_path()
+    existing = _read_json(path)
+    paths = []
+    agents = []
+    if isinstance(existing, dict):
+        if isinstance(existing.get("user_hooks"), list):
+            paths = [str(item) for item in existing["user_hooks"]
+                     if str(item).strip()]
+        if isinstance(existing.get("agents"), list):
+            agents = [str(item) for item in existing["agents"]
+                      if str(item).strip()]
+    for item in hook_paths:
+        if item not in paths:
+            paths.append(item)
+    for agent in selected:
+        if agent not in agents:
+            agents.append(agent)
+    _write_json(path, {
+        "version": read_version(repo),
+        "osp_root": str(repo),
+        "scope": "user",
+        "agents": agents,
+        "user_hooks": paths,
+    })
+    return path
+
+
+def _strip_osp_hooks(path: Path, dry_run: bool) -> bool:
+    """Remove only OSP command groups from a hook config; return whether found."""
+    existing = _read_json(path)
+    if not isinstance(existing, dict):
+        return False
+    merged = json.loads(json.dumps(existing))
+    for event, groups in list(merged.get("hooks", {}).items()):
+        kept = [group for group in groups
+                if not any(_is_osp_command(item) for item in _commands(group))]
+        if kept:
+            merged["hooks"][event] = kept
+        else:
+            merged["hooks"].pop(event, None)
+    if not dry_run:
+        _write_json(path, merged)
+    return True
+
+
 def _pending_roles(source: Path, target: Path) -> list:
     """Role ids present in the checkout but missing from the target."""
     if not source.is_dir():
@@ -457,7 +508,11 @@ def install(target, repo=None, dry_run=False, hooks=True, git_hooks=True,
                 "user-level hook configs")
             plan["user_hooks"] = []
             return plan
-        plan["user_hooks"] = _write_user_hooks(repo, selected, dry_run, plan)
+        written = _write_user_hooks(repo, selected, dry_run, plan)
+        plan["user_hooks"] = written
+        if written and not dry_run:
+            manifest = _write_user_manifest(repo, selected, written)
+            plan["user_manifest"] = manifest.as_posix()
         plan["actions"].append(
             "user scope: no project state or Git hooks written")
         return plan
@@ -558,22 +613,28 @@ def uninstall(target, repo=None, dry_run=False) -> dict:
     raw_paths = manifest.get("hooks") if isinstance(manifest, dict) else None
     hook_paths = (raw_paths if isinstance(raw_paths, list) and raw_paths
                   else [(target / ".trae" / "hooks.json").as_posix()])
-    for raw in hook_paths:
-        path = Path(raw)
-        existing = _read_json(path)
-        if not isinstance(existing, dict):
+    user_manifest = _user_manifest_path()
+    user_data = _read_json(user_manifest)
+    user_paths = (user_data.get("user_hooks")
+                  if isinstance(user_data, dict) else None)
+    if not isinstance(user_paths, list):
+        user_paths = []
+
+    paths = []
+    seen = set()
+    for raw in list(hook_paths) + list(user_paths):
+        text = str(raw).strip()
+        if not text or text in seen:
             continue
-        merged = json.loads(json.dumps(existing))
-        for event, groups in list(merged.get("hooks", {}).items()):
-            kept = [group for group in groups
-                    if not any(_is_osp_command(item) for item in _commands(group))]
-            if kept:
-                merged["hooks"][event] = kept
-            else:
-                merged["hooks"].pop(event, None)
+        seen.add(text)
+        paths.append(Path(text))
+    for path in paths:
+        if _strip_osp_hooks(path, dry_run):
+            removed.append(path.as_posix())
+    if user_paths and user_manifest.is_file():
+        removed.append(user_manifest.as_posix())
         if not dry_run:
-            _write_json(path, merged)
-        removed.append(path.as_posix())
+            user_manifest.unlink(missing_ok=True)
 
     git_dir = _git_dir(target)
     if git_dir:
@@ -581,8 +642,6 @@ def uninstall(target, repo=None, dry_run=False) -> dict:
             path = git_dir / "hooks" / name
             if _remove_git_hook(path):
                 removed.append(path.as_posix())
-            elif not dry_run and path.is_file():
-                pass
     for name in ("config.json", "install.json"):
         path = target / ".osp" / name
         if path.is_file():
