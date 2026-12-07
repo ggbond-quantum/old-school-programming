@@ -1,0 +1,58 @@
+---
+id: spec-2026-12-07-ui-designer-role
+type: spec
+work_item: K82
+status: accepted
+supersedes: null
+owner: am
+created: 2026-12-07
+---
+
+# Spec: Add the ui-designer role
+
+- Date: 2026-12-07
+- Status: accepted
+- Traces to: [SAD 05 building block view](../sad/05_building_block_view.md) (role
+  package contract); [SAD 03 context](../sad/03_context_and_scope.md)
+- Tech refs: `roles/ux-designer/` (package template); `tests/test_osp_routing.py`;
+  `skills/osp-workflow/SKILL.md`
+
+## Background
+
+The roster has no owner for user-interface design, game-engine operation, game
+asset management, or 3D modeling. The client wants a `ui-designer` role that
+the AM can wake during implementation whenever a request touches UI, 3D
+modeling, or game assets.
+
+## Goals and non-goals
+
+**Goals**
+
+- One new active role package `roles/ui-designer/` following the K64 package
+  contract (SOUL.md persona + role.toml machine config + SKILL.md procedure).
+- An AM invocation rule for the implementation stage.
+- Roster surfaces synced.
+
+**Non-goals**
+
+- No new skills; menu entries point at existing `osp-ux` and `osp-prototype`.
+- No roles.db changes (legacy table deleted in K81).
+- No engine/3D tooling built into OSP — Blender/Godot/UE stay native
+  capabilities routed via preflight + `.osp/capabilities.md`.
+
+## Decisions
+
+| # | Decision |
+|---|---|
+| D1 | Persona: **Victor — UI Designer**. Identity: pixel discipline meets engine pragmatism. Style: visual-first, picture before parameters, asset-budget aware. Principles: playability over spectacle; every asset carries a budget (poly/texture/memory); every UI state is revertible. |
+| D2 | Menu: `CU` (skill `osp-ux`, participate in UI design) and `PT` (skill `osp-prototype`, throwaway UI variations). No prompt-type entries for engine/3D/asset work — those are native capabilities. |
+| D3 | Invocation rule lands in `skills/osp-workflow/SKILL.md` stage 5: during implementation the AM may wake `ui-designer` when the request touches UI, 3D modeling, or game assets. |
+| D4 | Roster sync: routing test role count 11→12 (with K82 comment); SAD 05 (Counsel list + on-demand row), SAD 03 specialists list, and `.osp/context/architecture.md` (roles 11→12 + directory entry) updated. |
+
+## Acceptance criteria
+
+- [ ] AC1 `roles/ui-designer/` holds SOUL.md + role.toml + SKILL.md; role.toml parses (tomllib), menu codes unique, id matches the directory; SKILL.md carries the four duties (UI design, game-engine operation, game-asset management, 3D modeling) and the standard preflight.
+- [ ] AC2 `tests/test_osp_routing.py` asserts 12 roles and the preflight/routing-gap test passes for ui-designer.
+- [ ] AC3 `skills/osp-workflow/SKILL.md` carries the ui-designer invocation rule.
+- [ ] AC4 Roster surfaces updated: SAD 05, SAD 03, `.osp/context/architecture.md`.
+- [ ] AC5 Full pytest suite passes; SAD check OK.
