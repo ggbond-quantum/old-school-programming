@@ -80,7 +80,7 @@
 | K71 | MVP workflow - seventh type, greenfield design and delivery | feature | done | docs/specs/2026-12-06-mvp-workflow-design.md | 2026-12-06T19:14:40 |  |  |
 | K72 | Fix osp_board.py rejects the refactor type | bug | done | docs/specs/2026-12-06-refactor-board-type.md | 2026-12-06T19:46:56 |  |  |
 | K73 | osp-init v2 — integrity checker, safe paths, never-fail degradation | feature | done | docs/specs/2026-12-06-osp-init-spec-v2.md | 2026-12-06T16:01:14 |  |  |
-| K74 | Plugin installation — one OSP bundle across coding agents | feature | done | docs/specs/2026-12-07-plugin-installation.md | 2026-12-07T12:13:49 |  |  |
+| K74 | Plugin installation — one OSP bundle across coding agents | feature | done | docs/specs/2026-12-07-plugin-installation.md | 2026-12-07T12:13:49 | merge=a1834185704f |  |
 | K75 | OSP_ROOT path contract | feature | done | docs/specs/2026-12-07-osp-root-path-contract.md | 2026-12-07T11:39:22 |  | K74 |
 | K76 | Host manifest matrix | feature | done | docs/specs/2026-12-07-host-manifest-matrix.md | 2026-12-07T11:48:45 |  | K74 |
 | K77 | Installer native scopes and hooks | feature | done | docs/specs/2026-12-07-installer-native-scopes.md | 2026-12-07T12:01:42 |  | K74 |
