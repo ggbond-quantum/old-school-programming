@@ -1,6 +1,6 @@
 ---
 name: osp-worklog
-description: The role worklog contract (.osp/roles/<id>/worklog.jsonl) — schema v2 field table, the three-way write discipline (summary = what, evidence = proof, files = where), the three sanctioned consumers, the never-rewrite rule for legacy generations, and the role: am two-commit checklist.
+description: 'The role worklog contract (.osp/roles/<id>/worklog.jsonl) — schema v2 field table, the three-way write discipline (summary = what, evidence = proof, files = where), the three sanctioned consumers, the never-rewrite rule for legacy generations, and the role: am two-commit checklist.'
 ---
 
 # OSP Worklog
