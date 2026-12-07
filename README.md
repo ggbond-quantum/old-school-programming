@@ -46,14 +46,18 @@ resolve against the bundle rather than the project root.
 ## One-time project wiring
 
 ```bash
-python scripts/osp_install.py --target <project>
+python scripts/osp_install.py --target <project> \
+  [--scope project|user] [--agents auto|all|<list>] [--user-hooks] [--seed-roles]
 ```
 
-This merges the OSP entries into the project's `.trae/hooks.json`, installs
-`.git/hooks/pre-commit`, `commit-msg`, and `post-commit`, writes
-`.osp/config.json` and `.osp/install.json`, and seeds missing role packages
-under `roles/` plus empty worklogs under `.osp/roles/`. It never starts a server,
-creates a venv, edits PATH, or opens a port.
+Project scope is the default. It merges OSP entries into the selected host hook
+configs (Trae by default; Codex, Gemini, Qwen, and Factory when selected),
+installs `.git/hooks/pre-commit`, `commit-msg`, and `post-commit`, and writes
+`.osp/config.json` and `.osp/install.json`. Plugin-native hosts (Claude Code and
+Cursor) are recorded but not double-written. User scope writes no project state
+or Git hooks; `--user-hooks` opts into user-level hook files for hosts that have
+one. Roles are not seeded unless `--seed-roles` is passed. It never starts a
+server, creates a venv, edits PATH, or opens a port.
 `--uninstall` removes managed hooks and keeps roles, docs, the board, and work
 logs.
 

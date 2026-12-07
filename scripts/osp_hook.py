@@ -333,6 +333,11 @@ def main() -> int:
     payload = {}
     try:
         payload = json.loads(_read_stdin() or "{}")
+        if isinstance(payload, dict) and "--user-scope" in sys.argv:
+            root = project_dir(payload)
+            if not os.path.isfile(osp_path(root, "config.json")):
+                # A user-level hook must be inert outside OSP projects.
+                return 0
         out = handle(payload if isinstance(payload, dict) else {})
         if out:
             _emit(out)

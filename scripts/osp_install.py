@@ -75,6 +75,29 @@ GIT_HOOKS = {
 GIT_START = "# >>> OSP commit gate (managed by scripts/osp_install.py)"
 GIT_END = "# <<< OSP commit gate"
 
+USER_ONLY_HOSTS = {"kimi", "hermes", "opencode"}
+PLUGIN_NATIVE_HOSTS = {"claude", "cursor"}
+INSTALLER_HOSTS = {
+    "trae": {"path": ".trae/hooks.json", "kind": "hooks"},
+    "codex": {"path": ".codex/hooks.json", "kind": "hooks"},
+    "gemini": {"path": ".gemini/settings.json", "kind": "settings"},
+    "qwen": {"path": ".qwen/settings.json", "kind": "settings"},
+    "factory": {"path": ".factory/hooks.json", "kind": "hooks"},
+}
+HOST_DIRS = {
+    "trae": ".trae",
+    "claude": ".claude",
+    "cursor": ".cursor",
+    "codex": ".codex",
+    "gemini": ".gemini",
+    "qwen": ".qwen",
+    "factory": ".factory",
+    "kimi": ".kimi",
+    "hermes": ".hermes",
+    "opencode": ".opencode",
+}
+ALL_HOSTS = tuple(HOST_DIRS)
+
 
 class InstallError(Exception):
     """A refusal the CLI shows and exits 1 on."""
@@ -252,6 +275,71 @@ def verify_hook(target: Path, repo: Path) -> dict:
     }
 
 
+def _normalize_agents(target: Path, agents) -> list:
+    if agents is None or agents == "auto":
+        found = [host for host in ALL_HOSTS if (target / HOST_DIRS[host]).exists()]
+        return found or ["trae"]
+    if agents == "all":
+        return list(ALL_HOSTS)
+    if isinstance(agents, str):
+        agents = [part.strip() for part in agents.split(",") if part.strip()]
+    normalized = []
+    for host in agents:
+        host = str(host).lower()
+        if host not in ALL_HOSTS:
+            raise InstallError(
+                f"unknown agent {host!r}; choose from {', '.join(ALL_HOSTS)}")
+        normalized.append(host)
+    return normalized
+
+
+def _merge_host_hooks(path: Path, kind: str, command: str):
+    """Merge OSP hooks into a host config; return (config, had_osp_hooks)."""
+    existing = _read_json(path)
+    had_osp = any(_is_osp_command(item) for item in _commands(existing))
+    if kind == "settings":
+        merged = dict(existing) if isinstance(existing, dict) else {}
+        current = merged.get("hooks") if isinstance(merged.get("hooks"), dict) else {}
+        merged["hooks"] = merge_hooks(
+            HOOK_TEMPLATE, {"hooks": current}, command)["hooks"]
+    else:
+        merged = merge_hooks(HOOK_TEMPLATE, existing, command)
+    return merged, had_osp
+
+
+def _write_user_hooks(repo: Path, selected: list, dry_run: bool, plan: dict) -> list:
+    """Write user-level hooks only for hosts with a known user hook file."""
+    home = Path.home()
+    written = []
+    for host in selected:
+        if host == "trae":
+            parents = [home / ".trae", home / ".trae-cn"]
+            hits = [parent for parent in parents if parent.is_dir()]
+            if not hits:
+                plan["actions"].append(
+                    "skip trae user hooks: neither ~/.trae nor ~/.trae-cn exists")
+                continue
+            for parent in hits:
+                path = parent / "hooks.json"
+                merged = merge_hooks(
+                    HOOK_TEMPLATE, _read_json(path),
+                    hook_command(repo) + " --user-scope")
+                plan["actions"].append(
+                    f"merge OSP user hooks into {path.as_posix()}")
+                if not dry_run:
+                    _write_json(path, merged)
+                written.append(path.as_posix())
+        elif host in PLUGIN_NATIVE_HOSTS:
+            plan["actions"].append(
+                f"skip {host}: plugin-native hooks; no user hook write")
+        elif host in USER_ONLY_HOSTS:
+            plan["actions"].append(f"skip {host}: no shell hook writer")
+        else:
+            plan["actions"].append(
+                f"skip {host}: project-level hook host; use project scope")
+    return written
+
+
 def _pending_roles(source: Path, target: Path) -> list:
     """Role ids present in the checkout but missing from the target."""
     if not source.is_dir():
@@ -285,13 +373,39 @@ def _seed_roles(source: Path, target: Path, worklog_root: Path) -> list:
 
 
 def install(target, repo=None, dry_run=False, hooks=True, git_hooks=True,
-            seed_roles=True) -> dict:
+            seed_roles=False, scope="project", agents=None,
+            user_hooks=False) -> dict:
     repo = Path(repo or ROOT).resolve()
     target = Path(target).expanduser().resolve()
     if not target.is_dir():
         raise InstallError(f"target is not a directory: {target}")
-    plan = {"target": str(target), "repo": str(repo), "actions": [],
-            "git_hooks": [], "dry_run": bool(dry_run)}
+    if scope not in ("project", "user"):
+        raise InstallError("scope must be 'project' or 'user'")
+    selected = _normalize_agents(target, agents)
+    plan = {"target": str(target), "repo": str(repo), "scope": scope,
+            "agents": selected, "actions": [], "git_hooks": [],
+            "dry_run": bool(dry_run)}
+
+    if scope == "user":
+        if not user_hooks:
+            plan["actions"].append(
+                "user scope: no project writes; pass --user-hooks to write "
+                "user-level hook configs")
+            plan["user_hooks"] = []
+            return plan
+        plan["user_hooks"] = _write_user_hooks(repo, selected, dry_run, plan)
+        plan["actions"].append(
+            "user scope: no project state or Git hooks written")
+        return plan
+
+    explicit = agents not in (None, "auto", "all")
+    for host in selected:
+        if host in USER_ONLY_HOSTS:
+            if explicit:
+                raise InstallError(
+                    f"REFUSED: {host} is user-only; project scope is not supported")
+            plan["actions"].append(
+                f"skip {host}: user-only host, no project-level install")
 
     if seed_roles:
         source_roles = repo / "roles"
@@ -305,18 +419,28 @@ def install(target, repo=None, dry_run=False, hooks=True, git_hooks=True,
         if not dry_run:
             _seed_roles(source_roles, target_roles, worklog_roles)
 
-    command = hook_command(repo)
+    hook_paths = []
     if hooks:
-        path = target / ".trae" / "hooks.json"
-        existing = _read_json(path)
-        merged = merge_hooks(HOOK_TEMPLATE, existing, command)
-        plan["actions"].append(f"merge OSP hooks into {path.as_posix()}")
-        if not dry_run:
-            if path.is_file():
-                backup = path.with_name(
-                    f"hooks.json.bak-{__import__('datetime').datetime.now():%Y%m%d%H%M%S}")
-                shutil.copy2(path, backup)
-            _write_json(path, merged)
+        command = hook_command(repo)
+        for host in selected:
+            if host in USER_ONLY_HOSTS:
+                continue
+            if host in PLUGIN_NATIVE_HOSTS:
+                plan["actions"].append(
+                    f"skip {host}: plugin-native hooks; no duplicate project config")
+                continue
+            spec = INSTALLER_HOSTS[host]
+            path = target / spec["path"]
+            merged, had_osp = _merge_host_hooks(path, spec["kind"], command)
+            plan["actions"].append(
+                f"{'refresh' if had_osp else 'merge'} OSP hooks into {path.as_posix()}")
+            if not dry_run:
+                if path.is_file():
+                    backup = path.with_name(
+                        f"{path.name}.bak-{__import__('datetime').datetime.now():%Y%m%d%H%M%S}")
+                    shutil.copy2(path, backup)
+                _write_json(path, merged)
+            hook_paths.append(path.as_posix())
 
     git_dir = _git_dir(target) if git_hooks else None
     if git_hooks and git_dir is None:
@@ -339,21 +463,25 @@ def install(target, repo=None, dry_run=False, hooks=True, git_hooks=True,
             "version": read_version(repo),
             "osp_root": str(repo),
             "project_id": target.name,
+            "scope": scope,
         })
         _write_json(manifest_path, {
             "version": read_version(repo),
             "osp_root": str(repo),
-            "hooks": [str(target / ".trae" / "hooks.json")] if hooks else [],
+            "scope": scope,
+            "agents": selected,
+            "hooks": hook_paths,
+            "plugin_native": sorted(set(selected) & PLUGIN_NATIVE_HOSTS),
             "git_hooks": plan["git_hooks"],
         })
 
-    if not dry_run and hooks:
+    if not dry_run and hooks and hook_paths:
         verification = verify_hook(target, repo)
         plan["verification"] = verification
         if not verification["ok"]:
             raise InstallError(
                 "hook verification failed; re-open the host so it reloads "
-                f".trae/hooks.json (exit {verification['exit']}): "
+                f"its hook config (exit {verification['exit']}): "
                 f"{verification['stderr'] or verification['stdout']}")
     return plan
 
@@ -362,9 +490,15 @@ def uninstall(target, repo=None, dry_run=False) -> dict:
     repo = Path(repo or ROOT).resolve()
     target = Path(target).expanduser().resolve()
     removed = []
-    hooks_path = target / ".trae" / "hooks.json"
-    existing = _read_json(hooks_path)
-    if isinstance(existing, dict):
+    manifest = _read_json(target / ".osp" / "install.json")
+    raw_paths = manifest.get("hooks") if isinstance(manifest, dict) else None
+    hook_paths = (raw_paths if isinstance(raw_paths, list) and raw_paths
+                  else [(target / ".trae" / "hooks.json").as_posix()])
+    for raw in hook_paths:
+        path = Path(raw)
+        existing = _read_json(path)
+        if not isinstance(existing, dict):
+            continue
         merged = json.loads(json.dumps(existing))
         for event, groups in list(merged.get("hooks", {}).items()):
             kept = [group for group in groups
@@ -374,8 +508,8 @@ def uninstall(target, repo=None, dry_run=False) -> dict:
             else:
                 merged["hooks"].pop(event, None)
         if not dry_run:
-            _write_json(hooks_path, merged)
-        removed.append(hooks_path.as_posix())
+            _write_json(path, merged)
+        removed.append(path.as_posix())
 
     git_dir = _git_dir(target)
     if git_dir:
@@ -402,9 +536,14 @@ def parse_args(argv=None):
     parser.add_argument("--target", required=True)
     parser.add_argument("--repo", default=str(ROOT))
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--scope", choices=("project", "user"), default="project")
+    parser.add_argument("--agents", default="auto",
+                        help="auto | all | comma-separated host ids")
+    parser.add_argument("--user-hooks", action="store_true")
     parser.add_argument("--no-hooks", action="store_true")
     parser.add_argument("--no-git-hook", action="store_true")
-    parser.add_argument("--no-seed-roles", action="store_true")
+    parser.add_argument("--seed-roles", action="store_true", default=False)
+    parser.add_argument("--no-seed-roles", dest="seed_roles", action="store_false")
     parser.add_argument("--uninstall", action="store_true")
     parser.add_argument("--json", action="store_true")
     return parser.parse_args(argv)
@@ -415,7 +554,8 @@ def main(argv=None) -> int:
     try:
         result = uninstall(args.target, args.repo, args.dry_run) if args.uninstall else install(
             args.target, args.repo, args.dry_run, hooks=not args.no_hooks,
-            git_hooks=not args.no_git_hook, seed_roles=not args.no_seed_roles)
+            git_hooks=not args.no_git_hook, seed_roles=args.seed_roles,
+            scope=args.scope, agents=args.agents, user_hooks=args.user_hooks)
     except InstallError as exc:
         print(f"osp_install: {exc}", file=sys.stderr)
         return 1

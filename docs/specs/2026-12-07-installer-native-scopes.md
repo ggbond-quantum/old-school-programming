@@ -29,11 +29,11 @@ and prevents duplicate OSP hooks.
 
 ## Acceptance criteria
 
-- [ ] `--scope user|project` honors native host scopes; a user-only host refuses `--scope project` with a clear message and exit code; `--scope user` works everywhere.
-- [ ] `--agents auto|all|<list>` selects hosts; `--user-hooks` is meaningful only with user scope; role seeding is removed or off by default.
-- [ ] Plugin-native hook manifests are shipped where supported; installer-written hooks are used only for the remaining hosts; the installer records every managed hook in `.osp/install.json` and skips a config that already carries an OSP hook.
-- [ ] A user-scope install without `.osp/config.json` has no hook side effects; project scope writes state and Git hooks; a bad commit is blocked in a fresh project.
-- [ ] Tests cover scope refusal, duplicate detection, no-role-seeding, and the foreign-cwd hook verification.
+- [x] `--scope user|project` honors native host scopes; a user-only host refuses `--scope project` with a clear message and exit code; `--scope user` works everywhere.
+- [x] `--agents auto|all|<list>` selects hosts; `--user-hooks` is meaningful only with user scope; role seeding is removed or off by default.
+- [x] Plugin-native hook manifests are shipped where supported; installer-written hooks are used only for the remaining hosts; the installer records every managed hook in `.osp/install.json` and skips a config that already carries an OSP hook.
+- [x] A user-scope install without `.osp/config.json` has no hook side effects; project scope writes state and Git hooks; a bad commit is blocked in a fresh project.
+- [x] Tests cover scope refusal, duplicate detection, no-role-seeding, and the foreign-cwd hook verification.
 
 ## Dependencies
 
@@ -41,5 +41,15 @@ K75 (OSP_ROOT injection) and K76 (host list and manifests).
 
 ## Write-back
 
-- [ ] SAD 06 runtime view hooks delta and SAD 05/07 install surface delta
-- [ ] `.osp/install.json` schema fields documented in the TRD
+- [x] SAD 06 runtime view hooks delta and SAD 05/07 install surface delta
+- [x] `.osp/install.json` schema fields documented in the TRD
+
+## Evidence
+
+- `tests/test_install_scopes.py`: 10 passed — user scope inert, user hooks gated, user-only refusal, plugin-native skip, multi-host, duplicate detection, no role seeding, user-scope hook guard, plugin-native manifest.
+- Full suite: 319 passed, 2 skipped.
+- `scripts/osp_install.py`: `--scope`, `--agents`, `--user-hooks`, `--seed-roles`; host registry; `.osp/install.json` records `scope`, `agents`, `hooks`, `plugin_native`, `git_hooks`.
+- `scripts/osp_hook.py`: user-scope hook is inert without `.osp/config.json`.
+- `hooks/hooks.json`: Claude plugin-native hook manifest.
+- README installer section and TRD 03/05 updated.
+- SAD 05/06/07 deltas are proposed in the TRD and applied at K78.
