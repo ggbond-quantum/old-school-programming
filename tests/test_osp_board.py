@@ -211,6 +211,26 @@ def test_parked_status_is_accepted(tmp_path):
     assert row["status"] == "parked"
 
 
+def test_done_gate_refuses_a_row_without_a_primary_document(tmp_path):
+    row, error = osp_board.add(tmp_path, "No doc")
+    assert error is None
+
+    _, error = osp_board.move(tmp_path, row["id"], "done")
+    assert error and "no primary document" in error
+    assert osp_board.load(tmp_path)[0]["status"] == "backlog"
+
+
+def test_legacy_row_without_a_primary_document_still_moves_to_done(tmp_path):
+    osp_board.save(tmp_path, [{
+        "id": "K1", "task": "Old", "type": "legacy", "status": "backlog",
+        "primary_doc": "", "updated": "2026-01-01", "note": "", "parent": "",
+    }])
+
+    row, error = osp_board.move(tmp_path, "K1", "done")
+    assert error is None
+    assert row["status"] == "done"
+
+
 def test_done_gate_for_architecture_requires_an_accepted_doc(tmp_path):
     doc = tmp_path / "docs" / "adr" / "x.md"
     doc.parent.mkdir(parents=True)

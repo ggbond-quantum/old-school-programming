@@ -8,7 +8,8 @@ keeps the session-checklist role; state.md's Current task mirrors the doing
 row. Updates go through /osp-board — never hand-edit statuses. A move to
 done is hard-gated: the primary document must have every - [ ] criterion
 checked (legacy rows keep the Spec rule; architecture/algorithm rows require
-an accepted status). The move REFUSES with the missing items otherwise.
+an accepted status); a non-legacy row without a primary document is refused.
+The move REFUSES with the missing items otherwise.
 
 Exit semantics: crashes degrade to exit 0 (never break the agent flow); a
 deliberate gate refusal exits 1 with a REFUSED: line.
@@ -45,7 +46,8 @@ HEADER = (
     "",
     "> Machine-maintained by /osp-board; do not hand-edit statuses.",
     "> Statuses: backlog | doing | blocked | parked | done. A done move is gated on",
-    "> the primary document's unchecked criteria (legacy rows keep the Spec rule).",
+    "> the primary document's unchecked criteria (legacy rows keep the Spec rule);",
+    "> a non-legacy row without a primary document is refused.",
     "",
 )
 
@@ -261,10 +263,15 @@ def _unaccepted_doc_items(root, doc):
     return ["(primary document is not accepted: %s)" % doc]
 
 
+NO_PRIMARY = "(row has no primary document)"
+
+
 def _done_blockers(root, row):
     primary = row.get("primary_doc") or row.get("spec") or ""
     if not primary:
-        return []
+        if (row.get("type") or "legacy") == "legacy":
+            return []
+        return [NO_PRIMARY]
     if (row.get("type") or "legacy") in ("architecture", "algorithm"):
         return _unaccepted_doc_items(root, primary)
     return _unchecked_spec_items(root, primary)
@@ -298,6 +305,12 @@ def move(root, id_, status):
                         "REFUSED: %s has unfinished child work items: %s "
                         "(finish the children, then move the parent; never "
                         "hand-edit the board)" % (id_, ", ".join(open_children)))
+            if missing == [NO_PRIMARY]:
+                return None, (
+                    "REFUSED: %s has no primary document; attach a "
+                    "Spec/ADR/Algorithm Note before moving it to done "
+                    "(legacy rows keep the old rule; never hand-edit the board)"
+                    % id_)
             if missing:
                 primary = row.get("primary_doc") or row.get("spec") or "(none)"
                 listing = "; ".join(missing[:5]) + ("…" if len(missing) > 5 else "")
