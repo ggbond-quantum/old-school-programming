@@ -9,7 +9,8 @@ def write(path, text):
 
 
 SAD_FRONT = "---\ntype: sad\nversion: %s\napplies_to: %s\n---\n"
-PRD_FRONT = "---\ntype: prd\nversion: 0.1.0\napplies_to: %s\n---\n"
+PRD_FRONT = ("---\nid: prd-test\ntype: prd\nversion: 0.1.0\n"
+             "applies_to: %s\n---\n")
 
 
 def make_root(tmp_path, version="0.3.1", files=None):
@@ -133,6 +134,15 @@ def test_prd_file_missing_type_is_reported(tmp_path):
     assert any(
         "docs/prd/business.md: type must be 'prd'" in problem
         for problem in problems)
+    assert osp_sad_check.main(["--root", str(root)]) == 1
+
+
+def test_prd_file_missing_id_is_reported(tmp_path):
+    root = add_prd(make_root(tmp_path), {
+        "business.md": "---\ntype: prd\nversion: 0.1.0\n---\n",
+    })
+    problems = osp_sad_check.check(root)
+    assert "docs/prd/business.md: missing id" in problems
     assert osp_sad_check.main(["--root", str(root)]) == 1
 
 

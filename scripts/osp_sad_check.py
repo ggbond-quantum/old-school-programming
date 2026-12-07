@@ -141,7 +141,7 @@ def check_revision_history(root):
 
 
 def check_prd(root):
-    """Living PRD files directly under docs/prd/ need ``type: prd`` + version."""
+    """Living PRD files under docs/prd/ need ``id``, ``type: prd`` and a version."""
     prd_dir = root / PRD_REL
     if not prd_dir.is_dir():
         return []
@@ -157,6 +157,8 @@ def check_prd(root):
         if fields is None:
             problems.append("%s: missing front-matter" % relative)
             continue
+        if not fields.get("id"):
+            problems.append("%s: missing id" % relative)
         if fields.get("type") != "prd":
             problems.append(
                 "%s: type must be 'prd' (got %r)"

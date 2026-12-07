@@ -1,4 +1,5 @@
 ---
+id: prd-2026-12-06-old-school-programming-features
 type: prd
 version: 0.1.2
 applies_to: 0.3.2

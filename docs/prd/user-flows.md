@@ -1,4 +1,5 @@
 ---
+id: prd-2026-12-06-old-school-programming-user-flows
 type: prd
 version: 0.1.1
 applies_to: 0.3.2
