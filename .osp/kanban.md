@@ -74,12 +74,13 @@
 | K64 | Role package slimming and context injection | feature | done | docs/specs/2026-12-05-role-package-slimming.md | 2026-12-05T11:20:00 | accepted 64d0b03..f4ea596 |  |
 | K65 | Worklog-first context injection | feature | done | docs/specs/2026-12-05-worklog-first-injection.md | 2026-12-05T18:40:00 | accepted 6acd46e..f539b8d |  |
 | K69 | Refactor sixth workflow decision | architecture | done | docs/adr/2026-12-05-refactor-as-sixth-workflow.md | 2026-12-05T11:32:58 |  |  |
+| K70 | Merge osp-architect into architect | feature | doing | docs/specs/2026-12-07-merge-osp-architect.md | 2026-12-07T10:00:00 |  |  |
 | K66 | Refactor workflow implementation | feature | done | docs/specs/2026-12-05-refactor-workflow-design.md | 2026-12-05T11:32:58 |  |  |
 | K70 | osp-help beginner usage guide | feature | done | docs/specs/2026-12-06-osp-help-beginner-guide.md | 2026-12-06T18:40:27 |  |  |
 | K71 | MVP workflow - seventh type, greenfield design and delivery | feature | done | docs/specs/2026-12-06-mvp-workflow-design.md | 2026-12-06T19:14:40 |  |  |
 | K72 | Fix osp_board.py rejects the refactor type | bug | done | docs/specs/2026-12-06-refactor-board-type.md | 2026-12-06T19:46:56 |  |  |
 | K73 | osp-init v2 — integrity checker, safe paths, never-fail degradation | feature | done | docs/specs/2026-12-06-osp-init-spec-v2.md | 2026-12-06T16:01:14 |  |  |
-| K74 | Plugin installation — one OSP bundle across coding agents | feature | doing | docs/specs/2026-12-07-plugin-installation.md | 2026-12-07T10:29:45 |  |  |
+| K74 | Plugin installation — one OSP bundle across coding agents | feature | done | docs/specs/2026-12-07-plugin-installation.md | 2026-12-07T12:13:49 |  |  |
 | K75 | OSP_ROOT path contract | feature | done | docs/specs/2026-12-07-osp-root-path-contract.md | 2026-12-07T11:39:22 |  | K74 |
 | K76 | Host manifest matrix | feature | done | docs/specs/2026-12-07-host-manifest-matrix.md | 2026-12-07T11:48:45 |  | K74 |
 | K77 | Installer native scopes and hooks | feature | done | docs/specs/2026-12-07-installer-native-scopes.md | 2026-12-07T12:01:42 |  | K74 |
