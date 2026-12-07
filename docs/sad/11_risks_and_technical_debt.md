@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.1
-applies_to: 0.3.1
+version: 0.3.2
+applies_to: 0.3.2
 ---
 
 # 11 Risks and Technical Debt
@@ -32,7 +32,7 @@ applies_to: 0.3.1
 | # | Debt | Why it exists | Control / exit |
 |---|---|---|---|
 | D1 | Legacy PRD/TRD corpus (2026-10-22, 2026-10-27) documents the retired runtime. | Historical records; rewriting them would lose evidence. | Marked historical; `docs/README` explains the retirement; not maintained. |
-| D2 | `.osp/roles.db` is frozen. | The runtime was removed; migration was not worth it. | Ignored; no reader depends on it; remove only with an explicit decision. |
+| D2 | `.osp/roles.db` was removed (K81). | The runtime was removed; migration was not worth it. | Resolved: client decided removal in K81; the durable audit trail lives in tracked worklogs and specs. |
 | D3 | Legacy worklog lines lack `item` / `session_ref`. | Append-only history, never rewritten. | Readers tolerate missing fields; new lines carry both. |
 | D4 | Docs index and state are gitignored derived files. | Avoid committing machine-local queues. | Rebuildable; watchdog checks; documents win. |
 | D5 | Gate-bypass detection compares commit count with archived requests. | A full cryptographic audit is overkill for a single-user repo. | Heuristic plus human confirmation; two confirmed bypasses freeze merges. |

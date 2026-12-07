@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.1
-applies_to: 0.3.1
+version: 0.3.2
+applies_to: 0.3.2
 ---
 
 # 08 Crosscutting Concepts
@@ -173,7 +173,7 @@ detail stays in the document
   `session_ref` to `orca_session_id`, and date-only vs minute-stamp `date`
   both count for a day. Legacy records (including the `run_id` era) are never
   rewritten, backfilled, or migrated; a missing field reads as empty.
-- `.osp/roles.db` stays frozen; no migration.
+- `.osp/roles.db` was removed in K81 (client decision); nothing reads it.
 - The project-level TRD 01–07 are archived, not deleted; links point to the SAD
   or to the archive redirect.
 - The SAD is a living document with Git history; there are no per-release SAD

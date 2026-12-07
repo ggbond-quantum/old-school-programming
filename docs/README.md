@@ -220,7 +220,7 @@ Legacy generations (`run_id`, `commit_hash`, `session_ref`, date-only `date`)
 are never rewritten; consumers read both shapes through
 `scripts/osp_worklog.py::normalize_record`.
 
-Role definitions live in `roles/`; worklogs live in `.osp/roles/`. `.osp/roles.db` is frozen legacy data.
+Role definitions live in `roles/`; worklogs live in `.osp/roles/`. The legacy `.osp/roles.db` was removed in K81.
 
 ## Kanban
 

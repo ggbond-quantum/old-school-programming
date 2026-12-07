@@ -3,12 +3,10 @@
 """osp:cleanup — remove generated legacy paths, never project truth (Phase 5).
 
 `plan` is the default and deletes nothing. `apply` removes only the generated
-paths listed below; protected paths are refused, and the frozen legacy database
-needs the explicit `--include-frozen-db` opt-in.
+paths listed below; protected paths are refused.
 
 Usage:
-  python scripts/osp_cleanup.py [plan|apply] [--root .]
-      [--include-frozen-db] [--json]
+  python scripts/osp_cleanup.py [plan|apply] [--root .] [--json]
 
 Exit semantics: a refusal exits 1 with a REFUSED: line; success exits 0.
 """
@@ -27,9 +25,11 @@ GENERATED = (
     "plugin",
     ".osp/role-server.log",
     ".osp/role-server.pid",
+    ".osp/roles.db",
+    ".osp/roles.db-wal",
+    ".osp/roles.db-shm",
     ".screenshots",
 )
-FROZEN = (".osp/roles.db", ".osp/roles.db-wal", ".osp/roles.db-shm")
 PROTECTED = (
     "docs",
     "roles",
@@ -70,8 +70,8 @@ def _exists(path):
     return path.exists() or path.is_symlink()
 
 
-def plan(root, include_frozen_db=False):
-    """List generated/frozen/protected paths; never mutates."""
+def plan(root):
+    """List generated/protected paths; never mutates."""
     root = Path(root).resolve()
     rows = []
     for relative in GENERATED:
@@ -79,17 +79,6 @@ def plan(root, include_frozen_db=False):
         if _exists(path):
             rows.append({"path": relative, "kind": "generated",
                          "action": "delete" if _within(root, path) else "refuse"})
-    for relative in FROZEN:
-        path = _full(root, relative)
-        if not _exists(path):
-            continue
-        rows.append({
-            "path": relative,
-            "kind": "frozen",
-            "action": "delete" if include_frozen_db and _within(root, path)
-            else "keep",
-            "reason": "" if include_frozen_db else "frozen legacy data (opt-in)",
-        })
     for relative in PROTECTED:
         path = _full(root, relative)
         if _exists(path):
@@ -97,15 +86,14 @@ def plan(root, include_frozen_db=False):
                          "reason": "project truth"})
     return {
         "root": str(root),
-        "include_frozen_db": bool(include_frozen_db),
         "rows": rows,
     }
 
 
-def apply(root, include_frozen_db=False):
-    """Delete generated paths and opted-in frozen paths; keep protected paths."""
+def apply(root):
+    """Delete generated paths; keep protected paths."""
     root = Path(root).resolve()
-    report = plan(root, include_frozen_db=include_frozen_db)
+    report = plan(root)
     refused = [row["path"] for row in report["rows"] if row["action"] == "refuse"]
     if refused:
         return None, ("REFUSED: target(s) outside the root: %s"
@@ -139,12 +127,11 @@ def main(argv=None):
     parser.add_argument("action", choices=("plan", "apply"), nargs="?",
                         default="plan")
     parser.add_argument("--root", default=os.environ.get("TRAE_PROJECT_DIR") or ".")
-    parser.add_argument("--include-frozen-db", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
     if args.action == "plan":
-        report = plan(args.root, include_frozen_db=args.include_frozen_db)
+        report = plan(args.root)
         if args.json:
             print(json.dumps(report, ensure_ascii=False, sort_keys=True))
         else:
@@ -155,7 +142,7 @@ def main(argv=None):
                     detail += " (%s)" % row["reason"]
                 print("  %-7s %-10s %s" % (detail, row["kind"], row["path"]))
         return 0
-    result, error = apply(args.root, include_frozen_db=args.include_frozen_db)
+    result, error = apply(args.root)
     if error:
         print(error, file=sys.stderr)
         return 1

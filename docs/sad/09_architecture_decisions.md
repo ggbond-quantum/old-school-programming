@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.1
-applies_to: 0.3.1
+version: 0.3.2
+applies_to: 0.3.2
 ---
 
 # 09 Architecture Decisions
@@ -27,6 +27,7 @@ applies_to: 0.3.1
 
 | Date | Decision | Record | Status | Supersedes |
 |---|---|---|---|---|
+| 2026-12-07 | The legacy `.osp/roles.db` is deleted (client decision, K81): no reader in the current version, cleanup FROZEN opt-in removed, the durable audit trail is the tracked worklogs and specs. | K81 board row; SAD 11 risk D2 resolved | accepted | — |
 | 2026-12-07 | The repository is one OSP bundle installed by each host's native command; user/project scope follows host support; OSP_ROOT is injected; plugin-native hosts are not double-wired; legacy copies need explicit confirmation. | [ADR 2026-12-07 plugin installation](../adr/2026-12-07-plugin-installation.md) | accepted | Amends the 2026-10-29 plugin package and 2026-10-30 install surface decisions. |
 | 2026-12-06 | Code naming is governed by `docs/sad/views/code-conventions.md`: five language-neutral principles + a per-language instantiation table (Python, JavaScript); cross-file data fields are always `snake_case`; advisory only, new languages join by ADR. | [ADR 2026-12-06 code naming](../adr/2026-12-06-code-naming-conventions.md) | accepted | Supersedes the naming section of the archived 2026-10-22-osp conventions. |
 | 2026-12-06 | `osp-init` is a state bootstrapper with a read-only `.osp/` integrity checker; unsafe paths are refused; malformed state degrades without overwriting; the skill uses a fixed output skeleton, state-based handoff, and a Never boundary. | [ADR 2026-12-06 osp-init v2](../adr/2026-12-06-osp-init-spec-v2.md) | accepted | — |

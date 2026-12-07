@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.1
-applies_to: 0.3.1
+version: 0.3.2
+applies_to: 0.3.2
 ---
 
 # Views — Data and State
@@ -276,7 +276,9 @@ is machine-local; project content stays in the project's `.osp/`.
   types or links; K37 onward uses the new schema.
 - **Legacy roles:** `dev` stays as an inactive package with its worklog;
   `osp-architect` was merged into `architect` (K79) and its package removed.
-- **Legacy data:** `.osp/roles.db` stays frozen; no migration.
+- **Legacy data:** `.osp/roles.db` was removed in K81 (client decision); no
+  reader depended on it, and the durable audit trail lives in the tracked
+  worklogs and specs.
 - **Archived TRD:** the project-level TRD 01–07 moved to
   `docs/trd/archive/2026-12-02-super-agent-workflow/`; the redirect README points
   here and to the SAD.
@@ -295,6 +297,5 @@ is machine-local; project content stays in the project's `.osp/`.
   `.osp/roles/**/worklog.lock`.
 - Track `experiments/**` except large or sensitive run outputs; ignore
   `.osp/experiments/**`.
-- Keep ignoring `.osp/roles.db` and its `-wal` / `-shm` siblings.
 - Keep ignoring `.osp/state.md`, `.osp/plan.md`, `.osp/inbox.jsonl`,
   `.osp/docs/index.jsonl`, and `plugin/` (generated).

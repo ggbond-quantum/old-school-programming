@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.1
-applies_to: 0.3.1
+version: 0.3.2
+applies_to: 0.3.2
 ---
 
 # 07 Deployment View
@@ -182,7 +182,7 @@ confirms the version pair.
   sibling backup, then restores the backup on failure. It never overwrites
   customized role packages.
 - **Migration:** legacy worklog lines are not rewritten; missing fields are
-  treated as `legacy/unknown`. `.osp/roles.db` stays frozen. Legacy documents are
+  treated as `legacy/unknown`. `.osp/roles.db` was removed in K81. Legacy documents are
   marked `legacy` in the docs index.
 - **Rollback:** reinstall the previous version directory and restore the backup;
   documents and worklogs are append-only, so rollback never rewrites history.

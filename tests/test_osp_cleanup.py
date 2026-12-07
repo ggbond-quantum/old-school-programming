@@ -38,9 +38,9 @@ def test_plan_lists_generated_and_protected_without_deleting(tmp_path):
     rows = rows_by_path(report)
     assert rows[".osp/context/graphs"]["action"] == "delete"
     assert rows["build"]["action"] == "delete"
+    assert rows[".osp/roles.db"]["action"] == "delete"
     assert rows["docs"]["action"] == "keep"
     assert rows[".osp/roles"]["action"] == "keep"
-    assert rows[".osp/roles.db"]["action"] == "keep"
     assert (root / "build" / "out.txt").is_file()
 
 
@@ -59,13 +59,6 @@ def test_apply_deletes_generated_and_keeps_protected(tmp_path):
     assert (root / ".osp" / "roles" / "engineer" / "worklog.jsonl").is_file()
     assert (root / ".osp" / "kanban.md").is_file()
     assert (root / ".osp" / "context" / "architecture.md").is_file()
-    assert (root / ".osp" / "roles.db").is_file()
-
-
-def test_frozen_db_needs_the_explicit_opt_in(tmp_path):
-    root = make_root(tmp_path)
-    result, error = osp_cleanup.apply(root, include_frozen_db=True)
-    assert error is None
     assert not (root / ".osp" / "roles.db").exists()
 
 
