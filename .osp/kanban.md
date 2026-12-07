@@ -74,7 +74,7 @@
 | K64 | Role package slimming and context injection | feature | done | docs/specs/2026-12-05-role-package-slimming.md | 2026-12-05T11:20:00 | accepted 64d0b03..f4ea596 |  |
 | K65 | Worklog-first context injection | feature | done | docs/specs/2026-12-05-worklog-first-injection.md | 2026-12-05T18:40:00 | accepted 6acd46e..f539b8d |  |
 | K69 | Refactor sixth workflow decision | architecture | done | docs/adr/2026-12-05-refactor-as-sixth-workflow.md | 2026-12-05T11:32:58 |  |  |
-| K79 | Merge osp-architect into architect | feature | doing | docs/specs/2026-12-07-merge-osp-architect.md | 2026-12-07T10:00:00 |  |  |
+| K79 | Merge osp-architect into architect | feature | done | docs/specs/2026-12-07-merge-osp-architect.md | 2026-12-07T10:00:00 | accepted de9abe4 |  |
 | K66 | Refactor workflow implementation | feature | done | docs/specs/2026-12-05-refactor-workflow-design.md | 2026-12-05T11:32:58 |  |  |
 | K70 | osp-help beginner usage guide | feature | done | docs/specs/2026-12-06-osp-help-beginner-guide.md | 2026-12-06T18:40:27 |  |  |
 | K71 | MVP workflow - seventh type, greenfield design and delivery | feature | done | docs/specs/2026-12-06-mvp-workflow-design.md | 2026-12-06T19:14:40 |  |  |
