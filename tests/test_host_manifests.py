@@ -49,6 +49,13 @@ def test_marketplaces_point_to_the_repo():
     assert codex["plugins"][0]["name"] == NAME
     assert codex["plugins"][0]["source"]["url"] == "./"
 
+    codebuddy = json.loads(
+        (ROOT / ".codebuddy-plugin" / "marketplace.json").read_text(
+            encoding="utf-8"))
+    assert codebuddy["plugins"][0]["name"] == NAME
+    assert codebuddy["plugins"][0]["version"] == VERSION
+    assert codebuddy["plugins"][0]["source"] == "./"
+
 
 def test_hermes_manifest_carries_name_and_version():
     text = (ROOT / ".hermes-plugin" / "plugin.yaml").read_text(encoding="utf-8")
@@ -58,8 +65,9 @@ def test_hermes_manifest_carries_name_and_version():
 
 def test_readme_matrix_lists_every_host():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    for host in ("Claude Code", "Codex", "Cursor", "Copilot", "Factory",
-                 "Gemini", "Qwen", "Kimi", "Hermes", "OpenCode", "Trae"):
+    for host in ("Claude Code", "CodeBuddy", "Codex", "Cursor", "Copilot",
+                 "Factory", "Gemini", "Qwen", "Kimi", "Hermes", "OpenCode",
+                 "Trae"):
         assert host in text, host
 
 

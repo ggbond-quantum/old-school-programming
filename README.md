@@ -26,6 +26,7 @@ project-level install.
 | Host | Scope | Install |
 |---|---|---|
 | Claude Code | user/project | `/plugin marketplace add ggbond-quantum/old-school-programming`, then `/plugin install old-school-programming@old-school-programming`; add `--scope project` for project scope |
+| CodeBuddy | user/project | `codebuddy plugin marketplace add ggbond-quantum/old-school-programming`, then `codebuddy plugin install old-school-programming@old-school-programming --scope user`; use `--scope project` for project scope |
 | Codex CLI | user/project | `codex plugin marketplace add ggbond-quantum/old-school-programming`, then `/plugins`; project scope uses the committed `.agents/plugins/marketplace.json` |
 | Cursor | user/project | `/add-plugin old-school-programming`; project scope through the plugin UI |
 | GitHub Copilot | user | `copilot plugin marketplace add ggbond-quantum/old-school-programming`, then `copilot plugin install old-school-programming@old-school-programming` |
