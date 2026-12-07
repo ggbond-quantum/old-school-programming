@@ -2,7 +2,7 @@
 id: spec-2026-12-07-plugin-installation
 type: spec
 work_item: K74
-status: draft
+status: active
 supersedes: null
 owner: architect
 created: 2026-12-07
@@ -12,7 +12,7 @@ size_history: T-large @ intake (release/install contract, >10 files, crosses ins
 # Spec: Plugin installation — one OSP bundle across coding agents
 
 - Date: 2026-12-07
-- Status: draft
+- Status: active (implementation complete; awaiting merge acceptance)
 - traces_to: PRD [Features — F1](../prd/features.md)
 - Tech refs: SAD 05 Building block view (BB7 generated plugin package, Distribution); SAD 06 Runtime view (commit gate and hooks); SAD 07 Deployment view; SAD 09 Architecture decisions; `scripts/osp_install.py`, `scripts/osp_hook.py`, `scripts/osp_package.py`, `README.md`
 
@@ -101,34 +101,34 @@ find the bundle root, and the per-host hook/scope matrix.
 
 ## Acceptance criteria (parent integration)
 
-- [ ] The repository root remains the single bundle; no `scripts/` or
+- [x] The repository root remains the single bundle; no `scripts/` or
       `templates/` file is moved, and all host manifests carry the same version
       as `scripts/version.py`.
-- [ ] A documented install command exists for every host in the agreed matrix;
+- [x] A documented install command exists for every host in the agreed matrix;
       each command installs from this repository without an official
       marketplace listing; user-scope and project-scope availability is stated
       per host; hosts without a project-level install are documented as
       user-only and receive no synthetic project-level path.
-- [ ] The OSP_ROOT rule is defined once by the SessionStart injection and
+- [x] The OSP_ROOT rule is defined once by the SessionStart injection and
       validated by `/osp-init`; skills keep their `scripts/...` and
       `templates/...` references; `python <OSP_ROOT>/scripts/osp_attention.py
       status` succeeds from a foreign working directory.
-- [ ] Plugin-native hook manifests exist for hosts that support plugin hooks;
+- [x] Plugin-native hook manifests exist for hosts that support plugin hooks;
       `osp_install.py` writes hook configs only for hosts without them; no host
       receives duplicate OSP hooks; a bad commit is blocked in a fresh project
       by the installed Git hooks.
-- [ ] A user-scope install in a project without `.osp/config.json` produces no
+- [x] A user-scope install in a project without `.osp/config.json` produces no
       hook side effects; where a host has a native project-scope install, it
       activates hooks and state and overrides user scope; user-only hosts do
       not offer project scope and refuse it cleanly.
-- [ ] Legacy Trae/Claude plugin artifacts and old hook commands are detected
+- [x] Legacy Trae/Claude plugin artifacts and old hook commands are detected
       and reported; no file is deleted without `--remove-legacy-plugin`;
       uninstall removes only OSP-managed entries.
-- [ ] Golden tests cover every manifest and hook adapter; the per-host install
+- [x] Golden tests cover every manifest and hook adapter; the per-host install
       matrix is documented in README; the tests that can run on this machine
       (Trae CN at minimum) pass as smoke tests, and all others are labelled
       config-level verification.
-- [ ] `python -m pytest`, the docs index check, and `osp_sad_check.py` pass
+- [x] `python -m pytest`, the docs index check, and `osp_sad_check.py` pass
       after write-back; no server, database, console, or terminal CLI is used.
 
 ## Child index
@@ -178,11 +178,28 @@ product question.
 
 ## Write-back check
 
-- [ ] One-way-door ADR accepted; SAD 05, 06, 07, 09 and `views/data-and-state.md` updated
-- [ ] Change-level TRD added (standard/full) for the install and hook contracts
-- [ ] README install matrix and migration notes updated
-- [ ] `python scripts/osp_docs_index.py rebuild` and `check` pass
-- [ ] `python scripts/osp_sad_check.py` passes; tests are green
+- [x] One-way-door ADR accepted; SAD 05, 06, 07, 09 and `views/data-and-state.md` updated
+- [x] Change-level TRD added (standard/full) for the install and hook contracts
+- [x] README install matrix and migration notes updated
+- [x] `python scripts/osp_docs_index.py rebuild` and `check` pass
+- [x] `python scripts/osp_sad_check.py` passes; tests are green
+
+## Integrated acceptance
+
+All four children are done on `feat/K74-plugin-installation`.
+
+| Child | Evidence | Commits |
+|---|---|---|
+| K75 OSP_ROOT path contract | `tests/test_osp_root_path.py` 4 passed | baf394d, 1296651, 693f920 |
+| K76 host manifest matrix | `tests/test_host_manifests.py` 6 passed | 5f15bbc, fa555d6, 7342872 |
+| K77 installer scopes and hooks | `tests/test_install_scopes.py` 10 passed | 5c7f1a5, 02b33b4, cf56857 |
+| K78 legacy migration and verification | `tests/test_install_migration.py` 5 passed | 564c4f2, 07a8a10, dd64a06 |
+
+- Full suite: 324 passed, 2 skipped.
+- Docs index: 177 entries OK; `osp_sad_check.py`: 15 files, version 0.3.1, OK.
+- Trae CN: installer wrote the host hook config; foreign-cwd hook verification PASS.
+- Claude Code: plugin-native `hooks/hooks.json` is present; OSP_ROOT foreign-cwd hook smoke PASS; host launch is not available in this environment.
+- Other hosts: config-level manifest verification, as declared.
 
 ## Document review
 
