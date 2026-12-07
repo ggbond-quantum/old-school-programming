@@ -1,0 +1,20 @@
+{
+  "name": "old-school-programming",
+  "interface": {
+    "displayName": "Old-School Programming"
+  },
+  "plugins": [
+    {
+      "name": "old-school-programming",
+      "source": {
+        "source": "url",
+        "url": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

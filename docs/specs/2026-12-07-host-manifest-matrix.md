@@ -30,10 +30,10 @@ project-level install is added.
 
 ## Acceptance criteria
 
-- [ ] Manifests exist for the agreed host set: Agent Plugins root, Claude plugin + self-hosted marketplace, Codex, Cursor, Copilot, Factory, Gemini extension, Qwen extension, Kimi, Hermes, OpenCode, and Trae/Trae CN local plugin; each points to `skills/` and carries the same version as `scripts/version.py`.
-- [ ] The README install matrix lists one native command per host, directly from this repository, without an official marketplace; every row is marked user, project, or user-only.
-- [ ] Golden tests parse every manifest and assert name, version, and skill path; a version mismatch fails.
-- [ ] No `scripts/` or `templates/` file moves; the bundle root layout is unchanged.
+- [x] Manifests exist for the agreed host set: Agent Plugins root, Claude plugin + self-hosted marketplace, Codex, Cursor, Copilot, Factory, Gemini extension, Qwen extension, Kimi, Hermes, OpenCode, and Trae/Trae CN local plugin; each points to `skills/` and carries the same version as `scripts/version.py`.
+- [x] The README install matrix lists one native command per host, directly from this repository, without an official marketplace; every row is marked user, project, or user-only.
+- [x] Golden tests parse every manifest and assert name, version, and skill path; a version mismatch fails.
+- [x] No `scripts/` or `templates/` file moves; the bundle root layout is unchanged.
 
 ## Dependencies
 
@@ -41,5 +41,13 @@ None for manifest generation; ordered after K75 for commit sequence.
 
 ## Write-back
 
-- [ ] README install matrix is the durable user-facing documentation
-- [ ] SAD 07 deployment view delta proposed for the manifest families
+- [x] README install matrix is the durable user-facing documentation
+- [x] SAD 07 deployment view delta proposed for the manifest families
+
+## Evidence
+
+- `tests/test_host_manifests.py`: 6 passed — shared name/version, Agent Plugins schema, marketplaces, Hermes YAML, README matrix, OpenCode doc.
+- Full suite: 309 passed, 2 skipped.
+- Manifests: root `plugin.json`; Claude plugin + self-hosted marketplace; Codex repo marketplace + plugin; Cursor, Kimi, Factory, Trae plugin manifests; Gemini/Qwen extensions; Hermes YAML; OpenCode install doc.
+- README install matrix marks user, project, and user-only hosts; no official marketplace is required.
+- SAD 07 delta is proposed in TRD 02 and applied at the K78 write-back.

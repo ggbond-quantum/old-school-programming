@@ -16,6 +16,33 @@ what happened, gates what counts as done, and keeps the teaching discipline.
 - `scripts/osp_install.py` — one-time project wiring (hooks + Git hooks + config).
 - `scripts/osp_package.py` — the Trae / Claude Code / Codex plugin package.
 
+## Install as one plugin
+
+The repository is the OSP bundle. Install it with your agent's native command;
+no official marketplace listing is required. `user` means machine-wide,
+`project` means this repository, and `user-only` means the host has no native
+project-level install.
+
+| Host | Scope | Install |
+|---|---|---|
+| Claude Code | user/project | `/plugin marketplace add ggbond-quantum/old-school-programming`, then `/plugin install old-school-programming@old-school-programming`; add `--scope project` for project scope |
+| Codex CLI | user/project | `codex plugin marketplace add ggbond-quantum/old-school-programming`, then `/plugins`; project scope uses the committed `.agents/plugins/marketplace.json` |
+| Cursor | user/project | `/add-plugin old-school-programming`; project scope through the plugin UI |
+| GitHub Copilot | user | `copilot plugin marketplace add ggbond-quantum/old-school-programming`, then `copilot plugin install old-school-programming@old-school-programming` |
+| Factory Droid | user | `droid plugin marketplace add https://github.com/ggbond-quantum/old-school-programming`, then `droid plugin install old-school-programming@old-school-programming` |
+| Gemini CLI | user-only | `gemini extensions install https://github.com/ggbond-quantum/old-school-programming` |
+| Qwen Code | user/project | `qwen extensions install ggbond-quantum/old-school-programming`; add `--scope project` for project scope |
+| Kimi Code | user-only | `/plugins install https://github.com/ggbond-quantum/old-school-programming` |
+| Hermes Agent | user-only | `hermes plugins install ggbond-quantum/old-school-programming --enable` |
+| OpenCode | user/project | Follow [.opencode/INSTALL.md](.opencode/INSTALL.md); it links the bundle skills into project or user skill directories |
+| Trae / Trae CN | user-only | `python scripts/osp_package.py --install` (local plugin) |
+| Agent Plugins hosts | user | `npx plugins add ggbond-quantum/old-school-programming` |
+
+After the host install, run `/osp-init` in the project. It records `osp_root` in
+`.osp/install.json`, builds the project state, and activates the project hooks.
+The SessionStart hook injects `OSP_ROOT` so `scripts/...` and `templates/...`
+resolve against the bundle rather than the project root.
+
 ## One-time project wiring
 
 ```bash

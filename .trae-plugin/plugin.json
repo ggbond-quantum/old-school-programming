@@ -1,0 +1,37 @@
+{
+  "name": "old-school-programming",
+  "version": "0.3.1",
+  "description": "File-based governance layer for AI-assisted work: roles, skills, hooks, documents, work logs, and a cross-session board.",
+  "author": {
+    "name": "OSP"
+  },
+  "homepage": "https://github.com/ggbond-quantum/old-school-programming",
+  "repository": "https://github.com/ggbond-quantum/old-school-programming",
+  "keywords": [
+    "skills",
+    "workflow",
+    "governance",
+    "tdd",
+    "docs",
+    "hooks"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Old-School Programming",
+    "shortDescription": "Small steps, real evidence, honest done.",
+    "longDescription": "Route human attention to product, architecture, and algorithm decisions while agent roles execute work items in small, evidence-gated steps.",
+    "developerName": "OSP",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use OSP to plan and deliver a change.",
+      "Review this repository with OSP."
+    ],
+    "brandColor": "#2563EB",
+    "screenshots": []
+  }
+}
