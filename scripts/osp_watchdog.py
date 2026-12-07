@@ -25,10 +25,11 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 try:
-    from scripts import osp_attention, osp_board, osp_docs_index
+    from scripts import osp_attention, osp_board, osp_commit_gate, osp_docs_index
 except ImportError:  # direct execution: python scripts/osp_watchdog.py
     import osp_attention
     import osp_board
+    import osp_commit_gate
     import osp_docs_index
 
 DOC_DIRS = ("prd", "trd", "specs", "adr", "algorithms", "plans", "sad", "meetings")
@@ -141,7 +142,7 @@ def check_gate(root):
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             text = ""
-        if not path.is_file() or "osp_commit_gate" not in text:
+        if not path.is_file() or not osp_commit_gate.hook_calls_gate(text, name):
             missing.append(name)
     if missing:
         return _check("gate", "fail",

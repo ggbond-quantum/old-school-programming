@@ -118,6 +118,18 @@ def test_sad_front_matter_accepts_type_and_version_only(tmp_path):
     assert front_matter["status"] == "ok"
 
 
+def test_echo_hook_does_not_count_as_gate_online(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    write(root / ".git" / "hooks" / "pre-commit",
+          "#!/bin/sh\necho osp_commit_gate\n")
+
+    report = check(root, ledger)
+    gate_check = next(item for item in report["checks"]
+                      if item["name"] == "gate")
+    assert gate_check["status"] == "fail"
+    assert report["circuit"] == "frozen"
+
+
 def test_sad_front_matter_requires_type_and_version(tmp_path):
     root, ledger = make_repo(tmp_path)
     write(root / "docs" / "sad" / "index.md",
