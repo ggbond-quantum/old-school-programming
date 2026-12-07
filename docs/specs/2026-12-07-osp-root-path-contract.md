@@ -31,10 +31,10 @@ ignores `.osp/install.json` must close.
 
 ## Acceptance criteria
 
-- [ ] `on_session_start` emits `OSP_ROOT=<absolute bundle root>` derived from the hook's own location, without assuming the project cwd; a test runs the hook from a foreign cwd and asserts the injection.
-- [ ] `osp_init.py` resolves its payload in this order: `.osp/install.json` `osp_root` → project-local `scripts/` → skill-relative `../../scripts/`; it validates existence and stops with a clear message when none exists.
-- [ ] No mass rewrite of skill files: a representative skill command resolves through OSP_ROOT, and `python <OSP_ROOT>/scripts/osp_attention.py status` succeeds from a foreign cwd in the test.
-- [ ] The path order and the missing-root case are covered by tests; the existing suite stays green.
+- [x] `on_session_start` emits `OSP_ROOT=<absolute bundle root>` derived from the hook's own location, without assuming the project cwd; a test runs the hook from a foreign cwd and asserts the injection.
+- [x] `osp_init.py` resolves its payload in this order: `.osp/install.json` `osp_root` → project-local `scripts/` → skill-relative `../../scripts/`; it validates existence and stops with a clear message when none exists.
+- [x] No mass rewrite of skill files: a representative skill command resolves through OSP_ROOT, and `python <OSP_ROOT>/scripts/osp_attention.py status` succeeds from a foreign cwd in the test.
+- [x] The path order and the missing-root case are covered by tests; the existing suite stays green.
 
 ## Dependencies
 
@@ -42,5 +42,12 @@ None. First child on `feat/K74-plugin-installation`.
 
 ## Write-back
 
-- [ ] ADR amendment already recorded; no new architecture decision
-- [ ] Update `skills/osp-init/SKILL.md` path prose if the resolver order changes
+- [x] ADR amendment already recorded; no new architecture decision
+- [x] Update `skills/osp-init/SKILL.md` path prose if the resolver order changes
+
+## Evidence
+
+- `tests/test_osp_root_path.py`: 4 passed — foreign-cwd SessionStart injection, uninitialized injection, install.json recording, invalid-root preservation.
+- Full suite: 303 passed, 2 skipped.
+- `scripts/osp_hook.py` `bundle_root()` + SessionStart hint; `scripts/osp_init.py` `resolve_osp_root()` + install.json recording.
+- `skills/osp-init/SKILL.md` path prose updated.

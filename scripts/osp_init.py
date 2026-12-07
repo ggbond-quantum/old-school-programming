@@ -32,6 +32,14 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+try:
+    from scripts.version import VERSION
+except ImportError:
+    try:
+        from version import VERSION
+    except ImportError:
+        VERSION = "0.0.0"
+
 SKIP_DIRS = {".git", ".osp", "node_modules", "__pycache__", ".venv", "venv",
              "dist", "build", ".idea", ".vscode", "target", ".pytest_cache"}
 MAX_DIRS = 30
@@ -175,6 +183,40 @@ def _check_module():
     return osp_check
 
 
+def _read_install_manifest(root):
+    path = os.path.join(root, ".osp", "install.json")
+    if not os.path.exists(path):
+        return None, None
+    try:
+        with open(path, encoding="utf-8-sig") as handle:
+            return path, json.load(handle)
+    except Exception as exc:
+        return path, {"_error": str(exc)}
+
+
+def resolve_osp_root(root):
+    """Resolve the bundle root: install.json -> project scripts -> this bundle."""
+    note = None
+    _path, data = _read_install_manifest(root)
+    if isinstance(data, dict):
+        recorded = data.get("osp_root")
+        if recorded and os.path.isdir(recorded):
+            return recorded, "install.json", None
+        if recorded:
+            note = f"install.json osp_root does not exist: {recorded}"
+        elif "_error" in data:
+            note = f"install.json unreadable: {data['_error']}"
+        else:
+            note = "install.json has no osp_root"
+    project_script = os.path.join(root, "scripts", "osp_init.py")
+    if os.path.isfile(project_script):
+        return root, "project scripts", note
+    own_root = str(Path(__file__).resolve().parents[1])
+    if os.path.isfile(os.path.join(own_root, "scripts", "osp_init.py")):
+        return own_root, "bundle", note
+    return None, "none", note or "no payload root found"
+
+
 def main(argv=None):
     args = parse_args([] if argv is None else argv)
     root = os.path.abspath(
@@ -234,6 +276,16 @@ def main(argv=None):
             written.append(rel)
         except Exception as exc:
             failures.append(f"{rel}: {exc}")
+
+    # 0. OSP_ROOT resolution and manifest recording (K75)
+    osp_root, osp_root_source, osp_root_note = resolve_osp_root(root)
+    install_path = os.path.join(osp, "install.json")
+    if osp_root and not os.path.exists(install_path):
+        write_text("install.json",
+                   json.dumps({"version": VERSION, "osp_root": osp_root},
+                              ensure_ascii=False, indent=2))
+    elif os.path.exists(install_path):
+        preserved.append("install.json")
 
     # 1. git digest
     is_repo, commits = git_state(root)
@@ -373,6 +425,12 @@ def main(argv=None):
     # stdout digest (relayed by the /osp-init command)
     print(f"OSP L0 initialization complete: {repo_name}")
     print(f"- Root: {root}")
+    if osp_root:
+        print(f"- OSP_ROOT: {osp_root} (source: {osp_root_source})")
+    else:
+        print(f"- OSP_ROOT: unresolved ({osp_root_note or 'not found'})")
+    if osp_root_note:
+        print(f"- OSP_ROOT warning: {osp_root_note}")
     print(f"- Scenario: {scenario}")
     print(f"- Scanned {scanned} files across {len(entries)} directories "
           f"(skipped: {', '.join(sorted(SKIP_DIRS)[:6])}…)")
