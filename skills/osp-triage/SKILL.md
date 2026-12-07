@@ -79,7 +79,10 @@ merge and acceptance share one ticket.
    `blocked_by` the scope-change framing decision.
 6. **Capabilities**: read `.osp/capabilities.md`. It lists each agent's
    installed skills, plugins, and MCP servers by name and description; there is
-   no fixed domain table. Match the task by name and description, preferring an
+   no fixed domain table. The full inventory is a large JSON: do not read it
+   whole. Query it with
+   `python scripts/osp_capabilities.py --find <text> [--agent <id>] [--kind
+   skills|plugins|mcps]`. Match the task by name and description, preferring an
    MCP, then a functionally non-overlapping plugin or skill, then the OSP
    fallback. For each match, record `capability`, `tool`, `fallback`, and
    `required|optional` in `.osp/plan.md`. A missing required capability is

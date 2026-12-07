@@ -65,9 +65,11 @@ skills.
    into domains and keeps no overlap list: the agent matches a task to an item
    by name and description. The compact `.osp/capabilities.md` shows per-agent
    counts, every MCP, and up to 20 plugins with descriptions; `--full` writes
-   `.osp/capabilities-full.md` with every skill, plugin, and MCP. Serena needs
-   no special row: it appears in the inventory when installed, and the OSP
-   fallback remains file reads and grep.
+   `.osp/capabilities-full.json` with every skill, plugin, and MCP. The JSON is
+   a query target, not a reading target: the agent runs `--find` (optionally
+   with `--agent` and `--kind`) and reads only the bounded matches. Serena
+   needs no special row: it appears in the inventory when installed, and the
+   OSP fallback remains file reads and grep.
 6. **Dedup ownership.** The routing table lives in `osp-triage`; the TDD loop
    lives in `osp-tdd`; the build readiness and gate rules live in `osp-build`;
    the ticket graph lives in `osp-implement-spec`; the document writeback steps

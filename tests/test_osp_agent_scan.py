@@ -166,6 +166,6 @@ def test_render_has_per_agent_sections(tmp_path):
     assert "## Capability domains" not in text
     assert "## Missing domains" not in text
 
-    full = osp_capabilities.render(data, root, home, full=True)
-    assert "`claude-skill`" in full
-    assert "`qwen-tool`" in full
+    full = json.loads(osp_capabilities.render_full(data))
+    assert "claude-skill" in full["claude"]["skills"]
+    assert "qwen-tool" in full["qwen"]["plugins"]

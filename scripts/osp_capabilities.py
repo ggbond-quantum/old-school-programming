@@ -6,7 +6,8 @@ Scans each detected agent's home for skills, plugins, and MCP servers, plus
 project skills and common CLIs, then writes `.osp/capabilities.md`. Items are
 listed by agent and kind with names and descriptions; the scan does not
 classify them into domains. The agent matches a task to an item by name and
-description.
+description. A `--find` query reads the full JSON and prints only bounded
+matches, so the agent never loads the whole inventory.
 
 Filesystem/config scan only: no network, no live session state. Remote
 marketplace items that are not installed do not appear here. Every read or
@@ -734,8 +735,8 @@ def _format_mcps(items, limit=None):
     return text
 
 
-def render(data, root, home, full=False):
-    """Render the per-agent capability inventory for ``data``."""
+def render(data, root, home):
+    """Render the compact per-agent capability inventory for ``data``."""
     now = datetime.now().isoformat(timespec="seconds")
     lines = [
         f"# Capability inventory ({now})",
@@ -745,7 +746,10 @@ def render(data, root, home, full=False):
         "> installed are absent. Items are listed by agent and kind; match a",
         "> task by name and description.",
         "> Regenerate with `python scripts/osp_capabilities.py`; `--full` writes",
-        "> `.osp/capabilities-full.md` with every skill, plugin, and MCP.",
+        "> `.osp/capabilities-full.json` with every skill, plugin, and MCP.",
+        "> Do not read that file whole; query it with",
+        "> `python scripts/osp_capabilities.py --find <text>` plus optional",
+        "> `--agent <id>` and `--kind skills|plugins|mcps`.",
         "",
         "## Agents",
         "",
@@ -768,16 +772,12 @@ def render(data, root, home, full=False):
         lines.append(f"- Home: `{info.get('home', '?')}`")
         skills = info.get("skills", [])
         plugins = info.get("plugins", [])
-        if full:
-            lines.append(f"- Skills ({len(skills)}): {_format_items(skills)}")
-            lines.append(f"- Plugins ({len(plugins)}): {_format_plugins(plugins)}")
-        else:
-            lines.append(
-                f"- Skills: {len(skills)} installed (run `--full` for the list)"
-            )
-            lines.append(
-                f"- Plugins: {_format_plugins(plugins, limit=MAX_COMPACT_PLUGINS)}"
-            )
+        lines.append(
+            f"- Skills: {len(skills)} installed (run `--full` for the list)"
+        )
+        lines.append(
+            f"- Plugins: {_format_plugins(plugins, limit=MAX_COMPACT_PLUGINS)}"
+        )
         lines.append(f"- MCPs: {_format_mcps(info.get('mcps', []))}")
         lines.append("")
 
@@ -810,6 +810,115 @@ def render(data, root, home, full=False):
     return "\n".join(lines) + "\n"
 
 
+def _name_map(items):
+    return {
+        str(item.get("name") or "?"): _short(item.get("description") or "")
+        for item in items
+    }
+
+
+def full_inventory(data):
+    """Per-agent dictionaries of skill, plugin, and MCP name -> description."""
+    return {
+        host: {
+            kind: _name_map(info.get(kind, []))
+            for kind in ("skills", "plugins", "mcps")
+        }
+        for host, info in data.get("agents", {}).items()
+    }
+
+
+def render_full(data):
+    """Serialize the full inventory as compact JSON."""
+    return json.dumps(
+        full_inventory(data), ensure_ascii=False, separators=(",", ":"))
+
+
+KINDS = ("skills", "plugins", "mcps")
+
+
+def load_full(root):
+    """Load `.osp/capabilities-full.json`; return (inventory, error)."""
+    path = Path(root) / ".osp" / "capabilities-full.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        return None, f"{path.as_posix()} is missing; run with --full"
+    except (OSError, ValueError) as exc:
+        return None, f"{path.as_posix()} is unreadable: {exc}"
+    if not isinstance(data, dict):
+        return None, f"{path.as_posix()} is not a JSON object"
+    return data, ""
+
+
+def query_inventory(inventory, text=None, agent=None, kind=None):
+    """Return matching {agent, kind, name, description} rows, sorted."""
+    needle = (text or "").strip().lower()
+    matches = []
+    for host, kinds in inventory.items():
+        if agent and host != agent:
+            continue
+        if not isinstance(kinds, dict):
+            continue
+        for current_kind in KINDS:
+            if kind and current_kind != kind:
+                continue
+            entries = kinds.get(current_kind)
+            if not isinstance(entries, dict):
+                continue
+            for name, description in entries.items():
+                description = str(description or "")
+                if needle and (
+                    needle not in str(name).lower()
+                    and needle not in description.lower()
+                ):
+                    continue
+                matches.append({
+                    "agent": host,
+                    "kind": current_kind,
+                    "name": str(name),
+                    "description": description,
+                })
+    matches.sort(
+        key=lambda item: (item["agent"], item["kind"], item["name"].lower()))
+    return matches
+
+
+def print_query(root, args):
+    """Print bounded inventory matches; the full JSON is never read whole."""
+    inventory, error = load_full(root)
+    if inventory is None:
+        print(f"capability query skipped: {error}")
+        return
+    matches = query_inventory(inventory, args.find, args.agent, args.kind)
+    total = len(matches)
+    if args.limit and args.limit > 0:
+        matches = matches[: args.limit]
+    filters = []
+    if args.find:
+        filters.append(f"find={args.find!r}")
+    if args.agent:
+        filters.append(f"agent={args.agent}")
+    if args.kind:
+        filters.append(f"kind={args.kind}")
+    suffix = f" ({', '.join(filters)})" if filters else ""
+    print(f"Capability matches: {total}{suffix}")
+    if not matches:
+        print("- (none)")
+        return
+    for item in matches:
+        description = _short(item["description"], 100)
+        print(
+            f"- {item['agent']}/{item['kind']} `{item['name']}`"
+            + (f" — {description}" if description else "")
+        )
+    if len(matches) < total:
+        print(
+            f"- … showing {len(matches)} of {total}; raise --limit or "
+            "narrow --agent/--kind"
+        )
+
+
 def write(root, home=None, result=None, appdata=None, agents="auto", full=False):
     """Write `.osp/capabilities.md` and return its path."""
     root = Path(root)
@@ -818,10 +927,10 @@ def write(root, home=None, result=None, appdata=None, agents="auto", full=False)
         root, home, appdata, agents=agents)
     path = root / ".osp" / "capabilities.md"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render(data, root, home, full=False), encoding="utf-8")
+    path.write_text(render(data, root, home), encoding="utf-8")
     if full:
-        full_path = root / ".osp" / "capabilities-full.md"
-        full_path.write_text(render(data, root, home, full=True), encoding="utf-8")
+        full_path = root / ".osp" / "capabilities-full.json"
+        full_path.write_text(render_full(data), encoding="utf-8")
     return path
 
 
@@ -829,8 +938,20 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--agents", default="auto")
     parser.add_argument("--full", action="store_true")
+    parser.add_argument(
+        "--find", metavar="TEXT",
+        help="search the full inventory by name or description")
+    parser.add_argument("--agent", help="limit the query to one agent id")
+    parser.add_argument(
+        "--kind", choices=KINDS, help="limit the query to one kind")
+    parser.add_argument(
+        "--limit", type=int, default=20,
+        help="max query matches; 0 shows all (default 20)")
     args = parser.parse_args(argv)
     root = Path(os.environ.get("TRAE_PROJECT_DIR") or os.getcwd())
+    if args.find is not None or args.agent or args.kind:
+        print_query(root, args)
+        return 0
     home = Path.home()
     appdata = os.environ.get("APPDATA")
     try:

@@ -44,8 +44,12 @@ complete inventory.
       per-agent MCP by name, tool count, and description, and up to 20 plugins
       per agent with descriptions; skills are a count in compact.
 - [x] `python scripts/osp_capabilities.py --full` writes
-      `.osp/capabilities-full.md` with every skill, plugin, and MCP per agent;
-      the full file has no 20-item cap.
+      `.osp/capabilities-full.json`, a compact JSON dictionary keyed by agent;
+      each agent maps skill, plugin, and MCP names to descriptions only; the
+      full file has no 20-item cap.
+- [x] The full JSON is queried through `osp_capabilities.py --find` with
+      optional `--agent`, `--kind`, and `--limit`; the compact file and the
+      triage/workflow prose forbid reading the full file whole.
 - [x] Neither file has a capability-domain, missing-domain, or optional-row
       section; the agent matches by name and description.
 - [x] `osp-triage` step 6 and `osp-workflow` stage 6 read the inventory, match
@@ -71,9 +75,9 @@ complete inventory.
 
 - Commit `aaaf278` — 25 files; the gate archived
   `.osp/commit-history/20261207T122054Z-architect.json`.
-- `.venv\Scripts\python.exe -m pytest -q` — 331 passed, 2 skipped.
-- `.venv\Scripts\python.exe -m pytest tests/test_osp_capabilities.py
-  tests/test_osp_agent_scan.py tests/test_osp_routing.py -q` — 16 passed.
+- `.venv\Scripts\python.exe -m pytest -q` — 335 passed, 2 skipped.
+- `.venv\Scripts\python.exe -m pytest tests/test_osp_capabilities.py -q` — 9
+  passed.
 - `.venv\Scripts\python.exe -m pytest tests/test_osp_init.py -q` — 22 passed,
   1 skipped.
 - Detected agents on this machine: Trae CN, Claude Code, Codex CLI, Qwen Code,
@@ -82,8 +86,12 @@ complete inventory.
   16 plugins / 8 MCPs; Claude 395 / 62 / 4; Codex 7 / 0 / 0; Qwen 58 / 1 / 0;
   CodeBuddy 796 / 242 / 3; Copilot 0 / 0 / 0; OpenCode 38 / 0 / 0. Totals: 321
   plugins, 14 MCP servers, 6/9 CLIs.
-- Full `.osp/capabilities-full.md` — 257.8 KB with every skill, plugin, and MCP
-  per agent, no 20-item cap.
+- Full `.osp/capabilities-full.json` — 237.4 KB (down from the 257.8 KB
+  markdown); per-agent name → description maps for skills, plugins, and MCPs,
+  no 20-item cap.
+- Query smoke: `--find serena --limit 5` returned 2 matches (Claude and
+  CodeBuddy plugins); `--agent trae --kind mcps --limit 5` returned 5 of 8.
+  The agent reads these bounded results instead of the 237.4 KB file.
 - Changed: `scripts/osp_capabilities.py`, `scripts/osp_init.py`,
   `scripts/osp_check.py`, `tests/test_osp_capabilities.py`,
   `tests/test_osp_agent_scan.py`, `tests/test_osp_routing.py`,
@@ -95,7 +103,7 @@ complete inventory.
   `docs/sad/05_building_block_view.md`, `docs/sad/07_deployment_view.md`,
   `docs/sad/09_architecture_decisions.md`, `docs/sad/12_glossary.md`,
   `docs/sad/views/data-and-state.md`, `.osp/capabilities.md`,
-  `.osp/capabilities-full.md`, `.osp/plan.md`.
+  `.osp/capabilities-full.json`, `.osp/plan.md`.
 
 ## Write-back check
 

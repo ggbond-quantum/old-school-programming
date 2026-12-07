@@ -94,12 +94,15 @@ no browser console.
 
 Before planning, read `.osp/capabilities.md`. It lists each detected agent's
 installed skills, plugins, and MCP servers by name and description; there is no
-fixed domain table. Match the task by name and description, preferring an MCP,
-then a functionally non-overlapping plugin or skill, then the OSP fallback. An
-overlapping method spec is not a dependency. Record `capability`, `tool`,
-`fallback`, and `required|optional` in `.osp/plan.md`. Serena is optional: use
-it for symbol-level code intelligence when installed, otherwise read files and
-grep.
+fixed domain table. The full inventory lives in a large JSON file — do not read
+it whole. Query it with
+`python scripts/osp_capabilities.py --find <text> [--agent <id>] [--kind
+skills|plugins|mcps]`, which prints only bounded matches. Match the task by name
+and description, preferring an MCP, then a functionally non-overlapping plugin
+or skill, then the OSP fallback. An overlapping method spec is not a dependency.
+Record `capability`, `tool`, `fallback`, and `required|optional` in
+`.osp/plan.md`. Serena is optional: use it for symbol-level code intelligence
+when installed, otherwise read files and grep.
 
 ## Roles
 
