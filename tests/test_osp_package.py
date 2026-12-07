@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 from scripts import osp_install, osp_package
+from scripts.version import VERSION
 
 REPO = Path(__file__).resolve().parents[1]
-VERSION = "0.3.1"
 
 CONVERTED = (
     "osp-arm",

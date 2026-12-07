@@ -1,13 +1,13 @@
 ---
 type: prd
 version: 0.1.2
-applies_to: 0.3.1
+applies_to: 0.3.2
 ---
 
 # Product Requirements Document — Old-School Programming (OSP)
 
 - Status: living (current product intent, not a dated snapshot; update in place)
-- Applies to: OSP 0.3.1
+- Applies to: OSP 0.3.2
 - Owner: `pm`; updates run through the `osp-doc` skill and add one revision-history row.
 
 ## In one sentence

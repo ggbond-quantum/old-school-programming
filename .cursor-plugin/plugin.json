@@ -1,7 +1,7 @@
 {
   "name": "old-school-programming",
   "displayName": "Old-School Programming",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "File-based governance layer for AI-assisted work: roles, skills, hooks, documents, work logs, and a cross-session board.",
   "author": {
     "name": "OSP"

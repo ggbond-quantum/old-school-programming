@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.1
-applies_to: 0.3.1
+version: 0.3.2
+applies_to: 0.3.2
 ---
 
 # 06 Runtime View

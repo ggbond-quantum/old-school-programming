@@ -1,7 +1,7 @@
 ---
 type: prd
 version: 0.1.2
-applies_to: 0.3.1
+applies_to: 0.3.2
 ---
 
 # Features
