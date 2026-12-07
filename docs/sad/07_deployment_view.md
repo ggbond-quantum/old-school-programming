@@ -11,9 +11,9 @@ applies_to: 0.3.1
 ## Infrastructure level 1
 
 OSP runs on a developer machine. There is no server, database, or always-on
-process. The deployment units are the project repository, the generated plugin
-package, Git hooks, an optional Orca runtime, and the machine-local attention
-ledger.
+process. The deployment units are the project repository, the repository-root
+OSP bundle installed through a host's native plugin/extension command, Git
+hooks, an optional Orca runtime, and the machine-local attention ledger.
 
 ```mermaid
 flowchart TB
@@ -23,8 +23,8 @@ flowchart TB
             OSPState[.osp/ state + worklogs]
             Hooks[.git/hooks]
         end
-        subgraph Plugin[Local plugin registry]
-            Package[old-school-programming/<version>/]
+        subgraph Plugin[Host plugin/bundle install]
+            Bundle[OSP bundle: skills/scripts/templates]
         end
         subgraph Home[Home directory]
             Ledger[~/.osp/attention.jsonl]
@@ -33,10 +33,10 @@ flowchart TB
             Runs[Run / task / worker]
             Worktrees[Worker worktrees]
         end
-        Host[Plugin host: Trae / Claude]
+        Host[Plugin hosts: Trae / Claude / Codex / Cursor / Gemini / Qwen / Kimi / Hermes / Factory / OpenCode]
     end
-    Host -->|loads| Package
-    Package -->|roles, skills, hooks, scripts| Project
+    Host -->|installs| Bundle
+    Bundle -->|skills, hooks, scripts| Project
     Project -->|commit request| Hooks
     Hooks -->|archive| OSPState
     Project -->|reserve/release| Ledger
@@ -44,6 +44,15 @@ flowchart TB
     Runs --> Worktrees
     Worktrees -->|branch| Project
 ```
+
+### Installation and scope
+
+Each host installs the bundle directly from this repository with its own native
+command; no official marketplace listing is required. User scope is
+machine-wide; project scope is per repository and only where the host supports
+it. User-only hosts are documented as such. Project state and Git hooks are
+always project-level. Legacy plugin copies are detected and removed only with
+`--remove-legacy-plugin --confirm-legacy-removal`.
 
 ### Quality and performance features
 

@@ -27,7 +27,10 @@ into another project.
    b. `<project root>/scripts/osp_init.py`;
    c. this skill's own directory → `../../scripts/osp_init.py`.
    If none exists, stop and report "OSP payload not found" with the install
-   command. Never continue with a guessed path.
+   command. Never continue with a guessed path. The SessionStart hook injects
+   the same bundle root as `OSP_ROOT`; `/osp-init` records and validates it in
+   `.osp/install.json`. Resolve `scripts/...` and `templates/...` against it;
+   do not assume the project root.
 3. **Refuse an unsafe `.osp`.** If `.osp` is a symlink or a regular file, stop.
    Do not delete it and do not write through it.
 4. **Name the scenario.** Missing `.osp` = first init; `.osp` present but

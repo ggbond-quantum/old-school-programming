@@ -42,6 +42,11 @@ def project_dir(payload):
     return payload.get("cwd") or os.getcwd()
 
 
+def bundle_root():
+    """The installed bundle root: the parent of this hook's ``scripts/`` dir."""
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
 def osp_path(root, *parts):
     return os.path.join(root, ".osp", *parts)
 
@@ -155,11 +160,14 @@ def update_state(root, event, tool, files):
 def on_session_start(root, payload):
     sp = osp_path(root, "state.md")
     contract = read_contract(root)
+    root_hint = f"OSP_ROOT={bundle_root()} (scripts/templates relative to it)"
     if contract and os.path.exists(sp):
         mode = contract.get("mode", "OBSERVING")
         with open(sp, encoding="utf-8") as f:
             lines = [l.strip("| \n") for l in f if l.startswith("|")][:4]
-        ctx = "[OSP] " + " / ".join(lines) + f" | mode {mode} | explain /osp-why | status /osp-status"
+        ctx = ("[OSP] " + " / ".join(lines)
+               + f" | mode {mode} | {root_hint}"
+               + " | explain /osp-why | status /osp-status")
         try:
             try:
                 from scripts import osp_trigger
@@ -171,7 +179,8 @@ def on_session_start(root, payload):
         except Exception:
             pass
     else:
-        ctx = "[OSP] Project not initialized: run /osp-init to build the state directory and architecture digest."
+        ctx = ("[OSP] Project not initialized: run /osp-init to build the state "
+               f"directory and architecture digest. | {root_hint}")
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": ctx}}
 
 
@@ -324,6 +333,11 @@ def main() -> int:
     payload = {}
     try:
         payload = json.loads(_read_stdin() or "{}")
+        if isinstance(payload, dict) and "--user-scope" in sys.argv:
+            root = project_dir(payload)
+            if not os.path.isfile(osp_path(root, "config.json")):
+                # A user-level hook must be inert outside OSP projects.
+                return 0
         out = handle(payload if isinstance(payload, dict) else {})
         if out:
             _emit(out)

@@ -281,6 +281,14 @@ is machine-local; project content stays in the project's `.osp/`.
   `docs/trd/archive/2026-12-02-super-agent-workflow/`; the redirect README points
   here and to the SAD.
 
+## Install manifest (`.osp/install.json`)
+
+- Written by `osp_install.py`: `version`, `osp_root`, `scope`, `agents`,
+  `hooks`, `plugin_native`, `git_hooks`.
+- `scope` is `project` or `user`; user scope writes no project manifest.
+- `hooks` lists installer-written host configs; `plugin_native` lists hosts
+  whose hooks ship with the plugin and must not be double-written.
+
 ## .gitignore contract
 
 - Track `roles/**` and `.osp/roles/**/worklog.jsonl`; ignore

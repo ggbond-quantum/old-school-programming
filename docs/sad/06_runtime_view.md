@@ -137,6 +137,12 @@ Three hard rules:
 **Execution gates — make the work safe**
 
 - **commit gate:** the file-based request plus Git hooks, per commit.
+- **host hook delivery:** Claude Code uses the plugin-native `hooks/hooks.json`;
+  Trae, Codex, Gemini, Qwen, and Factory receive installer-written project
+  configs. The installer records managed hooks in `.osp/install.json`, never
+  double-writes a plugin-native host, and user-scope hooks run with
+  `--user-scope` and are inert without `.osp/config.json`. SessionStart injects
+  `OSP_ROOT` for `scripts/` and `templates/` resolution.
 - **merge gate:** the AM first-passes the branch diff (scope, evidence,
   conflicts, local checks) and hands the opinion to the human; the human
   approves, then the AM merges. This is the second gate after the integration
