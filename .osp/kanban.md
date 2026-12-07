@@ -91,4 +91,4 @@
 | K78 | Legacy migration and release verification | feature | done | docs/specs/2026-12-07-legacy-migration-verification.md | 2026-12-07T12:10:06 |  | K74 |
 | K83 | Framing gate Q&A card fix | feature | done | docs/specs/2026-12-07-framing-gate-card-fix.md | 2026-12-07T16:08:48 |  |  |
 | K84 | Skill surface audit vs external agent-coding tools (repo slimming boundary) | architecture | done | docs/adr/2026-12-07-skill-surface-and-external-tool-boundary.md | 2026-12-07T18:58:43 |  |  |
-| K85 | Capability routing — code_intelligence/Serena minimal slice | feature | doing | docs/specs/2026-12-07-capability-routing-minimal.md | 2026-12-07T18:58:44 |  | K84 |
+| K85 | Capability routing — code_intelligence/Serena minimal slice | feature | done | docs/specs/2026-12-07-capability-routing-minimal.md | 2026-12-07T20:21:58 |  | K84 |

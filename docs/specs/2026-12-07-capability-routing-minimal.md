@@ -64,12 +64,13 @@ complete inventory.
       integration still pass.
 - [x] `python -m pytest` passes; the docs index check passes; no skill is
       merged or deleted.
-- [ ] Evidence recorded in the worklog and the Spec. The Spec evidence is
-      below; the worklog entry follows the commit gate, and no commit has been
-      made.
+- [x] Evidence recorded in the worklog and the Spec. Commit `aaaf278` passed
+      the OSP commit gate; the architect worklog entry follows below.
 
 ## Evidence
 
+- Commit `aaaf278` — 25 files; the gate archived
+  `.osp/commit-history/20261207T122054Z-architect.json`.
 - `.venv\Scripts\python.exe -m pytest -q` — 331 passed, 2 skipped.
 - `.venv\Scripts\python.exe -m pytest tests/test_osp_capabilities.py
   tests/test_osp_agent_scan.py tests/test_osp_routing.py -q` — 16 passed.
@@ -103,4 +104,5 @@ complete inventory.
       capability file and the role-menu rule.
 - [x] README external-tools section and role-menu note updated.
 - [x] Docs index rebuilt and checked.
-- [ ] Board row K85 moves to `done` only after every criterion is checked.
+- [x] Board row K85 moves to `done` after every criterion is checked
+      (commit `aaaf278`).
