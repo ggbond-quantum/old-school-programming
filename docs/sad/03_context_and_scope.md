@@ -17,7 +17,7 @@ each work item**, and **which gate must pass before work moves forward**.
 ```mermaid
 flowchart LR
     Human[Human client / account owner] -->|decisions, acceptance| AM[Account Manager]
-    AM -->|framing, decisions| Specialists[Specialists: pm, r-analyst, architect, algo-designer, ux, b-analyst, builder]
+    AM -->|framing, decisions| Specialists[Specialists: pm, r-analyst, architect, algo-designer, ux, ui, b-analyst, builder]
     Specialists -->|durable documents| Docs[(docs/)]
     AM -->|briefs, dispatch| Orca[Orca L1]
     Orca -->|runs, tasks, events| Workers[Engineer / Reviewer]

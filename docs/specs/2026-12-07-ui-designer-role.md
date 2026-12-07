@@ -51,8 +51,8 @@ modeling, or game assets.
 
 ## Acceptance criteria
 
-- [ ] AC1 `roles/ui-designer/` holds SOUL.md + role.toml + SKILL.md; role.toml parses (tomllib), menu codes unique, id matches the directory; SKILL.md carries the four duties (UI design, game-engine operation, game-asset management, 3D modeling) and the standard preflight.
-- [ ] AC2 `tests/test_osp_routing.py` asserts 12 roles and the preflight/routing-gap test passes for ui-designer.
-- [ ] AC3 `skills/osp-workflow/SKILL.md` carries the ui-designer invocation rule.
-- [ ] AC4 Roster surfaces updated: SAD 05, SAD 03, `.osp/context/architecture.md`.
-- [ ] AC5 Full pytest suite passes; SAD check OK.
+- [x] AC1 `roles/ui-designer/` holds SOUL.md + role.toml + SKILL.md; role.toml parses (tomllib), menu codes unique, id matches the directory; SKILL.md carries the four duties (UI design, game-engine operation, game-asset management, 3D modeling) and the standard preflight. (TOML OK, menu [CU, PT])
+- [x] AC2 `tests/test_osp_routing.py` asserts 12 roles and the preflight/routing-gap test passes for ui-designer. (8 passed)
+- [x] AC3 `skills/osp-workflow/SKILL.md` carries the ui-designer invocation rule. (stage 5)
+- [x] AC4 Roster surfaces updated: SAD 05 (Counsel node + on-demand row), SAD 03 (specialists list), `.osp/context/architecture.md` (roles 12 + directory entry).
+- [x] AC5 Full pytest suite passes; SAD check OK. (323 passed, 2 skipped in 68.36s; sad OK 15 files 0.3.2; one earlier full-suite run showed 2 flaky failures under concurrent-session interference, stable on rerun)

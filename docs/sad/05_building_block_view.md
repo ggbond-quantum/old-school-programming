@@ -33,7 +33,7 @@ flowchart TB
     end
     subgraph Roles[roles/]
         Manager[am]
-        Counsel[pm, r-analyst, architect, algo-designer, ux-designer, b-analyst, builder]
+        Counsel[pm, r-analyst, architect, algo-designer, ux-designer, ui-designer, b-analyst, builder]
         Execution[engineer, reviewer]
     end
     subgraph Skills[skills/]
@@ -115,6 +115,7 @@ decoupled from any particular agent id.
 | Counsel | `architect` | Yes | Architecture decisions, SAD, invariants, ADRs. |
 | Counsel | `algo-designer` | Yes | Problem formalization, metrics, baselines, protocol, Algorithm Note. |
 | Counsel | `ux-designer` | On demand | Flows, states, interaction contracts. |
+| Counsel | `ui-designer` | On demand (implementation) | UI design, game-engine operation, game-asset management, 3D modeling. |
 | Counsel | `b-analyst` | On demand | Early exploration, research, feasibility. |
 | Counsel | `builder` | On demand | Design and evolve role packages. |
 | Execution | `engineer` | No | Implementation, TDD, small steps, evidence. |

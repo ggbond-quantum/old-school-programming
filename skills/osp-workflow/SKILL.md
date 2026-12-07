@@ -54,7 +54,8 @@ five-signal size rubrics live in `osp-triage`.
    Keep the board row `doing`; update `.osp/state.md`.
 5. **Role cast** — read `roles/<id>/SOUL.md`, `role.toml`, and `SKILL.md` (in
    that order) for the 1–4 roles the workflow is considering. Do not load a
-   role you have not read.
+   role you have not read. During implementation, wake `ui-designer` when the
+   request touches user interfaces, 3D modeling, or game assets.
 6. **Capability routing** — read `.osp/capabilities.md`; record Required and
    Optional in `.osp/plan.md`. A missing required capability is
    `BLOCKED: missing <capability>`.
