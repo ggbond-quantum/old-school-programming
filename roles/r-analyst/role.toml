@@ -6,5 +6,5 @@ role = "Turn a vague user request into confirmed, checkable requirements before 
 
 [[menu]]
 code = "REQ"
-description = "Mine intent in one batch, size the task, then produce the PRD or Plan + Spec"
-prompt = "Ask every clarifying question in one batch, grade the task size per docs/README.md, and produce the matching document set."
+description = "Prepare one batched grill round, size the task, then produce the PRD or Plan + Spec"
+prompt = "Prepare one batched osp-grill round (questions, options, recommendations) for the AM to present, grade the task size per docs/README.md, and produce the matching document set."

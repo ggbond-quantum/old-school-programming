@@ -26,6 +26,10 @@ sequence, the artifacts, the gates, and the human decisions.
 | 15 | integrated acceptance | AM + client | `osp-integrated-acceptance` + `osp-merge`: evidence table, SAD/change-TRD check, one merge+accept ticket | integrated acceptance + merge | Yes |
 | 16 | writeback + close | AM / reviewer | Parent done gate | done | No |
 
+The AM presents every framing grill card; the r-analyst prepares the round. A
+subagent without the host Q&A tool returns the round instead of falling back to
+chat.
+
 ## Full-repo scan gate
 
 The scan is mandatory and runs **after problem definition, before architecture
@@ -99,6 +103,8 @@ design**.
 - [ ] Triage recorded T-large, the architecture lane, budget, links, and
       capabilities.
 - [ ] Parent Spec exists with integration criteria and an empty child index.
+- [ ] The AM presented every grill card; the r-analyst prepared each round; no
+      subagent fell back to chat.
 - [ ] Grill answers are recorded in the shared note before the scan; at most 10
       rounds, each with at most 4 questions.
 - [ ] The full-repo scan artifact exists, cites `file:line` evidence, has a

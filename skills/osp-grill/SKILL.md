@@ -70,10 +70,25 @@ Host card:
 - The `Other` option is provided by the host; do not add it to the option list.
 - Default single-select; `multiSelect` only when the question is genuinely
   multi-valued.
-- If the host has no structured Q&A box, fall back to numbered chat options
-  (`1A`, `1B`).
+- Only when the main agent has no structured Q&A box, fall back to numbered
+  chat options (`1A`, `1B`).
 - Every question has exactly one recommendation. If the agent cannot recommend,
   the question is not ready for the card; return to exploration.
+
+## Invoke the card
+
+Printing the chat block does not present the question. After the block, call the
+host structured question capability in the same turn. Do not stop and wait for
+free-text answers while that capability exists.
+
+- The client-facing card belongs to the main agent (AM). A subagent prepares the
+  questions, options, and recommendations; the AM presents the card and records
+  the answer.
+- A subagent whose context has no structured Q&A tool must return the round to
+  the AM with the prepared card and stop. It must never fall back to chat
+  silently.
+- Chat fallback is reserved for a main agent that genuinely lacks the
+  capability; record the fallback in the note.
 
 ## Round lifecycle
 

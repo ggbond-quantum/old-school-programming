@@ -57,7 +57,7 @@ pure fact lookup; route those to their own work types.
 | 0 | AM / r-analyst | Bind `K<n>`, create `docs/research/<date>-<theme>/note.md` and `problem-definition.md`, read the context | Note directory |
 | 1 | PM | Run `osp-advanced-elicitation` in direct `socratic` mode | Note + draft sections |
 | 2 | PM | Conditionally run `osp-brainstorming` (problem-framing preset) and `osp-deep-recon` (codebase / technical / domain) | Note, optional `recon.md` |
-| 3 | r-analyst | Run `osp-grill` rounds; log answers to `note.md` / `grill.md`; update the draft | Confirmed frontier |
+| 3 | r-analyst → AM | r-analyst prepares one `osp-grill` round (questions, options, recommendations); the AM presents the card and records answers in `note.md` / `grill.md`; r-analyst updates the draft | Confirmed frontier |
 | 4 | PM | Run `osp-product-brief` in `consume` mode; write the PRD `index.md`, `business.md`, and `features.md` entry | PRD commit |
 | 5 | r-analyst | Write the Spec (`osp-doc spec`) and run the done checklist | Spec commit |
 | 6 | AM | Close the framing ticket, append the worklog, continue the route | State update |
@@ -65,6 +65,9 @@ pure fact lookup; route those to their own work types.
 - T-small: the r-analyst runs a compressed Socratic pass and up to three grill
   rounds, then writes the small Spec; the PM and Step 4 are skipped. The PRD
   changes only if the work touches product scope.
+- The client-facing card belongs to the AM. The r-analyst prepares the round
+  and never presents a card itself; a subagent without the host Q&A tool
+  returns the round to the AM.
 - The grill is the framing gate; there is no separate framing confirmation after
   it.
 - `osp-product-brief` no longer runs its own Discovery; it consumes the
