@@ -160,6 +160,16 @@ def on_session_start(root, payload):
         with open(sp, encoding="utf-8") as f:
             lines = [l.strip("| \n") for l in f if l.startswith("|")][:4]
         ctx = "[OSP] " + " / ".join(lines) + f" | mode {mode} | explain /osp-why | status /osp-status"
+        try:
+            try:
+                from scripts import osp_trigger
+            except ImportError:
+                import osp_trigger
+            pending = osp_trigger.pending_count(root)
+            if pending:
+                ctx += f" | triggers {pending}"
+        except Exception:
+            pass
     else:
         ctx = "[OSP] Project not initialized: run /osp-init to build the state directory and architecture digest."
     return {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": ctx}}

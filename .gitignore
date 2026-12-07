@@ -10,6 +10,8 @@
 # Workflow state (transient / derived)
 .osp/inbox.jsonl
 .osp/inbox.archive.jsonl
+.osp/triggers.jsonl
+.osp/triggers.lock
 .osp/docs/index.jsonl
 .osp/failures.jsonl
 .osp/attention.jsonl
