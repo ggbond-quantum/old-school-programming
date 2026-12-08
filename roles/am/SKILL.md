@@ -66,7 +66,10 @@ a labeled fallback.
 3. **Specify** — the specialist writes the primary document; check readiness.
 4. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1:
    `/osp-dispatch` with `scripts/osp_brief.py`, Orca workers, and
-   `scripts/osp_events.py` write-back. Record the dispatch in the worklog and
+   `scripts/osp_events.py` write-back. Pin the project `worktree-base-path` to
+   the repository's drive before the first worker and verify the receipt path;
+   never accept the default `%USERPROFILE%\orca\workspaces` root when the
+   repository lives elsewhere. Record the dispatch in the worklog and
    the board note (`dispatch=<session_ref>`). A role gets at most two
    dispatches per stage — one initial dispatch and one batched revision; a
    third requires a named new decision or a client ticket. A design stage ends
