@@ -1,6 +1,6 @@
 [project]
 name = "old-school-programming"
-version = "0.3.4"
+version = "0.3.5"
 description = "Roles, skills, hooks, documents, and work-log data for old-school programming"
 requires-python = ">=3.12"
 dependencies = []
