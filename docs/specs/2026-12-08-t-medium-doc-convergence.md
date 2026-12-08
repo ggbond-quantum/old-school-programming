@@ -2,7 +2,7 @@
 id: spec-2026-12-08-t-medium-doc-convergence
 type: spec
 work_item: K88
-status: active
+status: satisfied
 supersedes: null
 owner: r-analyst
 created: 2026-12-08
@@ -72,14 +72,14 @@ The test pins the route's convergence stage, the protocol budget, the problem-de
 
 ## Acceptance criteria
 
-- [ ] The T-medium route names a single document convergence stage after the architecture deltas and before implement.
-- [ ] The route fixes the design order (UX → domain → codebase → architecture) and forbids PRD/Spec edits between sub-steps.
-- [ ] The protocol defines a per-stage handoff budget: one sync per document; at most two dispatches per role per stage; a third needs a named new decision or client ticket.
-- [ ] The AM role requires one batched revision brief per role per stage and forbids per-sub-step document-sync dispatches.
-- [ ] Problem-definition text marks the T-medium Spec/PRD as a framing baseline finalized at the convergence gate.
-- [ ] The regression test fails before the fix and passes after; the full suite passes.
-- [ ] No unrelated files changed.
+- [x] The T-medium route names a single document convergence stage after the architecture deltas and before implement.
+- [x] The route fixes the design order (UX → domain → codebase → architecture) and forbids PRD/Spec edits between sub-steps.
+- [x] The protocol defines a per-stage handoff budget: one sync per document; at most two dispatches per role per stage; a third needs a named new decision or client ticket.
+- [x] The AM role requires one batched revision brief per role per stage and forbids per-sub-step document-sync dispatches.
+- [x] Problem-definition text marks the T-medium Spec/PRD as a framing baseline finalized at the convergence gate.
+- [x] The regression test fails before the fix and passes after; the full suite passes.
+- [x] No unrelated files changed.
 
 ## Review
 
-Independent reviewer PASS (2026-12-08): RED reproduced 4/4 on the pre-fix master content, GREEN 4/4 on the branch, full suite 357 passed / 2 skipped, `git diff --check` clean, `osp_check.py` healthy. The diff contains only the Spec, the K88 board row, the four workflow/role documents, and the regression test; no product code or dependency change. The reviewer noted that `test_problem_definition_marks_the_t_medium_baseline` is deliberately coarse (two tokens, both absent on master); no action. Client review pending.
+Independent reviewer PASS (2026-12-08): RED reproduced 4/4 on the pre-fix master content, GREEN 4/4 on the branch, full suite 357 passed / 2 skipped, `git diff --check` clean, `osp_check.py` healthy. The diff contains only the Spec, the K88 board row, the four workflow/role documents, and the regression test; no product code or dependency change. The reviewer noted that `test_problem_definition_marks_the_t_medium_baseline` is deliberately coarse (two tokens, both absent on master); no action. Client accepted 2026-12-08 (`执行 1-3`); merged to master as `2cf9807`; full suite 357 passed, 2 skipped after the merge.
