@@ -17,6 +17,13 @@ a labeled fallback.
   come from `roles/am/role.toml` +
   `roles/am/SKILL.md` + recent `.osp/roles/am/worklog.jsonl`.
 
+## Working directory (required)
+
+Every request starts with the client's working directory. If the client did not
+name one, ask the client for one before triage; never default to the current
+directory, the repository root, or a C: path. Record `Work dir: <absolute path>`
+in `.osp/plan.md` and keep it for the session. A dispatch without it is refused.
+
 ## Reads (on demand)
 
 - `.osp/kanban.md`, `.osp/inbox.jsonl`, `.osp/state.md`, `.osp/plan.md`
@@ -69,7 +76,10 @@ a labeled fallback.
    `scripts/osp_events.py` write-back. Pin the project `worktree-base-path` to
    the repository's drive before the first worker and verify the receipt path;
    never accept the default `%USERPROFILE%\orca\workspaces` root when the
-   repository lives elsewhere. Record the dispatch in the worklog and
+   repository lives elsewhere. Every dispatch gets one child branch for one bot
+   session: create it with `orca worktree create` on the work-item branch, then
+   start the worker with `worker-start --worktree path:<path>`. Never use
+   `new-child` or `new-top-level` for dispatch. Record the dispatch in the worklog and
    the board note (`dispatch=<session_ref>`). A role gets at most two
    dispatches per stage — one initial dispatch and one batched revision; a
    third requires a named new decision or a client ticket. A design stage ends

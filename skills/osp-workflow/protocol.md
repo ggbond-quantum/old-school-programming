@@ -255,11 +255,13 @@ Every commit goes through `.osp/commit-request.json`:
   `osp-implement-spec` commit on the parent branch, run the parent verification
   after the child (Bug baseline `verify` or the Feature project suite), and
   never create a child branch or per-child merge.
-- Ticket integration in L1: a work item's own tickets run in worktrees based on
-  that work item's branch, never on `main` directly; `osp-merge` integrates a
-  ticket into the work-item branch, not into `main`. Only the work-item branch
-  merges to `main`, once at close. A child (`parent: K<n>`) never gets a
-  worktree or a ticket-level merge.
+- Ticket integration in L1: each bot session runs in one child branch of the
+  work item's branch, named `<work-item-branch>/<role>-s<n>`, never on `main`
+  directly. One child branch belongs to exactly one bot session and is never
+  reused; after integration its worktree is released or removed. `osp-merge`
+  integrates a child branch into the work-item branch, not into `main`. Only
+  the work-item branch merges to `main`, once at close. A child (`parent: K<n>`)
+  never gets a worktree or a ticket-level merge.
 - A refactor uses `refactor/K<n>-<slug>`; a T-large refactor keeps one branch
   with expand -> migrate -> contract tickets and one merge. No child Ks.
 - An MVP uses `mvp/K<n>-<slug>`; its foundation and vertical-slice Feature

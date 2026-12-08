@@ -71,7 +71,8 @@ five-signal size rubrics live in `osp-triage`.
    worktrees stay on the project's drive: pin the project `worktree-base-path`
    and verify the receipt path; never accept the default
    `%USERPROFILE%\orca\workspaces` root when the repository lives elsewhere.
-   Prefer worklog entries over documents when assembling context: select records via
+   Each bot session gets one child branch created with `orca worktree create`;
+   never reuse a branch. Prefer worklog entries over documents when assembling context: select records via
    `.osp/context/manifests/<id>.json` (parallel `worklog` selectors), and use
    `--context` excerpts only for what the log cannot answer. Record the
    dispatch with `scripts/osp_events.py worker-start`.
