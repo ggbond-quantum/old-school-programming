@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.3
-applies_to: 0.3.3
+version: 0.3.4
+applies_to: 0.3.4
 ---
 
 # Views — Data and State
