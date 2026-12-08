@@ -2,7 +2,7 @@
 id: spec-2026-12-09-am-direct-bot-handoff
 type: spec
 work_item: K91
-status: active
+status: satisfied
 supersedes: null
 owner: r-analyst
 created: 2026-12-09
@@ -112,4 +112,4 @@ is scoped to L1 worker dispatch, and the dispatch skill now states the no-bot
 - [x] No new architectural decision; this restores the direct-mode contract.
 - [x] The expectation was documented in `protocol.md`; the fix adds the missing
       delivery and stop mechanics.
-- [ ] Project structure unchanged; no digest refresh required.
+- [x] Project structure unchanged; no digest refresh required.

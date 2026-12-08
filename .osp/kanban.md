@@ -98,4 +98,4 @@
 | K88 | T-medium requirement/architecture convergence — stop the AM cross-role document-sync loop | bug | done | docs/specs/2026-12-08-t-medium-doc-convergence.md | 2026-12-08T21:30:00 | merge=2cf980705753 |  |
 | K89 | Orca worker worktrees must stay on the repository drive | bug | done | .osp/plan.md | 2026-12-08T21:41:31 | merge=8489dcf2e0b0 |  |
 | K90 | AM dispatch norm: working directory first, one child branch per bot session | feature | done | docs/specs/2026-12-08-am-dispatch-branch-session.md | 2026-12-08T22:11:05 | merge=1cdcfcc55413 |  |
-| K91 | Direct mode: AM hands off to the owning bot and stops on handoff failure | bug | doing | docs/specs/2026-12-09-am-direct-bot-handoff.md | 2026-12-09T00:12:18 | merge=f6c3fc03a46e |  |
+| K91 | Direct mode: AM hands off to the owning bot and stops on handoff failure | bug | done | docs/specs/2026-12-09-am-direct-bot-handoff.md | 2026-12-09T04:25:24 | merge=f6c3fc03a46e |  |
