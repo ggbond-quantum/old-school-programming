@@ -1,13 +1,13 @@
 ---
 type: sad
-version: 0.3.2
-applies_to: 0.3.2
+version: 0.3.3
+applies_to: 0.3.3
 ---
 
 # Software Architecture Document — Old-School Programming (OSP)
 
 - Status: living (current architecture, not a dated snapshot)
-- Applies to: OSP 0.3.2
+- Applies to: OSP 0.3.3
 - Owner: `architect` (sole writer); the AM schedules updates; the reviewer checks
   consistency with the decision log.
 - Entry point: this file. Every section is a view of the same system at the same
@@ -130,7 +130,7 @@ work item's primary document remains its Spec, ADR, or Algorithm Note.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
-| 0.3.2 | 2026-12-08 | Client interaction modes: direct by the owning role, relay by the AM | ADR 2026-12-08-direct-client-qa |
+| 0.3.3 | 2026-12-08 | Client interaction modes: direct by the owning role, relay by the AM | ADR 2026-12-08-direct-client-qa |
 | 0.3.2 | 2026-12-07 | One-bundle plugin installation and installer scopes released | ADR 2026-12-07-plugin-installation |
 | 0.3.1 | 2026-12-06 | Code-naming conventions view added; 8.5 references it | ADR 2026-12-06-code-naming-conventions |
 | 0.3.1 | 2026-12-06 | Worklog contract example in views/data-and-state.md updated to schema v2 | ADR 2026-12-06-worklog-schema-and-skill |

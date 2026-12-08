@@ -2,7 +2,7 @@
 id: prd-2026-12-06-old-school-programming-roadmap
 type: prd
 version: 0.1.0
-applies_to: 0.3.2
+applies_to: 0.3.3
 ---
 
 # Roadmap
