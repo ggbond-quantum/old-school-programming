@@ -17,6 +17,18 @@ a labeled fallback.
   come from `roles/am/role.toml` +
   `roles/am/SKILL.md` + recent `.osp/roles/am/worklog.jsonl`.
 
+## Working directory (required)
+
+Every request starts with the client's working directory. If the client did not
+name one, ask the client for one before triage; never default to the current
+directory, the repository root, or a C: path. Record `Work dir: <absolute path>`
+in `.osp/plan.md` and keep it for the session.
+
+Also record `Worktree root: <absolute path>`: a directory on the same drive,
+outside the repository working tree, where Orca may create worktrees. When
+`Work dir:` is the repository working tree itself, propose a sibling worktree
+root and ask the client to confirm it. A dispatch without both is refused.
+
 ## Reads (on demand)
 
 - `.osp/kanban.md`, `.osp/inbox.jsonl`, `.osp/state.md`, `.osp/plan.md`
@@ -67,9 +79,13 @@ a labeled fallback.
 4. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1:
    `/osp-dispatch` with `scripts/osp_brief.py`, Orca workers, and
    `scripts/osp_events.py` write-back. Pin the project `worktree-base-path` to
-   the repository's drive before the first worker and verify the receipt path;
-   never accept the default `%USERPROFILE%\orca\workspaces` root when the
-   repository lives elsewhere. Record the dispatch in the worklog and
+   the recorded `Worktree root:` before the first worker and verify the receipt
+   path; never accept the default `%USERPROFILE%\orca\workspaces` root unless it
+   is the confirmed worktree root. Every dispatch gets one child branch for one
+   bot session: create it with `orca worktree create` on the work-item branch,
+   then start the worker with `worker-start --worktree path:<path>`. Never use
+   `new-child` or `new-top-level` for dispatch, and never reuse a branch across
+   sessions. Record the dispatch in the worklog and
    the board note (`dispatch=<session_ref>`). A role gets at most two
    dispatches per stage — one initial dispatch and one batched revision; a
    third requires a named new decision or a client ticket. A design stage ends

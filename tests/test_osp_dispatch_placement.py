@@ -19,7 +19,7 @@ def test_dispatch_pins_the_worktree_base_path_to_the_repository_drive():
     assert "orca project setups --json" in dispatch
     assert "--worktree-base-path" in dispatch
     assert "%USERPROFILE%\\orca\\workspaces" in dispatch
-    assert "worktree path in the receipt" in dispatch
+    assert "created worktree path" in dispatch
     assert "placement failure" in dispatch
 
 

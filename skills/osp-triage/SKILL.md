@@ -18,6 +18,10 @@ have to decide?**
 
 ## Steps
 
+0. **Working directory** — read `Work dir:` and `Worktree root:` from
+   `.osp/plan.md`. If either is missing, ask the client and stop; do not create
+   `K<n>` until the absolute paths are recorded. Record both in the triage
+   worklog line.
 1. **Classify the type** (one of seven):
 
 | Type | Family | Default primary doc | Framing specialist |
@@ -159,6 +163,8 @@ Condition rules:
 
 ## Checklist
 
+- [ ] `Work dir:` and `Worktree root:` are recorded in `.osp/plan.md` before
+      the work item exists.
 - [ ] Type, family, size, decision class, and attention budget are recorded;
       a Bug also records severity.
 - [ ] Links are acyclic and use only `blocked_by` / `informed_by`.

@@ -295,7 +295,7 @@ def approved_merge_ticket(root, ticket_id, item=None, branch=None,
 
 
 def _apply_worker_start(root, item, role, run, dispatch, orca_session_id,
-                        summary, session, evidence):
+                        summary, session, evidence, worktree_id=""):
     row = board_item(root, item)
     if row is None:
         return None, "REFUSED: work item %s is not on the board" % item
@@ -319,6 +319,7 @@ def _apply_worker_start(root, item, role, run, dispatch, orca_session_id,
     record = _append_worklog(
         root, role, item, "worker-start: " + text,
         session=session, orca_session_id=ref, evidence=evidence,
+        worktree_id=worktree_id,
     )
     _set_note(root, item, "dispatch", ref)
     return {"event": "worker-start", "status": "recorded",
@@ -470,12 +471,14 @@ def apply(root, event, item="", role="am", run="", dispatch="",
           orca_session_id="", summary="", session="", files=None, commit="",
           evidence="", question="", authority="", answer="", options=None,
           recommendation="", reversibility="two-way", default_action="block",
-          branch="", main="main", merge_commit="", ticket=""):
+          branch="", main="main", merge_commit="", ticket="",
+          worktree_id=""):
     """Apply one event to files; return (result, None) or (None, refusal)."""
     root = Path(root).resolve()
     if event == "worker-start":
         return _apply_worker_start(root, item, role, run, dispatch,
-                                   orca_session_id, summary, session, evidence)
+                                   orca_session_id, summary, session, evidence,
+                                   worktree_id=worktree_id)
     if event == "worker-done":
         return _apply_worker_done(root, item, role, run, dispatch,
                                   orca_session_id, summary, files, commit,
@@ -548,6 +551,7 @@ def main(argv=None):
     parser.add_argument("--run", default="")
     parser.add_argument("--dispatch", default="")
     parser.add_argument("--orca-session-id", default="")
+    parser.add_argument("--worktree-id", default="")
     parser.add_argument("--summary", default="")
     parser.add_argument("--session", default="")
     parser.add_argument("--file", action="append", default=[], dest="files")
@@ -591,7 +595,7 @@ def main(argv=None):
         options=args.options, recommendation=args.recommendation,
         reversibility=args.reversibility, default_action=args.default_action,
         branch=args.branch, main=args.main, merge_commit=args.merge_commit,
-        ticket=args.ticket,
+        ticket=args.ticket, worktree_id=args.worktree_id,
     )
     if error:
         print(error, file=sys.stderr)

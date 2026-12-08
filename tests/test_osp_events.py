@@ -65,6 +65,17 @@ def test_worker_start_writes_worklog_and_board_note(tmp_path):
     assert len(records(root)) == 1
 
 
+def test_worker_start_records_worktree_id(tmp_path):
+    root = make_project(tmp_path)
+    result, error = osp_events.apply(
+        root, "worker-start", item="K41", role="engineer", run="R1",
+        dispatch="w1", summary="build the module", worktree_id="wt-1")
+    assert error is None
+    assert result["orca_session_id"] == "orca:run/R1/dispatch/w1"
+    line = records(root)[-1]
+    assert line["worktree_id"] == "wt-1"
+
+
 def test_worker_done_records_summary_files_commit_and_evidence(tmp_path):
     root = make_project(tmp_path)
     osp_events.apply(root, "worker-start", item="K41", role="engineer",

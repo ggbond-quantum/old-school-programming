@@ -19,12 +19,16 @@ Every Orca event is written back to `.osp/` files by the AM.
 - The work-item branch exists (`feat/`, `fix/`, `refactor/`, `algo/`, `exp/`, or
   `mvp/`); the AM creates it from `main`/`master` before the first dispatch.
   Never base a ticket worktree on `main` directly.
+- `Work dir:` and `Worktree root:` are recorded in `.osp/plan.md` as absolute
+  paths. A dispatch without both is refused; never infer `Work dir:` from the
+  cwd or the repository root. The worktree root must be on the same drive,
+  outside the repository working tree.
 - The Orca project setup pins `worktree-base-path` (JSON `worktreeBasePath`) to
-  a directory on the repository's own drive, outside the repository working
-  tree. Verify with `orca project setups --json`; if it is missing or resolves
-  under `%USERPROFILE%\orca\workspaces` while the repository lives elsewhere,
-  set it with `orca project setup-update --setup <id> --worktree-base-path
-  <drive>:/orca/workspaces/<project>` before the first dispatch.
+  that worktree root or a subdirectory of it. Verify with `orca project setups
+  --json`; if it is missing or differs, set it with `orca project setup-update
+  --setup <id> --worktree-base-path <worktree-root>` before the first dispatch.
+  The default `%USERPROFILE%\orca\workspaces` root on C: is refused unless it
+  is the confirmed worktree root.
 - The item's new triggers are drained (`osp_trigger.py list --item K<n> --status
   new`) and the latest thread events are in the brief; `route=am|ticket`
   triggers are handled before dispatch.
@@ -68,42 +72,49 @@ orca orchestration task-create --run <run> --spec-file <brief> \
 One Run may host several tasks of the same work item. Record the returned
 `run` and `task` ids; they are the keys for every later command.
 
-## 3. Start the worker in its worktree
+## 3. Create the session branch and start the worker
+
+Every dispatch gets one child branch for exactly one bot session window; never
+reuse a branch for another session.
 
 ```
+orca worktree create --repo id:<repoId> --name <item>-<role>-s<n> \
+  --branch <work-item-branch>/<role>-s<n> \
+  --base-branch <work-item-branch> --json
+
 orca orchestration worker-start --task <task> \
-  --worktree new-child --name <item>-<role> --base-branch <work-item-branch> \
-  --agent <enabled-agent> --item <n> --json
+  --worktree path:<created-worktree-path> --agent <enabled-agent> \
+  --item <n> --json
 ```
 
 `<work-item-branch>` is the item's own branch (`feat/K<n>-<slug>`,
 `fix/K<n>-<slug>`, `refactor/K<n>-<slug>`, `algo/K<n>-<slug>`,
-`exp/K<n>-<slug>`, or `mvp/K<n>-<slug>`), never `main`. The ticket worktree
+`exp/K<n>-<slug>`, or `mvp/K<n>-<slug>`), never `main`. The child branch
 integrates back into that branch; only the work-item branch merges to `main` at
 close.
 
-Use an existing worktree with `--worktree path:<path>` only when it is clean and
-dedicated to this task. Never reuse a terminal that still owns another task.
-The receipt returns the dispatch id; keep it.
+Read the created worktree path from the `orca worktree create` receipt before
+starting the worker. It must be under `Worktree root:` and outside the
+repository working tree. Start the worker in that existing worktree with
+`worker-start --worktree path:<path>`. A path outside `Worktree root:` is a
+placement failure — stop, remove the stray worktree, fix the `worktree-base-path`,
+and create the branch again. `new-child` and `new-top-level` are prohibited for
+dispatch: they nest under the caller bot's own workspace, which is how a C: bot
+home leaks worktrees onto C:.
 
-`--worktree new-child` places the worktree under the project's
-`worktree-base-path`. Read the returned worktree path in the receipt (or with
-`worker-show`) before the worker starts real work: it must be on the
-repository's drive and outside the repository working tree. A path under
-`%USERPROFILE%\orca\workspaces` while the repository lives on another drive is a
-placement failure — stop the worker, remove the stray worktree, fix the base
-path, and dispatch again.
+The worker-start receipt returns the dispatch id; keep it. A new session for the
+same bot gets a new `s<n>` child branch; the previous branch is never reused.
 
 ## 4. Write back worker-start
 
 ```
 python scripts/osp_events.py worker-start --item K<n> --role <role> \
   --run <run> --dispatch <dispatch> --summary "<task goal>" \
-  --session <primary-doc>
+  --session <primary-doc> --worktree-id <created-worktree-path>
 ```
 
-This appends the Orca session id to the role worklog and writes
-`dispatch=orca:run/<run>/dispatch/<dispatch>` into the board note.
+This appends the Orca session id and the worktree id to the role worklog and
+writes `dispatch=orca:run/<run>/dispatch/<dispatch>` into the board note.
 
 ## 5. Monitor
 
@@ -165,6 +176,12 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
 - No dispatch without a brief. No client contact from a worker in `relay`; in
   `direct` a worker presents only its own domain questions in its bot Home/chat
   and writes the exchange to files.
+- No dispatch before `Work dir:` and `Worktree root:` are recorded and the
+  project `worktree-base-path` is inside the worktree root.
+- No `new-child` or `new-top-level` worktree selector on `worker-start`; create
+  the session branch with `orca worktree create` first.
+- No branch reuse across bot sessions; integrate the child branch into the
+  work-item branch and release its worktree when the session ends.
 - No dispatch of an item with `parent: K<n>`; parent-branch mode owns it.
 - No ticket worktree based on `main`; use the work-item branch.
 - No worker start while the project `worktree-base-path` is unset or on another

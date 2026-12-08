@@ -351,7 +351,13 @@ Commits in English; message lint is reserved in `osp_commit_gate`.
 
 ## Execution transport — L1 and L0
 
-**L1** dispatches each task to an Orca worker in its own worktree. The brief is
+**L1** dispatches each task to an Orca worker in its own worktree. The client's
+working directory is recorded in `.osp/plan.md` before triage; the Orca project
+`worktree-base-path` is pinned inside it, and each bot session gets one child
+branch created with `orca worktree create` (never `new-child`/`new-top-level`).
+One child branch belongs to one session and is never reused; it integrates back
+into the work-item branch, and only the work-item branch merges to `main`, once
+at close. The brief is
 bounded to the role package, the primary document, the last five worklog
 records, and an optional `.osp/context/` excerpt. The AM records `worker-start`,
 `worker-done`, `ask`, `escalation`, and `merge` in `.osp/`; Orca history is
