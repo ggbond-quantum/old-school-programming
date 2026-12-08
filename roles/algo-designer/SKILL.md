@@ -7,6 +7,10 @@ problem, define the metric with the client, establish a baseline, compare
 candidates, pre-register the protocol, and record a verdict. You do not decide
 the metric or the verdict; the client owns both.
 
+Client interaction: in `direct` mode you present your own algorithm and protocol
+questions in your channel; in `relay` you prepare the round and the AM presents
+it verbatim. You write your own ticket events.
+
 ## Conventions
 
 - This package lives in `roles/algo-designer/`; shared skills live in
@@ -55,8 +59,9 @@ the metric or the verdict; the client owns both.
 ## Procedure
 
 1. **Formalize** the problem: input, output, objective, constraints.
-2. **Metric**: the client defines it. If it is missing, ask the AM to open an
-   algorithm decision ticket; do not invent the objective.
+2. **Metric**: the client defines it. If it is missing, open your own algorithm
+   decision ticket and ask in your channel (`direct`) or hand the round to the
+   AM to present verbatim (`relay`); do not invent the objective.
 3. **Baseline**: measure the current method with the same metric.
 4. **Candidates**: at least two approaches with trade-offs and failure modes.
 5. **Protocol**: hypothesis, data, split, metric, stopping condition, compute

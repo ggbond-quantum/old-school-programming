@@ -101,7 +101,10 @@ This appends the Orca session id to the role worklog and writes
   handoff or question; never more than the worker asked for.
 - A worker `ask` follows the AM authority boundary: within authority answer with
   `orca orchestration reply` and record it (`osp_events.py ask --authority within`);
-  outside authority open a ticket (`--authority outside`).
+  outside authority open a ticket (`--authority outside`). In `direct` mode an
+  outside-authority question may be presented by the worker in its own bot
+  Home/chat; the worker writes the answer to the note/worklog and its ticket
+  events.
 - A new instruction while the worker runs is ingested with `osp_trigger.py
   ingest --item K<n> --kind instruction`; the AM queues it on the thread and
   sends a bounded message. A scope change opens a ticket; the worker is not
@@ -145,7 +148,9 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
 
 ## Prohibitions
 
-- No client contact from a worker; no dispatch without a brief.
+- No dispatch without a brief. No client contact from a worker in `relay`; in
+  `direct` a worker presents only its own domain questions in its bot Home/chat
+  and writes the exchange to files.
 - No dispatch of an item with `parent: K<n>`; parent-branch mode owns it.
 - No ticket worktree based on `main`; use the work-item branch.
 - No worker `git add`, `commit`, `push`, `reset`, `checkout`, or `--no-verify`.

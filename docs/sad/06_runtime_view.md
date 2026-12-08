@@ -256,7 +256,9 @@ not answer.
 
 ### Tickets: the only thing that may consume attention
 
-`.osp/inbox.jsonl` is an append-only event log; the AM is the sole writer.
+`.osp/inbox.jsonl` is an append-only event log; one writer per ticket id: the
+requester writes its own events, and the AM writes scheduling events and its own
+tickets.
 
 | Field | Meaning |
 |---|---|
@@ -272,6 +274,8 @@ not answer.
 | `blast_radius` | What is affected if the call is wrong |
 | `deadline` / `default_action` | Deadline; what happens on silence |
 | `requester` / `channel` | Who opened it; where the conversation happens |
+| `presented_by` | Who presented the question: the owning role in `direct`, or `am` in `relay`/fallback |
+| `proxy` | True when the AM presents another role's question |
 | `status` | open / answered / expired / withdrawn / superseded |
 
 Lifecycle:
@@ -474,8 +478,9 @@ slow path drains `am/ticket` at SessionStart, dispatch, and checkpoints.
 A **thread** is the event stream for one work item or one external thread (PR,
 IM topic, CI run); a worker is subscribed to its work item's thread through the
 bounded brief. Channels are adapters (Trae chat, IM, GitHub, CI, scheduler); the
-AM is the single persona and router. A new instruction while a worker runs is
-queued, not blocking; a scope change is re-triaged as a ticket.
+AM is the router for external events and intake, while in `direct` mode the
+owning role owns its domain question channel. A new instruction while a worker
+runs is queued, not blocking; a scope change is re-triaged as a ticket.
 
 ### Event-to-file protocol
 

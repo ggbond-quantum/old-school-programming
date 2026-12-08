@@ -10,6 +10,9 @@ created: 2026-12-07
 
 # Spec: Framing Gate Q&A Card Fix
 
+> Superseded in part by [ADR 2026-12-08](../adr/2026-12-08-direct-client-qa.md):
+> the AM-presents rule becomes `relay` mode and the labeled fallback.
+
 ## Problem
 
 The Feature framing gate prints questions in chat but does not invoke the host

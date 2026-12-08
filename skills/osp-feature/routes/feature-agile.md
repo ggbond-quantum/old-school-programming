@@ -19,9 +19,10 @@ Rules:
 
 - PM and architect are skipped. If the work touches product scope or
   architecture, the AM re-grades it to T-medium at the next boundary.
-- The r-analyst runs `osp-problem-definition` in compressed mode; the AM
-  presents each grill card, and the r-analyst prepares it. The grill is the
-  framing gate, so there is no separate framing ticket.
+- The r-analyst runs `osp-problem-definition` in compressed mode. It presents
+  each grill card itself in `direct`; in `relay` the AM presents the r-analyst's
+  round verbatim. The grill is the framing gate, so there is no separate framing
+  ticket.
 - Review is optional; the AM decides, and the client may request one. When
   skipped, the AM signs the evidence gate only for reversible changes.
 - The Spec is durable; `.osp/plan.md` mirrors its `- [ ]` criteria, and the Stop
@@ -45,10 +46,10 @@ Rules:
 - The PM and architect update **living project documents**, not per-feature
   copies. The document-writing format belongs to the separate document skill.
 - The grill inside `osp-problem-definition` is the framing gate; it sits before
-  module design. The AM presents each card, and the r-analyst prepares it; a
-  subagent without the host Q&A tool returns the round instead of falling back
-  to chat. The client confirms the problem, boundaries, and acceptance through
-  the grill rounds.
+  module design. The owning role presents each card in `direct`; in `relay` the
+  AM presents it verbatim with requester attribution. A subagent without a
+  channel or the host card returns the round instead of asking in chat. The
+  client confirms the problem, boundaries, and acceptance through the rounds.
 - **Roundtable proposal (framing)**: when the framing surfaces a real
   requirement or scope conflict — goals or stakeholders pulling in opposite
   directions that grill rounds cannot dissolve — the AM must propose a
@@ -79,7 +80,8 @@ per-child branch or merge is created. The parent returns to `review`.
 - [ ] T-small: PM/architect skipped or the item re-graded.
 - [ ] T-small: at most 3 grill rounds; T-medium: at most 5 rounds; each round
       has at most 4 questions.
-- [ ] The AM presented every grill card; no subagent fell back to chat.
+- [ ] Each grill card was presented by its owner in `direct`, or by the AM
+      verbatim in `relay`; the ticket records `presented_by` / `proxy`.
 - [ ] T-medium: grill answers are recorded in the shared note before the
       architecture stage.
 - [ ] T-medium: UX/domain/codebase/architecture deltas are merged into the TRD;

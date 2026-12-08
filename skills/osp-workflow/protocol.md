@@ -404,6 +404,29 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 - A fresh role session must be able to continue from the primary document, the
   worklog, and the AM message without reading old chat.
 
+## Client interaction modes
+
+- `.osp/plan.md` carries `client_interaction: relay|direct`; the AM sets it at
+  triage; the default is `relay`.
+- **Scope.** Every specialist client-facing stage: requirements (r-analyst,
+  ux-designer, pm, b-analyst), architecture decisions (architect), and algorithm
+  protocol (algo-designer). The AM keeps intake, dispatch, slot scheduling, and
+  merge/accept.
+- **`direct`** (a multi-agent host with a channel per role, such as an Orca bot
+  Home): the owning role presents its question in its own channel, records the
+  answer in the note and worklog, writes its own ticket events, and reports the
+  structured conclusion to the AM. The AM does not relay.
+- **`relay`** (a single-agent host with one Q&A surface): the owning role
+  prepares the round; the AM presents it verbatim with requester attribution,
+  records the raw answer, and returns it to the role. The AM may not rewrite,
+  reorder, or add options.
+- **Fallback.** When the owner cannot present, the AM presents verbatim and the
+  ticket records `presented_by: am` and `proxy: true`; never silent.
+- **Budget.** The role asks within the item's attention budget and an active
+  slot; the AM reserves/releases slots and resolves conflicts.
+- Files are the truth: the owning role writes the Q&A to the note/worklog; the
+  AM reads files, not another agent's chat.
+
 ## Triggers, threads, and channels
 
 - Every external event enters through `python scripts/osp_trigger.py ingest`
@@ -414,8 +437,9 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
   to its work item's thread. Parallel workers on the same thread see the same
   events; they do not talk point-to-point.
 - A **channel** is an adapter (Trae chat, IM, GitHub, CI, scheduler). It
-  supplies `source` and `channel`; the AM is the single persona and the only
-  router. A worker never talks to a channel.
+  supplies `source` and `channel`; the AM is the router for external events and
+  intake. In `direct` mode the owning role also owns its domain question
+  channel; a worker never talks to an external channel it does not own.
 - **Fast path**: `osp_trigger.py` checks source, duplicate external id, item
   state, and human-required, then routes `worker | am | ticket | drop`. The AM
   slow path drains `route=am|ticket` at SessionStart, dispatch, and checkpoints.

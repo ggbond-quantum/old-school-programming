@@ -66,7 +66,8 @@ verification and this first pass, and update the evidence.
 
 ## 2. Open the mandatory merge ticket
 
-Append an `opened` event to `.osp/inbox.jsonl` (AM is the only writer):
+Append an `opened` event to `.osp/inbox.jsonl` (the AM writes its own merge
+ticket):
 
 ```json
 {"ts":"...","event":"opened","id":"D<n>","item":"K<n>","type":"merge",

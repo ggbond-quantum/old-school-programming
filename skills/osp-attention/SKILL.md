@@ -10,7 +10,9 @@ to consume it.
 
 ## Files
 
-- `.osp/inbox.jsonl` — append-only ticket events; **the AM is the sole writer**.
+- `.osp/inbox.jsonl` — append-only ticket events; **one writer per ticket id**:
+  the requester writes `opened` / `answered` / `superseded`; the AM writes
+  `reserved` / `released` / `expired` scheduling events and its own tickets.
 - `.osp/triggers.jsonl` — external event intake; `route=ticket` triggers become
   inbox tickets when the AM drains them.
 - `~/.osp/attention.jsonl` — cross-project slot ledger (metadata only).
@@ -33,6 +35,8 @@ to consume it.
 | `blast_radius` | what is affected if the call is wrong |
 | `deadline` / `default_action` | deadline; what happens on silence |
 | `requester` / `channel` | who opened it; where the conversation happens |
+| `presented_by` | who presented the question: the owning role in `direct`, or `am` in `relay`/fallback |
+| `proxy` | true when the AM presents another role's question |
 | `status` | open / answered / expired / withdrawn / superseded |
 
 Lifecycle: `opened → answered | expired | withdrawn | superseded`. Tickets are
@@ -53,6 +57,17 @@ previous, so at most one framing ticket is open at a time.
   ticket; record it in the worklog.
 - External triggers never open tickets directly. The AM drains
   `route=am|ticket` from `.osp/triggers.jsonl` and opens the ticket itself.
+
+## Presentation
+
+- `client_interaction` from `.osp/plan.md` decides the presenter; default
+  `relay`.
+- `direct`: the requester presents in its own channel and writes its own
+  events; the AM reserves/releases the slot and lists the ticket in the digest.
+- `relay`: the requester writes `opened`; the AM presents verbatim and returns
+  the raw answer; the requester records it and writes `answered`.
+- A proxy presentation records `presented_by: am` and `proxy: true`; never
+  silent, never rewritten.
 
 ## Slots
 
@@ -113,6 +128,9 @@ recorded; the rest go to the human.
 | algo-designer | Algorithm decision, protocol approval | Scheduled; immediate when blocked |
 | Anyone | Consultation ticket | Queue, 24-hour default |
 
+A listed role presents in its own channel in `direct`; in `relay` the AM
+presents its round verbatim.
+
 ## Checkpoint digest
 
 ```
@@ -151,4 +169,5 @@ Show at most 5 items; the rest are "N more not shown". Batch answers and
 - [ ] Every ticket has a reversibility and a default action.
 - [ ] Mandatory tickets never auto-execute.
 - [ ] The slot count matches the global ledger.
+- [ ] Every ticket records `presented_by` and `proxy`.
 - [ ] The checkpoint digest is at most 5 items and supports batch answers.

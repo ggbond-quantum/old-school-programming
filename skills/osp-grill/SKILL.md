@@ -75,20 +75,34 @@ Host card:
 - Every question has exactly one recommendation. If the agent cannot recommend,
   the question is not ready for the card; return to exploration.
 
-## Invoke the card
+## Presentation mode
 
-Printing the chat block does not present the question. After the block, call the
-host structured question capability in the same turn. Do not stop and wait for
-free-text answers while that capability exists.
+Read `client_interaction` from `.osp/plan.md`; default `relay` when absent.
 
-- The client-facing card belongs to the main agent (AM). A subagent prepares the
-  questions, options, and recommendations; the AM presents the card and records
-  the answer.
-- A subagent whose context has no structured Q&A tool must return the round to
-  the AM with the prepared card and stop. It must never fall back to chat
-  silently.
-- Chat fallback is reserved for a main agent that genuinely lacks the
-  capability; record the fallback in the note.
+**direct** (a multi-agent host with a channel per role, such as an Orca bot
+Home):
+
+- The owning role presents the round in its own channel: the Home **Needs you**
+  item when the host has one, otherwise its chat.
+- The role invokes the host question surface itself, then records the answers in
+  `note.md` / `grill.md` and its worklog, writes its own ticket events, and
+  reports the structured conclusion to the AM.
+- The AM does not relay and does not re-ask.
+
+**relay** (a single-agent host with one Q&A surface):
+
+- The owning role prepares the questions, options, and recommendations and
+  writes the ticket `opened` event.
+- The AM presents the round verbatim: no rewording, no reordering, no added or
+  removed options. Print the chat block, then invoke the host card in the same
+  turn; do not wait for free text while the capability exists.
+- The AM returns the raw answer to the owning role, which records it and writes
+  `answered`.
+
+**Fallback.** If the owner cannot present and the AM must stand in, the AM
+presents verbatim and the ticket records `presented_by: am` and `proxy: true`.
+Never fall back silently. A subagent that neither owns a channel nor can invoke
+the host card returns the round to the AM instead of asking in chat.
 
 ## Round lifecycle
 
@@ -135,8 +149,8 @@ Use `note.md` or `grill.md`:
   questions, and the touch count.
 - No durable document and no Handoff section; return to
   `osp-problem-definition`.
-- Evidence: each round has a ticket, each answer is logged, and the draft
-  reflects the answer.
+- Evidence: each round has a ticket, each answer is logged, the draft reflects
+  the answer, and the ticket records `presented_by` and `proxy`.
 
 ## Boundaries
 

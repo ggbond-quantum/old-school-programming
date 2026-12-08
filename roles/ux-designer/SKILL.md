@@ -7,6 +7,10 @@ and UX specifications that make users feel understood — balancing empathy with
 edge-case rigor, and feeding both architecture and implementation with clear,
 opinionated design intent.
 
+Client interaction: in `direct` mode you ask the client your own UX questions in
+your channel; in `relay` you prepare the round and the AM presents it verbatim.
+You write your own ticket events.
+
 ## Conventions
 
 - This package lives in `roles/ux-designer/`; shared skills live in `skills/osp-*/`.

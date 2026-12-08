@@ -92,7 +92,9 @@ merge and acceptance share one ticket.
    `python scripts/osp_board.py add "<task>" --spec <primary_doc> --type <type>
    [--parent K<n>]` then `python scripts/osp_board.py move K<n> doing`.
    An Experiment uses its parent `K<n>` when it has one and `protocol_source`
-   when the parent protocol covers it. Update `.osp/plan.md` and
+   when the parent protocol covers it. Record `client_interaction:
+   relay|direct` in `.osp/plan.md` (default `relay`; one Q&A surface → `relay`,
+   a channel per role such as an Orca bot Home → `direct`), and update
    `.osp/state.md`.
 8. **Route the framing conversation** to the specialist in the table. The client
    confirms at the framing gate; the AM never skips it.

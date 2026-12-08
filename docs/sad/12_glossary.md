@@ -14,12 +14,13 @@ terms.
 
 | Term | Definition |
 |---|---|
-| **AM (Account Manager)** | The single account entry, scheduler, and state holder. Owns triage, routing, the attention queue, the board, branch first pass, and merge execution. |
+| **AM (Account Manager)** | The single account entry, scheduler, and state holder. Owns triage, routing, the attention queue, the board, branch first pass, and merge execution. Not the default presenter: the owning role asks its domain questions in `direct` mode. |
 | **Work item (`K<n>`)** | The unit of continuity and scheduling. A logical object assembled from a board row, a primary document, tickets, tasks, and links. |
 | **Primary document** | The durable document that carries a work item's acceptance or decision: Spec, ADR (for architecture), or Algorithm Note. The SAD is never a primary document. |
 | **Decision ticket (`D<n>`)** | The only object allowed to consume human attention. Append-only in `.osp/inbox.jsonl`. |
 | **Slot** | An attention seat held by a work item in a human-facing stage. The default limit is 3 per human, shared across projects. |
-| **Checkpoint** | A scheduled moment when the AM presents open tickets in a batch digest. |
+| **Checkpoint** | A scheduled moment when open tickets are presented in a batch digest by the AM; every ticket names its presenter. |
+| **Client interaction mode** | `client_interaction: relay\|direct` in `.osp/plan.md`: `direct` = the owning role presents in its own channel; `relay` = the role prepares and the AM presents verbatim; default `relay`. |
 | **Framing** | The mandatory human–agent conversation before a work item enters execution. One grill round is one framing ticket and one touch; the MVP route records up to six rounds inside its single framing ticket. |
 | **Two-gate model** | Reviewer evidence gate + human acceptance gate. The AM may sign neither (Feature reversible exception aside). |
 | **Definition / execution / completion gates** | Intake, framing, readiness; commit, merge; acceptance, write-back, done. |
