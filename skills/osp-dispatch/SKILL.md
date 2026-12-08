@@ -32,6 +32,12 @@ Every Orca event is written back to `.osp/` files by the AM.
 - The item's new triggers are drained (`osp_trigger.py list --item K<n> --status
   new`) and the latest thread events are in the brief; `route=am|ticket`
   triggers are handled before dispatch.
+- This skill is for L1 workers only. When `client_interaction: direct` and the
+  role has an Orca bot, stop: deliver a direct-mode handoff with
+  `orca orchestration send --to bot:<name> --type handoff --item K<n> --chat
+  new --subject ... --body-file <brief> --json`. A worker is not a substitute.
+  If the role has no Orca bot, record `ROUTING_GAP` and stop; do not start a
+  worker.
 - One writer per worktree; never dispatch two tasks that touch the same file.
 - Validate the installed Orca surface with `orca orchestration --help` before the
   first dispatch of a session; the command shapes below are pinned to 1.4.x.
@@ -170,6 +176,9 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
   `python scripts/osp_events.py recover --orca-unavailable --note "<reason>"`,
   mark `L0` in `.osp/state.md`, run sequentially, and reconcile when Orca
   returns. The attention protocol is unchanged.
+- L0 recovery is not a direct-mode fallback: when a bot handoff fails, stop the
+  item (`blocked`) and report; never run sequentially or start a worker in its
+  place.
 
 ## Prohibitions
 
@@ -178,6 +187,8 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
   and writes the exchange to files.
 - No dispatch before `Work dir:` and `Worktree root:` are recorded and the
   project `worktree-base-path` is inside the worktree root.
+- No `worker-start` as a substitute for a direct-mode bot handoff; a failed
+  handoff stops the item.
 - No `new-child` or `new-top-level` worktree selector on `worker-start`; create
   the session branch with `orca worktree create` first.
 - No branch reuse across bot sessions; integrate the child branch into the

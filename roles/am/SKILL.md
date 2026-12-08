@@ -29,6 +29,28 @@ outside the repository working tree, where Orca may create worktrees. When
 `Work dir:` is the repository working tree itself, propose a sibling worktree
 root and ask the client to confirm it. A dispatch without both is refused.
 
+## Direct-mode handoff (required)
+
+In `direct` mode the next stage belongs to the owning role's bot, not to a
+worker. Every direct-mode handoff resolves the bot with `orca bot list` and
+delivers the stage brief:
+
+```
+orca orchestration send --to bot:<name> --type handoff --item K<n> \
+  --chat new --subject "<K<n> <stage> handoff>" \
+  --body-file .osp/briefs/K<n>-<role>.md --json
+```
+
+`--type handoff` makes the bot take over; `--chat new` opens the session window
+for that branch. Record the chat and message ids in the worklog. If the role has
+no reachable bot, record `ROUTING_GAP` and stop.
+
+A failed handoff — a non-zero exit, no delivered receipt, or an unreachable bot
+after at most one transient retry — stops the work item: mark it `blocked`,
+record the failure in the worklog and board note, and report to the client. The
+AM must never start a worker, must never fall back to L0, and must not run the
+stage itself.
+
 ## Reads (on demand)
 
 - `.osp/kanban.md`, `.osp/inbox.jsonl`, `.osp/state.md`, `.osp/plan.md`
@@ -76,7 +98,9 @@ root and ask the client to confirm it. A dispatch without both is refused.
    `direct`; in `relay` you present its round verbatim with requester
    attribution. The client confirms at the framing gate; never skip it.
 3. **Specify** — the specialist writes the primary document; check readiness.
-4. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1:
+4. **Dispatch** — in `direct` mode use the direct-mode handoff above; the
+   worker path below is not a substitute. L0: one self-contained brief at a
+   time to a sub-agent; L1:
    `/osp-dispatch` with `scripts/osp_brief.py`, Orca workers, and
    `scripts/osp_events.py` write-back. Pin the project `worktree-base-path` to
    the recorded `Worktree root:` before the first worker and verify the receipt

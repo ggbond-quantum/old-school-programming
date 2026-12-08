@@ -72,10 +72,13 @@ five-signal size rubrics live in `osp-triage`.
    and verify the receipt path; never accept the default
    `%USERPROFILE%\orca\workspaces` root when the repository lives elsewhere.
    Each bot session gets one child branch created with `orca worktree create`;
-   never reuse a branch. Prefer worklog entries over documents when assembling context: select records via
+   never reuse a branch. In `direct` mode a direct-mode handoff goes to the
+   role's bot with `orca orchestration send --to bot:<name> --type handoff`;
+   the AM must never start a worker as a substitute, and a failed handoff stops
+   the item. Prefer worklog entries over documents when assembling context: select records via
    `.osp/context/manifests/<id>.json` (parallel `worklog` selectors), and use
-   `--context` excerpts only for what the log cannot answer. Record the
-   dispatch with `scripts/osp_events.py worker-start`.
+   `--context` excerpts only for what the log cannot answer. For an L1 worker
+   dispatch, record it with `scripts/osp_events.py worker-start`.
 8. **Execute** — the engineer runs TDD (RED → GREEN) using `osp-build` /
    `osp-implement-spec` / `osp-tdd`; a refactor uses the behavior baseline
    instead of RED/GREEN. The commit gate:

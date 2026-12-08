@@ -404,6 +404,13 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 
 - The AM's `@` message plus the primary-document path, the stage checklist, and
   the next role's task brief is the handoff.
+- In `direct` mode the handoff is a direct-mode handoff delivered to the owning
+  role's bot: `orca orchestration send --to bot:<name> --type handoff --item
+  K<n> --chat new --subject ... --body-file <brief> --json`. The bot takes over
+  in its own chat; the AM must never start a worker for that role.
+- A failed handoff stops the item: mark it `blocked`, record the failure, and
+  report to the client. There is no worker, L0 sequential, or self-execution
+  fallback.
 - No separate handoff file; the primary document and worklog are the truth.
 - A fresh role session must be able to continue from the primary document, the
   worklog, and the AM message without reading old chat.
