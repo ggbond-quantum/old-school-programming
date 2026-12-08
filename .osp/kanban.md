@@ -2,7 +2,8 @@
 
 > Machine-maintained by /osp-board; do not hand-edit statuses.
 > Statuses: backlog | doing | blocked | parked | done. A done move is gated on
-> the primary document's unchecked criteria (legacy rows keep the Spec rule).
+> the primary document's unchecked criteria (legacy rows keep the Spec rule);
+> a non-legacy row without a primary document is refused.
 
 | id | task | type | status | primary_doc | updated | note | parent |
 |---|---|---|---|---|---|---|---|
@@ -92,3 +93,4 @@
 | K83 | Framing gate Q&A card fix | feature | done | docs/specs/2026-12-07-framing-gate-card-fix.md | 2026-12-07T16:08:48 |  |  |
 | K84 | Skill surface audit vs external agent-coding tools (repo slimming boundary) | architecture | done | docs/adr/2026-12-07-skill-surface-and-external-tool-boundary.md | 2026-12-07T18:58:43 |  |  |
 | K85 | Capability routing — code_intelligence/Serena minimal slice | feature | done | docs/specs/2026-12-07-capability-routing-minimal.md | 2026-12-07T20:21:58 |  | K84 |
+| K86 | Direct client Q&A by the owning role | feature | done | docs/specs/2026-12-08-direct-client-qa.md | 2026-12-08T18:23:20 |  |  |
