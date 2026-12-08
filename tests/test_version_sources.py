@@ -17,9 +17,9 @@ def test_versions_are_unified_across_surfaces():
         package for package in lock["package"] if package["name"] == name
     )
 
-    assert pyproject["project"]["version"] == "0.3.6"
-    assert lock_package["version"] == "0.3.6"
-    assert VERSION == "0.3.6"
+    assert pyproject["project"]["version"] == "0.3.7"
+    assert lock_package["version"] == "0.3.7"
+    assert VERSION == "0.3.7"
     assert osp_package.VERSION == VERSION
     assert osp_install.read_version(REPO) == VERSION
 
@@ -28,6 +28,6 @@ def test_read_version_falls_back_to_the_shipped_constant(tmp_path):
     runtime = tmp_path / "runtime"
     scripts = runtime / "scripts"
     scripts.mkdir(parents=True)
-    (scripts / "version.py").write_text('VERSION = "0.3.6"\n', encoding="utf-8")
+    (scripts / "version.py").write_text('VERSION = "0.3.7"\n', encoding="utf-8")
 
     assert osp_install.read_version(runtime) == VERSION

@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.6
-applies_to: 0.3.6
+version: 0.3.7
+applies_to: 0.3.7
 ---
 
 # 11 Risks and Technical Debt
