@@ -101,7 +101,11 @@ suite: 370 passed, 2 skipped; docs index 190 entries OK; SAD 0.3.6 OK.
 
 ## Review
 
-Pending.
+Reviewer PASS on branch `fix/K91-am-direct-bot-handoff` (27728be, fcf3ce6,
+0e6d6ef). RED 5 failed on `cc0eccb`; GREEN 5 passed; full suite 370 passed,
+2 skipped. Two Low findings fixed in the revision: the `worker-start` write-back
+is scoped to L1 worker dispatch, and the dispatch skill now states the no-bot
+`ROUTING_GAP` stop explicitly.
 
 ## Write-back check
 

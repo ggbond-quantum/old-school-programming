@@ -36,6 +36,8 @@ Every Orca event is written back to `.osp/` files by the AM.
   role has an Orca bot, stop: deliver a direct-mode handoff with
   `orca orchestration send --to bot:<name> --type handoff --item K<n> --chat
   new --subject ... --body-file <brief> --json`. A worker is not a substitute.
+  If the role has no Orca bot, record `ROUTING_GAP` and stop; do not start a
+  worker.
 - One writer per worktree; never dispatch two tasks that touch the same file.
 - Validate the installed Orca surface with `orca orchestration --help` before the
   first dispatch of a session; the command shapes below are pinned to 1.4.x.
