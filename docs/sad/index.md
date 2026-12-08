@@ -1,13 +1,13 @@
 ---
 type: sad
-version: 0.3.5
-applies_to: 0.3.5
+version: 0.3.6
+applies_to: 0.3.6
 ---
 
 # Software Architecture Document — Old-School Programming (OSP)
 
 - Status: living (current architecture, not a dated snapshot)
-- Applies to: OSP 0.3.5
+- Applies to: OSP 0.3.6
 - Owner: `architect` (sole writer); the AM schedules updates; the reviewer checks
   consistency with the decision log.
 - Entry point: this file. Every section is a view of the same system at the same
@@ -130,6 +130,7 @@ work item's primary document remains its Spec, ADR, or Algorithm Note.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
+| 0.3.6 | 2026-12-08 | AM dispatch: work dir first, worktree root, one child branch per bot session | ADR 2026-12-08-am-dispatch-branch-session |
 | 0.3.5 | 2026-12-08 | Orca worker worktrees pinned to the repository drive | Bug K89 |
 | 0.3.4 | 2026-12-08 | Default client interaction set to direct | Spec 2026-12-08-default-direct |
 | 0.3.3 | 2026-12-08 | Client interaction modes: direct by the owning role, relay by the AM | ADR 2026-12-08-direct-client-qa |

@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.5
-applies_to: 0.3.5
+version: 0.3.6
+applies_to: 0.3.6
 ---
 
 # 04 Solution Strategy
