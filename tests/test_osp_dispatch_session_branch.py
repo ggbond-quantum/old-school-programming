@@ -17,6 +17,7 @@ def read(path: str) -> str:
 def test_am_role_requires_the_working_directory_before_triage():
     am = read("roles/am/SKILL.md")
     assert "Work dir:" in am
+    assert "Worktree root:" in am
     assert "working directory" in am
     assert "ask the client" in am
     assert "orca worktree create" in am
@@ -26,6 +27,7 @@ def test_am_role_requires_the_working_directory_before_triage():
 def test_triage_refuses_without_a_working_directory():
     triage = read("skills/osp-triage/SKILL.md")
     assert "Work dir:" in triage
+    assert "Worktree root:" in triage
     assert "ask the client" in triage
     assert "do not create" in triage
 
@@ -34,8 +36,9 @@ def test_dispatch_creates_the_session_branch_explicitly():
     dispatch = read("skills/osp-dispatch/SKILL.md")
     assert "orca worktree create" in dispatch
     assert "worker-start --worktree path:<path>" in dispatch
-    assert "new-child" in dispatch
-    assert "new-top-level" in dispatch
+    assert "Worktree root:" in dispatch
+    assert "--worktree new-child" not in dispatch
+    assert "--worktree new-top-level" not in dispatch
     assert "one child branch" in dispatch
     assert "never reuse" in dispatch
 
