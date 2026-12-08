@@ -46,7 +46,7 @@ pure fact lookup; route those to their own work types.
 - The tier and the Feature route.
 - The project-level living PRD, TRD, ADRs, and `.osp/context/` digests.
 - `.osp/capabilities.md`.
-- `client_interaction` from `.osp/plan.md` (default `relay`).
+- `client_interaction` from `.osp/plan.md` (default `direct`).
 - For a new project: explicit environment questions (language, libraries,
   target OS, deployment, performance/security/compliance). For an existing
   project: infer those from the repository and cite the evidence.

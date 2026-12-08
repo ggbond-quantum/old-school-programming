@@ -61,7 +61,7 @@ previous, so at most one framing ticket is open at a time.
 ## Presentation
 
 - `client_interaction` from `.osp/plan.md` decides the presenter; default
-  `relay`.
+  `direct`.
 - `direct`: the requester presents in its own channel and writes its own
   events; the AM reserves/releases the slot and lists the ticket in the digest.
 - `relay`: the requester writes `opened`; the AM presents verbatim and returns

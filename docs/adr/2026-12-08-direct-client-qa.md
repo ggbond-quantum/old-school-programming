@@ -33,7 +33,8 @@ runtimes and the AM to focus on intake, dispatch, scheduling, and merge/accept.
 ## Decision
 
 1. **Two modes.** `client_interaction: relay|direct` in `.osp/plan.md`; the AM
-   sets it at triage; default `relay`.
+   sets it at triage; default `direct` (the common multi-agent host); a
+   single-agent host sets `relay`.
 2. **Scope.** All specialist client-facing stages: requirements (r-analyst,
    ux-designer, pm, b-analyst), architecture decisions (architect), algorithm
    protocol (algo-designer). The AM keeps intake, dispatch, slot scheduling, and
@@ -71,3 +72,9 @@ runtimes and the AM to focus on intake, dispatch, scheduling, and merge/accept.
 - Single-agent runs keep one Q&A surface; the relay path does not regress.
 - The AM's checkpoint digest remains the batch view and lists who presents each
   open ticket.
+
+## Amendment 2026-12-08 — default mode
+
+The client's primary runtime is a multi-agent host, so the default is `direct`.
+`relay` remains the single-agent mode and the labeled fallback; no other
+decision changes.

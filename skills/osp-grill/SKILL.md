@@ -77,7 +77,7 @@ Host card:
 
 ## Presentation mode
 
-Read `client_interaction` from `.osp/plan.md`; default `relay` when absent.
+Read `client_interaction` from `.osp/plan.md`; default `direct` when absent.
 
 **direct** (a multi-agent host with a channel per role, such as an Orca bot
 Home):

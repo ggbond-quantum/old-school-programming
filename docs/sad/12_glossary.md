@@ -20,7 +20,7 @@ terms.
 | **Decision ticket (`D<n>`)** | The only object allowed to consume human attention. Append-only in `.osp/inbox.jsonl`. |
 | **Slot** | An attention seat held by a work item in a human-facing stage. The default limit is 3 per human, shared across projects. |
 | **Checkpoint** | A scheduled moment when open tickets are presented in a batch digest by the AM; every ticket names its presenter. |
-| **Client interaction mode** | `client_interaction: relay\|direct` in `.osp/plan.md`: `direct` = the owning role presents in its own channel; `relay` = the role prepares and the AM presents verbatim; default `relay`. |
+| **Client interaction mode** | `client_interaction: relay\|direct` in `.osp/plan.md`: `direct` = the owning role presents in its own channel; `relay` = the role prepares and the AM presents verbatim; default `direct`. |
 | **Framing** | The mandatory human–agent conversation before a work item enters execution. One grill round is one framing ticket and one touch; the MVP route records up to six rounds inside its single framing ticket. |
 | **Two-gate model** | Reviewer evidence gate + human acceptance gate. The AM may sign neither (Feature reversible exception aside). |
 | **Definition / execution / completion gates** | Intake, framing, readiness; commit, merge; acceptance, write-back, done. |

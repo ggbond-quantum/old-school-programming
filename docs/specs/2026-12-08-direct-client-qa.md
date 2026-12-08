@@ -12,6 +12,9 @@ traces_to: adr-2026-12-08-direct-client-qa
 
 # Spec: Direct Client Q&A by the Owning Role
 
+> Amended 2026-12-08 by [K87 Spec](2026-12-08-default-direct.md): the default
+> mode is now `direct`; `relay` remains the single-agent and fallback mode.
+
 - Date: 2026-12-08
 - Status: draft
 - Decision: [ADR direct/relay](../adr/2026-12-08-direct-client-qa.md)
