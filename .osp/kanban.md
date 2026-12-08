@@ -96,3 +96,4 @@
 | K86 | Direct client Q&A by the owning role | feature | done | docs/specs/2026-12-08-direct-client-qa.md | 2026-12-08T18:23:20 |  |  |
 | K87 | Default client interaction to direct | feature | done | docs/specs/2026-12-08-default-direct.md | 2026-12-08T19:44:25 |  |  |
 | K88 | T-medium requirement/architecture convergence — stop the AM cross-role document-sync loop | bug | done | docs/specs/2026-12-08-t-medium-doc-convergence.md | 2026-12-08T21:30:00 | merge=2cf980705753 |  |
+| K89 | Orca worker worktrees must stay on the repository drive | bug | doing | .osp/plan.md | 2026-12-08T21:37:28 |  |  |
