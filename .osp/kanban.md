@@ -97,3 +97,4 @@
 | K87 | Default client interaction to direct | feature | done | docs/specs/2026-12-08-default-direct.md | 2026-12-08T19:44:25 |  |  |
 | K88 | T-medium requirement/architecture convergence — stop the AM cross-role document-sync loop | bug | done | docs/specs/2026-12-08-t-medium-doc-convergence.md | 2026-12-08T21:30:00 | merge=2cf980705753 |  |
 | K89 | Orca worker worktrees must stay on the repository drive | bug | done | .osp/plan.md | 2026-12-08T21:41:31 | merge=8489dcf2e0b0 |  |
+| K90 | AM dispatch norm: working directory first, one child branch per bot session | feature | doing | docs/specs/2026-12-08-am-dispatch-branch-session.md | 2026-12-08T22:07:06 |  |  |
