@@ -34,17 +34,19 @@ Rules:
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | Work item `K<n>`, size T-medium, route agile | intake | No |
-| 2 | problem definition | PM + r-analyst | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; r-analyst grill up to 5 rounds; PM writes the living PRD, r-analyst writes the Spec | commit + framing tickets | Up to 5 rounds (<=4 questions each) |
-| 3 | architecture design | architect + ux-designer | `osp-ux` if user-visible; `osp-domain-modeling`; `osp-codebase-design`; `osp-architecture-design`; merge SAD/change-TRD deltas | commit + review | One-way doors only |
-| 4 | implement | engineer | `osp-build` (full plan if over the threshold) + `osp-tdd`; one commit request per commit | commit | No |
-| 5 | review | reviewer (conditional) | `## Review` section + worklog | review | No |
-| 6 | merge + accept | AM + client | One combined merge+accept ticket | merge+accept | Yes, once |
-| 7 | writeback + close | AM / reviewer | Docs index, worklog, board `done` | done | No |
+| 2 | problem definition | PM + r-analyst | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; r-analyst grill up to 5 rounds; PM writes the living PRD, r-analyst writes the Spec (framing baseline) | commit + framing tickets | Up to 5 rounds (<=4 questions each) |
+| 3 | architecture design deltas | ux-designer, then architect | Ordered: `osp-ux` if user-visible -> `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design`; the architect merges SAD/change-TRD deltas. No PRD/Spec edits here; downstream consequences go to the change TRD `## Downstream deltas`. | design deltas recorded | One-way doors only |
+| 4 | document convergence | PM + r-analyst + ux-designer; architect finalizes | One pass per document: r-analyst syncs the Spec once; PM and UX sync the PRD once on disjoint files; architect finalizes the change TRD/SAD. One review covers all. | convergence + commit | No |
+| 5 | implement | engineer | `osp-build` (full plan if over the threshold) + `osp-tdd`; one commit request per commit | commit | No |
+| 6 | review | reviewer (conditional) | `## Review` section + worklog | review | No |
+| 7 | merge + accept | AM + client | One combined merge+accept ticket | merge+accept | Yes, once |
+| 8 | writeback + close | AM / reviewer | Docs index, worklog, board `done` | done | No |
 
 Rules:
 
 - The PM and architect update **living project documents**, not per-feature
-  copies. The document-writing format belongs to the separate document skill.
+  copies, and only at the document convergence stage. The document-writing
+  format belongs to the separate document skill.
 - The grill inside `osp-problem-definition` is the framing gate; it sits before
   module design. The owning role presents each card in `direct`; in `relay` the
   AM presents it verbatim with requester attribution. A subagent without a
@@ -60,6 +62,22 @@ Rules:
   `osp-domain-modeling`, `osp-codebase-design`, and `osp-architecture-design`.
   Each produces a SAD/change-TRD delta; the architect merges them and is the only SAD/change-TRD
   writer. A targeted module scan replaces the full-repo scan at this tier.
+- **Framing baseline.** The stage-2 Spec and PRD are a framing baseline, not a
+  freeze. Architecture design deltas are recorded in the change TRD's
+  `## Downstream deltas` section; neither document is edited between design
+  sub-steps.
+- **Ordered design deltas.** Stage 3 runs UX -> domain -> codebase ->
+  architecture. The same owner runs its consecutive skills in one dispatch; the
+  architect merges the SAD/change-TRD deltas.
+- **One convergence pass.** Stage 4 is the only post-design PRD/Spec sync
+  before implementation: one Spec pass, one PRD pass on disjoint files, one
+  TRD/SAD finalization, and one review. A second pass requires a named new
+  decision or a client ticket.
+- **Handoff budget.** The AM dispatches a role at most twice per stage: one
+  initial dispatch and one batched revision. All review findings go into that
+  revision brief; a third dispatch requires a named new decision or a client
+  ticket. A consequence already settled by a confirmed rule is applied by the
+  document owner with its source recorded, not re-asked across roles.
 - Review is mandatory when the code crosses more than one module or changes a
   public interface; otherwise the AM decides. The client may request one.
 - Every stage follows the commit and worklog timing in `../../osp-workflow/protocol.md`.
@@ -84,8 +102,14 @@ per-child branch or merge is created. The parent returns to `review`.
       verbatim in `relay`; the ticket records `presented_by` / `proxy`.
 - [ ] T-medium: grill answers are recorded in the shared note before the
       architecture stage.
+- [ ] T-medium: the stage-2 Spec/PRD are marked as the framing baseline; no
+      PRD/Spec edit happened between stage-3 design sub-steps.
 - [ ] T-medium: UX/domain/codebase/architecture deltas are merged into the TRD;
       one writer; the NFR sweep and component map are present.
+- [ ] T-medium: stage 4 is one convergence pass per document; the AM did not
+      dispatch a role per finding or per document consequence.
+- [ ] T-medium: no role received a third dispatch in one stage without a named
+      new decision or a client ticket.
 - [ ] Review decision follows `../../osp-workflow/protocol.md`; a skipped review records why and
       signs evidence only for reversible changes.
 - [ ] One merge+accept ticket; the client approved both; the AM merged.
