@@ -66,6 +66,9 @@ pure fact lookup; route those to their own work types.
 - T-small: the r-analyst runs a compressed Socratic pass and up to three grill
   rounds, then writes the small Spec; the PM and Step 4 are skipped. The PRD
   changes only if the work touches product scope.
+- T-medium: the step-4 PRD and step-5 Spec are the framing baseline. The
+  architecture stage's document-convergence pass finalizes them in one pass; a
+  design consequence is recorded in the change TRD until then.
 - The client-facing card belongs to the owning role. In `direct` mode the
   r-analyst presents it in its own channel; in `relay` mode the AM presents the
   r-analyst's round verbatim with requester attribution. A subagent without a
@@ -160,6 +163,8 @@ note is process memory, not a deliverable. `note.md` is append-only;
 
 - The PM mode does not write the Spec, code, or architecture decisions; the
   r-analyst mode does not write the PRD.
+- A T-medium framing PRD/Spec is a baseline, not a freeze; the architecture
+  stage's convergence pass owns the final sync.
 - No more than four questions per grill round; no question without options and a
   recommendation.
 - No Handoff section; external routing belongs to the role preflight and

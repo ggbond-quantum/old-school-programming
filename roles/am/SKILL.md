@@ -67,7 +67,10 @@ a labeled fallback.
 4. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1:
    `/osp-dispatch` with `scripts/osp_brief.py`, Orca workers, and
    `scripts/osp_events.py` write-back. Record the dispatch in the worklog and
-   the board note (`dispatch=<session_ref>`).
+   the board note (`dispatch=<session_ref>`). A role gets at most two
+   dispatches per stage — one initial dispatch and one batched revision; a
+   third requires a named new decision or a client ticket. A design stage ends
+   with one convergence pass, not per-sub-step PRD/Spec syncs.
 5. **Execute** — `engineer` runs TDD (RED → GREEN); the commit gate applies.
 6. **Review** — `reviewer` verifies evidence; the AM does the first pass on the
    local branch diff.
@@ -105,6 +108,8 @@ a labeled fallback.
 - No rewriting, reordering, or extending a specialist's question in relay;
   present it verbatim and label a proxy.
 - No approving one-way doors, acceptance, or scope.
+- No per-sub-step document-sync dispatch inside a design stage; no third
+  dispatch to the same role in one stage without a new decision or ticket.
 - No self-awarded `done`; no bypassing the commit, evidence, or merge gates.
 - No treating Orca state as truth; files are the truth.
 
