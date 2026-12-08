@@ -18,6 +18,8 @@ defines the gates and the artifacts they touch.
 - If a project has no PRD or SAD, create the canonical baseline once (six PRD
   files + the SAD skeleton) through the document skill; do not invent a
   lightweight variant.
+- A T-medium Spec and PRD written at framing are a baseline; the route's
+  document-convergence pass owns the final sync.
 - Bug / Experiment T-small document policy belongs to their routes; this table
   is Feature-specific.
 
@@ -403,6 +405,27 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 - No separate handoff file; the primary document and worklog are the truth.
 - A fresh role session must be able to continue from the primary document, the
   worklog, and the AM message without reading old chat.
+
+## Stage convergence and handoff budget
+
+- A route may define a convergence stage at the end of a design stage. Design
+  sub-steps produce deltas; they do not edit downstream living documents. The
+  deltas accumulate in the change TRD's `## Downstream deltas` section or the
+  route's named delta list.
+- Convergence is one pass per document: one Spec sync, one PRD sync, one
+  change-TRD/SAD finalization, and one review. Each document still has one
+  writer.
+- Agent handoff budget: the AM dispatches a role at most twice per stage — one
+  initial dispatch and one batched revision. Consecutive skills for the same
+  owner in one stage run in the same dispatch. A third dispatch requires a
+  named new decision or a client ticket; it is not an AM judgment call.
+- The AM batches every review finding into the single revision brief. It does
+  not re-dispatch a role per finding or per document consequence.
+- A document owner applies a consequence already settled by a confirmed rule
+  and records the source. Only a missing or contradictory rule opens a
+  cross-role question.
+- The `osp-triage` attention budget counts client touches; this handoff budget
+  counts agent dispatches. They are separate budgets.
 
 ## Client interaction modes
 
