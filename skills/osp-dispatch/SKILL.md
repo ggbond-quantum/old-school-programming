@@ -19,6 +19,12 @@ Every Orca event is written back to `.osp/` files by the AM.
 - The work-item branch exists (`feat/`, `fix/`, `refactor/`, `algo/`, `exp/`, or
   `mvp/`); the AM creates it from `main`/`master` before the first dispatch.
   Never base a ticket worktree on `main` directly.
+- The Orca project setup pins `worktree-base-path` (JSON `worktreeBasePath`) to
+  a directory on the repository's own drive, outside the repository working
+  tree. Verify with `orca project setups --json`; if it is missing or resolves
+  under `%USERPROFILE%\orca\workspaces` while the repository lives elsewhere,
+  set it with `orca project setup-update --setup <id> --worktree-base-path
+  <drive>:/orca/workspaces/<project>` before the first dispatch.
 - The item's new triggers are drained (`osp_trigger.py list --item K<n> --status
   new`) and the latest thread events are in the brief; `route=am|ticket`
   triggers are handled before dispatch.
@@ -79,6 +85,14 @@ close.
 Use an existing worktree with `--worktree path:<path>` only when it is clean and
 dedicated to this task. Never reuse a terminal that still owns another task.
 The receipt returns the dispatch id; keep it.
+
+`--worktree new-child` places the worktree under the project's
+`worktree-base-path`. Read the returned worktree path in the receipt (or with
+`worker-show`) before the worker starts real work: it must be on the
+repository's drive and outside the repository working tree. A path under
+`%USERPROFILE%\orca\workspaces` while the repository lives on another drive is a
+placement failure — stop the worker, remove the stray worktree, fix the base
+path, and dispatch again.
 
 ## 4. Write back worker-start
 
@@ -153,6 +167,9 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
   and writes the exchange to files.
 - No dispatch of an item with `parent: K<n>`; parent-branch mode owns it.
 - No ticket worktree based on `main`; use the work-item branch.
+- No worker start while the project `worktree-base-path` is unset or on another
+  drive than the repository; no worktree under `%USERPROFILE%\orca\workspaces`
+  when the repository lives elsewhere.
 - No worker `git add`, `commit`, `push`, `reset`, `checkout`, or `--no-verify`.
 - No merging here — that is `/osp-merge`.
 - No treating Orca history as truth; files win.

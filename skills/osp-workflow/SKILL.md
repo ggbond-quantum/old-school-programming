@@ -67,8 +67,11 @@ five-signal size rubrics live in `osp-triage`.
    <capability>`; a missing optional one records `none` and uses the OSP
    fallback. Serena is optional (fallback: file reads + grep).
 7. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1:
-   run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers. Prefer
-   worklog entries over documents when assembling context: select records via
+   run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers. Orca
+   worktrees stay on the project's drive: pin the project `worktree-base-path`
+   and verify the receipt path; never accept the default
+   `%USERPROFILE%\orca\workspaces` root when the repository lives elsewhere.
+   Prefer worklog entries over documents when assembling context: select records via
    `.osp/context/manifests/<id>.json` (parallel `worklog` selectors), and use
    `--context` excerpts only for what the log cannot answer. Record the
    dispatch with `scripts/osp_events.py worker-start`.
