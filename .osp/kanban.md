@@ -99,4 +99,4 @@
 | K89 | Orca worker worktrees must stay on the repository drive | bug | done | .osp/plan.md | 2026-12-08T21:41:31 | merge=8489dcf2e0b0 |  |
 | K90 | AM dispatch norm: working directory first, one child branch per bot session | feature | done | docs/specs/2026-12-08-am-dispatch-branch-session.md | 2026-12-08T22:11:05 | merge=1cdcfcc55413 |  |
 | K91 | Direct mode: AM hands off to the owning bot and stops on handoff failure | bug | done | docs/specs/2026-12-09-am-direct-bot-handoff.md | 2026-12-09T04:25:24 | merge=f6c3fc03a46e |  |
-| K92 | Merge the r-analyst role into pm and delete r-analyst | feature | doing | docs/specs/2026-12-09-merge-r-analyst-into-pm.md | 2026-12-09T09:00:00 |  |  |
+| K92 | Merge the r-analyst role into pm and delete r-analyst | feature | done | docs/specs/2026-12-09-merge-r-analyst-into-pm.md | 2026-12-09T09:00:00 | done=c7a3353 |  |
