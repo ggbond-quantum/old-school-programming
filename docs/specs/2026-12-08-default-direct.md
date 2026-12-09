@@ -12,6 +12,9 @@ traces_to: adr-2026-12-08-direct-client-qa (amendment)
 
 # Spec: Default Client Interaction to Direct
 
+> Amended 2026-12-09 by [K93 Spec](2026-12-09-pm-front-relay.md): in `relay` the
+> presenter is the front role (PM), not the AM.
+
 ## Background
 
 K86 introduced `client_interaction: relay|direct` with `relay` as the default.

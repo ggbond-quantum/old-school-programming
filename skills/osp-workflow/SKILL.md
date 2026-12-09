@@ -11,6 +11,9 @@ This is the shared core, not a user-facing entry. The seven type workflows own
 their triggers, primary documents, and type-specific stage tables; this core
 owns the stages and gates they all use.
 
+The **front role** is the client's account entry and process owner for the
+session: `am` in `direct` (multi-agent), `pm` in `relay` (single agent).
+
 ## Seven workflows
 
 | Type | Workflow |
@@ -28,13 +31,16 @@ five-signal size rubrics live in `osp-triage`.
 
 ## Shared stages
 
-0. **Load the AM role** — read `roles/am/SOUL.md`, `roles/am/role.toml`, and
-   `roles/am/SKILL.md`, in that order. The AM is the client's only account entry.
-0a. **Watchdog** — run `/osp-watchdog` before dispatch and at each checkpoint.
+0. **Load the front role** — read the role package in this order: `SOUL.md`,
+   `role.toml`, `SKILL.md`. In `direct` mode the front role is `am`; in `relay`
+   it is `pm`. The front role is the client's account entry and process owner
+   for the session.
+0a. **Watchdog** — the front role runs `/osp-watchdog` before dispatch and at
+    each checkpoint.
 0b. **Triggers** — drain `route=am|ticket` from `.osp/triggers.jsonl` with
     `osp_trigger.py list`; route each to a work item or a ticket before new
-    work.
-1. **Intake** — the workflow's first step is `/osp-triage`: type, family, size,
+    work. In relay the front role drains `route=am` too.
+1. **Intake** — the front role runs `/osp-triage`: type, family, size,
    decision class, attention budget, links, capabilities; create `K<n>` and move
    it to `doing`.
 2. **Framing** — route to the specialist named by the type workflow. The client
@@ -49,13 +55,16 @@ five-signal size rubrics live in `osp-triage`.
      mvp.
    Specs use checkable `- [ ]` criteria; an ADR or Algorithm Note needs an
    accepted status and a recorded decision.
-4. **Session checklist and board** — refresh `.osp/plan.md` with Task / Spec /
-   Board / Stage / Type / Owner / Attention budget, and mirror the Spec criteria.
-   Keep the board row `doing`; update `.osp/state.md`.
-5. **Role cast** — read `roles/<id>/SOUL.md`, `role.toml`, and `SKILL.md` (in
-   that order) for the 1–4 roles the workflow is considering. Do not load a
-   role you have not read. During implementation, wake `ui-designer` when the
-   request touches user interfaces, 3D modeling, or game assets.
+4. **Session checklist and board** — the front role refreshes `.osp/plan.md`
+   with Task / Spec / Board / Stage / Type / Owner / Attention budget, and
+   mirrors the Spec criteria. Keep the board row `doing`; update
+   `.osp/state.md`.
+5. **Role cast** — the front role reads `roles/<id>/SOUL.md`, `role.toml`, and
+   `SKILL.md` (in that order) for the 1–4 roles the workflow is considering.
+   Do not load a role you have not read. In `relay`, PM calls those roles as
+   sub-agents; in `direct`, the AM hands work to them. During implementation,
+   wake `ui-designer` when the request touches user interfaces, 3D modeling, or
+   game assets.
 6. **Capability routing** — read `.osp/capabilities.md`. It lists each agent's
    installed skills, plugins, and MCP servers by name/description. The full
    inventory is a large JSON; do not read it whole. Query it with
@@ -66,8 +75,10 @@ five-signal size rubrics live in `osp-triage`.
    `.osp/plan.md`. A missing required capability is `BLOCKED: missing
    <capability>`; a missing optional one records `none` and uses the OSP
    fallback. Serena is optional (fallback: file reads + grep).
-7. **Dispatch** — L0: one self-contained brief at a time to a sub-agent; L1:
-   run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers. Orca
+7. **Dispatch** — `relay` (L0): the front role PM builds one self-contained
+   brief with `scripts/osp_brief.py` and calls a sub-agent; no worktree by
+   default, sub-agents run serially in the work-item working tree. `direct`
+   (L1): run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers. Orca
    worktrees stay on the project's drive: pin the project `worktree-base-path`
    and verify the receipt path; never accept the default
    `%USERPROFILE%\orca\workspaces` root when the repository lives elsewhere.
@@ -83,24 +94,26 @@ five-signal size rubrics live in `osp-triage`.
    `osp-implement-spec` / `osp-tdd`; a refactor uses the behavior baseline
    instead of RED/GREEN. The commit gate:
    `.osp/commit-request.json` with role / item / session / message / files /
-   evidence; approve it, stage exactly the listed files, and commit.
+   evidence; the front role approves it, stages exactly the listed files, and
+   commits.
 9. **Review** — the reviewer independently verifies the diff, the Spec criteria,
-   and the evidence, then records the verdict in the worklog. The AM does the
-   first pass on scope, files, evidence, and conflicts.
+   and the evidence, then records the verdict in the worklog. The front role
+   does the first pass on scope, files, evidence, and conflicts.
 10. **Merge** — for delivery workflows, run `/osp-merge`:
     `scripts/osp_merge_gate.py check`, then the mandatory merge ticket; the
-    client approves; the AM merges locally with `--no-ff`. Local branches only;
-    no PR-hosted merge, never auto-merge. A decision workflow (Architecture or
-    Algorithm) skips merge; its client decision is the acceptance.
+    client approves; the front role merges locally with `--no-ff`. Local
+    branches only; no PR-hosted merge, never auto-merge. A decision workflow
+    (Architecture or Algorithm) skips merge; its client decision is the
+    acceptance.
 11. **Accept** — the reviewer evidence gate plus the client acceptance gate, per
     the type matrix. A decision workflow accepts at its decision gate; it has no
-    separate acceptance gate. The AM signs neither gate, except the Feature
-    route's reversible small changes when review is skipped; one-way doors and
-    T-large never skip review.
-12. **Writeback and close** — update the primary document, append the docs index
-    event, append the worklog, refresh the digest if the structure changed,
-    check off every criterion, then move the board row to `done` only when the
-    applicable gates pass.
+    separate acceptance gate. The front role signs neither gate, except the
+    Feature route's reversible small changes when review is skipped; one-way
+    doors and T-large never skip review.
+12. **Writeback and close** — the front role updates the primary document,
+    appends the docs index event, appends the worklog, refreshes the digest if
+    the structure changed, checks off every criterion, then moves the board row
+    to `done` only when the applicable gates pass.
 13. **Report** — the work item, commit hashes, worklog paths, attention touches
     used versus budget, and remaining risks.
 14. **Never argue with the evidence gate** — if the Stop hook bounces the
@@ -113,9 +126,9 @@ five-signal size rubrics live in `osp-triage`.
   stage handoff.
 - `osp-triage` — type/family/size, the type -> workflow table, and the
   five-signal rubrics.
-- Role packages live in `roles/<id>/`. The AM schedules and records; specialists
-  own content; the client owns product, architecture, algorithm, merge, and
-  acceptance.
+- Role packages live in `roles/<id>/`. The front role (AM in `direct`, PM in
+  `relay`) schedules and records; specialists own content; the client owns
+  product, architecture, algorithm, merge, and acceptance.
 - Attention tickets, slots, and checkpoints live in `/osp-attention`.
 
 ## Boundaries

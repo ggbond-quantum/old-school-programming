@@ -69,20 +69,20 @@ defines the gates and the artifacts they touch.
 
 | Tier | Default | Mandatory review | If review is skipped |
 |---|---|---|---|
-| T-small | No review | Client request | AM signs the evidence gate (reversible only) |
-| T-medium | AM judgment | Code crosses >1 module or changes a public interface | AM signs (reversible only) |
+| T-small | No review | Client request | Front role signs the evidence gate (reversible only) |
+| T-medium | Front-role judgment | Code crosses >1 module or changes a public interface | Front role signs (reversible only) |
 | T-large | Review | Every child delivery + every ADR/change TRD via `osp-doc-review`; SAD-vs-decision consistency before the decision and after propagation | Never skipped |
 
-- The client may request a review at any time; the AM dispatches the reviewer
-  and records the verdict.
+- The client may request a review at any time; the front role dispatches the
+  reviewer and records the verdict.
 - Reviewer scope: code and documents, with mandatory attention to **module
   coupling** and **data pipelines**. The reviewer does not edit code; findings
   return to the producing role, then are re-checked.
 - The verdict lives in the Spec's `## Review` section and the reviewer's
   worklog. A separate report is created only when findings exceed five or
   include a high-severity issue.
-- The AM's evidence sign-off is the Feature-route amendment recorded in the SAD
-  runtime view; one-way doors and T-large never skip review.
+- The front role's evidence sign-off is the Feature-route amendment recorded in
+  the SAD runtime view; one-way doors and T-large never skip review.
 
 ## Review matrix (Bug)
 
@@ -95,7 +95,7 @@ defines the gates and the artifacts they touch.
 - The evidence check verifies RED failed before, GREEN passes, the regression
   test exercises the root cause, and the diff contains only root-cause files,
   the test, and necessary writeback.
-- The AM never signs the Bug evidence gate.
+- The front role never signs the Bug evidence gate.
 
 ## Review matrix (Refactor)
 
@@ -112,7 +112,7 @@ defines the gates and the artifacts they touch.
 - A behavior change is a Blocker; re-triage to `osp-feature`.
 - `osp-doc-review` checks the Refactor Spec, change TRD, ADR, and SAD before the
   target decision and after propagation at T-large.
-- The AM never signs the refactor evidence gate.
+- The front role never signs the refactor evidence gate.
 
 ## Review matrix (Experiment)
 
@@ -125,9 +125,9 @@ defines the gates and the artifacts they touch.
 - The evidence check verifies the frozen pre-registration commit, instrument
   RED/GREEN, candidate sanity, a reproducible run record, analysis adherence,
   no cherry-picked runs, and no product code.
-- The AM never signs the Experiment evidence gate. Deep code review is not part
-  of the route; promoting an instrument to the product test suite creates a
-  Feature child.
+- The front role never signs the Experiment evidence gate. Deep code review is
+  not part of the route; promoting an instrument to the product test suite
+  creates a Feature child.
 
 ## Review timing and depth
 
@@ -174,11 +174,11 @@ Every commit goes through `.osp/commit-request.json`:
 }
 ```
 
-- The producing role writes the request; the AM reviews scope, files, evidence,
-  and item state, then sets `status: approved`.
+- The producing role writes the request; the front role reviews scope, files,
+  evidence, and item state, then sets `status: approved`.
 - The producing role stages exactly `files` and commits. In L0 sub-agent
-  transport the AM executes the commit; the request role and worklog attribution
-  do not change.
+  transport the front role executes the commit; the request role and worklog
+  attribution do not change.
 - A refusal is expected behavior; never use `--no-verify`.
 
 ## Worklog and docs index
@@ -214,25 +214,27 @@ Every commit goes through `.osp/commit-request.json`:
   authorizes a hosted merge; `Merge and accept` is the only integration path.
 - The working branch is created from `main` or `master`; never from another
   working branch.
-- One PR per parent `K<n>`; each stage's commits update it and send the AM a
-  stage delta (base -> head).
-- L0 uses a local PR package (branch + base/head + PR body + AM review request);
-  L1/remote uses a real PR under the same contract.
+- One PR per parent `K<n>`; each stage's commits update it and send the front
+  role a stage delta (base -> head).
+- L0 uses a local PR package (branch + base/head + PR body + front-role review
+  request); L1/remote uses a real PR under the same contract.
 - PR body: Summary, Evidence, Merge Danger (door + blast radius), Spec/ADR
   links, commit list, review verdict; title follows Conventional Commits.
-- AM first pass: scope, files, evidence, risk, one-way door. Approve and
+- Front-role first pass: scope, files, evidence, risk, one-way door. Approve and
   continue, or open a decision ticket; silence blocks.
-- The AM reviews both the PR and the branch merge; the merge gate remains a
-  separate integration check.
+- The front role reviews both the PR and the branch merge; the merge gate
+  remains a separate integration check.
 
-## AM-owned state commits
+## Front-role state commits
 
-- The AM writes kanban and parent-Spec child-index changes as a request with
-  `role: am`.
-- The AM approves its own process commit; the request must contain no source or
-  document content.
-- Source and document content commits require a non-AM producing role.
-- One writer per file; the AM holds the kanban/inbox lock.
+- The front role writes kanban and parent-Spec child-index changes as a request
+  with its own role id (`am` or `pm`).
+- The front role approves its own process commit; the request must contain no
+  source or document content.
+- Content commits name their producing role. When the producer is the front
+  role (for example PM's Spec), the client's framing gate is the check; code
+  commits always come from a non-front producing role.
+- One writer per file; the front role holds the kanban/inbox lock.
 
 ## Branch model
 
@@ -266,13 +268,20 @@ Every commit goes through `.osp/commit-request.json`:
   with expand -> migrate -> contract tickets and one merge. No child Ks.
 - An MVP uses `mvp/K<n>-<slug>`; its foundation and vertical-slice Feature
   children commit sequentially on that branch; the parent merges once at close.
+- The front role creates the work-item branch from `main`/`master` before the
+  first dispatch.
+- Relay defaults to no worktree: sub-agents run serially in the work-item
+  working tree. A worktree is created only when parallel writers need
+  isolation, under the `Worktree root` recorded in `.osp/plan.md`; the front
+  role creates, merges, and cleans it.
 - Every working branch is based on `main`/`master`, never on another working
   branch.
 
 ## Merge queue and cross-work-item refresh
 
-- The AM is the single merge queue. One merge lands on an integration branch at
-  a time; no concurrent merges to `main`/`master` or to a work-item branch.
+- The front role is the single merge queue. One merge lands on an integration
+  branch at a time; no concurrent merges to `main`/`master` or to a work-item
+  branch.
 - Before a merge ticket, refresh the candidate by merging the current
   integration head into it (merge-forward), resolve conflicts on the candidate,
   and re-run its verification. Do not rebase, force-push, or rewrite a reviewed
@@ -280,7 +289,7 @@ Every commit goes through `.osp/commit-request.json`:
 - The first pass records the integration head SHA as `base:<sha>` in the merge
   ticket evidence. If the head moves after the first pass, the ticket is stale:
   refresh, re-run the verification and the first pass, and update the evidence.
-  The AM refuses a stale base; it is not a judgment call.
+  The front role refuses a stale base; it is not a judgment call.
 - The dispatch rule "never dispatch two tasks that touch the same file" is a
   pre-check; the merge gate re-checks the candidate diff against the current
   integration head. Same-file or same-module work items serialize; the later
@@ -402,18 +411,18 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 
 ## Stage handoff
 
-- The AM's `@` message plus the primary-document path, the stage checklist, and
-  the next role's task brief is the handoff.
+- The front role's `@` message plus the primary-document path, the stage
+  checklist, and the next role's task brief is the handoff.
 - In `direct` mode the handoff is a direct-mode handoff delivered to the owning
   role's bot: `orca orchestration send --to bot:<name> --type handoff --item
   K<n> --chat new --subject ... --body-file <brief> --json`. The bot takes over
-  in its own chat; the AM must never start a worker for that role.
+  in its own chat; the front role must never start a worker for that role.
 - A failed handoff stops the item: mark it `blocked`, record the failure, and
   report to the client. There is no worker, L0 sequential, or self-execution
   fallback.
 - No separate handoff file; the primary document and worklog are the truth.
 - A fresh role session must be able to continue from the primary document, the
-  worklog, and the AM message without reading old chat.
+  worklog, and the front-role message without reading old chat.
 
 ## Stage convergence and handoff budget
 
@@ -424,41 +433,58 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 - Convergence is one pass per document: one Spec sync, one PRD sync, one
   change-TRD/SAD finalization, and one review. Each document still has one
   writer.
-- Agent handoff budget: the AM dispatches a role at most twice per stage — one
-  initial dispatch and one batched revision. Consecutive skills for the same
-  owner in one stage run in the same dispatch. A third dispatch requires a
-  named new decision or a client ticket; it is not an AM judgment call.
-- The AM batches every review finding into the single revision brief. It does
-  not re-dispatch a role per finding or per document consequence.
+- Agent handoff budget: the front role dispatches a role at most twice per
+  stage — one initial dispatch and one batched revision. Consecutive skills for
+  the same owner in one stage run in the same dispatch. A third dispatch
+  requires a named new decision or a client ticket; it is not a front-role
+  judgment call.
+- The front role batches every review finding into the single revision brief.
+  It does not re-dispatch a role per finding or per document consequence.
 - A document owner applies a consequence already settled by a confirmed rule
   and records the source. Only a missing or contradictory rule opens a
   cross-role question.
 - The `osp-triage` attention budget counts client touches; this handoff budget
   counts agent dispatches. They are separate budgets.
 
+## Front role
+
+- The **front role** is the client's account entry and process owner for the
+  session: `am` in `direct` (multi-agent), `pm` in `relay` (single agent).
+- Route tables and checklists that name `AM` mean the front role: read `pm` in
+  `relay`, `am` in `direct`.
+- It sets the mode at triage, keeps the board/plan/state, schedules attention,
+  creates the work-item branch, builds briefs and dispatches, does the commit
+  and merge first pass, merges after the client approves, and closes the item.
+- Mechanical checks stay in `osp_commit_gate`, `osp_merge_gate`, and the
+  scripts; the reviewer and the client gates stay independent. The front role
+  never accepts its own work.
+
 ## Client interaction modes
 
-- `.osp/plan.md` carries `client_interaction: relay|direct`; the AM sets it at
-  triage; the default is `direct` (the common multi-agent host). A single-agent
-  host sets `relay`.
+- `.osp/plan.md` carries `client_interaction: relay|direct`; the front role
+  sets it at triage; the default is `direct` (the common multi-agent host). A
+  single-agent host sets `relay`.
 - **Scope.** Every specialist client-facing stage: requirements (pm,
   ux-designer, b-analyst), architecture decisions (architect), and algorithm
-  protocol (algo-designer). The AM keeps intake, dispatch, slot scheduling, and
-  merge/accept.
+  protocol (algo-designer). The front role keeps intake, dispatch, slot
+  scheduling, and merge/accept.
 - **`direct`** (a multi-agent host with a channel per role, such as an Orca bot
   Home): the owning role presents its question in its own channel, records the
   answer in the note and worklog, writes its own ticket events, and reports the
-  structured conclusion to the AM. The AM does not relay.
-- **`relay`** (a single-agent host with one Q&A surface): the owning role
-  prepares the round; the AM presents it verbatim with requester attribution,
-  records the raw answer, and returns it to the role. The AM may not rewrite,
+  structured conclusion to the AM (the direct front role). The AM does not
+  relay.
+- **`relay`** (a single-agent host with one Q&A surface): the front role is PM.
+  PM presents its own round directly (`proxy: false`) and presents a non-front
+  role's prepared round verbatim (`presented_by: pm`, `proxy: true`); PM
+  records the raw answer and returns it to the role. PM may not rewrite,
   reorder, or add options.
-- **Fallback.** When the owner cannot present, the AM presents verbatim and the
-  ticket records `presented_by: am` and `proxy: true`; never silent.
+- **Fallback.** When the owner cannot present, the front role presents verbatim
+  and the ticket records `presented_by: <front-role id>` and `proxy: true`;
+  never silent.
 - **Budget.** The role asks within the item's attention budget and an active
-  slot; the AM reserves/releases slots and resolves conflicts.
+  slot; the front role reserves/releases slots and resolves conflicts.
 - Files are the truth: the owning role writes the Q&A to the note/worklog; the
-  AM reads files, not another agent's chat.
+  front role reads files, not another agent's chat.
 
 ## Triggers, threads, and channels
 
@@ -470,19 +496,21 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
   to its work item's thread. Parallel workers on the same thread see the same
   events; they do not talk point-to-point.
 - A **channel** is an adapter (Trae chat, IM, GitHub, CI, scheduler). It
-  supplies `source` and `channel`; the AM is the router for external events and
-  intake. In `direct` mode the owning role also owns its domain question
-  channel; a worker never talks to an external channel it does not own.
+  supplies `source` and `channel`; the front role is the router for external
+  events and intake. In `direct` mode the owning role also owns its domain
+  question channel; a worker never talks to an external channel it does not
+  own.
 - **Fast path**: `osp_trigger.py` checks source, duplicate external id, item
-  state, and human-required, then routes `worker | am | ticket | drop`. The AM
-  slow path drains `route=am|ticket` at SessionStart, dispatch, and checkpoints.
+  state, and human-required, then routes `worker | am | ticket | drop`. The
+  front role drains `route=am|ticket` at SessionStart, dispatch, and
+  checkpoints.
 - **Full-duplex**: an instruction that arrives while a worker runs is ingested
-  as `kind=instruction` and queued on the thread; the AM acknowledges it and the
-  running worker is not killed. The worker picks it up at its next checkpoint,
-  or the AM sends a bounded message. An instruction that changes scope or
-  acceptance is re-triaged as a ticket, not appended.
-- The AM includes the latest thread events in the worker brief; the brief stays
-  bounded.
+  as `kind=instruction` and queued on the thread; the front role acknowledges
+  it and the running worker is not killed. The worker picks it up at its next
+  checkpoint, or the front role sends a bounded message. An instruction that
+  changes scope or acceptance is re-triaged as a ticket, not appended.
+- The front role includes the latest thread events in the worker brief; the
+  brief stays bounded.
 
 ## Merge and accept
 
@@ -493,10 +521,10 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
   merge+accept ticket is approved; a T-large Bug's mainline baseline `verify`
   is green.
 - Order: review gate -> merge+accept ticket -> merge -> writeback -> close.
-- The AM's first pass covers scope, files, evidence, conflicts, and tests. It
-  decides "ready for the client", not a deep code review.
-- One merge+accept ticket; the client approves both in one checkpoint; the AM
-  merges the parent branch; writeback and close follow.
+- The front role's first pass covers scope, files, evidence, conflicts, and
+  tests. It decides "ready for the client", not a deep code review.
+- One merge+accept ticket; the client approves both in one checkpoint; the
+  front role merges the parent branch; writeback and close follow.
 - T-small may batch framing into the same checkpoint. T-medium/T-large keep
   framing separate.
 - A Bug shares merge and acceptance in one ticket at every tier; T-small Bugs
@@ -513,14 +541,14 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
   structure changed; run `python scripts/osp_sad_check.py` only when the SAD
   version pair moves.
 - Close only after merge + acceptance + writeback, with no open High/Medium.
-- The AM moves the row to `done` only after the gate passes; never hand-edit the
-  board.
+- The front role moves the row to `done` only after the gate passes; never
+  hand-edit the board.
 
 ## Size history and route switching
 
 - Re-grade only at: intake, after product definition, after architecture design,
   at child decomposition.
-- Any role may raise a size signal; the AM re-grades with
+- Any role may raise a size signal; the front role re-grades with
   `../osp-triage/triage.md` and
   records `size_history` in the primary document front-matter and the worklog.
 - Upgrade preserves committed artifacts and switches at the next stage boundary.
@@ -548,8 +576,8 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 - Parent done = all children done + parent Spec's integration criteria checked +
   living PRD/SAD/ADR updated (plus a change TRD when needed) + docs index
   rebuilt + client integrated acceptance + writeback.
-- The AM moves the row to `done` only after the gate passes; never hand-edit the
-  board.
+- The front role moves the row to `done` only after the gate passes; never
+  hand-edit the board.
 
 ## Decision workflows (Architecture / Algorithm)
 

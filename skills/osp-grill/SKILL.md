@@ -86,23 +86,22 @@ Home):
   item when the host has one, otherwise its chat.
 - The role invokes the host question surface itself, then records the answers in
   `note.md` / `grill.md` and its worklog, writes its own ticket events, and
-  reports the structured conclusion to the AM.
-- The AM does not relay and does not re-ask.
+  reports the structured conclusion to the front role (AM in `direct`).
+- The front role does not relay and does not re-ask.
 
-**relay** (a single-agent host with one Q&A surface):
+**relay** (a single-agent host with one Q&A surface; the front role is PM):
 
-- The owning role prepares the questions, options, and recommendations and
-  writes the ticket `opened` event.
-- The AM presents the round verbatim: no rewording, no reordering, no added or
-  removed options. Print the chat block, then invoke the host card in the same
-  turn; do not wait for free text while the capability exists.
-- The AM returns the raw answer to the owning role, which records it and writes
-  `answered`.
+- PM presents its own round directly (`proxy: false`).
+- A non-front role prepares its round and writes the ticket `opened`; PM
+  presents it verbatim (`presented_by: pm`, `proxy: true`) and returns the raw
+  answer to that role, which records it and writes `answered`.
+- PM may not rewrite, reorder, or add options.
 
-**Fallback.** If the owner cannot present and the AM must stand in, the AM
-presents verbatim and the ticket records `presented_by: am` and `proxy: true`.
-Never fall back silently. A subagent that neither owns a channel nor can invoke
-the host card returns the round to the AM instead of asking in chat.
+**Fallback.** If the owner cannot present and the front role must stand in, the
+front role presents verbatim and the ticket records `presented_by:
+<front-role id>` and `proxy: true`. Never fall back silently. A subagent that
+neither owns a channel nor can invoke the host card returns the round to the
+front role instead of asking in chat.
 
 ## Round lifecycle
 

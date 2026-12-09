@@ -1,13 +1,13 @@
 ---
 name: osp-triage
-description: 'Account Manager intake triage: classify a request into one of the seven work types, set family, size, decision class, attention budget, links, and capabilities, then create the work item. Use when the AM receives a new request, a proposal, or a P0 signal.'
+description: 'Front-role intake triage: classify a request into one of the seven work types, set family, size, decision class, attention budget, links, and capabilities, then create the work item. Use when the front role receives a new request, a proposal, or a P0 signal.'
 ---
 
 # OSP Triage
 
-The AM runs triage before any specialist starts. It answers one question: **what
-kind of work item is this, who owns the next stage, and what does the client
-have to decide?**
+The front role runs triage before any specialist starts. It answers one
+question: **what kind of work item is this, who owns the next stage, and what
+does the client have to decide?**
 
 ## Inputs
 
@@ -101,8 +101,9 @@ merge and acceptance share one ticket.
    an Orca bot Home → `direct`, one Q&A surface → `relay`), and update
    `.osp/state.md`.
 8. **Route the framing conversation** to the specialist in the table. The client
-   confirms at the framing gate; the AM never skips it.
-9. **Record** the triage in `.osp/roles/am/worklog.jsonl` with the item, type,
+   confirms at the framing gate; the front role never skips it.
+9. **Record** the triage in the front role's worklog: `.osp/roles/pm/worklog.jsonl`
+   in `relay`, `.osp/roles/am/worklog.jsonl` in `direct`, with the item, type,
    mode (Experiment), severity (Bug), size, budget, links, and next owner.
 
 ## Workflow routing
@@ -159,7 +160,8 @@ Condition rules:
   a product decision ticket first.
 - T-small compresses ceremony, not gates: framing may be batched, merge and
   accept may share one checkpoint.
-- The AM does not answer the specialist's domain question during triage.
+- The front role does not answer the specialist's domain question during
+  triage.
 
 ## Checklist
 

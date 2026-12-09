@@ -9,7 +9,7 @@ sequence, the artifacts, the gates, and the human decisions.
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | Parent work item `K<n>`, size T-large, route architecture | intake | No |
+| 1 | intake | front role | Parent work item `K<n>`, size T-large, route architecture | intake | No |
 | 2 | problem definition | pm | `osp-problem-definition`: PM Socratic + brainstorming/deep-recon; grill up to 10 rounds; parent Spec + PRD | commit + framing tickets | Up to 10 rounds (<=4 questions each) |
 | 3 | full-repo scan | architect | `osp-architecture-scan` mode `full`: `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
 | 4 | UX contract | ux-designer | `osp-ux`: PRD `user-flows.md` / `features.md`; SAD/change-TRD delta proposals | commit | No |
@@ -19,16 +19,17 @@ sequence, the artifacts, the gates, and the human decisions.
 | 8 | prototype (conditional) | engineer / architect | `osp-prototype`: throwaway branch + validated decision in the change TRD/ADR | decision captured | No |
 | 9 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD consistency) | design review | No |
 | 10 | decision | client | One-way-door ticket; ADR accepted; plain-language summary referenced | decision | Yes |
-| 11 | decomposition | AM + architect | `osp-decompose`: child Feature Ks + child Spec skeletons + parent child index + board `parent` | decomposition | No |
+| 11 | decomposition | front role + architect | `osp-decompose`: child Feature Ks + child Spec skeletons + parent child index + board `parent` | decomposition | No |
 | 12 | child delivery | each child's roles | Child runs `feature-agile.md` with `osp-build` / `osp-implement-spec` parent-branch mode (T-small / T-medium only) | per child | Child acceptance, batchable |
 | 13 | propagation | architect | `osp-propagate`: change TRD / SAD views + decision log / ADR links / docs index / module map updated | propagation | No |
 | 14 | post-propagation review | reviewer | `osp-doc-review`: second `## Document review` verdict | design review | No |
-| 15 | integrated acceptance | AM + client | `osp-integrated-acceptance` + `osp-merge`: evidence table, SAD/change-TRD check, one merge+accept ticket | integrated acceptance + merge | Yes |
-| 16 | writeback + close | AM / reviewer | Parent done gate | done | No |
+| 15 | integrated acceptance | front role + client | `osp-integrated-acceptance` + `osp-merge`: evidence table, SAD/change-TRD check, one merge+accept ticket | integrated acceptance + merge | Yes |
+| 16 | writeback + close | front role / reviewer | Parent done gate | done | No |
 
-The owning role presents every framing grill card in `direct`; in `relay` the
-AM presents the round verbatim with requester attribution. A subagent without a
-channel or the host card returns the round instead of asking in chat.
+The owning role presents every framing grill card in `direct`; in `relay` PM
+presents its own round and relays a subagent's round verbatim (`proxy: true`).
+A subagent without a channel or the host card returns the round instead of
+asking in chat.
 
 ## Full-repo scan gate
 
@@ -76,7 +77,7 @@ design**.
   into child Feature Ks with Spec skeletons, `covers`/`verify` traces, and a
   coverage matrix.
 - The parent Spec holds the problem, goals, acceptance themes, child index, and
-  integration criteria. The kanban row carries `parent`; the AM updates the
+  integration criteria. The kanban row carries `parent`; the front role updates the
   parent Spec child index when a child changes status.
 - Child Features are T-small or T-medium only. A child that grows to T-large
   means the decomposition failed; return to decomposition and split again.
@@ -98,14 +99,14 @@ design**.
 - The AM reports the parent work item, child ids, commit hashes, worklog paths,
   touches used versus budget, and remaining risks.
 
-## AM checklist
+## Front-role checklist
 
 - [ ] Triage recorded T-large, the architecture lane, budget, links, and
       capabilities.
 - [ ] Parent Spec exists with integration criteria and an empty child index.
-- [ ] Each grill card was presented by its owner in `direct`, or by the AM
-      verbatim in `relay`; `presented_by` / `proxy` recorded; no subagent asked
-      in chat.
+- [ ] Each grill card was presented by its owner in `direct`, or by PM in
+      `relay` (`proxy: true` when PM relays another role); `presented_by` /
+      `proxy` recorded; no subagent asked in chat.
 - [ ] Grill answers are recorded in the shared note before the scan; at most 10
       rounds, each with at most 4 questions.
 - [ ] The full-repo scan artifact exists, cites `file:line` evidence, has a

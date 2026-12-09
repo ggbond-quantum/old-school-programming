@@ -1,9 +1,9 @@
 ---
 name: osp-merge
-description: 'The local branch merge gate: verify the worker branch passed the commit gate, run the AM first pass on the branch diff, open a mandatory merge ticket, wait for human approval, merge with --no-ff, and record the merge. Use when a worker returns worker-done and the branch is ready for integration.'
+description: 'The local branch merge gate: verify the worker branch passed the commit gate, run the front-role first pass on the branch diff, open a mandatory merge ticket, wait for human approval, merge with --no-ff, and record the merge. Use when a worker returns worker-done and the branch is ready for integration.'
 ---
 
-# OSP Merge (L1)
+# OSP Merge
 
 This project merges **local branches only**. There is no PR-hosted merge, no
 remote review, and no auto-merge. The stage PR is a review artifact; it never
@@ -26,13 +26,13 @@ authorizes the merge. The merge ticket is mandatory; silence blocks.
 - Conflicts are resolved on the branch **before** the ticket.
 - All three Git hooks call `osp_commit_gate` (gate online).
 
-The AM reviews both the stage PR and the branch merge; this gate is the
+The front role reviews both the stage PR and the branch merge; this gate is the
 integration check, not a deep code review.
 
 ## Merge queue
 
-- The AM is the only merger; one merge lands on an integration branch at a
-  time. No concurrent merges to `main`/`master` or to a work-item branch.
+- The front role is the only merger; one merge lands on an integration branch
+  at a time. No concurrent merges to `main`/`master` or to a work-item branch.
 - After any merge, every other active branch targeting that integration branch
   is stale. Refresh it by merging the new integration head into it, re-run its
   verification, and re-run the first pass before its ticket.
@@ -42,7 +42,7 @@ integration check, not a deep code review.
 - Refresh is merge-forward. Never rebase, force-push, or rewrite a reviewed
   branch.
 
-## 1. AM first pass
+## 1. Front-role first pass
 
 ```
 python scripts/osp_merge_gate.py check --item K<n> --branch <branch> \
@@ -66,8 +66,8 @@ verification and this first pass, and update the evidence.
 
 ## 2. Open the mandatory merge ticket
 
-Append an `opened` event to `.osp/inbox.jsonl` (the AM writes its own merge
-ticket):
+Append an `opened` event to `.osp/inbox.jsonl` (the front role writes its own
+merge ticket; use `pm`/`pm_chat` in relay, `am`/`am_chat` in direct):
 
 ```json
 {"ts":"...","event":"opened","id":"D<n>","item":"K<n>","type":"merge",
@@ -77,7 +77,7 @@ ticket):
             {"label":"hold","summary":"wait","consequence":"branch stays open"}],
  "recommendation":"approve","evidence":["commit:<hash>","base:<sha>","pytest: ..."],
  "blast_radius":"integration branch","deadline":null,"default_action":"block",
- "requester":"am","channel":"am_chat","status":"open",
+ "requester":"<front-role id>","channel":"<front-role channel>","status":"open",
  "merge_branch":"<branch>","merge_message":"<message>"}
 ```
 
@@ -129,7 +129,8 @@ alone does not close the item.
 ## Prohibitions
 
 - No merging without an approved ticket; no auto-merge.
-- No concurrent merges to one integration branch; the AM is the single queue.
+- No concurrent merges to one integration branch; the front role is the single
+  queue.
 - No ticket merge directly into `main`; ticket merges target the work-item
   branch.
 - No PR-hosted merge in this project; local branches only.

@@ -1,14 +1,14 @@
 ---
 name: osp-watchdog
-description: 'The AM watchdog duty: check gate health, docs index, front-matter, board health, attention queue, gate-bypass heuristic, and the worktree; derive the normal/degraded/frozen circuit; record failure classes; run the weekly review; clean generated legacy paths and reinstall the plugin. Use at dispatch, checkpoints, and session start.'
+description: 'The front-role watchdog duty: check gate health, docs index, front-matter, board health, attention queue, gate-bypass heuristic, and the worktree; derive the normal/degraded/frozen circuit; record failure classes; run the weekly review; clean generated legacy paths and reinstall the plugin. Use at dispatch, checkpoints, and session start.'
 ---
 
 # OSP Watchdog
 
-The watchdog is an **AM duty, not a daemon**. It runs before every dispatch
-(light), at every checkpoint (full), on SessionStart, and on optional Orca
-automation ticks (30–60 minutes). It writes one `Health` row; it does not add a
-dashboard.
+The watchdog is a **front-role duty, not a daemon**. It runs before every
+dispatch (light), at every checkpoint (full), on SessionStart, and on optional
+Orca automation ticks (30–60 minutes). It writes one `Health` row; it does not
+add a dashboard.
 
 ## Commands
 
@@ -22,9 +22,9 @@ python scripts/osp_cleanup.py plan
 python scripts/osp_cleanup.py apply
 ```
 
-`check` exits 0 by default so the AM flow is never broken; `--strict` exits 1
-when a check fails. `--repair` rebuilds only the docs index. `--write` replaces
-only the `Health` row.
+`check` exits 0 by default so the front-role flow is never broken; `--strict`
+exits 1 when a check fails. `--repair` rebuilds only the docs index. `--write`
+replaces only the `Health` row.
 
 ## External runner contract
 

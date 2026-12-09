@@ -8,23 +8,22 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | Work item `K<n>`, size T-small, route agile | intake | No |
+| 1 | intake | front role | Work item `K<n>`, size T-small, route agile | intake | No |
 | 2 | problem definition | pm | `osp-problem-definition` compressed mode: Socratic + up to 3 grill rounds; then `docs/specs/<date>-<slug>.md` | framing + commit | Up to 3 rounds (<=4 questions each) |
 | 3 | implement | engineer | `osp-build` (one-shot allowed) + `osp-tdd`; one commit request per commit | commit | No |
 | 4 | review | reviewer (optional) | `## Review` section in the Spec + worklog | review | No |
-| 5 | merge + accept | AM + client | One combined merge+accept ticket | merge+accept | Yes, once |
-| 6 | writeback + close | AM / reviewer | Docs index, worklog, Spec criteria checked, board `done` | done | No |
+| 5 | merge + accept | front role + client | One combined merge+accept ticket | merge+accept | Yes, once |
+| 6 | writeback + close | front role / reviewer | Docs index, worklog, Spec criteria checked, board `done` | done | No |
 
 Rules:
 
 - PM and architect are skipped. If the work touches product scope or
-  architecture, the AM re-grades it to T-medium at the next boundary.
-- pm runs `osp-problem-definition` in compressed mode. It presents
-  each grill card itself in `direct`; in `relay` the AM presents the pm's
-  round verbatim. The grill is the framing gate, so there is no separate framing
-  ticket.
-- Review is optional; the AM decides, and the client may request one. When
-  skipped, the AM signs the evidence gate only for reversible changes.
+  architecture, the front role re-grades it to T-medium at the next boundary.
+- pm runs `osp-problem-definition` in compressed mode. It presents each grill
+  card itself in both modes; in `relay` PM is the front role. The grill is the
+  framing gate, so there is no separate framing ticket.
+- Review is optional; the front role decides, and the client may request one. When
+  skipped, the front role signs the evidence gate only for reversible changes.
 - The Spec is durable; `.osp/plan.md` mirrors its `- [ ]` criteria, and the Stop
   hook keeps reading `plan.md`.
 - The done gate reads the Spec, not `plan.md`.
@@ -33,14 +32,14 @@ Rules:
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | Work item `K<n>`, size T-medium, route agile | intake | No |
+| 1 | intake | front role | Work item `K<n>`, size T-medium, route agile | intake | No |
 | 2 | problem definition | pm | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; grill up to 5 rounds; PM writes the living PRD and the Spec (framing baseline) | commit + framing tickets | Up to 5 rounds (<=4 questions each) |
 | 3 | architecture design deltas | ux-designer, then architect | Ordered: `osp-ux` if user-visible -> `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design`; the architect merges SAD/change-TRD deltas. No PRD/Spec edits here; downstream consequences go to the change TRD `## Downstream deltas`. | design deltas recorded | One-way doors only |
 | 4 | document convergence | PM + ux-designer; architect finalizes | One pass per document: PM syncs the Spec once; PM and UX sync the PRD once on disjoint files; architect finalizes the change TRD/SAD. One review covers all. | convergence + commit | No |
 | 5 | implement | engineer | `osp-build` (full plan if over the threshold) + `osp-tdd`; one commit request per commit | commit | No |
 | 6 | review | reviewer (conditional) | `## Review` section + worklog | review | No |
-| 7 | merge + accept | AM + client | One combined merge+accept ticket | merge+accept | Yes, once |
-| 8 | writeback + close | AM / reviewer | Docs index, worklog, board `done` | done | No |
+| 7 | merge + accept | front role + client | One combined merge+accept ticket | merge+accept | Yes, once |
+| 8 | writeback + close | front role / reviewer | Docs index, worklog, board `done` | done | No |
 
 Rules:
 
@@ -48,13 +47,14 @@ Rules:
   copies, and only at the document convergence stage. The document-writing
   format belongs to the separate document skill.
 - The grill inside `osp-problem-definition` is the framing gate; it sits before
-  module design. The owning role presents each card in `direct`; in `relay` the
-  AM presents it verbatim with requester attribution. A subagent without a
-  channel or the host card returns the round instead of asking in chat. The
-  client confirms the problem, boundaries, and acceptance through the rounds.
+  module design. The owning role presents each card in `direct`; in `relay` PM
+  presents its own round and relays a subagent's round verbatim
+  (`proxy: true`). A subagent without a channel or the host card returns the
+  round instead of asking in chat. The client confirms the problem, boundaries,
+  and acceptance through the rounds.
 - **Roundtable proposal (framing)**: when the framing surfaces a real
   requirement or scope conflict — goals or stakeholders pulling in opposite
-  directions that grill rounds cannot dissolve — the AM must propose a
+  directions that grill rounds cannot dissolve — the front role must propose a
   roundtable (`pm`, `b-analyst`; scenario 1 in
   `../../osp-workflow/roundtable.md`). The user decides whether to convene;
   it is never a gate and never a ticket.
@@ -79,7 +79,7 @@ Rules:
   ticket. A consequence already settled by a confirmed rule is applied by the
   document owner with its source recorded, not re-asked across roles.
 - Review is mandatory when the code crosses more than one module or changes a
-  public interface; otherwise the AM decides. The client may request one.
+  public interface; otherwise the front role decides. The client may request one.
 - Every stage follows the commit and worklog timing in `../../osp-workflow/protocol.md`.
 
 ## Child delivery (parent: K<n>)
@@ -89,7 +89,7 @@ A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
 in sequence, the Feature project verification runs after the child, and no
 per-child branch or merge is created. The parent returns to `review`.
 
-## AM checklist (both tiers)
+## Front-role checklist (both tiers)
 
 - [ ] Triage recorded type, size, lane, budget, links, and capabilities.
 - [ ] `K<n>` row is `doing`; `.osp/plan.md` mirrors the Spec criteria.
@@ -98,21 +98,22 @@ per-child branch or merge is created. The parent returns to `review`.
 - [ ] T-small: PM/architect skipped or the item re-graded.
 - [ ] T-small: at most 3 grill rounds; T-medium: at most 5 rounds; each round
       has at most 4 questions.
-- [ ] Each grill card was presented by its owner in `direct`, or by the AM
-      verbatim in `relay`; the ticket records `presented_by` / `proxy`.
+- [ ] Each grill card was presented by its owner in `direct`, or by PM in
+      `relay` (`proxy: true` when PM relays another role); `presented_by` /
+      `proxy` recorded.
 - [ ] T-medium: grill answers are recorded in the shared note before the
       architecture stage.
 - [ ] T-medium: the stage-2 Spec/PRD are marked as the framing baseline; no
       PRD/Spec edit happened between stage-3 design sub-steps.
 - [ ] T-medium: UX/domain/codebase/architecture deltas are merged into the TRD;
       one writer; the NFR sweep and component map are present.
-- [ ] T-medium: stage 4 is one convergence pass per document; the AM did not
+- [ ] T-medium: stage 4 is one convergence pass per document; the front role did not
       dispatch a role per finding or per document consequence.
 - [ ] T-medium: no role received a third dispatch in one stage without a named
       new decision or a client ticket.
 - [ ] Review decision follows `../../osp-workflow/protocol.md`; a skipped review records why and
       signs evidence only for reversible changes.
-- [ ] One merge+accept ticket; the client approved both; the AM merged.
+- [ ] One merge+accept ticket; the client approved both; the front role merged.
 - [ ] Writeback, docs index, worklog, and the type-aware done gate passed.
 - [ ] No server, database, console, or terminal CLI is started.
 

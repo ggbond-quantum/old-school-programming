@@ -67,7 +67,7 @@ not from chat history.
 
 ## Checkpoint explanations
 
-Stages 3–6 have no client in the loop. When the AM presents their artifacts at
+Stages 3–6 have no client in the loop. When the front role presents their artifacts at
 a checkpoint, attach a plain-language what / why / next note per
 `../../osp-workflow/teaching.md`. Suggestion-level; no brief, no gate.
 

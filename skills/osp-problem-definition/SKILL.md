@@ -55,13 +55,13 @@ pure fact lookup; route those to their own work types.
 
 | Step | Owner | Action | Output |
 |---|---|---|---|
-| 0 | AM / pm | Bind `K<n>`, create `docs/research/<date>-<theme>/note.md` and `problem-definition.md`, read the context | Note directory |
+| 0 | front role / pm | Bind `K<n>`, create `docs/research/<date>-<theme>/note.md` and `problem-definition.md`, read the context | Note directory |
 | 1 | PM | Run `osp-advanced-elicitation` in direct `socratic` mode | Note + draft sections |
 | 2 | PM | Conditionally run `osp-brainstorming` (problem-framing preset) and `osp-deep-recon` (codebase / technical / domain) | Note, optional `recon.md` |
-| 3 | pm (AM presents in relay) | `osp-grill`: `direct` presents from the owning role's channel; `relay` has the pm prepare and the AM present verbatim; answers go to `note.md` / `grill.md`; pm updates the draft | Confirmed frontier |
+| 3 | pm (front role in relay) | `osp-grill`: `direct` presents from the owning role's channel; `relay` PM presents its own round and relays a subagent's verbatim; answers go to `note.md` / `grill.md`; pm updates the draft | Confirmed frontier |
 | 4 | PM | Run `osp-product-brief` in `consume` mode; write the PRD `index.md`, `business.md`, and `features.md` entry | PRD commit |
 | 5 | pm | Write the Spec (`osp-doc spec`) and run the done checklist | Spec commit |
-| 6 | AM | Close the framing ticket, append the worklog, continue the route | State update |
+| 6 | front role | Close the framing ticket, append the worklog, continue the route | State update |
 
 - T-small: pm runs a compressed Socratic pass and up to three grill
   rounds, then writes the small Spec; the PRD step (Step 4) is skipped. The PRD
@@ -69,11 +69,11 @@ pure fact lookup; route those to their own work types.
 - T-medium: the step-4 PRD and step-5 Spec are the framing baseline. The
   architecture stage's document-convergence pass finalizes them in one pass; a
   design consequence is recorded in the change TRD until then.
-- The client-facing card belongs to the owning role. In `direct` mode
-  pm presents it in its own channel; in `relay` mode the AM presents the
-  pm's round verbatim with requester attribution. A subagent without a
-  channel or the host Q&A tool returns the round to the AM instead of asking in
-  chat.
+- The client-facing card belongs to the owning role. In `direct` mode the owner
+  presents it in its own channel; in `relay` mode PM presents its own round and
+  relays a subagent's round verbatim (`proxy: true`). A subagent without a
+  channel or the host Q&A tool returns the round to the front role instead of
+  asking in chat.
 - The grill is the framing gate; there is no separate framing confirmation after
   it.
 - `osp-product-brief` no longer runs its own Discovery; it consumes the

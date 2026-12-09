@@ -55,15 +55,15 @@ T-large), and at child decomposition. The Bug rubric lives in
 
 | Stage | Owner | Output | Gate | Human involvement |
 |---|---|---|---|---|
-| intake | AM | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
+| intake | front role | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
 | framing | pm / architect / algo-designer | Confirmed framing record | framing gate | **Yes (mandatory)** |
 | specify | Same | Primary document: Spec / Refactor Spec / ADR + SAD views / Algorithm Note / MVP parent Spec + PRD/SAD/TRD/ADR | readiness gate | One-way doors only |
-| dispatch | AM | Tasks + self-contained briefs | readiness gate | No |
+| dispatch | front role | Tasks + self-contained briefs | readiness gate | No |
 | execute | engineer | Branch + commits + evidence | commit gate | No |
 | review | reviewer + AM | Review verdict + branch first-pass opinion | merge gate | **Yes (final merge)** |
 | accept | Human | Acceptance record | acceptance gate | **Yes** |
 | writeback | reviewer | Updated docs + docs index + worklog | writeback gate | No |
-| close | AM | Kanban done + closing log | done gate | No |
+| close | front role | Kanban done + closing log | done gate | No |
 
 ### T-large architecture lane
 
@@ -126,7 +126,7 @@ Three hard rules:
 **Definition gates — get the work right**
 
 - **intake gate:** type, family, size, decision class, touch budget, links,
-  required capabilities. Within AM authority; no human needed.
+  required capabilities. Within front-role authority; no human needed.
 - **framing gate:** the human confirms the problem, boundaries, and acceptance
   criteria; one-way-door items also settle the decision question. This is the
   mandatory framing conversation; skipping it is a violation.
@@ -143,9 +143,9 @@ Three hard rules:
   double-writes a plugin-native host, and user-scope hooks run with
   `--user-scope` and are inert without `.osp/config.json`. SessionStart injects
   `OSP_ROOT` for `scripts/` and `templates/` resolution.
-- **merge gate:** the AM first-passes the branch diff (scope, evidence,
+- **merge gate:** the front role first-passes the branch diff (scope, evidence,
   conflicts, local checks) and hands the opinion to the human; the human
-  approves, then the AM merges. This is the second gate after the integration
+  approves, then the front role merges. This is the second gate after the integration
   unit moves from commit to branch.
 
 **Completion gates — prove the work**
@@ -161,7 +161,7 @@ Three hard rules:
 
 | Type | Agent-side evidence gate (reviewer) | Human acceptance gate | Done criterion |
 |---|---|---|---|
-| Feature | All Spec acceptance criteria green, tests pass, writeback complete; review is risk-based and mandatory for cross-module or public-interface changes; if skipped for a reversible change, the AM signs the evidence gate | Does the result solve the stated need? | Both gates pass |
+| Feature | All Spec acceptance criteria green, tests pass, writeback complete; review is risk-based and mandatory for cross-module or public-interface changes; if skipped for a reversible change, the front role signs the evidence gate | Does the result solve the stated need? | Both gates pass |
 | Bug | RED reproduction + GREEN regression + root cause + no unrelated changes (T-large: mainline baseline green) | Is the observed behavior fixed? (T-small may be batch-confirmed) | Both gates pass |
 | Refactor | Behavior baseline green before/after, public assertions unchanged, structure goal met, refactor lens, no behavior change | Does the structure meet the goal? | Both gates pass |
 | Experiment | Instrument TDD evidence + pre-registration + reproducible result; a diagnostic finding is reviewer-signed | Does the verdict hold? (a validation Experiment; a diagnostic finding is confirmed at the parent's acceptance) | Both gates pass |
@@ -170,14 +170,14 @@ Three hard rules:
 | MVP | Walking skeleton, every in-scope capability demoable through a real entry point, full suite, clean-environment quickstart, SAD/PRD consistency, no Blocker/High | Does the MVP solve the stated need, and does the demo work when the client runs it? | Both gates pass |
 
 The core is the **two-gate model**: the reviewer owns evidence, the human owns
-value; the AM may sign neither. Feature-route exception: when review is skipped
-for a reversible change, the AM signs the evidence gate; one-way doors and
+value; the front role may sign neither. Feature-route exception: when review is skipped
+for a reversible change, the front role signs the evidence gate; one-way doors and
 T-large never skip review
 ([ADR 2026-12-02 feature route](../adr/2026-12-02-feature-route-structure.md)).
 
 ### Two exceptions
 
-1. **P0:** the AM may open `doing` and dispatch immediately; framing is deferred
+1. **P0:** the front role may open `doing` and dispatch immediately; framing is deferred
    but must be recorded before close; review and acceptance are not skipped. A
    P0 containment revert or fix-forward may merge without RED for the revert;
    re-landing the fix requires RED → GREEN.
@@ -245,19 +245,31 @@ not answer.
 
 ### Three principles
 
-1. **One account, multiple channels:** the AM is the account owner, default
-   entry, and scheduler, not a switchboard. Specialists may talk to the human
-   directly in their own channel.
+1. **One front role, multiple channels:** the front role is the account owner,
+   default entry, and scheduler, not a switchboard. In `direct` it is the front role;
+   in `relay` it is PM. Specialists may talk to the human directly in their own
+   channel.
 2. **Direct dialogue, centralized state:** specialists talk directly to avoid
-   information loss through AM relay; when done, they hand only the structured
-   conclusion to the AM for recording.
-3. **The AM owns "when", specialists own "what", the human owns "what is
-   decided".**
+   information loss through relay; when done, they hand only the structured
+   conclusion to the front role for recording.
+3. **The front role owns "when", specialists own "what", the human owns "what
+   is decided".**
+
+### Front role and worktrees
+
+- The front role is `am` in `direct` and `pm` in `relay`; it runs triage, the
+  board/plan/state, attention, branch creation, dispatch, the first pass, the
+  merge, and close.
+- The work-item branch is created by the front role. Relay defaults to no
+  worktree: sub-agents run serially in the work-item working tree. A worktree
+  is created only for parallel writers, under the recorded `Worktree root`;
+  the front role creates, merges, and cleans it.
+- Other `AM` labels in this view mean the front role: read PM in relay.
 
 ### Tickets: the only thing that may consume attention
 
 `.osp/inbox.jsonl` is an append-only event log; one writer per ticket id: the
-requester writes its own events, and the AM writes scheduling events and its own
+requester writes its own events, and the front role writes scheduling events and its own
 tickets.
 
 | Field | Meaning |
@@ -275,7 +287,7 @@ tickets.
 | `deadline` / `default_action` | Deadline; what happens on silence |
 | `requester` / `channel` | Who opened it; where the conversation happens |
 | `presented_by` | Who presented the question: the owning role in `direct`, or `am` in `relay`/fallback |
-| `proxy` | True when the AM presents another role's question |
+| `proxy` | True when the front role presents another role's question |
 | `status` | open / answered / expired / withdrawn / superseded |
 
 Lifecycle:
@@ -316,8 +328,8 @@ gate-enforced; the brief text never lives in the ticket event
 
 | Trigger | Situation | Mode |
 |---|---|---|
-| AM | Red mainline, data-loss risk, gate offline, security | Immediate interruption |
-| AM | Branch merge decision | Immediate or checkpoint |
+| front role | Red mainline, data-loss risk, gate offline, security | Immediate interruption |
+| front role | Branch merge decision | Immediate or checkpoint |
 | pm | Requirement deepening (grilling) | Scheduled conversation |
 | architect | Architecture decision | Scheduled; immediate when blocked |
 | algo-designer | Algorithm decision, protocol approval | Scheduled; immediate when blocked |
@@ -334,12 +346,12 @@ stopped, and merge decisions. Everything else goes to a checkpoint.
   Agent-only execution stages do not hold a slot.
 - When slots are full, the new unit enters the `ready_for_attention` queue,
   ordered by `human_required` > deadline > age > value.
-- When the acceptance queue exceeds **6**, the AM must stop dispatching new work
+- When the acceptance queue exceeds **6**, the front role must stop dispatching new work
   and clear the queue first.
 - One work item may have at most **3 open tickets**; beyond that, consolidate
   the questions.
 - If the human is unresponsive for **48 hours**: two-way items move to `parked`;
-  one-way items stay `blocked`; the AM must not infer consent.
+  one-way items stay `blocked`; the front role must not infer consent.
 
 A slot is released in only four ways: answered, accepted, parked, closed.
 
@@ -365,7 +377,7 @@ The slot limit is per **human** and shared across projects. It lives in
 Checkpoint triggers: the human initiates, a fixed cadence (default twice a day),
 a slot frees, the queue reaches 6, or a one-way door with work stopped.
 
-The AM's digest:
+The front role's digest:
 
 ```text
 Checkpoint 17:30 · 3 slots full · 2 items queued
@@ -407,7 +419,7 @@ recommendations.
 
 | OSP concept | Orca primitive | Note |
 |---|---|---|
-| AM | Resident bot chat + `orca orchestration` | No code; schedules and records only |
+| front role | Resident bot chat + `orca orchestration` | No code; schedules and records only |
 | Specialist role | Resident bot chat, summonable | The human may talk directly |
 | Execution role | Worker (`worker-start`) | No human contact |
 | Work item | One or more Runs | A Run is an execution episode, not the truth |
@@ -421,11 +433,11 @@ agents while its worklog stays attributed to the same `role_id`.
 
 ### Role packages and task briefs
 
-Before dispatch, the AM reads files and assembles three things:
+Before dispatch, the front role reads files and assembles three things:
 
 1. **Role package:** `roles/<id>/SOUL.md` + `role.toml` + `SKILL.md`, embedded
    SOUL-first, plus the role's worklog — the default last five records, or the
-   AM-selected records from `.osp/context/manifests/<id>.json` (rendered with
+   front-role-selected records from `.osp/context/manifests/<id>.json` (rendered with
    evidence and capped `files` path lists).
 2. **Work-item context:** primary document path, related ADR/SAD view/Algorithm
    Note, and the `.osp/context/` digest.
@@ -434,23 +446,23 @@ Before dispatch, the AM reads files and assembles three things:
 
 The brief must be self-contained: the worker does not need to read the whole
 repository and does not need to ask the human. If information is missing, it may
-only `ask` the AM; it must not guess.
+only `ask` the front role; it must not guess.
 
 ### Dispatch sequence
 
 ```text
-Human → AM          propose a requirement / question
-AM                  intake triage → work item K<n>
-AM → Specialist     framing conversation (human participates)
-Specialist → AM     framing conclusion + primary document
-AM → Orca           run-create → task-create → worker-start
-worker              RED → GREEN → commit gate → branch
-worker → AM         worker_done + evidence
-AM → reviewer       independent review
-reviewer → AM       verdict + evidence
-AM                  branch first pass → human (merge ticket)
-Human → AM          approval
-AM                  merge + worklog + docs index + close task
+Human → Front role    propose a requirement / question
+Front role            intake triage → work item K<n>
+Front role → Specialist  framing conversation (human participates)
+Specialist → Front role  framing conclusion + primary document
+Front role → Orca     run-create → task-create → worker-start
+worker                RED → GREEN → commit gate → branch
+worker → Front role   worker_done + evidence
+Front role → reviewer  independent review
+reviewer → Front role  verdict + evidence
+Front role            branch first pass → human (merge ticket)
+Human → Front role    approval
+Front role            merge + worklog + docs index + close task
 ```
 
 ### Parallelism rules
@@ -460,7 +472,7 @@ AM                  merge + worklog + docs index + close task
   a time; start the rest as others return.
 - Write conflicts: one writer per worktree; two tasks touching the same file
   must serialize or split into different worktrees.
-- Merge queue: the AM is the only merger; one merge at a time per integration
+- Merge queue: the front role is the only merger; one merge at a time per integration
   branch. After any merge, other branches refresh onto the new head and re-run
   the first pass.
 - Batch merge: a T-small Bug batch merges one branch at a time; same-file Bugs
@@ -489,25 +501,25 @@ truth.**
 
 | Orca event | Write-back location | Writer |
 |---|---|---|
-| `worker-start` | Work item `session_refs` + worklog | AM |
-| `worker_done` | Worklog (summary/files/commit/evidence) + Spec checkboxes | AM |
-| `ask` | Within authority → AM answers and records; otherwise → inbox ticket | AM |
-| `escalation` | Work item `blocked` + incident ticket | AM |
-| merge | Worklog + merge record | AM |
-| Document change | `.osp/docs/index.jsonl` event | AM |
+| `worker-start` | Work item `session_refs` + worklog | front role |
+| `worker_done` | Worklog (summary/files/commit/evidence) + Spec checkboxes | front role |
+| `ask` | Within authority → AM answers and records; otherwise → inbox ticket | front role |
+| `escalation` | Work item `blocked` + incident ticket | front role |
+| merge | Worklog + merge record | front role |
+| Document change | `.osp/docs/index.jsonl` event | front role |
 
-Non-P0 events are written within one checkpoint; P0 immediately. If the AM
+Non-P0 events are written within one checkpoint; P0 immediately. If the front role
 crashes, the next AM rebuilds state from files; Orca history is reference only.
 
 ### Escalation and anomalies
 
-- Worker `ask` → the AM first checks its authority boundary; if outside, route
+- Worker `ask` → the front role first checks its authority boundary; if outside, route
   to the relevant specialist or open a ticket; **never answer on the
   specialist's behalf**.
 - Worker stops without `worker_done` → use `worker-show` to distinguish `lost`
   from `exited`; silence and time are not proof of exit, and must not trigger
   automatic retries of irreversible operations.
-- Two workers conflict → the AM serializes them or splits worktrees; no two
+- Two workers conflict → the front role serializes them or splits worktrees; no two
   writers on the same file.
 - Gate offline → treat as P0; no merges until restored.
 - AM session dies → the new AM recovers from inbox + state + kanban; no state
@@ -521,7 +533,7 @@ crashes, the next AM rebuilds state from files; Orca history is reference only.
    evidence, conflicts, and local checks. The first pass only decides "is this
    ready for the human"; it is not a deep code review.
 3. The AM opens a merge ticket and hands the first-pass opinion to the human.
-4. After human approval, the AM merges the branch into the main branch (no-ff by
+4. After human approval, the front role merges the branch into the main branch (no-ff by
    default; conflicts resolved before the ticket).
 5. The AM records the merge commit, worklog, docs index, and closes the task.
 
@@ -560,30 +572,30 @@ where the "zero-dependency, works out of the box" constraint lands.
 
 | Class | Failure | First response | Owner |
 |---|---|---|---|
-| Attention | Human silence past deadline | Two-way items execute the default; one-way items stay blocked | AM |
+| Attention | Human silence past deadline | Two-way items execute the default; one-way items stay blocked | front role |
 | Attention | Ambiguous answer | Open a clarification ticket; do not guess | AM / requesting specialist |
-| Attention | Slot overflow | Park the lowest-priority item with a wake condition | AM |
-| Attention | Attention queue > 6 | Stop dispatching; clear the queue | AM |
-| Execution | Worker stalled | `worker-show` → `send` a nudge → stop or retry | AM |
-| Execution | Worker lost / exited | Distinguish first; silence is not proof of exit | AM |
+| Attention | Slot overflow | Park the lowest-priority item with a wake condition | front role |
+| Attention | Attention queue > 6 | Stop dispatching; clear the queue | front role |
+| Execution | Worker stalled | `worker-show` → `send` a nudge → stop or retry | front role |
+| Execution | Worker lost / exited | Distinguish first; silence is not proof of exit | front role |
 | Execution | Out-of-scope changes | Commit gate rejects; reviewer blocks; AM rejects the branch | Gate / reviewer / AM |
-| Execution | Self-acceptance or gate bypass | Hard block; open a risk ticket; human decides | AM |
-| Execution | Role overreach | Refuse dispatch or commit; retrospective | AM |
-| State | Docs index drift | Rebuild the index | AM |
-| State | Kanban/primary-document mismatch | The document wins; update the kanban | AM |
+| Execution | Self-acceptance or gate bypass | Hard block; open a risk ticket; human decides | front role |
+| Execution | Role overreach | Refuse dispatch or commit; retrospective | front role |
+| State | Docs index drift | Rebuild the index | front role |
+| State | Kanban/primary-document mismatch | The document wins; update the kanban | front role |
 | State | Missing front-matter | Mark legacy or backfill | Producing specialist |
-| State | Orphan work item | Park or close with a reason | AM |
-| State | Circular `blocked_by` | Reject the link; human adjudicates | AM |
-| Infrastructure | Orca unavailable | Degrade to single-host; record; reconcile on return | AM |
+| State | Orphan work item | Park or close with a reason | front role |
+| State | Circular `blocked_by` | Reject the link; human adjudicates | front role |
+| Infrastructure | Orca unavailable | Degrade to single-host; record; reconcile on return | front role |
 | Infrastructure | AM crash | New AM recovers from files | New AM |
-| Infrastructure | Gate offline | P0; no merges until restored | AM |
-| Infrastructure | Global ledger unwritable | Project-local ledger + warning | AM |
-| Infrastructure | Hook failure | Read `.osp/hook-errors.log`; repair | AM |
+| Infrastructure | Gate offline | P0; no merges until restored | front role |
+| Infrastructure | Global ledger unwritable | Project-local ledger + warning | front role |
+| Infrastructure | Hook failure | Read `.osp/hook-errors.log`; repair | front role |
 
 ### Watchdog: duties, checks, cadence
 
 The watchdog is **not a new role and not a background daemon**; it is a duty of
-the AM. It runs:
+the front role. It runs:
 
 - before every dispatch (light check);
 - at every checkpoint (full check);
@@ -677,12 +689,12 @@ Triggers:
   dispatching;
 - gate offline for more than one checkpoint → freeze.
 
-Leaving a circuit breaker requires a human ticket; the AM cannot self-recover
+Leaving a circuit breaker requires a human ticket; the front role cannot self-recover
 from `frozen`.
 
 ### Failure ownership and learning
 
-Each failure has exactly one owner: the AM owns state and scheduling, specialists
+Each failure has exactly one owner: the front role owns state and scheduling, specialists
 own documents and decision quality, workers own code, reviewers own evidence,
 the human owns irreversible decisions and acceptance.
 

@@ -78,3 +78,10 @@ runtimes and the AM to focus on intake, dispatch, scheduling, and merge/accept.
 The client's primary runtime is a multi-agent host, so the default is `direct`.
 `relay` remains the single-agent mode and the labeled fallback; no other
 decision changes.
+
+## Amendment 2026-12-09 — relay presenter
+
+The relay presenter is the front role, not always the AM. In `relay` the front
+role is PM: PM presents its own round (`proxy: false`) and relays a non-front
+role's prepared round verbatim (`presented_by: pm`, `proxy: true`). See
+[ADR 2026-12-09](2026-12-09-pm-front-relay.md).

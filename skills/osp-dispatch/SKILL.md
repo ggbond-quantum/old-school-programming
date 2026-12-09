@@ -1,12 +1,17 @@
 ---
 name: osp-dispatch
-description: 'Dispatch a work item to an Orca worker in L1: build a bounded brief, create a run and task, place a worktree, start the worker, and write every event back to files. Use when the AM is ready to send an approved brief to an execution role.'
+description: 'Dispatch a work item to an Orca worker in L1: build a bounded brief, create a run and task, place a worktree, start the worker, and write every event back to files. Use when the direct-mode front role is ready to send an approved brief to an execution role.'
 ---
 
 # OSP Dispatch (L1)
 
-The AM remains the scheduler; Orca is the transport, never the truth source.
-Every Orca event is written back to `.osp/` files by the AM.
+The direct-mode front role remains the scheduler; Orca is the transport, never
+the truth source. Every Orca event is written back to `.osp/` files by the
+front role.
+
+In `relay` (single-agent) this skill is not used: the front role PM builds an
+L0 brief with `scripts/osp_brief.py` and calls a sub-agent directly, with no
+worktree by default.
 
 ## Preconditions
 
@@ -17,8 +22,8 @@ Every Orca event is written back to `.osp/` files by the AM.
 - The item does not carry `parent: K<n>`. Parent-branch mode has no worktree or
   ticket-level merge; use `osp-implement-spec` on the parent branch instead.
 - The work-item branch exists (`feat/`, `fix/`, `refactor/`, `algo/`, `exp/`, or
-  `mvp/`); the AM creates it from `main`/`master` before the first dispatch.
-  Never base a ticket worktree on `main` directly.
+  `mvp/`); the front role creates it from `main`/`master` before the first
+  dispatch. Never base a ticket worktree on `main` directly.
 - `Work dir:` and `Worktree root:` are recorded in `.osp/plan.md` as absolute
   paths. A dispatch without both is refused; never infer `Work dir:` from the
   cwd or the repository root. The worktree root must be on the same drive,
@@ -130,16 +135,16 @@ writes `dispatch=orca:run/<run>/dispatch/<dispatch>` into the board note.
   — bounded output; store the cursor with the dispatch id.
 - `orca orchestration send --to dispatch:<dispatch> --subject "..." --body "..."` —
   handoff or question; never more than the worker asked for.
-- A worker `ask` follows the AM authority boundary: within authority answer with
-  `orca orchestration reply` and record it (`osp_events.py ask --authority within`);
-  outside authority open a ticket (`--authority outside`). In `direct` mode an
-  outside-authority question may be presented by the worker in its own bot
-  Home/chat; the worker writes the answer to the note/worklog and its ticket
-  events.
+- A worker `ask` follows the direct front role's authority boundary: within
+  authority answer with `orca orchestration reply` and record it
+  (`osp_events.py ask --authority within`); outside authority open a ticket
+  (`--authority outside`). In `direct` mode an outside-authority question may be
+  presented by the worker in its own bot Home/chat; the worker writes the answer
+  to the note/worklog and its ticket events.
 - A new instruction while the worker runs is ingested with `osp_trigger.py
-  ingest --item K<n> --kind instruction`; the AM queues it on the thread and
-  sends a bounded message. A scope change opens a ticket; the worker is not
-  killed.
+  ingest --item K<n> --kind instruction`; the front role queues it on the
+  thread and sends a bounded message. A scope change opens a ticket; the worker
+  is not killed.
 - Silence and elapsed time are not proof of exit; use `worker-show` to
   distinguish `lost` from `exited` before any retry. Never auto-retry an
   irreversible operation.
@@ -169,7 +174,7 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
 
 ## Recovery
 
-- On AM restart run `python scripts/osp_events.py recover`, then
+- On front-role restart run `python scripts/osp_events.py recover`, then
   `orca orchestration run-list` / `worker-list`; adopt or close every orphan and
   correct the recorded Orca session ids and slots from files.
 - If Orca is unavailable run
