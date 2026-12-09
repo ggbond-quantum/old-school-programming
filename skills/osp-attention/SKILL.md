@@ -123,7 +123,7 @@ recorded; the rest go to the human.
 |---|---|---|
 | AM | Red mainline, data-loss risk, gate offline, security | Immediate |
 | AM | Branch merge decision | Immediate or checkpoint |
-| r-analyst | Requirement deepening | Scheduled |
+| pm | Requirement deepening | Scheduled |
 | architect | Architecture decision | Scheduled; immediate when blocked |
 | algo-designer | Algorithm decision, protocol approval | Scheduled; immediate when blocked |
 | Anyone | Consultation ticket | Queue, 24-hour default |

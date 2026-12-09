@@ -13,7 +13,7 @@ def test_rebuild_is_deterministic_and_indexes_legacy_docs(tmp_path):
         "work_item: K1\n"
         "status: draft\n"
         "supersedes: null\n"
-        "owner: r-analyst\n"
+        "owner: pm\n"
         "created: 2026-12-02\n"
         "---\n\n# X\n",
         encoding="utf-8",

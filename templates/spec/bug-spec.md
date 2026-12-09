@@ -4,7 +4,7 @@ type: spec
 work_item: <K<n>>
 status: draft
 supersedes: null
-owner: r-analyst
+owner: pm
 created: <yyyy-mm-dd>
 severity: <P0 | P1 | P2>
 size: <T-small | T-medium | T-large>

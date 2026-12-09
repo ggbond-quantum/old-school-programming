@@ -20,7 +20,7 @@ suggested cast; the user decides whether to convene. A roundtable is:
 
 | # | Scenario | Where it fires | Suggested cast | Exclusions |
 |---|---|---|---|---|
-| 1 | **Requirement or scope conflict** — two goals, constraints, or stakeholders pull the framing in opposite directions | Feature framing / problem definition (`osp-feature` routes, `osp-problem-definition`) | `r-analyst`, `pm`, `b-analyst` | Simple ambiguity one grill round resolves; use the grill instead |
+| 1 | **Requirement or scope conflict** — two goals, constraints, or stakeholders pull the framing in opposite directions | Feature framing / problem definition (`osp-feature` routes, `osp-problem-definition`) | `pm`, `b-analyst` | Simple ambiguity one grill round resolves; use the grill instead |
 | 2 | **T-large option comparison** — two or more viable designs must be weighed before the ADR draft | Architecture design stage, option checkpoint (`osp-architecture` stage 5; `osp-feature` architecture lane) | `architect`, `dev`, `engineer` | One dominant option with no real runner-up; record why in the checkpoint note instead |
 | 3 | **One-way-door stress test** — an irreversible decision is about to reach the client | Before the one-way-door ticket opens (`osp-architecture` stage 7; `osp-algorithm` Metric gate) | `architect`, `engineer`, `reviewer` | Two-way reversible decisions — the evidence-gate compression already covers them |
 

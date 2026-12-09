@@ -50,8 +50,7 @@ Seven user-facing workflows route these types: `osp-feature`, `osp-bug`,
 |---|---|---|
 | Human client / account owner | The single human account | Decisions, acceptance, and a low-attention workflow; no gate surprises. |
 | Account Manager (`am`) | Resident bot chat + `.osp/` state | A complete, current state; a bounded queue; no unanswered irreversible work. |
-| Product Manager (`pm`) | Direct channel | Product scope and priorities reflected in the PRD. |
-| Requirement Analyst (`r-analyst`) | Direct channel | Precise acceptance criteria and a durable Spec. |
+| Product Manager (`pm`) | Direct channel | Product scope and priorities reflected in the PRD; precise acceptance criteria and a durable Spec. |
 | Architect (`architect`) | Direct channel | Current SAD, accepted ADRs, falsifiable invariants. |
 | Algorithm Designer (`algo-designer`) | Direct channel | Formal problem, metric, protocol, and verdict. |
 | UX Designer / Business Analyst / Builder | Direct channel, on demand | Flows, feasibility, and role packages that match the workflow. |

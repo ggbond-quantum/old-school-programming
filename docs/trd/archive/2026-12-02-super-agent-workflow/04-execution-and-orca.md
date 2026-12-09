@@ -31,8 +31,7 @@ Roles are decoupled from agents: `roles/<id>/` defines persona and responsibilit
 | Layer | Role | Human-visible | Responsibility |
 |---|---|---|---|
 | Manager | `am` Account Manager | Yes (home) | Entry, triage, state, scheduling, attention queue, P0 watch, branch first pass, merge execution |
-| Counsel | `pm` Product Manager | Yes | Product scope, priorities, PRD |
-| Counsel | `r-analyst` Requirement Analyst | Yes | Per-item requirement grilling, acceptance criteria, Spec |
+| Counsel | `pm` Product Manager | Yes | Product scope, priorities, PRD; per-item requirement grilling, acceptance criteria, Spec |
 | Counsel | `architect` Architect | Yes | Architecture decisions, invariants, ADR/TRD |
 | Counsel | `algo-designer` Algorithm Designer | Yes | Problem formalization, metrics, baselines, experiment protocol, Algorithm Note |
 | Counsel | `ux-designer` UX Designer | On demand | Flows, states, interaction contracts |

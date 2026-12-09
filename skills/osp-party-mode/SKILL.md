@@ -22,7 +22,7 @@ Pick two to four roles from the ten packages, chosen for the tension in the ques
 | Product shaping, scope, and users | `pm`, `b-analyst`, `ux-designer` |
 | Technical design and trade-offs | `architect`, `dev`, `engineer` |
 | Reviewing a finished change | `reviewer`, `dev`, `architect` |
-| Requirement wrangling | `r-analyst`, `pm`, `b-analyst` |
+| Requirement wrangling | `pm`, `b-analyst` |
 | Role or agent design | `builder`, `dev` |
 | Delivery pressure versus quality | `pm`, `engineer`, `reviewer` |
 

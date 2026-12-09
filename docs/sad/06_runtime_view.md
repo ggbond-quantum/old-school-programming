@@ -56,7 +56,7 @@ T-large), and at child decomposition. The Bug rubric lives in
 | Stage | Owner | Output | Gate | Human involvement |
 |---|---|---|---|---|
 | intake | AM | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
-| framing | r-analyst / architect / algo-designer | Confirmed framing record | framing gate | **Yes (mandatory)** |
+| framing | pm / architect / algo-designer | Confirmed framing record | framing gate | **Yes (mandatory)** |
 | specify | Same | Primary document: Spec / Refactor Spec / ADR + SAD views / Algorithm Note / MVP parent Spec + PRD/SAD/TRD/ADR | readiness gate | One-way doors only |
 | dispatch | AM | Tasks + self-contained briefs | readiness gate | No |
 | execute | engineer | Branch + commits + evidence | commit gate | No |
@@ -318,7 +318,7 @@ gate-enforced; the brief text never lives in the ticket event
 |---|---|---|
 | AM | Red mainline, data-loss risk, gate offline, security | Immediate interruption |
 | AM | Branch merge decision | Immediate or checkpoint |
-| r-analyst | Requirement deepening (grilling) | Scheduled conversation |
+| pm | Requirement deepening (grilling) | Scheduled conversation |
 | architect | Architecture decision | Scheduled; immediate when blocked |
 | algo-designer | Algorithm decision, protocol approval | Scheduled; immediate when blocked |
 | Anyone | Consultation ticket | Queue, 24-hour default |

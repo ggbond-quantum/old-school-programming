@@ -88,7 +88,7 @@ def test_refactor_architecture_lane_has_the_tlarge_chain():
 def test_triage_has_the_refactor_type_and_rubric():
     skill = read("skills/osp-triage/SKILL.md")
     for token in (
-        "| refactor | delivery | Refactor Spec | architect + r-analyst |",
+        "| refactor | delivery | Refactor Spec | architect + pm |",
         "| refactor | `osp-refactor` |",
         "refactor (T-small)",
         "refactor (T-large)",

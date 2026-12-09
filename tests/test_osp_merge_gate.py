@@ -73,7 +73,7 @@ def make_repo(tmp_path):
     exclude.write_text(".osp/inbox.jsonl\n", encoding="utf-8")
     write(root / "docs" / "specs" / "spec.md",
           "---\nid: spec-x\ntype: spec\nwork_item: K41\nstatus: draft\n"
-          "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Spec\n")
+          "owner: pm\ncreated: 2026-12-02\n---\n\n# Spec\n")
     write(root / "roles" / "engineer" / "role.toml",
           '[role]\nid = "engineer"\nname = "Engineer"\n')
     write(root / ".osp" / "kanban.md",

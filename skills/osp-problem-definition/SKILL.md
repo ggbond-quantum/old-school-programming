@@ -1,6 +1,6 @@
 ---
 name: osp-problem-definition
-description: 'Define the problem before a PRD or Spec. Run a Socratic problem-space exploration, conditionally call brainstorming and deep-recon, grill the remaining frontier with osp-grill, then hand a confirmed problem definition to osp-product-brief and the Spec. PM and r-analyst modes; T-small compressed mode.'
+description: 'Define the problem before a PRD or Spec. Run a Socratic problem-space exploration, conditionally call brainstorming and deep-recon, grill the remaining frontier with osp-grill, then hand a confirmed problem definition to osp-product-brief and the Spec. Product Manager mode; T-small compressed mode.'
 ---
 
 # OSP Problem Definition
@@ -16,9 +16,9 @@ problem-definition stage. It does not re-implement the five tools it uses:
 - `osp-grill` — bounded frontier questioning with the client.
 - `osp-product-brief` — consume the confirmed definition and write the PRD.
 
-The PM owns the product problem and the living PRD. The r-analyst owns
+The PM owns the product problem and the living PRD. The PM also owns
 requirement precision, the grill, and the Spec. The T-small mode is a compressed
-r-analyst path with no PM.
+path that skips the PRD work.
 
 ## Principles
 
@@ -34,7 +34,7 @@ r-analyst path with no PM.
 ## When / When not
 
 Use at the start of a Feature (T-medium or T-large), at a new-project kickoff, or
-when a request is too vague to specify. T-small uses the compressed r-analyst
+when a request is too vague to specify. T-small uses the compressed
 mode.
 
 Do not use for bug reproduction, architecture decisions, algorithm protocols, or
@@ -55,23 +55,23 @@ pure fact lookup; route those to their own work types.
 
 | Step | Owner | Action | Output |
 |---|---|---|---|
-| 0 | AM / r-analyst | Bind `K<n>`, create `docs/research/<date>-<theme>/note.md` and `problem-definition.md`, read the context | Note directory |
+| 0 | AM / pm | Bind `K<n>`, create `docs/research/<date>-<theme>/note.md` and `problem-definition.md`, read the context | Note directory |
 | 1 | PM | Run `osp-advanced-elicitation` in direct `socratic` mode | Note + draft sections |
 | 2 | PM | Conditionally run `osp-brainstorming` (problem-framing preset) and `osp-deep-recon` (codebase / technical / domain) | Note, optional `recon.md` |
-| 3 | r-analyst (AM presents in relay) | `osp-grill`: `direct` presents from the owning role's channel; `relay` has the r-analyst prepare and the AM present verbatim; answers go to `note.md` / `grill.md`; r-analyst updates the draft | Confirmed frontier |
+| 3 | pm (AM presents in relay) | `osp-grill`: `direct` presents from the owning role's channel; `relay` has the pm prepare and the AM present verbatim; answers go to `note.md` / `grill.md`; pm updates the draft | Confirmed frontier |
 | 4 | PM | Run `osp-product-brief` in `consume` mode; write the PRD `index.md`, `business.md`, and `features.md` entry | PRD commit |
-| 5 | r-analyst | Write the Spec (`osp-doc spec`) and run the done checklist | Spec commit |
+| 5 | pm | Write the Spec (`osp-doc spec`) and run the done checklist | Spec commit |
 | 6 | AM | Close the framing ticket, append the worklog, continue the route | State update |
 
-- T-small: the r-analyst runs a compressed Socratic pass and up to three grill
-  rounds, then writes the small Spec; the PM and Step 4 are skipped. The PRD
+- T-small: pm runs a compressed Socratic pass and up to three grill
+  rounds, then writes the small Spec; the PRD step (Step 4) is skipped. The PRD
   changes only if the work touches product scope.
 - T-medium: the step-4 PRD and step-5 Spec are the framing baseline. The
   architecture stage's document-convergence pass finalizes them in one pass; a
   design consequence is recorded in the change TRD until then.
-- The client-facing card belongs to the owning role. In `direct` mode the
-  r-analyst presents it in its own channel; in `relay` mode the AM presents the
-  r-analyst's round verbatim with requester attribution. A subagent without a
+- The client-facing card belongs to the owning role. In `direct` mode
+  pm presents it in its own channel; in `relay` mode the AM presents the
+  pm's round verbatim with requester attribution. A subagent without a
   channel or the host Q&A tool returns the round to the AM instead of asking in
   chat.
 - The grill is the framing gate; there is no separate framing confirmation after
@@ -161,8 +161,7 @@ note is process memory, not a deliverable. `note.md` is append-only;
 
 ## Boundaries
 
-- The PM mode does not write the Spec, code, or architecture decisions; the
-  r-analyst mode does not write the PRD.
+- The PM does not write code or architecture decisions.
 - A T-medium framing PRD/Spec is a baseline, not a freeze; the architecture
   stage's convergence pass owns the final sync.
 - No more than four questions per grill round; no question without options and a

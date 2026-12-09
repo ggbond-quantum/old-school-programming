@@ -4,7 +4,7 @@ type: spec
 work_item: <K<n>>
 status: draft
 supersedes: null
-owner: <r-analyst | algo-designer | engineer>
+owner: <pm | algo-designer | engineer>
 created: <yyyy-mm-dd>
 mode: diagnostic | validation
 frozen_at: none

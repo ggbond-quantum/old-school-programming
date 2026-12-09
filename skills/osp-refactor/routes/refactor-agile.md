@@ -10,7 +10,7 @@ rubric lives in `../../osp-triage/triage.md`.
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | `K<n>`, type `refactor`, size | intake | No |
-| 2 | framing + Refactor Spec | architect + r-analyst | eight-section Spec: goal, behavior contract, inventory, target, batch plan, baseline, acceptance, write-back | framing + readiness | T-small batched; T-medium goal |
+| 2 | framing + Refactor Spec | architect + pm | eight-section Spec: goal, behavior contract, inventory, target, batch plan, baseline, acceptance, write-back | framing + readiness | T-small batched; T-medium goal |
 | 3 | inventory + targeted scan | architect | current structure, callers, coverage, friction points with `file:line` | scan + commit | No |
 | 4 | behavior baseline | engineer + architect | `## Behavior baseline` record | baseline | No |
 | 5 | target design | architect | target module/seam, deletion test, expand-contract decision | target review | T-medium target checkpoint; T-small batched |

@@ -26,13 +26,13 @@ have to decide?**
 
 | Type | Family | Default primary doc | Framing specialist |
 |---|---|---|---|
-| feature | delivery | Spec | r-analyst |
-| bug | delivery | Spec (T-small: `.osp/plan.md`) | r-analyst |
-| refactor | delivery | Refactor Spec | architect + r-analyst |
-| experiment | evidence | Spec | by parent: Algorithm → algo-designer; Bug diagnostic → engineer; Feature/standalone → r-analyst |
+| feature | delivery | Spec | pm |
+| bug | delivery | Spec (T-small: `.osp/plan.md`) | pm |
+| refactor | delivery | Refactor Spec | architect + pm |
+| experiment | evidence | Spec | by parent: Algorithm → algo-designer; Bug diagnostic → engineer; Feature/standalone → pm |
 | architecture | decision | ADR (+ SAD update / change TRD) | architect |
 | algorithm | decision | Algorithm Note | algo-designer |
-| mvp | delivery | Parent Spec (+ PRD / SAD / TRD / ADR) | PM + r-analyst |
+| mvp | delivery | Parent Spec (+ PRD / SAD / TRD / ADR) | pm |
 
 2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`.
    Feature, Bug, Experiment, and Refactor use their five-signal rubrics in

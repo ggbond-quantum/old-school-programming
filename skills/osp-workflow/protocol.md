@@ -441,8 +441,8 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 - `.osp/plan.md` carries `client_interaction: relay|direct`; the AM sets it at
   triage; the default is `direct` (the common multi-agent host). A single-agent
   host sets `relay`.
-- **Scope.** Every specialist client-facing stage: requirements (r-analyst,
-  ux-designer, pm, b-analyst), architecture decisions (architect), and algorithm
+- **Scope.** Every specialist client-facing stage: requirements (pm,
+  ux-designer, b-analyst), architecture decisions (architect), and algorithm
   protocol (algo-designer). The AM keeps intake, dispatch, slot scheduling, and
   merge/accept.
 - **`direct`** (a multi-agent host with a channel per role, such as an Orca bot

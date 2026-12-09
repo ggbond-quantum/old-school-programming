@@ -46,7 +46,7 @@ def make_repo(tmp_path):
     git(root, "config", "commit.gpgsign", "false")
     write(root / "docs" / "specs" / "note.md",
           "---\nid: spec-note\ntype: spec\nwork_item: K1\nstatus: draft\n"
-          "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Note\n")
+          "owner: pm\ncreated: 2026-12-02\n---\n\n# Note\n")
     osp_board.save(root, [
         {"id": "K1", "task": "Done", "type": "feature", "status": "done",
          "primary_doc": "docs/specs/note.md", "updated": "2026-12-02T11:00:00",
@@ -146,7 +146,7 @@ def test_docs_drift_degrades_and_repair_writes_health(tmp_path):
     root, ledger = make_repo(tmp_path)
     write(root / "docs" / "specs" / "note.md",
           "---\nid: spec-note\ntype: spec\nwork_item: K1\nstatus: draft\n"
-          "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Changed\n")
+          "owner: pm\ncreated: 2026-12-02\n---\n\n# Changed\n")
     report = check(root, ledger)
     assert report["circuit"] == "degraded"
     assert next(item for item in report["checks"]
@@ -186,7 +186,7 @@ def test_record_failures_appends_once_per_day(tmp_path):
     root, ledger = make_repo(tmp_path)
     write(root / "docs" / "specs" / "note.md",
           "---\nid: spec-note\ntype: spec\nwork_item: K1\nstatus: draft\n"
-          "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Changed\n")
+          "owner: pm\ncreated: 2026-12-02\n---\n\n# Changed\n")
     first = check(root, ledger, record=True)
     assert first["recorded"]
     path = root / ".osp" / "failures.jsonl"

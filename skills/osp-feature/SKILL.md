@@ -27,7 +27,7 @@ size rubric in `../osp-triage/triage.md` and choose the lane.
 | Size | Lane | Notes |
 |---|---|---|
 | T-small | `routes/feature-agile.md` | PM and architect compressed or skipped |
-| T-medium | `routes/feature-agile.md` | Full PM -> r-analyst -> architecture -> engineer chain |
+| T-medium | `routes/feature-agile.md` | Full PM -> architecture -> engineer chain |
 | T-large | `routes/feature-architecture.md` | Parent Feature + `osp-architecture-scan` + `osp-doc-review` + `osp-decompose` + `osp-propagate` + `osp-integrated-acceptance` + child Features |
 
 A T-large Feature keeps the Feature type; it does not switch to

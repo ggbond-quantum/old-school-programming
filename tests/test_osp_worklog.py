@@ -33,7 +33,7 @@ def make_project(tmp_path):
     doc.parent.mkdir(parents=True)
     doc.write_text(
         "---\nid: spec-x\ntype: spec\nwork_item: K68\nstatus: draft\n"
-        "owner: r-analyst\ncreated: 2026-12-06\n---\n\n# Spec\n",
+        "owner: pm\ncreated: 2026-12-06\n---\n\n# Spec\n",
         encoding="utf-8")
     return root
 

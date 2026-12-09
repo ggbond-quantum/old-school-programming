@@ -9,7 +9,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | Work item `K<n>`, size T-small, route agile | intake | No |
-| 2 | problem definition | r-analyst | `osp-problem-definition` compressed mode: Socratic + up to 3 grill rounds; then `docs/specs/<date>-<slug>.md` | framing + commit | Up to 3 rounds (<=4 questions each) |
+| 2 | problem definition | pm | `osp-problem-definition` compressed mode: Socratic + up to 3 grill rounds; then `docs/specs/<date>-<slug>.md` | framing + commit | Up to 3 rounds (<=4 questions each) |
 | 3 | implement | engineer | `osp-build` (one-shot allowed) + `osp-tdd`; one commit request per commit | commit | No |
 | 4 | review | reviewer (optional) | `## Review` section in the Spec + worklog | review | No |
 | 5 | merge + accept | AM + client | One combined merge+accept ticket | merge+accept | Yes, once |
@@ -19,8 +19,8 @@ Rules:
 
 - PM and architect are skipped. If the work touches product scope or
   architecture, the AM re-grades it to T-medium at the next boundary.
-- The r-analyst runs `osp-problem-definition` in compressed mode. It presents
-  each grill card itself in `direct`; in `relay` the AM presents the r-analyst's
+- pm runs `osp-problem-definition` in compressed mode. It presents
+  each grill card itself in `direct`; in `relay` the AM presents the pm's
   round verbatim. The grill is the framing gate, so there is no separate framing
   ticket.
 - Review is optional; the AM decides, and the client may request one. When
@@ -34,9 +34,9 @@ Rules:
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | Work item `K<n>`, size T-medium, route agile | intake | No |
-| 2 | problem definition | PM + r-analyst | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; r-analyst grill up to 5 rounds; PM writes the living PRD, r-analyst writes the Spec (framing baseline) | commit + framing tickets | Up to 5 rounds (<=4 questions each) |
+| 2 | problem definition | pm | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; grill up to 5 rounds; PM writes the living PRD and the Spec (framing baseline) | commit + framing tickets | Up to 5 rounds (<=4 questions each) |
 | 3 | architecture design deltas | ux-designer, then architect | Ordered: `osp-ux` if user-visible -> `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design`; the architect merges SAD/change-TRD deltas. No PRD/Spec edits here; downstream consequences go to the change TRD `## Downstream deltas`. | design deltas recorded | One-way doors only |
-| 4 | document convergence | PM + r-analyst + ux-designer; architect finalizes | One pass per document: r-analyst syncs the Spec once; PM and UX sync the PRD once on disjoint files; architect finalizes the change TRD/SAD. One review covers all. | convergence + commit | No |
+| 4 | document convergence | PM + ux-designer; architect finalizes | One pass per document: PM syncs the Spec once; PM and UX sync the PRD once on disjoint files; architect finalizes the change TRD/SAD. One review covers all. | convergence + commit | No |
 | 5 | implement | engineer | `osp-build` (full plan if over the threshold) + `osp-tdd`; one commit request per commit | commit | No |
 | 6 | review | reviewer (conditional) | `## Review` section + worklog | review | No |
 | 7 | merge + accept | AM + client | One combined merge+accept ticket | merge+accept | Yes, once |
@@ -55,7 +55,7 @@ Rules:
 - **Roundtable proposal (framing)**: when the framing surfaces a real
   requirement or scope conflict — goals or stakeholders pulling in opposite
   directions that grill rounds cannot dissolve — the AM must propose a
-  roundtable (`r-analyst`, `pm`, `b-analyst`; scenario 1 in
+  roundtable (`pm`, `b-analyst`; scenario 1 in
   `../../osp-workflow/roundtable.md`). The user decides whether to convene;
   it is never a gate and never a ticket.
 - The architecture stage uses the living SAD plus a change TRD when needed: `osp-ux` (if user-visible),

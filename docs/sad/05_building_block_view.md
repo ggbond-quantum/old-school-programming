@@ -33,7 +33,7 @@ flowchart TB
     end
     subgraph Roles[roles/]
         Manager[am]
-        Counsel[pm, r-analyst, architect, algo-designer, ux-designer, ui-designer, b-analyst, builder]
+        Counsel[pm, architect, algo-designer, ux-designer, ui-designer, b-analyst, builder]
         Execution[engineer, reviewer]
     end
     subgraph Skills[skills/]
@@ -111,8 +111,7 @@ decoupled from any particular agent id.
 | Layer | Roles | Human-visible | Responsibility |
 |---|---|---|---|
 | Manager | `am` | Yes (home) | Entry, triage, state, scheduling, attention queue, P0 watch, branch first pass, merge execution. |
-| Counsel | `pm` | Yes | Product scope, priorities, PRD. |
-| Counsel | `r-analyst` | Yes | Requirement grilling, acceptance criteria, Spec. |
+| Counsel | `pm` | Yes | Product scope, priorities, PRD; requirement grilling, acceptance criteria, Spec. |
 | Counsel | `architect` | Yes | Architecture decisions, SAD, invariants, ADRs. |
 | Counsel | `algo-designer` | Yes | Problem formalization, metrics, baselines, protocol, Algorithm Note. |
 | Counsel | `ux-designer` | On demand | Flows, states, interaction contracts. |
@@ -246,7 +245,7 @@ the gate is a behavioural object.
 | Work item | `K<n>` | `kanban.md` row + primary-document front-matter | AM (account) / stage role (content) | Unit of continuity and scheduling. |
 | Decision ticket | `D<n>` | `.osp/inbox.jsonl` | Requesting specialist / AM records | The only thing allowed to consume human attention. |
 | Task | Orca dispatch id | Orca run/task (transient) + worklog | AM dispatches / worker executes | Self-contained brief; no third index. |
-| Artifact | Path + front-matter id | `docs/` + derived docs index | pm / r-analyst / architect / algo-designer | PRD / TRD / Spec / ADR / Algorithm Note / SAD. |
+| Artifact | Path + front-matter id | `docs/` + derived docs index | pm / architect / algo-designer | PRD / TRD / Spec / ADR / Algorithm Note / SAD. |
 | Evidence | Commit hash + command | Worklog + Spec checkboxes + commit | Reviewer | The agent side of the two-gate model. |
 | Gate | Name | Git hooks / inbox / Spec | System | Commit / merge / evidence / decision / done. |
 

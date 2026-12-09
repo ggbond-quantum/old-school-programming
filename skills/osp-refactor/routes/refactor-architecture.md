@@ -11,7 +11,7 @@ and UX work.
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | parent `K<n>`, type `refactor`, T-large | intake | No |
-| 2 | framing + parent Spec | architect + r-analyst | eight-section parent Refactor Spec | framing | goal confirmation |
+| 2 | framing + parent Spec | architect + pm | eight-section parent Refactor Spec | framing | goal confirmation |
 | 3 | full scan | `osp-architecture-scan` mode `full` | `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
 | 4 | behavior baseline | `osp-baseline` mode `refactor` record | `## Behavior baseline` | baseline | No |
 | 5 | target design | `osp-codebase-design` + `osp-architecture-design` | change TRD + ADR draft with plain-language summary + SAD view deltas | target design | No |

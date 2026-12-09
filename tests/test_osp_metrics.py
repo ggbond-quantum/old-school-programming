@@ -45,7 +45,7 @@ def make_root(tmp_path):
           )) + "\n")
     write(root / "docs" / "specs" / "note.md",
           "---\nid: spec-note\ntype: spec\nwork_item: K1\nstatus: draft\n"
-          "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Note\n")
+          "owner: pm\ncreated: 2026-12-02\n---\n\n# Note\n")
     osp_docs_index.rebuild(root)
     write(root / ".osp" / "roles" / "engineer" / "worklog.jsonl",
           "\n".join(json.dumps(entry) for entry in (

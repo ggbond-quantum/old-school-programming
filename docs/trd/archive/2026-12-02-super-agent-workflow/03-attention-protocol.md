@@ -74,7 +74,7 @@ is gate-enforced; the brief text never lives in the ticket event
 |---|---|---|
 | AM | Red mainline, data-loss risk, gate offline, security | Immediate interruption |
 | AM | Branch merge decision | Immediate or checkpoint |
-| r-analyst | Requirement deepening (grilling) | Scheduled conversation |
+| pm | Requirement deepening (grilling) | Scheduled conversation |
 | architect | Architecture decision | Scheduled; immediate when blocked |
 | algo-designer | Algorithm decision, protocol approval | Scheduled; immediate when blocked |
 | Anyone | Consultation ticket | Queue, 24-hour default |

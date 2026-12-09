@@ -41,7 +41,7 @@ Bug rating is two-dimensional: **severity** (P0/P1/P2) drives urgency and interr
 | Stage | Owner | Output | Gate | Human involvement |
 |---|---|---|---|---|
 | intake | AM | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
-| framing | r-analyst / architect / algo-designer | Confirmed framing record | framing gate | **Yes (mandatory)** |
+| framing | pm / architect / algo-designer | Confirmed framing record | framing gate | **Yes (mandatory)** |
 | specify | Same | Primary document: Spec / ADR+TRD / Algorithm Note | readiness gate | One-way doors only |
 | dispatch | AM | Tasks + self-contained briefs | readiness gate | No |
 | execute | engineer | Branch + commits + evidence | commit gate | No |

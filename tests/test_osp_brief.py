@@ -27,7 +27,7 @@ def make_project(tmp_path, status="doing", primary="docs/specs/spec.md",
         doc.parent.mkdir(parents=True)
         doc.write_text(
             "---\nid: spec-x\ntype: spec\nwork_item: K41\nstatus: draft\n"
-            "owner: r-analyst\ncreated: 2026-12-02\n---\n\n# Spec\n\n"
+            "owner: pm\ncreated: 2026-12-02\n---\n\n# Spec\n\n"
             "PRIMARY-MARKER\n\n- [ ] one criterion\n",
             encoding="utf-8")
     worklog = root / ".osp" / "roles" / "engineer" / "worklog.jsonl"

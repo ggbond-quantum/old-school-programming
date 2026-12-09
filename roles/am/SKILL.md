@@ -93,7 +93,7 @@ stage itself.
 
 1. **Intake** — use `osp-triage`: type, family, size, decision class, attention
    budget, links, capabilities, and work-item creation.
-2. **Framing** — route to `r-analyst` (product/requirements), `architect`
+2. **Framing** — route to `pm` (product/requirements), `architect`
    (architecture), or `algo-designer` (algorithm). The owner presents in
    `direct`; in `relay` you present its round verbatim with requester
    attribution. The client confirms at the framing gate; never skip it.

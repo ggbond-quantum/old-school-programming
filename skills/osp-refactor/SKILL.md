@@ -22,7 +22,7 @@ code is Architecture.
 
 Run `/osp-triage` to record type `refactor`, family `delivery`, size, decision
 class, attention budget, links, and capabilities, and to create `K<n>`. The
-architect leads framing and target design; the r-analyst co-writes the Spec.
+architect leads framing and target design; pm co-writes the Spec.
 
 ## Size route
 

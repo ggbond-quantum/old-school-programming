@@ -11,7 +11,7 @@ lives in `../../osp-triage/triage.md`.
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | `K<n>`, mode=validation, size, parent, budget | intake | 0 |
-| 2 | framing | algo-designer / r-analyst + client | hypothesis, variables, metric, decision impact | framing | 1 |
+| 2 | framing | algo-designer / pm + client | hypothesis, variables, metric, decision impact | framing | 1 |
 | 3 | protocol + freeze | owner + client | full pre-registration; commit; `frozen_at: <commit>` | protocol + readiness | 1 |
 | 4 | instrument RED→GREEN + candidate sanity | engineer (`osp-tdd`) | known-answer RED/GREEN, determinism, tiny-fixture sanity | commit | 0 |
 | 5 | run | engineer | Run record; failure classification | run | 0 |

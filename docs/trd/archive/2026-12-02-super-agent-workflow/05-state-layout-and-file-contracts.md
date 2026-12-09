@@ -79,7 +79,7 @@ Fields in [03 Attention Protocol](03-attention-protocol.md). Events: `opened / a
 ### `docs/index.jsonl` (AM writes, not committed)
 
 ```json
-{"ts":"...","event":"created|updated|accepted|superseded","doc":"docs/specs/x.md","doc_id":"spec-2026-12-02-x","work_item":"K37","type":"spec","status":"draft","rev":"<commit>","actor":"r-analyst"}
+{"ts":"...","event":"created|updated|accepted|superseded","doc":"docs/specs/x.md","doc_id":"spec-2026-12-02-x","work_item":"K37","type":"spec","status":"draft","rev":"<commit>","actor":"pm"}
 ```
 
 Derived cache; when it disagrees with a document, the document wins; rebuild fixes it.
@@ -103,7 +103,7 @@ type: spec
 work_item: K37
 status: draft
 supersedes: null
-owner: r-analyst
+owner: pm
 created: 2026-12-02
 ---
 ```

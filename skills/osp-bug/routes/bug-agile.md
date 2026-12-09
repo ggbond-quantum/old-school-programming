@@ -10,7 +10,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | `K<n>`, severity, size T-small, `.osp/plan.md` metadata | intake | P0 notification |
-| 2 | RED reproduce | engineer (`osp-tdd`; r-analyst internal framing) | Failing test or deterministic script with captured output | RED | No |
+| 2 | RED reproduce | engineer (`osp-tdd`; pm internal framing) | Failing test or deterministic script with captured output | RED | No |
 | 3 | fix | engineer | Code; one-line root cause in `plan.md` | commit | No |
 | 4 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | commit | No |
 | 5 | evidence review | reviewer | Worklog verdict | review | No |
@@ -47,7 +47,7 @@ Rules:
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | `K<n>`, severity, size T-medium | intake | No |
-| 2 | framing + Spec | r-analyst + client | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; six framing items; at most one clarification round | framing + readiness | Yes, once |
+| 2 | framing + Spec | pm + client | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; six framing items; at most one clarification round | framing + readiness | Yes, once |
 | 3 | RED reproduce | engineer (`osp-tdd`) | Failing test or deterministic script with output | commit | No |
 | 4 | fix | engineer | Code; root cause written before GREEN | commit | No |
 | 5 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | commit | No |

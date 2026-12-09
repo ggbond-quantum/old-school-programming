@@ -33,7 +33,7 @@ document directories (`prd`, `trd`, `specs`, `adr`, `algorithms`, `plans`,
 `sad`). It is rebuilt deterministically from front-matter:
 
 ```json
-{"ts":"...","event":"created","doc":"docs/specs/x.md","doc_id":"spec-2026-12-02-x","work_item":"K37","type":"spec","status":"draft","supersedes":null,"owner":"r-analyst","created":"2026-12-02","rev":"sha256:..."}
+{"ts":"...","event":"created","doc":"docs/specs/x.md","doc_id":"spec-2026-12-02-x","work_item":"K37","type":"spec","status":"draft","supersedes":null,"owner":"pm","created":"2026-12-02","rev":"sha256:..."}
 ```
 
 For `docs/sad/**` the entry is inferred and includes the type/version fields:

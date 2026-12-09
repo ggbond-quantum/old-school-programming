@@ -10,8 +10,8 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | `K<n>`, type `mvp`, T-large, entry checks, four-gate budget | intake | No |
-| 2 | problem definition | PM + r-analyst | `osp-problem-definition` (Socratic + conditional brainstorming/deep-recon); grill <=6 rounds, <=4 questions each; living PRD six files; parent Spec skeleton | commit + G1 | Yes (G1) |
-| 3 | MVP scope | PM + r-analyst | In/out list, success metric, demo path -> PRD `features.md`/`roadmap.md` + parent Spec acceptance themes | commit + G2 | Yes (G2) |
+| 2 | problem definition | pm | `osp-problem-definition` (Socratic + conditional brainstorming/deep-recon); grill <=6 rounds, <=4 questions each; living PRD six files; parent Spec skeleton | commit + G1 | Yes (G1) |
+| 3 | MVP scope | pm | In/out list, success metric, demo path -> PRD `features.md`/`roadmap.md` + parent Spec acceptance themes | commit + G2 | Yes (G2) |
 | 4 | greenfield recon | architect | `osp-architecture-scan` mode `greenfield`: repository, documents, toolchain, external dependencies, reference implementations, constraints, unknowns; receipt; no invented import graph | scan | No |
 | 5 | UX contract (conditional) | ux-designer | `osp-ux` only when the MVP has a user-visible interface -> PRD `user-flows.md`/`features.md` | commit | No |
 | 6 | domain model | architect | `osp-domain-modeling` -> `docs/CONTEXT.md` + SAD delta proposal | commit | No |

@@ -44,7 +44,7 @@ def test_docs_index_entry_has_required_fields():
         "type": "spec",
         "status": "draft",
         "supersedes": None,
-        "owner": "r-analyst",
+        "owner": "pm",
         "created": "2026-12-02",
         "rev": "sha256:abc",
     }

@@ -118,7 +118,7 @@ to `.osp/inbox.archive.jsonl` to keep the active file small.
 ### `docs/index.jsonl` (AM writes, not committed)
 
 ```json
-{"ts":"...","event":"created|updated|accepted|superseded","doc":"docs/specs/x.md","doc_id":"spec-2026-12-02-x","work_item":"K37","type":"spec","status":"draft","supersedes":null,"owner":"r-analyst","created":"2026-12-02","rev":"sha256:..."}
+{"ts":"...","event":"created|updated|accepted|superseded","doc":"docs/specs/x.md","doc_id":"spec-2026-12-02-x","work_item":"K37","type":"spec","status":"draft","supersedes":null,"owner":"pm","created":"2026-12-02","rev":"sha256:..."}
 ```
 
 SAD entries add `type: sad`, `status: living`, `work_item: null`, and the
@@ -148,7 +148,7 @@ type: spec
 work_item: K37
 status: draft
 supersedes: null
-owner: r-analyst
+owner: pm
 created: 2026-12-02
 ---
 ```

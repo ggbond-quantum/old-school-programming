@@ -11,7 +11,7 @@ deterministic failure signature to the parent Bug. Shared gates live in
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | AM | `K<n>`, mode=diagnostic, parent Bug, size T-small/T-medium | intake | 0 |
-| 2 | framing | engineer (r-analyst only if the question is ambiguous) | failure signature, conditions, N, environment, what counts as a cause/signature | framing (the parent Bug already confirmed the question) | 0 |
+| 2 | framing | engineer (pm only if the question is ambiguous) | failure signature, conditions, N, environment, what counts as a cause/signature | framing (the parent Bug already confirmed the question) | 0 |
 | 3 | protocol | engineer + AM record | N-run plan, seed/environment, instrumentation, stopping rule, compute budget | protocol (AM approves; no client touch) | 0 |
 | 4 | instrument RED→GREEN | engineer (`osp-tdd`) | signature detector/capture harness with a known-answer test and a determinism check | commit | 0 |
 | 5 | run | engineer | Run record; environment retries | run | 0 |
