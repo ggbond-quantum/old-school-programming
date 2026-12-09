@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.7
-applies_to: 0.3.7
+version: 0.3.8
+applies_to: 0.3.8
 ---
 
 # 03 Context and Scope

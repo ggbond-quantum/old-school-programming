@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schema/plugin.json",
   "name": "old-school-programming",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "File-based governance layer for AI-assisted work: roles, skills, hooks, documents, work logs, and a cross-session board.",
   "author": {
     "name": "OSP"

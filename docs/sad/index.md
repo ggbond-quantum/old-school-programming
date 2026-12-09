@@ -1,13 +1,13 @@
 ---
 type: sad
-version: 0.3.7
-applies_to: 0.3.7
+version: 0.3.8
+applies_to: 0.3.8
 ---
 
 # Software Architecture Document — Old-School Programming (OSP)
 
 - Status: living (current architecture, not a dated snapshot)
-- Applies to: OSP 0.3.7
+- Applies to: OSP 0.3.8
 - Owner: `architect` (sole writer); the AM schedules updates; the reviewer checks
   consistency with the decision log.
 - Entry point: this file. Every section is a view of the same system at the same
@@ -130,7 +130,7 @@ work item's primary document remains its Spec, ADR, or Algorithm Note.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
-| 0.3.7 | 2026-12-09 | PM foreground in relay; front-role and worktree contract | ADR 2026-12-09-pm-front-relay |
+| 0.3.8 | 2026-12-09 | PM foreground in relay; front-role and worktree contract | ADR 2026-12-09-pm-front-relay |
 | 0.3.7 | 2026-12-09 | Direct mode hands off to the owning bot and stops on handoff failure | Bug K91 |
 | 0.3.6 | 2026-12-08 | AM dispatch: work dir first, worktree root, one child branch per bot session | ADR 2026-12-08-am-dispatch-branch-session |
 | 0.3.5 | 2026-12-08 | Orca worker worktrees pinned to the repository drive | Bug K89 |
