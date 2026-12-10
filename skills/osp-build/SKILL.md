@@ -41,6 +41,9 @@ that only record existing work.
 - `docs/prd/<...>/features.md` when the Spec traces to a PRD.
 - `.osp/plan.md` and the board row in `.osp/kanban.md`.
 - `.osp/capabilities.md` for subagent capability.
+- `skills/serena/SKILL.md` when symbol-level location or change planning helps;
+  the Serena MCP is optional, the fallback is file reads + grep, and all edits
+  stay in the normal file editor.
 
 ## Ready for development standard
 

@@ -45,6 +45,10 @@ radius, seam/interface change, reversibility, and test/characterization gap.
   goal/non-goals, behavior contract, current inventory, target structure, batch
   plan, baseline evidence, acceptance criteria, review/write-back. Missing a
   section means not ready.
+- **Impact inventory.** With the Serena MCP installed, load
+  `skills/serena/SKILL.md` and use `find_referencing_symbols` and
+  `find_implementations` to inventory callers before the baseline; optional,
+  fallback file reads + grep.
 - **Baseline before structure.** `osp-baseline` mode `refactor` records the
   full suite, public behavior, characterization tests, and golden paths. The
   baseline stays green after every batch and at acceptance. A red baseline

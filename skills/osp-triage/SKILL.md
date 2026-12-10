@@ -97,7 +97,9 @@ merge and acceptance share one ticket.
    fallback. For each match, record `capability`, `tool`, `fallback`, and
    `required|optional` in `.osp/plan.md`. A missing required capability is
    `BLOCKED: missing <capability>`; a missing optional capability records `none`
-   and uses the OSP fallback. Serena is optional (fallback: file reads + grep).
+   and uses the OSP fallback. Serena is optional (fallback: file reads + grep);
+   when the MCP is present, load `skills/serena/SKILL.md` and query symbols
+   before reading whole files.
 7. **Create the work item**:
    `python scripts/osp_board.py add "<task>" --spec <primary_doc> --type <type>
    [--parent K<n>]` then `python scripts/osp_board.py move K<n> doing`.

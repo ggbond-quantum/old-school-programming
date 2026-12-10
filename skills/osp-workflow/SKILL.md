@@ -77,7 +77,9 @@ five-signal size rubrics live in `osp-triage`.
    Record `capability`, `tool`, `fallback`, and `required|optional` in
    `.osp/plan.md`. A missing required capability is `BLOCKED: missing
    <capability>`; a missing optional one records `none` and uses the OSP
-   fallback. Serena is optional (fallback: file reads + grep).
+   fallback. Serena is optional (fallback: file reads + grep); when the MCP is
+   present, load `skills/serena/SKILL.md` and query symbols before reading
+   whole files.
 7. **Dispatch** — `direct` delivery has exactly two direct-mode handoff links:
    the router hands the item to the PM bot, and the PM hands stages to
    specialist bots; never the router to a specialist. `relay` (L0): the PM builds one
