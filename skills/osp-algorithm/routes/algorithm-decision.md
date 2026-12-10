@@ -26,6 +26,15 @@ constraints, and the metric. The protocol and the verdict are the other two
 client gates. Algorithm has no code merge and no separate acceptance gate; the
 verdict is the acceptance.
 
+## Extension checks
+
+The decision lead reads the `Extensions:` line in `.osp/plan.md` at intake and
+runs `python scripts/osp_extension.py check` when it names ids. An invalid
+enabled registry is `BLOCKED: invalid extensions`. At each matching stage, apply
+the enabled `checks`, document requirements, and the attached skill;
+`advisory` adds checklist items, `required` blocks. See
+`../../osp-extension/SKILL.md`.
+
 ## Framing and metric gate
 
 - The client defines the metric; the agent may propose candidates in the brief

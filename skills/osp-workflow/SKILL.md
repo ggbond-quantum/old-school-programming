@@ -45,6 +45,11 @@ five-signal size rubrics live in `osp-triage`.
 0b. **Triggers** — drain `route=am|ticket` from `.osp/triggers.jsonl` with
     `osp_trigger.py list`; route each to a work item or a ticket before new
     work. In relay the PM drains them too.
+0c. **Extensions** — read the `Extensions:` line in `.osp/plan.md`. When it
+    names ids, run `python scripts/osp_extension.py check` and load
+    `skills/osp-extension/SKILL.md`; at each matching stage apply the enabled
+    checks, document requirements, and the attached skill. An invalid enabled
+    registry is `BLOCKED: invalid extensions`; `none` changes nothing.
 1. **Intake** — the router (decision lead for a decision route) runs
    `/osp-triage`: type, family, size, decision class, attention budget, links,
    capabilities; create `K<n>` and move it to `doing`. A delivery item is
@@ -62,9 +67,9 @@ five-signal size rubrics live in `osp-triage`.
    accepted status and a recorded decision. This is the requirement commit in
    a delivery item.
 4. **Session checklist and board** — the worker lead refreshes `.osp/plan.md`
-   with Task / Spec / Board / Stage / Type / Owner / Attention budget and
-   mirrors the Spec criteria; the router keeps the board row `doing` and
-   `.osp/state.md`. In relay the PM does both.
+   with Task / Spec / Board / Stage / Type / Owner / Attention budget /
+   Extensions and mirrors the Spec criteria; the router keeps the board row
+   `doing` and `.osp/state.md`. In relay the PM does both.
 5. **Role cast** — the worker lead reads `roles/<id>/SOUL.md`, `role.toml`, and
    `SKILL.md` (in that order) for the 1–4 specialist workers the route is
    considering. Do not load a role you have not read. During implementation,

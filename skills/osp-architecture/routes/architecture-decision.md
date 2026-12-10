@@ -26,6 +26,15 @@ is user-visible. The design procedures are `osp-domain-modeling`,
 `osp-codebase-design`, and `osp-architecture-design`; this workflow owns the
 decision item and its gates.
 
+## Extension checks
+
+The decision lead reads the `Extensions:` line in `.osp/plan.md` at intake and
+runs `python scripts/osp_extension.py check` when it names ids. An invalid
+enabled registry is `BLOCKED: invalid extensions`. At each matching stage, apply
+the enabled `checks`, document requirements, and the attached skill;
+`advisory` adds checklist items, `required` blocks. See
+`../../osp-extension/SKILL.md`.
+
 ## Framing gate
 
 - The client confirms the decision question, scope, constraints, and acceptance.

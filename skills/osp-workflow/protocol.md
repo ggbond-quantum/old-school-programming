@@ -567,6 +567,29 @@ route's process; the protocol below names the specific lead.
 - Files are the truth: the presenting lead writes the Q&A to the note/worklog;
   leads read files, not another agent's chat.
 
+## Extension interface
+
+- `.osp/extensions.json` (schema version 1) is the declarative registry for
+  software-engineering disciplines. Each entry declares `id`, `title`, `stages`,
+  and `enforcement`, plus optional `checks`, `documents`, `skill`, and `notes`.
+  There is no executable hook and no eighth work type.
+- Allowed stages: `framing`, `specify`, `architecture`, `execute`, `review`,
+  `accept`, `close`.
+- Stage 0 reads the `- Extensions:` line in `.osp/plan.md`; when it names ids,
+  run `python scripts/osp_extension.py check`. An invalid enabled registry is
+  `BLOCKED: invalid extensions`; `none` changes nothing.
+- Activation: one `- Extensions: <id>, ...` line in `.osp/plan.md` (`none` by
+  default). Only enabled entries apply; an unknown enabled id is an error.
+- A matching stage adds the enabled `checks` to its checklist, applies
+  `documents` to the named artifacts, and loads the `skill`. `advisory` adds
+  items only; `required` blocks once enabled.
+- `python scripts/osp_extension.py check` validates the registry and the enabled
+  ids; an invalid enabled registry is `BLOCKED: invalid extensions`. `list`
+  shows each entry as `enabled` or `available`.
+- The validator and the registry never execute code or edit files.
+- Contract owner: `skills/osp-extension/SKILL.md`; templates live in
+  `templates/extension/`.
+
 ## Triggers, threads, and channels
 
 - Every external event enters through `python scripts/osp_trigger.py ingest`
