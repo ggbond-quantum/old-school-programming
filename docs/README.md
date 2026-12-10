@@ -136,12 +136,13 @@ Role packages in [roles/](../roles/) define each role's Mission / Reads /
 Produces / Checklist (`role.toml` + `SKILL.md`); the matrix below is derived from
 them. Menu actions point at local skills in [`skills/osp-*`](../skills/).
 
-- Account Manager → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md`
-- Requirement analyst → PRD `business.md` + `features.md`
+- Router (AM) → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md` + the PM brief
+- Worker lead (PM) → the active PRD/Spec + the worker role packages + the item worktree
+- Decision lead (architect / algo-designer) → SAD + ADRs or the Algorithm Note + `docs/CONTEXT.md`
 - Engineer → SAD crosscutting concepts + change TRD + the active Spec (+ `features.md` for flows); `osp-build` / `osp-implement-spec` / `osp-tdd` / `osp-wizard`
 - Architect → SAD + ADRs + `docs/CONTEXT.md`; `osp-architecture-design` / `osp-codebase-design` / `osp-domain-modeling` / `osp-prototype`
 - Algorithm designer → the Algorithm Note + the metric/baseline section
-- Reviewer → SAD views + the active Spec's acceptance criteria
+- Reviewer → SAD views + the active Spec's acceptance criteria + the requirement commit diff
 
 Role packages, work logs, and the board are files; there is no role server,
 SQLite index, web console, or terminal CLI.
@@ -237,8 +238,9 @@ leave the row unchanged. Board mutations reach git only through the commit gate.
 
 `skills/old-school-programming` carries the execution discipline;
 The seven type workflows (`osp-feature`, `osp-bug`, `osp-refactor`,
-`osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp`) are the AM
-entry points;
+`osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp`) are the route
+entry points: delivery starts with the router/PM, architecture and algorithm
+start with their decision lead;
 `osp-workflow` is the internal core. `/osp-triage` classifies a request and `/osp-attention` owns
 the ticket queue, slots, and checkpoints.`/osp-dispatch` builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
 events back to files (`scripts/osp_events.py`); `/osp-merge` enforces the local
@@ -250,8 +252,9 @@ PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.
 External events enter through `scripts/osp_trigger.py ingest` into
 `.osp/triggers.jsonl`; the fast path routes `worker | am | ticket | drop`, and
-the AM drains `am/ticket` triggers at SessionStart, dispatch, and checkpoints.
-A thread groups events for one work item or external PR/IM topic; the AM includes
+the route lead drains `am/ticket` triggers at SessionStart, dispatch, and
+checkpoints. A thread groups events for one work item or external PR/IM topic;
+the route lead includes
 the latest thread events in the bounded brief.
 
 `/osp-help` is a static, user-invoked beginner guide to the seven workflows; use
@@ -293,11 +296,11 @@ one round is one framing ticket and one touch, with at most four questions.
 The roundtable (`osp-party-mode`) is a moderated 2–4 role debate. Its trigger
 contract lives in `osp-workflow/roundtable.md`: at three moments — requirement
 conflict in framing, a T-large option comparison, and a one-way-door stress
-test — the AM must propose convening one; the user decides. It is never a gate
+test — the route lead must propose convening one; the user decides. It is never a gate
 and never opens an attention ticket. Claims carry evidence or are marked as
 opinion; only evidence-backed decisions enter the closing table. A session can
 leave minutes under `docs/meetings/` (template `templates/process/minutes.md`), and its
-conclusions reach an ADR only through the AM handoff to the owning writer skill
+conclusions reach an ADR only through the route-lead handoff to the owning writer skill
 ([ADR: roundtable and minutes](adr/2026-12-05-roundtable-and-minutes.md)).
 
 The architecture design stage splits the old `osp-architecture` into
@@ -345,33 +348,31 @@ Review uses `osp-code-review` (Standards/Structure lenses, quick/thorough,
 Blocker/High/Medium/Low) and `osp-receive-review`; T-large design review uses
 `osp-doc-review` before the decision and after propagation. `osp-pr` opens one
 stage PR per parent K from the working branch to `main`/`master` as a review
-artifact (a local package in L0, a hosted PR in L1); the AM first-passes it and
+artifact (a local package in L0, a hosted PR in L1); the router first-passes it and
 escalates one-way doors. The merge itself stays local. Commits use Conventional
 Commits in English; message lint is reserved in `osp_commit_gate`.
 
 ## Execution transport — L1 and L0
 
-**L1** dispatches each task to an Orca worker in its own worktree. The client's
-working directory is recorded in `.osp/plan.md` before triage; worktree
-placement follows Orca's own project settings (OSP follows the
-`orca worktree create` receipt), and each bot session gets one child
-branch created with `orca worktree create` (never `new-child`/`new-top-level`).
-One child branch belongs to one session and is never reused; it integrates back
-into the work-item branch, and only the work-item branch merges to `main`, once
-at close. The brief is
-bounded to the role package, the primary document, the last five worklog
-records, and an optional `.osp/context/` excerpt. The AM records `worker-start`,
+**L1** dispatches the direct-mode handoff chain: the router hands the item to
+the PM bot, and the PM hands stages to specialist bots (or Orca workers). A
+delivery item has **one branch and one worktree** created with
+`orca worktree create`; every delivery worker uses that worktree serially. The
+per-role session child branch is retired; the work-item branch merges to
+`main` once at close. The client's working directory is recorded in
+`.osp/plan.md` before triage; worktree placement follows Orca's own project
+settings and the `orca worktree create` receipt. The brief is bounded to the
+role package, the primary document, the last five worklog records, and an
+optional `.osp/context/` excerpt. The route lead records `worker-start`,
 `worker-done`, `ask`, `escalation`, and `merge` in `.osp/`; Orca history is
-reference only. Ticket worktrees are based on the work-item branch and
-integrate back into it; only the work-item branch merges to `main`, once at
-close. **L0** runs the same protocol sequentially without Orca
+reference only. **L0** runs the same protocol sequentially without Orca
 (sub-agent or the same agent) and records the degradation. Merge is always a
-local branch: AM first pass, mandatory human ticket, `--no-ff` merge; there is
-no PR-hosted merge path and no auto-merge. A stage PR is a review artifact, not
-a merge path. All merges are serialized through the AM; before a merge ticket,
-the candidate refreshes onto the current integration head and re-runs its
-verification. A stale base re-runs the first pass. Refresh is merge-forward, not
-rebase. Same-file or same-module work items serialize; a T-small Bug batch
+local branch: router first pass, mandatory human ticket, `--no-ff` merge; there
+is no PR-hosted merge path and no auto-merge. A stage PR is a review artifact,
+not a merge path. All merges are serialized through the router; before a merge
+ticket, the candidate refreshes onto the current integration head and re-runs
+its verification. A stale base re-runs the first pass. Refresh is merge-forward,
+not rebase. Same-file or same-module work items serialize; a T-small Bug batch
 merges one branch at a time and same-file Bugs do not share a checkpoint.
 
 ## Global attention ledger
@@ -387,7 +388,7 @@ falls back to `.osp/attention.jsonl` with a warning and work continues.
 
 ## Watchdog, weekly review, and cleanup
 
-The watchdog is an AM duty, not a daemon: run it before dispatch, at every
+The watchdog is a route-lead duty, not a daemon: run it before dispatch, at every
 checkpoint, and on session start. `scripts/osp_watchdog.py check` verifies the
 Git hooks, docs index, front-matter, board, attention queue, a gate-bypass
 heuristic, and the worktree; it writes one `Health` row and derives the circuit:
