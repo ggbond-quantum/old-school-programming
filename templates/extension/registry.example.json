@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "extensions": [
+    {
+      "id": "example-discipline",
+      "title": "Example discipline",
+      "stages": ["specify", "review"],
+      "checks": [
+        "Add the example evidence table to the Spec",
+        "The reviewer verifies the example evidence"
+      ],
+      "documents": [
+        {
+          "glob": "docs/specs/*.md",
+          "required_sections": ["## Example evidence"]
+        }
+      ],
+      "enforcement": "advisory",
+      "notes": "Rename the id, copy the discipline-skill template, then validate."
+    }
+  ]
+}
