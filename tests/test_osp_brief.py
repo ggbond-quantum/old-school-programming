@@ -181,7 +181,7 @@ def test_worklog_selection_replaces_default_tail(tmp_path):
                           "worklog": {"items": ["K40"]}})
     brief, error = build(root)
     assert error is None
-    assert "### Worklog records (AM-selected)" in brief
+    assert "### Worklog records (lead-selected)" in brief
     assert "record-2" in brief
     assert "record-7" not in brief
     assert "### Recent worklog" not in brief

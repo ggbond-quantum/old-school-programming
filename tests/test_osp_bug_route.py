@@ -49,7 +49,7 @@ def test_bug_agile_lane_has_both_tiers_and_gates():
         "merge+accept",
         "osp-tdd",
         "fix/",
-        "AM checklist",
+        "Route checklist",
     ):
         assert token in text, token
     assert "../../osp-workflow/protocol.md" in text
@@ -67,7 +67,7 @@ def test_bug_architecture_lane_has_the_tlarge_gates():
         "child Bug",
         "osp-architecture-design",
         "integrated acceptance",
-        "AM checklist",
+        "Route checklist",
     ):
         assert token in text, token
     assert "Feature child" in text
@@ -163,8 +163,9 @@ def test_t_small_batch_and_merge_queue_contracts():
     assert "refresh it onto the new head before its first pass" in dispatch
 
     implement = " ".join(read("skills/osp-implement-spec/SKILL.md").split())
-    assert "Refresh the ticket onto the current work-item branch head" in implement
-    assert "One ticket merge at a time" in implement
+    assert "Keep the ticket in the item's one worktree" in implement
+    assert "No per-ticket merge exists" in implement
+    assert "the worker lead commits the post-review batch" in implement
 
 
 def test_bug_spec_template_has_required_sections_and_frontmatter():

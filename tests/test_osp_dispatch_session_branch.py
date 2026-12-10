@@ -23,7 +23,8 @@ def test_am_role_requires_the_working_directory_before_triage():
     assert "working directory" in am
     assert "ask the client" in am
     assert "orca worktree create" in am
-    assert "one child branch" in am
+    assert "one branch and one worktree" in am
+    assert "no per-role session" in am
     assert "Worktree root" not in am
 
 
@@ -42,15 +43,16 @@ def test_dispatch_creates_the_session_branch_explicitly():
     assert "Work dir:" in dispatch
     assert "--worktree new-child" not in dispatch
     assert "--worktree new-top-level" not in dispatch
-    assert "one child branch" in dispatch
+    assert "one worktree" in dispatch
+    assert "per-role session branch" in dispatch
     assert "never reuse" in dispatch
 
 
-def test_protocol_binds_one_child_branch_to_one_session():
+def test_protocol_binds_one_branch_and_worktree_to_one_item():
     protocol = read("skills/osp-workflow/protocol.md")
-    assert "one child branch" in protocol
-    assert "never reused" in protocol
-    assert "bot session" in protocol
+    assert "one delivery work item = one branch = one worktree" in protocol
+    assert "per-role session child branches are retired" in protocol
+    assert "one worktree" in protocol
 
 
 def test_protocol_carries_the_placement_self_check():

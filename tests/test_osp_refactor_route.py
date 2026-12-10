@@ -56,7 +56,7 @@ def test_refactor_agile_lane_has_behavior_and_batches():
         "osp-implement-spec",
         "refactor lens",
         "merge + accept",
-        "AM checklist",
+        "Route checklist",
     ):
         assert token in text, token
 
@@ -78,7 +78,7 @@ def test_refactor_architecture_lane_has_the_tlarge_chain():
         "contract",
         "osp-propagate",
         "osp-integrated-acceptance",
-        "AM checklist",
+        "Route checklist",
     ):
         assert token in text, token
     assert "child Ks" in text

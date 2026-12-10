@@ -52,10 +52,10 @@ def test_problem_definition_marks_the_t_medium_baseline():
     assert "convergence" in text
 
 
-def test_am_loop_enforces_the_handoff_budget():
-    text = flat("roles/am/SKILL.md")
+def test_worker_lead_enforces_the_handoff_budget():
+    text = flat("roles/pm/SKILL.md")
     for token in (
-        "at most two dispatches per stage",
+        "at most twice per stage",
         "batched revision",
         "one convergence pass",
     ):

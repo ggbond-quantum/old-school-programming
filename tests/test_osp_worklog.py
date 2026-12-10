@@ -191,7 +191,7 @@ def test_brief_renders_v2_and_legacy_records_and_selectors(tmp_path):
         change="Change the thing", constraints="Stay bounded",
         may_edit=["skills/"], evidence="pytest -q -> green")
     assert error is None
-    assert "### Worklog records (AM-selected)" in brief
+    assert "### Worklog records (lead-selected)" in brief
     assert "v2 delivery" in brief
     assert "commit abc7788" in brief
     assert "legacy delivery" not in brief  # items selector filtered by item

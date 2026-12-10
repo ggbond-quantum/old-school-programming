@@ -30,7 +30,7 @@ def test_diagnostic_lane_contract():
     for needle in (
         "## Stage table", "intake", "instrument RED→GREEN", "finding",
         "cause-found", "signature-found", "not-reproduced", "T-medium",
-        "N=10", "0 touches", "writeback/close", "## AM checklist",
+        "N=10", "0 touches", "writeback/close", "## Route checklist",
     ):
         assert needle in text
     assert "no cherry-picked" in text.lower()
@@ -42,7 +42,7 @@ def test_validation_lane_contract():
         "## Stage table", "protocol + freeze", "frozen_at", "known-answer",
         "determinism", "candidate", "Run record", "decision order",
         "adopt", "reject", "iterate", "inconclusive", "protocol_source",
-        "exp/K<n>-<slug>", "## AM checklist",
+        "exp/K<n>-<slug>", "## Route checklist",
     ):
         assert needle in text
     assert "no product code" in text.lower()
