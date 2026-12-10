@@ -101,4 +101,4 @@
 | K91 | Direct mode: AM hands off to the owning bot and stops on handoff failure | bug | done | docs/specs/2026-12-09-am-direct-bot-handoff.md | 2026-12-09T04:25:24 | merge=f6c3fc03a46e |  |
 | K92 | Merge the r-analyst role into pm and delete r-analyst | feature | done | docs/specs/2026-12-09-merge-r-analyst-into-pm.md | 2026-12-09T09:00:00 | done=c7a3353 |  |
 | K93 | PM foreground in relay; AM duties and worktree ownership | feature | done | docs/specs/2026-12-09-pm-front-relay.md | 2026-12-09T20:47:40 |  |  |
-| K94 | Orca-native placement and the placement self-check | feature | doing | docs/specs/2026-12-10-orca-native-placement-self-check.md | 2026-12-10T10:30:00 |  |  |
+| K94 | Orca-native placement and the placement self-check | feature | done | docs/specs/2026-12-10-orca-native-placement-self-check.md | 2026-12-10T10:30:00 | done=516b58e |  |
