@@ -51,18 +51,18 @@ resulting role, handoff, worktree, commit, and worklog contracts. Intent:
 
 ## Acceptance criteria
 
-- [ ] `protocol.md` defines router, worker lead, and decision lead; the mode/type matrix maps `direct`/`relay` and delivery/decision routes without a universal AM front role.
-- [ ] The AM role contains only router duties (intake/triage, work item, branch/worktree, PM handoff, merge queue, close) and states that specialist routing, framing, and content decisions are not AM work.
-- [ ] The PM role is the worker lead for all delivery routes in both modes, the single delivery client surface, the specialist dispatcher, and the commit owner; in relay it also carries router duties.
-- [ ] The architect and algo-designer roles are user-initiated decision leads; in delivery items they are PM-dispatched workers with no direct client channel.
-- [ ] Delivery uses one work item = one branch = one worktree; per-role session child branches are removed for delivery roles; the placement self-check and `orca worktree create` receipt rule remain.
-- [ ] `direct` handoffs are AM→PM and PM→specialist only; a failed handoff blocks the item with no worker/L0/self-execution fallback; `relay` uses the PM→sub-agent L0 brief.
-- [ ] The commit contract is requirement artifact first, then after independent review PASS the PM commits architecture documents, implementation documents, code, and `.osp/` worklogs/board in that order; each request names the producing role and the PM approves and executes.
-- [ ] Delivery client interface is the PM; architecture/algorithm client interface is the decision lead; merge/blocked router tickets stay with the AM (PM in relay); K86/K87 are amended for delivery only.
-- [ ] Every role appends its worklog after its task; delivery worklogs reach git in the post-review `.osp/` commit batch.
-- [ ] All ten route files name router, worker lead, and specialist workers consistently; no route requires the AM to dispatch a specialist.
-- [ ] The SAD views and decision log record the topology; the docs index rebuilds and the SAD version check passes.
-- [ ] The full test suite passes.
+- [x] `protocol.md` defines router, worker lead, and decision lead; the mode/type matrix maps `direct`/`relay` and delivery/decision routes without a universal AM front role.
+- [x] The AM role contains only router duties (intake/triage, work item, branch/worktree, PM handoff, merge queue, close) and states that specialist routing, framing, and content decisions are not AM work.
+- [x] The PM role is the worker lead for all delivery routes in both modes, the single delivery client surface, the specialist dispatcher, and the commit owner; in relay it also carries router duties.
+- [x] The architect and algo-designer roles are user-initiated decision leads; in delivery items they are PM-dispatched workers with no direct client channel.
+- [x] Delivery uses one work item = one branch = one worktree; per-role session child branches are removed for delivery roles; the placement self-check and `orca worktree create` receipt rule remain.
+- [x] `direct` handoffs are AM→PM and PM→specialist only; a failed handoff blocks the item with no worker/L0/self-execution fallback; `relay` uses the PM→sub-agent L0 brief.
+- [x] The commit contract is requirement artifact first, then after independent review PASS the PM commits architecture documents, implementation documents, code, and `.osp/` worklogs/board in that order; each request names the producing role and the PM approves and executes.
+- [x] Delivery client interface is the PM; architecture/algorithm client interface is the decision lead; merge/blocked router tickets stay with the AM (PM in relay); K86/K87 are amended for delivery only.
+- [x] Every role appends its worklog after its task; delivery worklogs reach git in the post-review `.osp/` commit batch.
+- [x] All ten route files name router, worker lead, and specialist workers consistently; no route requires the AM to dispatch a specialist.
+- [x] The SAD views and decision log record the topology; the docs index rebuilds and the SAD version check passes.
+- [x] The full test suite passes.
 
 ## Test plan
 
