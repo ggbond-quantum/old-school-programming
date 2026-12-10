@@ -1,13 +1,13 @@
 ---
 type: sad
-version: 0.3.9
-applies_to: 0.3.9
+version: 0.4.1
+applies_to: 0.4.1
 ---
 
 # Software Architecture Document — Old-School Programming (OSP)
 
 - Status: living (current architecture, not a dated snapshot)
-- Applies to: OSP 0.3.9
+- Applies to: OSP 0.4.1
 - Owner: `architect` (sole writer); the route lead schedules updates; the
   reviewer checks consistency with the decision log.
 - Entry point: this file. Every section is a view of the same system at the same
@@ -130,6 +130,7 @@ work item's primary document remains its Spec, ADR, or Algorithm Note.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
+| 0.4.1 | 2026-12-10 | Grill one-round floor, frontier census, and the no-skip framing gate | Spec 2026-12-10-grill-minimum |
 | 0.3.9 | 2026-12-10 | Super-Agent worker layer: router / worker lead / decision lead; one worktree; requirement-first + post-review commit batch | ADR 2026-12-10-super-agent-worker-layer |
 | 0.3.8 | 2026-12-09 | PM foreground in relay; front-role and worktree contract | ADR 2026-12-09-pm-front-relay |
 | 0.3.7 | 2026-12-09 | Direct mode hands off to the owning bot and stops on handoff failure | Bug K91 |
