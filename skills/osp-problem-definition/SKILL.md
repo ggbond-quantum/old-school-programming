@@ -58,14 +58,14 @@ pure fact lookup; route those to their own work types.
 | 0 | route lead / pm (worker lead) | Bind `K<n>`, create `docs/research/<date>-<theme>/note.md` and `problem-definition.md`, read the context | Note directory |
 | 1 | PM | Run `osp-advanced-elicitation` in direct `socratic` mode | Note + draft sections |
 | 2 | PM | Conditionally run `osp-brainstorming` (problem-framing preset) and `osp-deep-recon` (codebase / technical / domain) | Note, optional `recon.md` |
-| 3 | pm (worker lead, both modes) | `osp-grill`: PM presents its own round and relays a specialist's round verbatim; answers go to `note.md` / `grill.md`; pm updates the draft | Confirmed frontier |
+| 3 | pm (worker lead, both modes) | `osp-grill`: at least one round, repeat until the eight-category census closes; PM presents its own round and relays a specialist's round verbatim; answers go to `note.md` / `grill.md`; pm updates the draft | Confirmed frontier + closed census |
 | 4 | PM | Run `osp-product-brief` in `consume` mode; write the PRD `index.md`, `business.md`, and `features.md` entry | PRD commit |
 | 5 | pm | Write the Spec (`osp-doc spec`) and run the done checklist | Spec commit |
 | 6 | worker lead | Close the framing ticket, append the worklog, continue the route | State update |
 
-- T-small: pm runs a compressed Socratic pass and up to three grill
-  rounds, then writes the small Spec; the PRD step (Step 4) is skipped. The PRD
-  changes only if the work touches product scope.
+- T-small: pm runs a compressed Socratic pass and at least one grill round (up
+  to three), then writes the small Spec; the PRD step (Step 4) is skipped. The
+  PRD changes only if the work touches product scope.
 - T-medium: the step-4 PRD and step-5 Spec are the framing baseline. The
   architecture stage's document-convergence pass finalizes them in one pass; a
   design consequence is recorded in the change TRD until then.
@@ -106,15 +106,15 @@ unresolved frontier goes to `osp-grill`, filtered by:
 
 | Tier | Socratic | Brainstorming | Deep recon | Grill rounds |
 |---|---|---|---|---|
-| T-small | Yes | Only if the framing is ambiguous | Only if evidence is missing | Up to 3 |
-| T-medium | Yes | If the framing is ambiguous or multiple directions exist | Targeted (affected modules; technical/domain as needed) | Up to 5 |
-| T-large | Yes | Yes | Full codebase + technical/domain | Up to 10 |
+| T-small | Yes | Only if the framing is ambiguous | Only if evidence is missing | At least 1; up to 3 |
+| T-medium | Yes | If the framing is ambiguous or multiple directions exist | Targeted (affected modules; technical/domain as needed) | At least 1; up to 5 |
+| T-large | Yes | Yes | Full codebase + technical/domain | At least 1; up to 10 |
 
 - Brainstorming is for a problem-framing fork, not for generating features.
 - Deep recon is for an evidence gap, a new project, or a codebase/technical/
   domain claim; never fabricate evidence.
-- The grill caps are ceilings, not targets; the stop condition is the done
-  checklist.
+- The grill caps are ceilings; the floor is one round, and the stop condition is
+  the closed census plus the client-confirmed problem statement.
 
 ## Working note
 
@@ -144,6 +144,9 @@ note is process memory, not a deliverable. `note.md` is append-only;
 - [ ] Success signals / acceptance themes (detailed criteria go to the Spec).
 - [ ] Open questions with owners, and client confirmation of the problem
       statement.
+- [ ] At least one grill round is recorded (or a parent framing is inherited
+      with `D<n>`); the eight-category census is closed; no blank, `assumed`, or
+      `unknown` row remains.
 
 ## Failure and stop rules
 
@@ -154,6 +157,9 @@ note is process memory, not a deliverable. `note.md` is append-only;
   sub-questions may proceed with a recorded assumption.
 - Tier cap reached with a blocking frontier → stage `blocked` with the remaining
   frontier recorded; never fake done.
+- The client wants to skip the grill → record the request as a risk, keep the
+  stage `blocked`, and present the minimum confirmation round; never write the
+  Spec on a promise to ask later.
 - A client answer conflicts with a file or codebase fact → verify with the file,
   code, or deep recon before accepting; record the conflict.
 - The working directory already exists → resume it instead of creating a

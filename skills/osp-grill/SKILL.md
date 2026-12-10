@@ -1,6 +1,6 @@
 ---
 name: osp-grill
-description: "Bounded frontier questioning for problem definition. Print each round's questions and options in chat, use the host structured Q&A box (up to four questions), log the answers to the shared note, and update the problem-definition draft. One round is one framing ticket and one attention touch; stop on the done checklist, not on the cap."
+description: "Bounded frontier questioning for problem definition. Print each round's questions and options in chat, use the host structured Q&A box (up to four questions), log the answers to the shared note, and update the problem-definition draft. At least one round; repeat until the eight-category frontier census closes; the cap is a ceiling, not a target."
 ---
 
 # OSP Grill
@@ -19,6 +19,20 @@ number of decision-grade questions for the client.
   recommendations, and logging.
 - This skill writes the note and the problem-definition draft, never the PRD or
   the Spec.
+
+## Minimum rounds and the no-skip rule
+
+- Every client-framed delivery item runs **at least one round**. One round is
+  the floor, not the target; repeat until the frontier census closes.
+- There is **no client-skip waiver**. When the client asks to skip, record the
+  request as a risk, keep the stage `blocked`, and present the minimum
+  confirmation round. Do not write the Spec on a promise to ask later.
+- A single round is valid only when its answer table closes every census row
+  and the client confirmed the problem statement. T-medium and T-large normally
+  need two or more rounds; never pad to a count.
+- A child item that inherits a confirmed parent framing records the parent
+  `D<n>` and may skip a new round until it adds a scope or acceptance decision.
+  A pure fact lookup is not a delivery item and does not use this skill.
 
 ## When / When not
 
@@ -48,6 +62,30 @@ architecture/implementation questions.
 
 Order by blocking → impact → dependency. Ask 1–4 questions per round; prefer 3;
 never pad to four.
+
+## Frontier census
+
+Before the first round and after every round, `problem-definition.md` carries
+the eight Socratic categories as a census:
+
+| # | Category | Status | Evidence or answer | Owner |
+|---|---|---|---|---|
+| 1 | Problem and non-goals | client (D<n>) | ... | pm |
+| 2 | Evidence and impact | evidence (file:line) | ... | pm |
+| 3 | Users and scenarios | ... | ... | pm |
+| 4 | Goal and success signal | ... | ... | pm |
+| 5 | Scope and affected modules | ... | ... | pm |
+| 6 | Environment and constraints | ... | ... | pm |
+| 7 | Alternatives and prior attempts | ... | ... | pm |
+| 8 | Assumptions and risks | ... | ... | pm |
+
+- Status is exactly `evidence (file:line)`, `client (D<n>)`, or
+  `not applicable (reason)`.
+- A blank, `assumed`, or `unknown` row is an open question. If it passes the
+  three filters above, it must appear in the next round; it cannot be closed by
+  agent judgment.
+- The census is the proof that "no questions" means "examined and answered",
+  not "not looked".
 
 ## Question format
 
@@ -128,6 +166,20 @@ draft -> round_open(D<n>) -> answered -> evaluated
 - Silence: the framing gate is mandatory; reversible sub-questions may proceed
   with a recorded assumption; blocking questions keep the stage `blocked`.
 
+## Mandatory new rounds
+
+Open another round when any of these is true:
+
+- an answer changes scope, acceptance, or a non-goal;
+- a new blocking frontier appears from the note, evidence, or the draft;
+- the draft or Spec introduces a behavior or constraint with no confirmed
+  answer;
+- a file or code fact contradicts the client's answer (verify first, then re-ask
+  if the conflict remains);
+- an `Other` free text changes a load-bearing assumption.
+
+A new round supersedes the previous ticket; it does not reopen a closed one.
+
 ## Answer table
 
 Use `note.md` or `grill.md`:
@@ -138,17 +190,25 @@ Use `note.md` or `grill.md`:
 
 ## Tier caps and stop
 
-- T-small: up to 3 rounds; T-medium: up to 5; T-large: up to 10.
-- Each round: at most 4 questions.
-- Stop when the done checklist is satisfied, no new blocking frontier exists,
-  the client says enough, or the cap is reached.
-- If the cap is reached with a blocking frontier, mark the stage `blocked` and
-  record the remaining frontier.
+- T-small: at least 1, up to 3 rounds; T-medium: at least 1, up to 5; T-large:
+  at least 1, up to 10.
+- Each round: at most 4 questions; prefer 3; never pad.
+- Stop only when all of these hold:
+  - at least one round is recorded, or a parent-framing inheritance is
+    recorded;
+  - every census row is `evidence`, `client`, or `not applicable` — no blank,
+    `assumed`, or `unknown`;
+  - the client confirmed the problem statement in a recorded answer;
+  - no blocking open question remains.
+- The cap is a ceiling, not a target. Reaching it with an open frontier keeps
+  the stage `blocked`; never fake done.
 
 ## Output and evidence
 
-- Appended `note.md` / `grill.md`, updated `problem-definition.md`, open
-  questions, and the touch count.
+- Appended `note.md` / `grill.md`, updated `problem-definition.md`, the closed
+  census, open questions, and the touch count.
+- The Spec's framing section references the confirming `D<n>` and the closed
+  census. A Spec without that reference is blocked.
 - No durable document and no Handoff section; return to
   `osp-problem-definition`.
 - Evidence: each round has a ticket, each answer is logged, the draft reflects

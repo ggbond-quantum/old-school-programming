@@ -65,6 +65,12 @@ Role definitions now live in `roles/<id>/`; worklogs live in `.osp/roles/<id>/wo
 ## Refs
 
 - Phase 2 Spec: [2026-12-02-workflow-phase-2-am-attention.md](../specs/2026-12-02-workflow-phase-2-am-attention.md)
+
+## Amendment 2026-12-10 — T-small framing
+
+T-small no longer skips PM. The architect may be skipped; PM runs the compressed
+path with at least one grill round and a closed census before the small Spec.
+See [Spec K97](../specs/2026-12-10-grill-minimum.md).
 - AM ADR: [2026-12-02-am-account-manager.md](2026-12-02-am-account-manager.md)
 - TRD lifecycle and gates: [02-lifecycle-and-gates.md](../sad/06_runtime_view.md)
 - TRD state layout: [05-state-layout-and-file-contracts.md](../sad/views/data-and-state.md)

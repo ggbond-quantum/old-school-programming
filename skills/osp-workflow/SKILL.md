@@ -51,9 +51,11 @@ five-signal size rubrics live in `osp-triage`.
    handed to the worker lead; the router keeps the board/state.
 2. **Framing** — the worker lead (delivery) or the decision lead (decision)
    runs the framing conversation. The client confirms the problem, boundaries,
-   and acceptance at the framing gate. Never skip it; record the confirmed
-   framing in the primary document. Delivery specialists do not open a client
-   channel; their questions go through the PM.
+   and acceptance at the framing gate; the gate needs at least one recorded
+   grill round (or an inherited parent framing `D<n>`) and a closed
+   eight-category census. Never skip it; a Spec without that evidence is
+   blocked. Delivery specialists do not open a client channel; their questions
+   go through the PM.
 3. **Specify** — the worker lead writes the requirement artifact: PRD for
    T-large, Plan + Spec otherwise (Spec alone for T-small), using checkable
    `- [ ]` criteria. A decision lead writes its ADR or Algorithm Note with an

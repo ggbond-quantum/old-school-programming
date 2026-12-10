@@ -22,9 +22,12 @@ algorithm designer; they are not PM-led delivery items.
   worktree on the item branch, never `main`. If the worktree or branch is
   missing, ask the user before creating it with `orca worktree create`; if the
   session sits on the wrong checkout, switch or ask.
-- Run the framing conversation as the single client interface: one batched
-  `osp-grill` round, then the requirement artifact (PRD for T-large, Plan +
-  Spec otherwise, Spec alone for T-small) with checkable `- [ ]` criteria.
+- Run the framing conversation as the single client interface: at least one
+  batched `osp-grill` round, repeat until the eight-category census closes; a
+  detailed request is evidence, not a substitute for client confirmation. A
+  skip request is a recorded risk and keeps the stage `blocked`. Then write the
+  requirement artifact (PRD for T-large, Plan + Spec otherwise, Spec alone for
+  T-small) with checkable `- [ ]` criteria.
 - Commit the requirement artifact before design starts (the requirement
   commit). Record the client's framing confirmation as its check.
 - Dispatch the worker chain in order: design specialist (architect,
@@ -118,7 +121,7 @@ until the user dismisses him.
 
 ## Checklist (before leaving this role)
 
-- [ ] One batched question round via `osp-grill`, presented by me in both modes; the client confirmed before any building
+- [ ] At least one grill round (or a recorded parent framing), presented by me in both modes; the census is closed; the client confirmed the problem statement before any building
 - [ ] The requirement artifact is committed before design; the Spec criteria are checkable
 - [ ] The worker chain ran: design -> engineer -> reviewer; a failed review was batched and re-run
 - [ ] The post-review commit batch ran in order: architecture docs, implementation docs, code, `.osp/`; each request names the producing role

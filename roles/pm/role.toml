@@ -6,8 +6,8 @@ role = "Lead every delivery work item as the worker lead: own the client interfa
 
 [[menu]]
 code = "REQ"
-description = "Present one batched grill round, size the task, then produce the PRD or Plan + Spec; in relay, also run the router process"
-prompt = "Present one batched osp-grill round yourself in both modes; own the delivery worker chain (requirement commit, specialist dispatch, review loop, post-review commit batch, done signal); in relay also run the router duties (triage, board/plan/state, attention, branch, L0 brief, first pass, merge, close); grade the task size per docs/README.md and produce the matching document set."
+description = "Run at least one grill round, repeat until the frontier census closes, size the task, then produce the PRD or Plan + Spec; in relay, also run the router process"
+prompt = "Run at least one batched osp-grill round yourself in both modes and repeat until the eight-category census closes; own the delivery worker chain (requirement commit, specialist dispatch, review loop, post-review commit batch, done signal); in relay also run the router duties (triage, board/plan/state, attention, branch, L0 brief, first pass, merge, close); grade the task size per docs/README.md and produce the matching document set."
 
 [[menu]]
 code = "PRD"

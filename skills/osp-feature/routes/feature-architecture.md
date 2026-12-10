@@ -10,7 +10,7 @@ sequence, the artifacts, the gates, and the human decisions.
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | Parent work item `K<n>`, size T-large, route architecture | intake | No |
-| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: PM Socratic + brainstorming/deep-recon; grill up to 10 rounds; parent Spec + PRD; requirement commit | requirement commit + framing tickets | Up to 10 rounds (<=4 questions each) |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: PM Socratic + brainstorming/deep-recon; grill at least one round (up to 10); parent Spec + PRD; requirement commit | requirement commit + framing tickets | 1–10 rounds (<=4 questions each) |
 | 3 | full-repo scan | architect | `osp-architecture-scan` mode `full`: `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
 | 4 | UX contract | ux-designer | `osp-ux`: PRD `user-flows.md` / `features.md`; SAD/change-TRD delta proposals | delta | No |
 | 5 | domain model | architect | `osp-domain-modeling`: `docs/CONTEXT.md` + SAD/change-TRD delta | delta | No |
@@ -27,6 +27,7 @@ sequence, the artifacts, the gates, and the human decisions.
 | 16 | writeback + close | worker lead / reviewer; router closes | Parent done gate | done | No |
 
 The PM worker lead presents every delivery framing grill card in both modes;
+at least one round, repeat until the eight-category census closes;
 in `relay` it relays a subagent's round verbatim (`proxy: true`). A subagent
 without a channel or the host card returns the round instead of asking in
 chat. The requirement artifact is committed at stage 2; the architecture
@@ -110,8 +111,11 @@ design**.
 - [ ] Each grill card was presented by the PM worker lead (delivery single
       client interface); `presented_by` / `proxy` recorded; no subagent asked
       in chat.
-- [ ] Grill answers are recorded in the shared note before the scan; at most 10
-      rounds, each with at most 4 questions.
+- [ ] Grill answers are recorded in the shared note before the scan; at least 1,
+      at most 10 rounds, each with at most 4 questions.
+- [ ] At least one round recorded (or a parent framing inherited); the
+      eight-category census is closed; the client confirmed the problem
+      statement.
 - [ ] The full-repo scan artifact exists, cites `file:line` evidence, has a
       receipt matching HEAD, and has no load-bearing `unknown`.
 - [ ] UX/domain/codebase/architecture deltas are merged into the change-level

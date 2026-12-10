@@ -10,6 +10,10 @@ created: 2026-12-02
 
 # Spec: Problem Definition Stage — PM + r-analyst Design
 
+> Amended 2026-12-10 by [K97 Spec](2026-12-10-grill-minimum.md): the grill has a
+> one-round floor, an eight-category census, and no client-skip waiver; T-small
+> no longer skips the framing role.
+
 - Date: 2026-12-02
 - Status: satisfied
 - traces_to: ADR [Feature route structure](../adr/2026-12-02-feature-route-structure.md); TRD [02](../sad/06_runtime_view.md) / [03](../sad/06_runtime_view.md); Feature routes

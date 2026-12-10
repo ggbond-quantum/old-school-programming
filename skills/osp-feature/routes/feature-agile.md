@@ -9,7 +9,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | Work item `K<n>`, size T-small, route agile | intake | No |
-| 2 | problem definition | pm (worker lead) | `osp-problem-definition` compressed mode: Socratic + up to 3 grill rounds; then `docs/specs/<date>-<slug>.md`; requirement commit | framing + requirement commit | Up to 3 rounds (<=4 questions each) |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition` compressed mode: Socratic + at least one grill round (up to 3); then `docs/specs/<date>-<slug>.md`; requirement commit | framing + requirement commit | 1–3 rounds (<=4 questions each) |
 | 3 | implement | engineer | `osp-build` (one-shot allowed) + `osp-tdd`; files and evidence reported to the PM | review baseline | No |
 | 4 | review | reviewer | `## Review` section in the Spec + worklog; reviews the worktree before commit | review | No |
 | 5 | commit + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined merge+accept ticket | commit + merge+accept | Yes, once |
@@ -17,11 +17,13 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 
 Rules:
 
-- PM and architect are skipped. If the work touches product scope or
-  architecture, the worker lead re-grades it to T-medium at the next boundary.
-- pm runs `osp-problem-definition` in compressed mode. It presents each grill
-  card itself in both modes as the worker lead. The grill is the framing gate,
-  so there is no separate framing ticket.
+- The architect is skipped; PM runs the compressed framing path. If the work
+  touches product scope or architecture, the worker lead re-grades it to
+  T-medium at the next boundary.
+- pm runs `osp-problem-definition` in compressed mode: at least one grill round
+  (1–2 questions), repeat until the eight-category census closes. It presents
+  each card itself in both modes as the worker lead. The grill is the framing
+  gate, so there is no separate framing ticket.
 - Review is optional; the worker lead decides, and the client may request one.
   When skipped, the route lead (the router in `direct`, the PM in `relay`) signs
   the evidence gate only for reversible changes.
@@ -34,7 +36,7 @@ Rules:
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | Work item `K<n>`, size T-medium, route agile | intake | No |
-| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; grill up to 5 rounds; PM writes the living PRD and the Spec (framing baseline); requirement commit | requirement commit + framing tickets | Up to 5 rounds (<=4 questions each) |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; grill at least one round (up to 5); PM writes the living PRD and the Spec (framing baseline); requirement commit | requirement commit + framing tickets | 1–5 rounds (<=4 questions each) |
 | 3 | architecture design deltas | ux-designer, then architect (PM-dispatched) | Ordered: `osp-ux` if user-visible -> `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design`; the architect merges SAD/change-TRD deltas. No PRD/Spec edits here; downstream consequences go to the change TRD `## Downstream deltas`. | design deltas recorded | One-way doors only |
 | 4 | document convergence | PM + ux-designer; architect finalizes | One pass per document: PM syncs the Spec once; PM and UX sync the PRD once on disjoint files; architect finalizes the change TRD/SAD. One review covers all. | convergence | No |
 | 5 | implement | engineer (PM-dispatched) | `osp-build` (full plan if over the threshold) + `osp-tdd`; files and evidence reported to the PM | review baseline | No |
@@ -48,7 +50,8 @@ Rules:
   copies, and only at the document convergence stage. The document-writing
   format belongs to the separate document skill.
 - The grill inside `osp-problem-definition` is the framing gate; it sits before
-  module design. The owning role presents each card in `direct`; in `relay` PM
+  module design. At least one round; repeat until the eight-category census
+  closes. The owning role presents each card in `direct`; in `relay` PM
   presents its own round and relays a subagent's round verbatim
   (`proxy: true`). A subagent without a channel or the host card returns the
   round instead of asking in chat. The client confirms the problem, boundaries,
@@ -99,9 +102,9 @@ per-child branch or merge is created. The parent returns to `review`.
 - [ ] The requirement commit exists before design; every batch commit request
       names the producing role, lists the exact files, and carries non-empty
       evidence; no `--no-verify`; no out-of-scope files.
-- [ ] T-small: PM/architect skipped or the item re-graded.
-- [ ] T-small: at most 3 grill rounds; T-medium: at most 5 rounds; each round
-      has at most 4 questions.
+- [ ] T-small: the architect skipped; PM ran the compressed framing and the item was re-graded if it touched product scope or architecture.
+- [ ] T-small: at least 1, at most 3 rounds; T-medium: at least 1, at most 5; each round has at most 4 questions.
+- [ ] At least one round recorded (or a parent framing inherited with `D<n>`); the eight-category census is closed; the client confirmed the problem statement.
 - [ ] Each grill card was presented by the PM worker lead (delivery single
       client interface); `presented_by` / `proxy` recorded.
 - [ ] T-medium: grill answers are recorded in the shared note before the
