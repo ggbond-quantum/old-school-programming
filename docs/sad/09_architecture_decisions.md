@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 09 Architecture Decisions
@@ -27,8 +27,9 @@ applies_to: 0.3.8
 
 | Date | Decision | Record | Status | Supersedes |
 |---|---|---|---|---|
+| 2026-12-10 | Super-Agent worker layer (K95): three lead roles — router (AM, delivery intake/branch/PM handoff/merge/close), worker lead (PM, delivery client interface, requirement, specialist chain, review loop, commit batch, done signal; relay router), and decision lead (architect/algo-designer, user-initiated architecture/algorithm routes); one delivery item = one branch = one worktree; direct handoffs are router→PM and PM→specialist only; the requirement artifact commits first and the PM commits architecture docs, implementation docs, code, then `.osp/` after review passes; architecture/algorithm routes are user-initiated and have no AM/PM above them. | [ADR 2026-12-10 Super-Agent worker layer](../adr/2026-12-10-super-agent-worker-layer.md) | accepted | Supersedes the delivery client-presentation part of the 2026-12-08 direct Q&A decision and the per-role session child-branch part of the 2026-12-08 AM dispatch decision. |
 | 2026-12-10 | Orca-native placement (K94): a work item maps to one Orca workspace (worktree) with branch `feat/K<n>-<slug>`; placement follows Orca's own project settings and OSP follows the `orca worktree create` receipt without second-guessing drives or roots; the OSP-side worktree-path contract (root record, same-drive rule, base-path pinning, C: default refusal, root-escape failure) is cut; every role that receives a stage runs the placement self-check, and a missing worktree or branch is created only with user consent; direct mode pre-creates the item workspace before handoff, relay relies on the self-check alone. | [ADR 2026-12-10 Orca-native placement](../adr/2026-12-10-orca-native-placement.md) | accepted | Supersedes the placement sections of the 2026-12-08 AM dispatch decision. |
-| 2026-12-08 | The AM captures the client working directory before triage and pins the Orca project `worktree-base-path` inside it; every bot session gets one child branch created with `orca worktree create`, never `new-child`/`new-top-level`; a child branch is never reused and integrates into the work-item branch. | [ADR 2026-12-08 AM dispatch](../adr/2026-12-08-am-dispatch-branch-session.md) | accepted | Amends the 2026-12-08 worktree placement fix. |
+| 2026-12-08 | The AM captures the client working directory before triage and pins the Orca project `worktree-base-path` inside it; every bot session gets one child branch created with `orca worktree create`, never `new-child`/`new-top-level`; a child branch is never reused and integrates into the work-item branch. | [ADR 2026-12-08 AM dispatch](../adr/2026-12-08-am-dispatch-branch-session.md) | accepted; the per-role session branch part is superseded by K95 for delivery work | Amends the 2026-12-08 worktree placement fix. |
 | 2026-12-07 | Keep every OSP skill independent; dedup wording with one owner per rule; make capability routing mandatory over a per-agent inventory that considers MCP, non-overlapping plugins, and non-overlapping skills; a role menu is an extension, not a whitelist. Amends the 2026-10-30 native capability routing decision. | [ADR 2026-12-07 skill surface](../adr/2026-12-07-skill-surface-and-external-tool-boundary.md) | accepted | Amends 2026-10-30 native capability routing. |
 | 2026-12-07 | The legacy `.osp/roles.db` is deleted (client decision, K81): no reader in the current version, cleanup FROZEN opt-in removed, the durable audit trail is the tracked worklogs and specs. | K81 board row; SAD 11 risk D2 resolved | accepted | — |
 | 2026-12-07 | The repository is one OSP bundle installed by each host's native command; user/project scope follows host support; OSP_ROOT is injected; plugin-native hosts are not double-wired; legacy copies need explicit confirmation. | [ADR 2026-12-07 plugin installation](../adr/2026-12-07-plugin-installation.md) | accepted | Amends the 2026-10-29 plugin package and 2026-10-30 install surface decisions. |

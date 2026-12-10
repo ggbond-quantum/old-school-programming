@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 06 Runtime View
@@ -55,15 +55,16 @@ T-large), and at child decomposition. The Bug rubric lives in
 
 | Stage | Owner | Output | Gate | Human involvement |
 |---|---|---|---|---|
-| intake | front role | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
-| framing | pm / architect / algo-designer | Confirmed framing record | framing gate | **Yes (mandatory)** |
-| specify | Same | Primary document: Spec / Refactor Spec / ADR + SAD views / Algorithm Note / MVP parent Spec + PRD/SAD/TRD/ADR | readiness gate | One-way doors only |
-| dispatch | front role | Tasks + self-contained briefs | readiness gate | No |
-| execute | engineer | Branch + commits + evidence | commit gate | No |
-| review | reviewer + AM | Review verdict + branch first-pass opinion | merge gate | **Yes (final merge)** |
+| intake | router (delivery) / decision lead | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
+| framing | pm (delivery worker lead) / decision lead | Confirmed framing record | framing gate | **Yes (mandatory)** |
+| specify | Same | Primary document: Spec / Refactor Spec / ADR + SAD views / Algorithm Note / MVP parent Spec + PRD/SAD/TRD/ADR; delivery requirement commit | readiness gate | One-way doors only |
+| dispatch | router -> PM, then PM -> specialist | Tasks + self-contained briefs | readiness gate | No |
+| execute | engineer (PM-dispatched) | Worktree changes + evidence | review baseline | No |
+| commit batch | pm | Requirement commit first; architecture docs, implementation docs, code, `.osp/` after review | commit gate | No |
+| review | reviewer | Review verdict; the router's first pass belongs to the merge stage | merge gate | **Yes (final merge)** |
 | accept | Human | Acceptance record | acceptance gate | **Yes** |
-| writeback | reviewer | Updated docs + docs index + worklog | writeback gate | No |
-| close | front role | Kanban done + closing log | done gate | No |
+| writeback | worker lead / reviewer | Updated docs + docs index + worklog | writeback gate | No |
+| close | router (decision lead for decision items) | Kanban done + closing log | done gate | No |
 
 ### T-large architecture lane
 
@@ -126,7 +127,7 @@ Three hard rules:
 **Definition gates — get the work right**
 
 - **intake gate:** type, family, size, decision class, touch budget, links,
-  required capabilities. Within front-role authority; no human needed.
+  required capabilities. Within route-lead authority; no human needed.
 - **framing gate:** the human confirms the problem, boundaries, and acceptance
   criteria; one-way-door items also settle the decision question. This is the
   mandatory framing conversation; skipping it is a violation.
@@ -143,10 +144,10 @@ Three hard rules:
   double-writes a plugin-native host, and user-scope hooks run with
   `--user-scope` and are inert without `.osp/config.json`. SessionStart injects
   `OSP_ROOT` for `scripts/` and `templates/` resolution.
-- **merge gate:** the front role first-passes the branch diff (scope, evidence,
+- **merge gate:** the router first-passes the branch diff (scope, evidence,
   conflicts, local checks) and hands the opinion to the human; the human
-  approves, then the front role merges. This is the second gate after the integration
-  unit moves from commit to branch.
+  approves, then the router merges. This is the second gate after the
+  integration unit moves from commit to branch.
 
 **Completion gates — prove the work**
 
@@ -161,7 +162,7 @@ Three hard rules:
 
 | Type | Agent-side evidence gate (reviewer) | Human acceptance gate | Done criterion |
 |---|---|---|---|
-| Feature | All Spec acceptance criteria green, tests pass, writeback complete; review is risk-based and mandatory for cross-module or public-interface changes; if skipped for a reversible change, the front role signs the evidence gate | Does the result solve the stated need? | Both gates pass |
+| Feature | All Spec acceptance criteria green, tests pass, writeback complete; review is risk-based and mandatory for cross-module or public-interface changes; if skipped for a reversible change, the route lead signs the evidence gate | Does the result solve the stated need? | Both gates pass |
 | Bug | RED reproduction + GREEN regression + root cause + no unrelated changes (T-large: mainline baseline green) | Is the observed behavior fixed? (T-small may be batch-confirmed) | Both gates pass |
 | Refactor | Behavior baseline green before/after, public assertions unchanged, structure goal met, refactor lens, no behavior change | Does the structure meet the goal? | Both gates pass |
 | Experiment | Instrument TDD evidence + pre-registration + reproducible result; a diagnostic finding is reviewer-signed | Does the verdict hold? (a validation Experiment; a diagnostic finding is confirmed at the parent's acceptance) | Both gates pass |
@@ -170,14 +171,14 @@ Three hard rules:
 | MVP | Walking skeleton, every in-scope capability demoable through a real entry point, full suite, clean-environment quickstart, SAD/PRD consistency, no Blocker/High | Does the MVP solve the stated need, and does the demo work when the client runs it? | Both gates pass |
 
 The core is the **two-gate model**: the reviewer owns evidence, the human owns
-value; the front role may sign neither. Feature-route exception: when review is skipped
-for a reversible change, the front role signs the evidence gate; one-way doors and
-T-large never skip review
+value; the route lead may sign neither. Feature-route exception: when review is
+skipped for a reversible change, the route lead signs the evidence gate; one-way
+doors and T-large never skip review
 ([ADR 2026-12-02 feature route](../adr/2026-12-02-feature-route-structure.md)).
 
 ### Two exceptions
 
-1. **P0:** the front role may open `doing` and dispatch immediately; framing is deferred
+1. **P0:** the route lead may open `doing` and dispatch immediately; framing is deferred
    but must be recorded before close; review and acceptance are not skipped. A
    P0 containment revert or fix-forward may merge without RED for the revert;
    re-landing the fix requires RED → GREEN.
@@ -245,34 +246,39 @@ not answer.
 
 ### Three principles
 
-1. **One front role, multiple channels:** the front role is the account owner,
-   default entry, and scheduler, not a switchboard. In `direct` it is the front role;
-   in `relay` it is PM. Specialists may talk to the human directly in their own
-   channel.
-2. **Direct dialogue, centralized state:** specialists talk directly to avoid
-   information loss through relay; when done, they hand only the structured
-   conclusion to the front role for recording.
-3. **The front role owns "when", specialists own "what", the human owns "what
+1. **One route lead, multiple channels:** the route lead is the account owner,
+   default entry, and scheduler, not a switchboard. A delivery item has a
+   router (AM in `direct`, PM in `relay`) and a worker lead (PM); a decision
+   item has its decision lead. Specialists do not open a delivery client
+   channel; the PM presents their rounds.
+2. **Direct dialogue, centralized state:** the decision lead talks to the human
+   directly; in a delivery item the PM is the single user interface and relays
+   specialist rounds verbatim; when done, each role hands only the structured
+   conclusion to the route lead for recording.
+3. **The route lead owns "when", specialists own "what", the human owns "what
    is decided".**
 
-### Front role and worktrees
+### Lead roles and worktrees
 
-- The front role is `am` in `direct` and `pm` in `relay`; it runs triage, the
-  board/plan/state, attention, branch creation, dispatch, the first pass, the
-  merge, and close.
-- The work-item branch is created by the front role. The item's workspace is
-  an Orca worktree whose placement follows Orca's own project settings; OSP
-  follows the `orca worktree create` receipt, and a missing worktree or branch
-  is created only with the user's consent (the placement self-check). Relay
-  defaults to no worktree: sub-agents run serially in the work-item working
-  tree, and the front role merges and cleans any worktree it creates.
-- Other `AM` labels in this view mean the front role: read PM in relay.
+- The router (`am` in `direct` delivery; `pm` in `relay`) runs triage, the
+  board/plan/state, attention scheduling, branch creation, the PM handoff, the
+  merge first pass, the merge, and close. The worker lead (PM) owns the item's
+  content and the commit batch. The decision lead owns its architecture or
+  algorithm route end to end.
+- A delivery item has **one branch and one worktree**, created by the router
+  (`direct`) or the PM (`relay`). Placement follows the `orca worktree create`
+  receipt, and a missing worktree or branch is created only with the user's
+  consent (the placement self-check). All delivery workers use that worktree
+  serially; per-role session child branches are retired. Relay defaults to no
+  separate worktree: sub-agents run serially in the item working tree.
+- A decision item has no work-item branch, worktree, or merge; it commits its
+  documents on the current working branch.
 
 ### Tickets: the only thing that may consume attention
 
 `.osp/inbox.jsonl` is an append-only event log; one writer per ticket id: the
-requester writes its own events, and the front role writes scheduling events and its own
-tickets.
+requester writes its own events, and the route lead writes scheduling events
+and its own tickets.
 
 | Field | Meaning |
 |---|---|
@@ -288,8 +294,8 @@ tickets.
 | `blast_radius` | What is affected if the call is wrong |
 | `deadline` / `default_action` | Deadline; what happens on silence |
 | `requester` / `channel` | Who opened it; where the conversation happens |
-| `presented_by` | Who presented the question: the owning role in `direct`, or `am` in `relay`/fallback |
-| `proxy` | True when the front role presents another role's question |
+| `presented_by` | Who presented the question: the PM for a delivery item, the decision lead for a decision item, or the route lead in a fallback |
+| `proxy` | True when the route lead presents another role's question |
 | `status` | open / answered / expired / withdrawn / superseded |
 
 Lifecycle:
@@ -330,11 +336,10 @@ gate-enforced; the brief text never lives in the ticket event
 
 | Trigger | Situation | Mode |
 |---|---|---|
-| front role | Red mainline, data-loss risk, gate offline, security | Immediate interruption |
-| front role | Branch merge decision | Immediate or checkpoint |
-| pm | Requirement deepening (grilling) | Scheduled conversation |
-| architect | Architecture decision | Scheduled; immediate when blocked |
-| algo-designer | Algorithm decision, protocol approval | Scheduled; immediate when blocked |
+| Router | Red mainline, data-loss risk, gate offline, security, blocked item | Immediate interruption |
+| Router | Branch merge decision | Immediate or checkpoint |
+| PM worker lead | Delivery requirement deepening, scope, review outcome | Scheduled conversation |
+| Decision lead | Architecture/algorithm decision, protocol approval | Scheduled; immediate when blocked |
 | Anyone | Consultation ticket | Queue, 24-hour default |
 
 Only three kinds of immediate interruption exist: P0, a one-way door with work
@@ -348,12 +353,12 @@ stopped, and merge decisions. Everything else goes to a checkpoint.
   Agent-only execution stages do not hold a slot.
 - When slots are full, the new unit enters the `ready_for_attention` queue,
   ordered by `human_required` > deadline > age > value.
-- When the acceptance queue exceeds **6**, the front role must stop dispatching new work
+- When the acceptance queue exceeds **6**, the route lead must stop dispatching new work
   and clear the queue first.
 - One work item may have at most **3 open tickets**; beyond that, consolidate
   the questions.
 - If the human is unresponsive for **48 hours**: two-way items move to `parked`;
-  one-way items stay `blocked`; the front role must not infer consent.
+  one-way items stay `blocked`; the route lead must not infer consent.
 
 A slot is released in only four ways: answered, accepted, parked, closed.
 
@@ -379,7 +384,7 @@ The slot limit is per **human** and shared across projects. It lives in
 Checkpoint triggers: the human initiates, a fixed cadence (default twice a day),
 a slot frees, the queue reaches 6, or a one-way door with work stopped.
 
-The front role's digest:
+The route lead's digest:
 
 ```text
 Checkpoint 17:30 · 3 slots full · 2 items queued
@@ -410,7 +415,7 @@ Use one unit only: a **touch**—one human message that resolves one or more
 tickets. Do not count minutes.
 
 Each work item records `budget` and `used`; over budget triggers a
-retrospective. The AM reports periodically: touch usage per item, decision
+retrospective. The route lead reports periodically: touch usage per item, decision
 latency, queue depth and oldest ticket age, immediate interruptions per day,
 acceptance queue depth, and the rate at which the human overrides
 recommendations.
@@ -421,13 +426,13 @@ recommendations.
 
 | OSP concept | Orca primitive | Note |
 |---|---|---|
-| front role | Resident bot chat + `orca orchestration` | No code; schedules and records only |
-| Specialist role | Resident bot chat, summonable | The human may talk directly |
+| Router / worker lead | Resident bot chat + `orca orchestration` | No code; schedules, records, and (PM) owns the item |
+| Specialist role | Resident bot chat, summonable | Delivery questions go through the PM; a decision lead talks to the human directly |
 | Execution role | Worker (`worker-start`) | No human contact |
 | Work item | One or more Runs | A Run is an execution episode, not the truth |
 | Task | Orca Task + dispatch | `task-create` + `worker-start` |
 | Decision gate | `ask` / `reply` (immediate only) + inbox | Tickets are the truth |
-| Merge gate | Local branch + AM first pass + human approval + AM merge | The second gate, independent of the commit gate |
+| Merge gate | Local branch + router first pass + human approval + router merge | The second gate, independent of the commit gate |
 
 Roles are decoupled from agents: `roles/<id>/` defines persona and
 responsibility; the Orca agent id is only an execution engine. A role can switch
@@ -435,11 +440,12 @@ agents while its worklog stays attributed to the same `role_id`.
 
 ### Role packages and task briefs
 
-Before dispatch, the front role reads files and assembles three things:
+Before dispatch, the dispatching lead (router for the PM handoff, PM for a
+specialist) reads files and assembles three things:
 
 1. **Role package:** `roles/<id>/SOUL.md` + `role.toml` + `SKILL.md`, embedded
    SOUL-first, plus the role's worklog — the default last five records, or the
-   front-role-selected records from `.osp/context/manifests/<id>.json` (rendered with
+   lead-selected records from `.osp/context/manifests/<id>.json` (rendered with
    evidence and capped `files` path lists).
 2. **Work-item context:** primary document path, related ADR/SAD view/Algorithm
    Note, and the `.osp/context/` digest.
@@ -448,35 +454,37 @@ Before dispatch, the front role reads files and assembles three things:
 
 The brief must be self-contained: the worker does not need to read the whole
 repository and does not need to ask the human. If information is missing, it may
-only `ask` the front role; it must not guess.
+only `ask` the dispatching lead; it must not guess.
 
 ### Dispatch sequence
 
 ```text
-Human → Front role    propose a requirement / question
-Front role            intake triage → work item K<n>
-Front role → Specialist  framing conversation (human participates)
-Specialist → Front role  framing conclusion + primary document
-Front role → Orca     run-create → task-create → worker-start
-worker                RED → GREEN → commit gate → branch
-worker → Front role   worker_done + evidence
-Front role → reviewer  independent review
-reviewer → Front role  verdict + evidence
-Front role            branch first pass → human (merge ticket)
-Human → Front role    approval
-Front role            merge + worklog + docs index + close task
+Delivery:
+Human → Router        propose a delivery requirement
+Router                intake triage → work item K<n> → one branch/worktree
+Router → PM bot       direct-mode handoff (the only router handoff)
+PM                    framing conversation → requirement commit
+PM → Specialist bots  design → engineer (TDD) → reviewer (pre-commit)
+PM                    review loop → post-review commit batch
+PM → Router           done signal (branch head, commits, verdict)
+Router                first pass → merge ticket → merge → close
+
+Decision:
+Human → Architect / Algo-designer  user-initiated decision route
+Decision lead                       intake → framing → design → review
+Decision lead → Human               decision ticket + brief
+Decision lead                       propagate → close (no merge)
 ```
 
 ### Parallelism rules
 
 - Across work items: limited by attention slots, not by agent count.
-- Within a work item: independent tasks may run in parallel, about 4 workers at
-  a time; start the rest as others return.
-- Write conflicts: one writer per worktree; two tasks touching the same file
-  must serialize or split into different worktrees.
-- Merge queue: the front role is the only merger; one merge at a time per integration
-  branch. After any merge, other branches refresh onto the new head and re-run
-  the first pass.
+- Within a delivery item: serial by default in the item's one worktree; a PM
+  dispatch is one stage at a time. Parallel writers are a signal to decompose.
+- Write conflicts: one writer per worktree; the worker lead serializes stages.
+- Merge queue: the router is the only merger; one merge at a time per
+  integration branch. After any merge, other branches refresh onto the new head
+  and re-run the first pass.
 - Batch merge: a T-small Bug batch merges one branch at a time; same-file Bugs
   do not share a checkpoint.
 - The document line and the coding line may run in parallel; within the coding
@@ -486,15 +494,17 @@ Front role            merge + worklog + docs index + close task
 
 External adapters call `scripts/osp_trigger.py ingest`; records land in
 `.osp/triggers.jsonl`. The fast path checks source, duplicate external id, item
-state, and human-required, then routes `worker | am | ticket | drop`. The AM
-slow path drains `am/ticket` at SessionStart, dispatch, and checkpoints.
+state, and human-required, then routes `worker | am | ticket | drop`. The
+route lead's slow path drains `am/ticket` at SessionStart, dispatch, and
+checkpoints.
 
 A **thread** is the event stream for one work item or one external thread (PR,
 IM topic, CI run); a worker is subscribed to its work item's thread through the
 bounded brief. Channels are adapters (Trae chat, IM, GitHub, CI, scheduler); the
-AM is the router for external events and intake, while in `direct` mode the
-owning role owns its domain question channel. A new instruction while a worker
-runs is queued, not blocking; a scope change is re-triaged as a ticket.
+route lead routes external events and intake. A delivery item speaks to the
+client through its PM; a decision item through its decision lead. A new
+instruction while a worker runs is queued, not blocking; a scope change is
+re-triaged as a ticket.
 
 ### Event-to-file protocol
 
@@ -503,41 +513,44 @@ truth.**
 
 | Orca event | Write-back location | Writer |
 |---|---|---|
-| `worker-start` | Work item `session_refs` + worklog | front role |
-| `worker_done` | Worklog (summary/files/commit/evidence) + Spec checkboxes | front role |
-| `ask` | Within authority → AM answers and records; otherwise → inbox ticket | front role |
-| `escalation` | Work item `blocked` + incident ticket | front role |
-| merge | Worklog + merge record | front role |
-| Document change | `.osp/docs/index.jsonl` event | front role |
+| `worker-start` | Work item `session_refs` + worklog | route lead |
+| `worker_done` | Worklog (summary/files/commit/evidence) + Spec checkboxes | route lead |
+| `ask` | Within authority → the lead answers and records; otherwise → inbox ticket | route lead |
+| `escalation` | Work item `blocked` + incident ticket | route lead |
+| merge | Worklog + merge record | router |
+| Document change | `.osp/docs/index.jsonl` event | route lead |
 
-Non-P0 events are written within one checkpoint; P0 immediately. If the front role
-crashes, the next AM rebuilds state from files; Orca history is reference only.
+Non-P0 events are written within one checkpoint; P0 immediately. If the route
+lead crashes, the next lead rebuilds state from files; Orca history is
+reference only.
 
 ### Escalation and anomalies
 
-- Worker `ask` → the front role first checks its authority boundary; if outside, route
-  to the relevant specialist or open a ticket; **never answer on the
+- Worker `ask` → the route lead first checks its authority boundary; if outside,
+  route to the relevant specialist or open a ticket; **never answer on the
   specialist's behalf**.
 - Worker stops without `worker_done` → use `worker-show` to distinguish `lost`
   from `exited`; silence and time are not proof of exit, and must not trigger
   automatic retries of irreversible operations.
-- Two workers conflict → the front role serializes them or splits worktrees; no two
-  writers on the same file.
+- Two workers conflict → the worker lead serializes them; no two writers on the
+  same file.
 - Gate offline → treat as P0; no merges until restored.
-- AM session dies → the new AM recovers from inbox + state + kanban; no state
-  loss.
+- Route-lead session dies → the new lead recovers from inbox + state + kanban;
+  no state loss.
 
 ### Merge gate
 
-1. The worker passes the commit gate on its branch and leaves the branch for
-   integration.
-2. The AM does a first pass on `git diff <main>...<branch>`: scope, files,
+1. The worker lead signals done and the branch passed the commit gate; the
+   requirement commit and the post-review batch are on the item branch.
+2. The router does a first pass on `git diff <main>...<branch>`: scope, files,
    evidence, conflicts, and local checks. The first pass only decides "is this
    ready for the human"; it is not a deep code review.
-3. The AM opens a merge ticket and hands the first-pass opinion to the human.
-4. After human approval, the front role merges the branch into the main branch (no-ff by
-   default; conflicts resolved before the ticket).
-5. The AM records the merge commit, worklog, docs index, and closes the task.
+3. The router opens a merge ticket and hands the first-pass opinion to the
+   human.
+4. After human approval, the router merges the branch into the main branch
+   (no-ff by default; conflicts resolved before the ticket).
+5. The router records the merge commit, worklog, docs index, and closes the
+   task.
 
 The merge ticket is mandatory; silence blocks; never auto-merge. PR-hosted merge
 is out of scope for this project.
@@ -548,7 +561,7 @@ is out of scope for this project.
 |---|---|---|
 | Execution | Worker + worktree | Sequential sub-agents or the same agent |
 | Parallelism | Multiple worktrees | Serial or limited parallelism |
-| Merge gate | Local branch + AM first pass + human approval | Local branch + AM first pass + human approval (sequential) |
+| Merge gate | Local branch + router first pass + human approval | Local branch + PM first pass + human approval (sequential) |
 | Counsel channel | Separate bot chat | Role hat / skill |
 | Attention protocol | Inbox | **Exactly the same** |
 | Truth source | Files | **Files** |
@@ -558,15 +571,17 @@ where the "zero-dependency, works out of the box" constraint lands.
 
 ### Prohibitions
 
-- **AM:** no source edits; no answering product/architecture/algorithm questions
-  for specialists; no approving one-way doors, acceptance, or scope; no bypassing
+- **Router:** no source edits; no specialist routing, framing, or content
+  decisions; no approving one-way doors, acceptance, or scope; no bypassing
   commit/merge gates; no treating Orca state as truth.
-- **Worker:** no direct contact with the human; no `--no-verify`; no files
-  outside the brief; no self-acceptance; no merging.
+- **Worker lead (PM):** no self-review; no commit before the review verdict; no
+  accepting its own work; relay only under the documented process duties.
+- **Worker:** no direct client contact in a delivery item; no commit; no
+  `--no-verify`; no files outside the brief; no self-acceptance; no merging.
+- **Decision lead:** presents its own decisions and commits its documents; no
+  code merge and no self-acceptance beyond the client decision gate.
 - **Reviewer:** no merging; no editing the code under review; no self-review
   using the author's context.
-- **Specialist:** no dispatching, no merging; only documents within their
-  responsibility.
 
 ## 6.4 Failure handling and watchdog runtime
 
@@ -574,30 +589,30 @@ where the "zero-dependency, works out of the box" constraint lands.
 
 | Class | Failure | First response | Owner |
 |---|---|---|---|
-| Attention | Human silence past deadline | Two-way items execute the default; one-way items stay blocked | front role |
-| Attention | Ambiguous answer | Open a clarification ticket; do not guess | AM / requesting specialist |
-| Attention | Slot overflow | Park the lowest-priority item with a wake condition | front role |
-| Attention | Attention queue > 6 | Stop dispatching; clear the queue | front role |
-| Execution | Worker stalled | `worker-show` → `send` a nudge → stop or retry | front role |
-| Execution | Worker lost / exited | Distinguish first; silence is not proof of exit | front role |
-| Execution | Out-of-scope changes | Commit gate rejects; reviewer blocks; AM rejects the branch | Gate / reviewer / AM |
-| Execution | Self-acceptance or gate bypass | Hard block; open a risk ticket; human decides | front role |
-| Execution | Role overreach | Refuse dispatch or commit; retrospective | front role |
-| State | Docs index drift | Rebuild the index | front role |
-| State | Kanban/primary-document mismatch | The document wins; update the kanban | front role |
+| Attention | Human silence past deadline | Two-way items execute the default; one-way items stay blocked | route lead |
+| Attention | Ambiguous answer | Open a clarification ticket; do not guess | route lead / requester |
+| Attention | Slot overflow | Park the lowest-priority item with a wake condition | route lead |
+| Attention | Attention queue > 6 | Stop dispatching; clear the queue | route lead |
+| Execution | Worker stalled | `worker-show` → `send` a nudge → stop or retry | route lead |
+| Execution | Worker lost / exited | Distinguish first; silence is not proof of exit | route lead |
+| Execution | Out-of-scope changes | Commit gate rejects; reviewer blocks; router rejects the branch | Gate / reviewer / router |
+| Execution | Self-acceptance or gate bypass | Hard block; open a risk ticket; human decides | route lead |
+| Execution | Role overreach | Refuse dispatch or commit; retrospective | route lead |
+| State | Docs index drift | Rebuild the index | route lead |
+| State | Kanban/primary-document mismatch | The document wins; update the kanban | route lead |
 | State | Missing front-matter | Mark legacy or backfill | Producing specialist |
-| State | Orphan work item | Park or close with a reason | front role |
-| State | Circular `blocked_by` | Reject the link; human adjudicates | front role |
-| Infrastructure | Orca unavailable | Degrade to single-host; record; reconcile on return | front role |
-| Infrastructure | AM crash | New AM recovers from files | New AM |
-| Infrastructure | Gate offline | P0; no merges until restored | front role |
-| Infrastructure | Global ledger unwritable | Project-local ledger + warning | front role |
-| Infrastructure | Hook failure | Read `.osp/hook-errors.log`; repair | front role |
+| State | Orphan work item | Park or close with a reason | route lead |
+| State | Circular `blocked_by` | Reject the link; human adjudicates | route lead |
+| Infrastructure | Orca unavailable | Degrade to single-host; record; reconcile on return | route lead |
+| Infrastructure | Route-lead crash | New lead recovers from files | New lead |
+| Infrastructure | Gate offline | P0; no merges until restored | route lead |
+| Infrastructure | Global ledger unwritable | Project-local ledger + warning | route lead |
+| Infrastructure | Hook failure | Read `.osp/hook-errors.log`; repair | route lead |
 
 ### Watchdog: duties, checks, cadence
 
 The watchdog is **not a new role and not a background daemon**; it is a duty of
-the front role. It runs:
+the route lead. It runs:
 
 - before every dispatch (light check);
 - at every checkpoint (full check);
@@ -626,7 +641,7 @@ recorded; non-deterministic repairs (overreach, gate bypass) must open a ticket.
 
 ### Key failure sequences
 
-**AM crash / restart**
+**Route-lead crash / restart**
 
 1. Read `state.md`, `kanban.md`, `inbox.jsonl`, recent worklogs, and the global
    attention ledger.
@@ -691,14 +706,14 @@ Triggers:
   dispatching;
 - gate offline for more than one checkpoint → freeze.
 
-Leaving a circuit breaker requires a human ticket; the front role cannot self-recover
-from `frozen`.
+Leaving a circuit breaker requires a human ticket; the route lead cannot
+self-recover from `frozen`.
 
 ### Failure ownership and learning
 
-Each failure has exactly one owner: the front role owns state and scheduling, specialists
-own documents and decision quality, workers own code, reviewers own evidence,
-the human owns irreversible decisions and acceptance.
+Each failure has exactly one owner: the router and PM own state and scheduling,
+specialists own documents and decision quality, workers own code, reviewers own
+evidence, the human owns irreversible decisions and acceptance.
 
 The same class of failure twice must go to a retrospective, whose only outputs
 are:

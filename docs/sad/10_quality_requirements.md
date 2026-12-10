@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 10 Quality Requirements
@@ -24,7 +24,7 @@ flowchart TB
 
 | ID | Stimulus | Expected response | Measure |
 |---|---|---|---|
-| QS1 | A new AM session starts with no chat history. | Rebuild state from `state.md`, `kanban.md`, inbox, worklogs, and the global ledger; present a resumed digest. | The session can name in-flight, blocked, and human-action items without reading old chat. |
+| QS1 | A new route-lead session starts with no chat history. | Rebuild state from `state.md`, `kanban.md`, inbox, worklogs, and the global ledger; present a resumed digest. | The session can name in-flight, blocked, and human-action items without reading old chat. |
 | QS2 | The acceptance queue reaches 6. | Stop dispatching; clear the queue; park or defer new work. | Queue depth ≤ 6; oldest ticket ≤ 48h. |
 | QS3 | A one-way-door decision is about to be executed and the human is silent. | Block; never auto-execute. | Zero irreversible actions without a human decision. |
 | QS4 | A commit is attempted without a request or evidence. | The commit gate refuses; the branch cannot merge. | Zero commits/merges without evidence; gate-bypass count 0. |

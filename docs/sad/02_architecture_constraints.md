@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 02 Architecture Constraints
@@ -20,7 +20,7 @@ accepted ADR first, then a SAD update.
 | C3 | **Local-first and single-account.** One human account; no RBAC, permissions, or multi-user team model. | Attention is counted per human; no server-side identity. | [ADR 2026-12-01 OSP scope after Orca](../adr/2026-12-01-osp-scope-after-orca.md) |
 | C4 | **Git is the transport for code and durable docs.** Commit and merge gates are Git hooks plus local branch rules. | No PR-hosted merge path; no auto-merge; hooks fail closed. | [06 Runtime view](06_runtime_view.md) |
 | C5 | **Orca is optional.** L0 must run the entire protocol without Orca, sequentially. | Dispatch/merge adapters degrade; files and attention do not change. | [07 Deployment view](07_deployment_view.md) |
-| C6 | **No background daemon.** The watchdog is an AM duty triggered by dispatch, checkpoint, session start, or an optional automation tick. | Health is recorded in `.osp/state.md`; no always-on service. | [06 Runtime view](06_runtime_view.md) |
+| C6 | **No background daemon.** The watchdog is a route-lead duty triggered by dispatch, checkpoint, session start, or an optional automation tick. | Health is recorded in `.osp/state.md`; no always-on service. | [06 Runtime view](06_runtime_view.md) |
 | C7 | **The global attention ledger is machine-local.** `~/.osp/attention.jsonl` is scheduling metadata only. | No cross-machine sync; two machines can double-book slots until a redesign. | [11 Risks and technical debt](11_risks_and_technical_debt.md) |
 
 ## Technology constraints

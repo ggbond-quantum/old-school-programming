@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 04 Solution Strategy
@@ -43,8 +43,8 @@ the board, the primary documents, and recent worklogs, not old chat.
 
 ## S3 — Attention is scheduled, not requested
 
-Only a **decision ticket** may consume human attention. The AM owns "when",
-specialists own "what", the human owns "what is decided". Three global slots,
+Only a **decision ticket** may consume human attention. The route lead owns
+"when", specialists own "what", the human owns "what is decided". Three global slots,
 checkpoints, and touch budgets bound the cost. Reversible work proceeds on
 silence; irreversible work blocks. See [06 Runtime view](06_runtime_view.md).
 
@@ -55,8 +55,8 @@ silence; irreversible work blocks. See [06 Runtime view](06_runtime_view.md).
 - **Completion gates** prove the work: acceptance (reviewer evidence + human
   value), write-back, done.
 
-The reviewer owns evidence; the human owns value; the AM may sign neither. This
-is the core invariant behind every lifecycle.
+The reviewer owns evidence; the human owns value; the route lead may sign
+neither. This is the core invariant behind every lifecycle.
 
 ## S5 — TDD and evidence for delivery work
 
@@ -71,24 +71,25 @@ the `old-school-programming` skill rather than defining a second TDD spec.
 ## S6 — Role packages and self-contained briefs
 
 A role is a file package (`roles/<id>/role.toml`, `SKILL.md`, `SOUL.md`), not an
-agent identity. Before dispatch, the AM assembles a role package, the work-item
-context, and a task brief that the worker can execute without reading the whole
-repository or asking the human. Workers may `ask` only the AM; they never talk
-to the human directly.
+agent identity. Before dispatch, the dispatching lead assembles a role package,
+the work-item context, and a task brief that the worker can execute without
+reading the whole repository or asking the human. A delivery worker may `ask`
+only its lead (the PM, or the router for the item branch); it never talks to the
+human directly. A decision lead presents its own decisions.
 
 ## S7 — Orca triggers; files write back
 
 Option C: the work item is the centre, files are state, and Orca is the trigger.
 `worker-start`, `worker-done`, `ask`, `escalation`, merge, and document changes
-are written back to the worklog, Spec checkboxes, board, or inbox. A crashed AM
-rebuilds from files; Orca history never becomes truth.
+are written back to the worklog, Spec checkboxes, board, or inbox. A crashed
+route lead rebuilds from files; Orca history never becomes truth.
 
 ## S8 — Local branch merge gate
 
-The worker passes the commit gate on its branch. The AM first-passes the branch
-diff (scope, files, evidence, conflicts, local checks), opens a mandatory merge
-ticket, and merges only after human approval. No auto-merge and no PR-hosted
-merge path.
+The worker lead signals done after the commit gate. The router first-passes the
+branch diff (scope, files, evidence, conflicts, local checks), opens a mandatory
+merge ticket, and merges only after human approval. No auto-merge and no
+PR-hosted merge path.
 
 ## S9 — Living SAD plus an ADR decision log
 

@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 11 Risks and Technical Debt
@@ -12,20 +12,20 @@ applies_to: 0.3.8
 
 | # | Risk | Impact | Likelihood | Mitigation | Owner |
 |---|---|---|---|---|---|
-| R1 | **AM model capability** — triage and routing are judgment-heavy. | Wrong routing, missed one-way doors, attention waste. | Medium | Start with a mid-tier model; watch override and rework rates; tighten the triage rubric. | AM / human |
-| R2 | **Human discipline** — the human can bypass the AM and talk to workers. | Protocol erosion; decisions outside the inbox. | Medium | Worker prompts forbid direct contact; all decisions still go to the inbox; the right path is easier than the bypass. | Human / AM |
-| R3 | **Orca coupling** — the CLI and event shapes will change. | Dispatch/merge adapters break; write-back gaps. | High | Files are the insulation layer; adapters are small and tested; L0 always works. | AM / engineer |
-| R4 | **Multiple machines** — the global ledger does not sync. | Two machines can double-book slots. | Medium | Machine-local ledger; manual reconciliation short term; redesign later. | AM |
+| R1 | **Router capability** — intake and the PM handoff are judgment-light, but a missed type or size still costs. | Wrong routing, missed one-way doors, attention waste. | Medium | Start with a mid-tier model; watch override and rework rates; tighten the triage rubric. | route lead / human |
+| R2 | **Human discipline** — the human can bypass the route lead and talk to workers. | Protocol erosion; decisions outside the inbox. | Medium | Worker prompts forbid direct contact; all decisions still go to the inbox; the right path is easier than the bypass. | Human / route lead |
+| R3 | **Orca coupling** — the CLI and event shapes will change. | Dispatch/merge adapters break; write-back gaps. | High | Files are the insulation layer; adapters are small and tested; L0 always works. | route lead / engineer |
+| R4 | **Multiple machines** — the global ledger does not sync. | Two machines can double-book slots. | Medium | Machine-local ledger; manual reconciliation short term; redesign later. | route lead |
 | R5 | **Role count** — ten active roles is a lot. | Unused roles, stale skills, confusion. | Medium | Review usage after three months; retire rarely used roles by frequency. | Human / builder |
-| R6 | **Slot count 3 may be too low** (or too high). | Overload or underuse of human attention. | Medium | Run two weeks; adjust with touch data, not intuition. | Human / AM |
+| R6 | **Slot count 3 may be too low** (or too high). | Overload or underuse of human attention. | Medium | Run two weeks; adjust with touch data, not intuition. | Human / route lead |
 | R7 | **SAD drift** — the SAD stops matching the code and decisions. | The onboarding entry becomes misleading; decisions look arbitrary. | High | Update SAD views at write-back; decision log is the source; release `osp_sad_check.py`; reviewer checks consistency. | Architect / reviewer |
 | R8 | **Link rot during the TRD migration** — old links point at moved chapters. | Broken navigation for maintainers. | High on migration; low after | Reference scan before archiving; retarget links to SAD views or the archive redirect; docs index rebuild. | Engineer |
 | R9 | **Migration loses nuance** — a TRD table or rule is dropped. | Silent behavioral difference; future decisions miss context. | Medium | Migration map and content checklist; side-by-side review; keep the archive. | Architect / reviewer |
-| R10 | **Concurrent sessions edit the same docs.** | Conflicting writes; partial migration. | Medium | One writer per file; SAD migration is one coherent change; locks and small commits. | AM |
-| R11 | **Gate-bypass heuristic is not proof.** | A real bypass may be missed, or a false alarm may waste attention. | Medium | Confirm with human audit; record confirmed bypasses; two confirmed bypasses freeze merges. | AM |
+| R10 | **Concurrent sessions edit the same docs.** | Conflicting writes; partial migration. | Medium | One writer per file; SAD migration is one coherent change; locks and small commits. | route lead |
+| R11 | **Gate-bypass heuristic is not proof.** | A real bypass may be missed, or a false alarm may waste attention. | Medium | Confirm with human audit; record confirmed bypasses; two confirmed bypasses freeze merges. | route lead |
 | R12 | **Windows-first assumptions.** | Scripts or hooks fail on macOS/Linux. | Medium | Prefer `pathlib` and standard library; PowerShell 5 compatibility in commands; test on CI. | Engineer |
-| R13 | **Docs index is a derived, gitignored cache.** | A stale local index misleads the watchdog. | Medium | Rebuild after doc changes; watchdog checks drift; the document always wins. | AM |
-| R14 | **SAD is not a primary doc.** | A work item may try to close on SAD text alone. | Low | The done gate is type-aware; the SAD is not in `primary_doc`. | AM / reviewer |
+| R13 | **Docs index is a derived, gitignored cache.** | A stale local index misleads the watchdog. | Medium | Rebuild after doc changes; watchdog checks drift; the document always wins. | route lead |
+| R14 | **SAD is not a primary doc.** | A work item may try to close on SAD text alone. | Low | The done gate is type-aware; the SAD is not in `primary_doc`. | route lead / reviewer |
 
 ## Technical debt
 

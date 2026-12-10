@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 03 Context and Scope
@@ -16,17 +16,25 @@ each work item**, and **which gate must pass before work moves forward**.
 
 ```mermaid
 flowchart LR
-    Human[Human client / account owner] -->|decisions, acceptance| AM[Account Manager]
-    AM -->|framing, decisions| Specialists[Specialists: pm, architect, algo-designer, ux, ui, b-analyst, builder]
-    Specialists -->|durable documents| Docs[(docs/)]
-    AM -->|briefs, dispatch| Orca[Orca L1]
+    Human[Human client / account owner] -->|delivery requests| Router[Router: Account Manager]
+    Human -->|architecture/algorithm| DL[Decision lead: architect / algo-designer]
+    Router -->|one item, one worktree| PM[Worker lead: Product Manager]
+    PM -->|framing, review outcome| Human
+    PM -->|briefs, dispatch| Specialists[Specialists: architect, algo-designer, ux, ui, b-analyst, builder]
+    PM -->|briefs, dispatch| Orca[Orca L1]
+    DL -->|framing, decisions| Human
     Orca -->|runs, tasks, events| Workers[Engineer / Reviewer]
-    Workers -->|commits, evidence| Git[(Git)]
-    Git -->|branch, merge| Docs
-    AM -->|state, tickets, board| State[(.osp/)]
+    Workers -->|worktree changes, evidence| Git[(Git)]
+    PM -->|requirement commit, post-review batch| Git
+    Router -->|merge| Git
+    Specialists -->|durable documents| Docs[(docs/)]
+    DL -->|durable documents| Docs
+    Router -->|state, tickets, board| State[(.osp/)]
+    PM -->|state, tickets, board| State
+    DL -->|state, tickets, board| State
     Docs -->|front-matter| Index[(docs index)]
     State -->|derived| Index
-    Home[(~/.osp/attention.jsonl)] -.->|global slots| AM
+    Home[(~/.osp/attention.jsonl)] -.->|global slots| Router
     TopoCodology[TopoCodology] -.->|module analysis| Architect
 ```
 
@@ -35,8 +43,10 @@ flowchart LR
 | Party | Relationship to OSP | Expectation |
 |---|---|---|
 | Human client | The only human account | Low-attention decisions; no irreversible action without consent. |
-| Account Manager | Manager layer, the home channel | Complete state, bounded queue, correct routing. |
-| Specialists | Counsel layer, direct channels | Precise documents and decisions in their domain. |
+| Router (AM) | Delivery intake and merge layer | Complete state, one item branch/worktree, a PM handoff, no specialist routing. |
+| Worker lead (PM) | Delivery item lead, the delivery client channel | A single user interface, a confirmed requirement, a reviewed commit batch. |
+| Decision lead (architect / algo-designer) | User-initiated decision route | Precise documents, its own client decisions, no merge. |
+| Specialists | Counsel layer, PM-dispatched in delivery | Precise documents and decisions in their domain. |
 | Workers | Execution layer, no human contact | Self-contained briefs and a clear done condition. |
 | Maintainer | Future reader of this SAD | One current architecture entry and no link rot. |
 
@@ -67,8 +77,8 @@ flowchart TB
     Hooks -->|archive evidence| Project
     Project -->|slots| Home
     Project -->|optional dispatch| OrcaCLI[Orca CLI]
-    OrcaCLI -->|runs and tasks| Workers[Worker worktrees]
-    Workers -->|branches| Project
+    OrcaCLI -->|runs and tasks| Workers[One item worktree]
+    Workers -->|one item branch| Project
 ```
 
 ### External interfaces

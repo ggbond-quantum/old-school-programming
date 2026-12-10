@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 01 Introduction and Goals
@@ -11,11 +11,14 @@ applies_to: 0.3.8
 ## Requirements overview
 
 OSP turns a human–agent workflow into files plus gates. The human owns product,
-architecture, and algorithm decisions and final acceptance; an **Account Manager
-(AM)** owns the entry point, scheduling, state, and attention queue; specialists
-produce durable documents; execution roles work in small, evidence-bearing
-steps. The workflow must continue across sessions without relying on old chat
-history.
+architecture, and algorithm decisions and final acceptance. A **router**
+(Account Manager) owns delivery intake, the work item, the one branch/worktree,
+the PM handoff, and the merge; a **worker lead** (Product Manager) owns each
+delivery item's requirement, specialist chain, review loop, and commit batch; a
+**decision lead** (architect or algorithm designer) owns a user-initiated
+architecture/algorithm route. Specialists produce durable documents; execution
+roles work in small, evidence-bearing steps. The workflow must continue across
+sessions without relying on old chat history.
 
 The system supports seven work types in two families:
 
@@ -37,7 +40,7 @@ Seven user-facing workflows route these types: `osp-feature`, `osp-bug`,
 
 | # | Quality goal | What it means in practice |
 |---|---|---|
-| Q1 | **Truth recoverability** | A fresh AM session can rebuild the active state from `docs/**`, worklogs, the board, and the inbox. Orca history is reference only. |
+| Q1 | **Truth recoverability** | A fresh route-lead session can rebuild the active state from `docs/**`, worklogs, the board, and the inbox. Orca history is reference only. |
 | Q2 | **Attention economy** | Human attention is the scarce resource. Tickets, three global slots, checkpoints, and touch budgets bound its use. |
 | Q3 | **Gate integrity** | No commit, merge, or done move without evidence. No irreversible action without a human decision. |
 | Q4 | **Execution portability** | The same protocol runs with Orca workers (L1) or sequentially on one host (L0). Degradation changes transport, not truth. |
@@ -57,12 +60,12 @@ Seven user-facing workflows route these types: `osp-feature`, `osp-bug`,
 | Engineer (`engineer`) | Worker channel, no human contact | A self-contained brief, a clear editable scope, and a working test loop. |
 | Reviewer (`reviewer`) | Worker channel, no human contact | Independence, evidence, and a clean write-back. |
 | Maintainer | Repository | One current architecture entry; stable contracts; no link rot. |
-| Orca | External execution platform (optional) | Runs and tasks triggered by the AM; never the source of truth. |
+| Orca | External execution platform (optional) | Runs and tasks triggered by the route lead; never the source of truth. |
 | Git | Version control | Commits, branches, and merges gated by hooks. |
 
 ## Success criteria
 
-- A fresh AM session can continue without reading old chat history.
+- A fresh route-lead session can continue without reading old chat history.
 - One work item of each of the seven types completes within its touch budget.
 - Zero irreversible actions happen without a human decision.
 - Zero commits or merges happen without evidence.
@@ -84,7 +87,8 @@ performance scoring, and domain knowledge for fields such as music or ML.
 ## What "done" means
 
 A work item is done only when the **reviewer evidence gate** and the **human
-acceptance gate** both pass. The AM may sign neither. Feature-route exception:
-when review is skipped for a reversible change, the AM signs the evidence gate;
+acceptance gate** both pass. The route lead may sign neither. Feature-route
+exception: when review is skipped for a reversible change, the route lead signs
+the evidence gate;
 one-way doors and T-large work never skip review. The full acceptance matrix is
 in [06 Runtime view](06_runtime_view.md).

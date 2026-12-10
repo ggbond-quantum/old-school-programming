@@ -1,15 +1,15 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # Software Architecture Document — Old-School Programming (OSP)
 
 - Status: living (current architecture, not a dated snapshot)
-- Applies to: OSP 0.3.8
-- Owner: `architect` (sole writer); the AM schedules updates; the reviewer checks
-  consistency with the decision log.
+- Applies to: OSP 0.3.9
+- Owner: `architect` (sole writer); the route lead schedules updates; the
+  reviewer checks consistency with the decision log.
 - Entry point: this file. Every section is a view of the same system at the same
   version.
 - Decision record: [ADR 2026-12-04 — SAD as the top-level architecture document](../adr/2026-12-04-sad-as-top-level-architecture.md)
@@ -130,6 +130,7 @@ work item's primary document remains its Spec, ADR, or Algorithm Note.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
+| 0.3.9 | 2026-12-10 | Super-Agent worker layer: router / worker lead / decision lead; one worktree; requirement-first + post-review commit batch | ADR 2026-12-10-super-agent-worker-layer |
 | 0.3.8 | 2026-12-09 | PM foreground in relay; front-role and worktree contract | ADR 2026-12-09-pm-front-relay |
 | 0.3.7 | 2026-12-09 | Direct mode hands off to the owning bot and stops on handoff failure | Bug K91 |
 | 0.3.6 | 2026-12-08 | AM dispatch: work dir first, worktree root, one child branch per bot session | ADR 2026-12-08-am-dispatch-branch-session |

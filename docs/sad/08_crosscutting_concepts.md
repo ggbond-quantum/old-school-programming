@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 08 Crosscutting Concepts
@@ -71,16 +71,16 @@ contracts and rebuild rules are in
 | `experiments/**` | Engineer | Normal Git flow |
 | `.osp/experiments/**` | Engineer | Ignored raw data |
 | `.osp/roles/*/worklog.jsonl` | The role itself | Per-role lock file |
-| `.osp/kanban.md` | AM | AM lock |
-| `.osp/inbox.jsonl` | AM | AM lock |
-| `.osp/docs/index.jsonl` | AM | AM lock |
-| `.osp/state.md` / `.osp/plan.md` | AM | AM lock |
-| `~/.osp/attention.jsonl` | All AMs | Global lock |
-| `.osp/commit-request.json` | Producing role | Commit gate |
+| `.osp/kanban.md` | route lead | Route-lead lock |
+| `.osp/inbox.jsonl` | route lead | Route-lead lock |
+| `.osp/docs/index.jsonl` | route lead | Route-lead lock |
+| `.osp/state.md` / `.osp/plan.md` | route lead | Route-lead lock |
+| `~/.osp/attention.jsonl` | All route leads | Global lock |
+| `.osp/commit-request.json` | Worker lead / decision lead | Commit gate |
 
-Two tasks that touch the same file must serialize or use different worktrees.
-The AM owns `.osp/` state, specialists own `docs/`, and each role owns its own
-worklog.
+Two tasks that touch the same file must serialize; a delivery item uses one
+worktree and the worker lead serializes its stages. The route lead owns
+`.osp/` state, specialists own `docs/`, and each role owns its own worklog.
 
 ## 8.5 Naming and dates
 
@@ -103,8 +103,8 @@ worklog.
 - The commit request carries non-empty `evidence`; the reviewer checks it.
 - The done gate is type-aware: a Spec's unchecked `- [ ]` criteria block a done
   move; architecture and algorithm rows require an accepted primary document.
-- The AM may sign the evidence gate only for a reversible Feature change where
-  review was skipped; one-way doors and T-large never skip review.
+- The route lead may sign the evidence gate only for a reversible Feature
+  change where review was skipped; one-way doors and T-large never skip review.
 
 ## 8.7 Reversibility and silence
 
@@ -133,7 +133,7 @@ requires a human ticket.
 
 ## 8.9 Watchdog and health
 
-The watchdog is an AM duty, not a daemon. It checks gate health, mainline,
+The watchdog is a route-lead duty, not a daemon. It checks gate health, mainline,
 gate bypass, worker health, work-item health, attention health, and state health.
 Deterministic repairs are recorded; non-deterministic repairs open a ticket.
 The `Health` row in `.osp/state.md` is the only report.

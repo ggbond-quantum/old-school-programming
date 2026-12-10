@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # Views — Data and State
@@ -49,10 +49,10 @@ When the same fact conflicts, the higher layer wins. Examples:
    ├─ kanban.md                   # truth: coarse work-item status
    ├─ inbox.jsonl                 # queue: attention tickets (transient)
    ├─ docs/index.jsonl            # derived: document index
-   ├─ state.md                    # derived: current AM state
+   ├─ state.md                    # derived: current route-lead state
    ├─ plan.md                     # session checklist (mirrors the active Spec)
    ├─ capabilities.md             # generated: capability inventory
-   ├─ context/                    # AM-curated: digests, scans, injection manifests
+   ├─ context/                    # route-lead-curated: digests, scans, injection manifests
    │  ├─ manifests/<role>.json    # per-role worklog record selectors (cap 20; committed)
    │  └─ scans/K<n>-*.md          # impact and architecture scans (Bug T-large)
    ├─ experiments/K<n>/runs/      # experiment raw data (ignored; hashes in the manifest)
@@ -95,7 +95,7 @@ flowchart LR
 
 ## File contracts
 
-### `kanban.md` (AM writes, committed)
+### `kanban.md` (route lead writes, committed)
 
 ```text
 | id | task | type | status | primary_doc | updated | note | parent |
@@ -108,14 +108,14 @@ flowchart LR
 - The done gate is type-aware, not a checkbox count. A parent row cannot move to
   `done` while any child row is not `done`.
 
-### `inbox.jsonl` (AM writes, not committed)
+### `inbox.jsonl` (route lead writes, not committed)
 
 Append-only ticket events. Fields and lifecycle are in
 [06 Runtime view](../06_runtime_view.md). Events: `opened / answered / expired /
 withdrawn / superseded`. Tickets answered or expired more than 7 days ago move
 to `.osp/inbox.archive.jsonl` to keep the active file small.
 
-### `docs/index.jsonl` (AM writes, not committed)
+### `docs/index.jsonl` (route lead writes, not committed)
 
 ```json
 {"ts":"...","event":"created|updated|accepted|superseded","doc":"docs/specs/x.md","doc_id":"spec-2026-12-02-x","work_item":"K37","type":"spec","status":"draft","supersedes":null,"owner":"pm","created":"2026-12-02","rev":"sha256:..."}
@@ -159,18 +159,18 @@ rewritten; the index marks them `status: legacy`. A Bug Spec adds `severity`,
 `protocol_source`. Minutes add `type: minutes` with `date` and an optional
 `work_item`. The SAD uses `type: sad`, `version`, `applies_to` instead.
 
-### `state.md` (AM writes, not committed)
+### `state.md` (route lead writes, not committed)
 
 Keep the three-line status; add `checkpoint`, `slots`, `queue`, `enforcement`
 (OBSERVING / ARMED), and `health` (watchdog results).
 
-### `plan.md` (AM writes, not committed)
+### `plan.md` (route lead writes, not committed)
 
 Keep the existing format; add a metadata block: `item / type / owner /
 attention_budget` (plus `severity` and `route` for a Bug). The Stop hook reads
 only this file.
 
-### `~/.osp/attention.jsonl` (all AMs write, cross-project)
+### `~/.osp/attention.jsonl` (all route leads write, cross-project)
 
 ```json
 {"ts":"...","event":"reserve|release|expire","slot_id":"...","project_id":"...","item":"K37","ticket":"D12","expires_at":"...","reason":"..."}
@@ -206,15 +206,15 @@ exactly.
 | `experiments/**` | Engineer | Normal Git flow |
 | `.osp/experiments/**` | Engineer | Ignored raw data |
 | `.osp/roles/*/worklog.jsonl` | The role itself | Per-role lock file |
-| `.osp/kanban.md` | AM | AM lock |
-| `.osp/inbox.jsonl` | AM | AM lock |
-| `.osp/docs/index.jsonl` | AM | AM lock |
-| `.osp/state.md` / `.osp/plan.md` | AM | AM lock |
-| `~/.osp/attention.jsonl` | All AMs | Global lock |
-| `.osp/commit-request.json` | Producing role | Commit gate |
+| `.osp/kanban.md` | route lead | Route-lead lock |
+| `.osp/inbox.jsonl` | route lead | Route-lead lock |
+| `.osp/docs/index.jsonl` | route lead | Route-lead lock |
+| `.osp/state.md` / `.osp/plan.md` | route lead | Route-lead lock |
+| `~/.osp/attention.jsonl` | All route leads | Global lock |
+| `.osp/commit-request.json` | Worker lead / decision lead | Commit gate |
 
-Principle: **one writer per file**. `.osp/` state belongs to the AM, `docs/` to
-specialists, worklogs to the role itself.
+Principle: **one writer per file**. `.osp/` state belongs to the route lead,
+`docs/` to specialists, worklogs to the role itself.
 
 ## Rebuild rules
 

@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 07 Deployment View
@@ -106,7 +106,7 @@ always project-level. Legacy plugin copies are detected and removed only with
    ├─ kanban.md                   # committed board
    ├─ inbox.jsonl                 # attention queue (transient)
    ├─ docs/index.jsonl            # derived docs index
-   ├─ state.md                    # derived AM state
+   ├─ state.md                    # derived route-lead state
    ├─ plan.md                     # session checklist
    ├─ capabilities.md             # generated capability inventory
    ├─ context/                    # rebuildable digests and scans

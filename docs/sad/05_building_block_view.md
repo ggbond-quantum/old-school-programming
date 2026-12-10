@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.3.8
-applies_to: 0.3.8
+version: 0.3.9
+applies_to: 0.3.9
 ---
 
 # 05 Building Block View
@@ -110,10 +110,10 @@ decoupled from any particular agent id.
 
 | Layer | Roles | Human-visible | Responsibility |
 |---|---|---|---|
-| Manager | `am` | Yes (home) | Entry, triage, state, scheduling, attention queue, P0 watch, branch first pass, merge execution. |
-| Counsel | `pm` | Yes | Product scope, priorities, PRD; requirement grilling, acceptance criteria, Spec. |
-| Counsel | `architect` | Yes | Architecture decisions, SAD, invariants, ADRs. |
-| Counsel | `algo-designer` | Yes | Problem formalization, metrics, baselines, protocol, Algorithm Note. |
+| Router | `am` | Yes (home) | Delivery intake, work item, one branch/worktree, PM handoff, merge queue, close. No specialist routing or content decisions. |
+| Worker lead | `pm` | Yes | Owns every delivery item in both modes: delivery client interface, PRD/Spec, specialist chain, review loop, commit batch, done signal; relay router. |
+| Decision lead | `architect` | Yes | User-initiated architecture decisions, SAD, invariants, ADRs; PM-dispatched design worker inside delivery items. |
+| Decision lead | `algo-designer` | Yes | User-initiated algorithm decisions, problem formalization, metrics, baselines, protocol, Algorithm Note; PM-dispatched design worker inside delivery items. |
 | Counsel | `ux-designer` | On demand | Flows, states, interaction contracts. |
 | Counsel | `ui-designer` | On demand (implementation) | UI design, game-engine operation, game-asset management, 3D modeling. |
 | Counsel | `b-analyst` | On demand | Early exploration, research, feasibility. |
@@ -130,7 +130,7 @@ architecture role (it absorbed the ADR-drafting menu entry).
 Communication style, Principles — the first file a bot receives),
 `role.toml` (machine config: `id`, `name`, `title`, mission, `menu`), and
 `SKILL.md` (operating procedure). Worklogs live in
-`.osp/roles/<id>/worklog.jsonl`, not in the role package. The AM curates
+`.osp/roles/<id>/worklog.jsonl`, not in the role package. The route lead curates
 per-role worklog-record selection in `.osp/context/manifests/<id>.json`
 (object schema, parallel `worklog` selectors, cap 20 records), validated and
 injected by `osp_brief.py` at brief build time — worklog entries are the
@@ -197,7 +197,7 @@ layout and contracts are detailed in
 | `.osp/kanban.md` | Coarse work-item status | Truth (committed) |
 | `.osp/inbox.jsonl` | Attention tickets | Queue (transient) |
 | `.osp/docs/index.jsonl` | Derived document index | Derived (rebuilt) |
-| `.osp/state.md` | AM state and health | Derived |
+| `.osp/state.md` | Route-lead state and health | Derived |
 | `.osp/plan.md` | Session checklist mirroring the active Spec | Session |
 | `.osp/roles/<id>/worklog.jsonl` | Activity and decision ledger | Truth (committed) |
 | `.osp/context/` | Digest and scan cache | Rebuildable |
@@ -242,9 +242,9 @@ the gate is a behavioural object.
 
 | Object | Identifier | Persistence | Owner | Purpose |
 |---|---|---|---|---|
-| Work item | `K<n>` | `kanban.md` row + primary-document front-matter | AM (account) / stage role (content) | Unit of continuity and scheduling. |
-| Decision ticket | `D<n>` | `.osp/inbox.jsonl` | Requesting specialist / AM records | The only thing allowed to consume human attention. |
-| Task | Orca dispatch id | Orca run/task (transient) + worklog | AM dispatches / worker executes | Self-contained brief; no third index. |
+| Work item | `K<n>` | `kanban.md` row + primary-document front-matter | router (account) / worker lead or decision lead (content) | Unit of continuity and scheduling. |
+| Decision ticket | `D<n>` | `.osp/inbox.jsonl` | Requester / route lead records | The only thing allowed to consume human attention. |
+| Task | Orca dispatch id | Orca run/task (transient) + worklog | router or worker lead dispatches / worker executes | Self-contained brief; no third index. |
 | Artifact | Path + front-matter id | `docs/` + derived docs index | pm / architect / algo-designer | PRD / TRD / Spec / ADR / Algorithm Note / SAD. |
 | Evidence | Commit hash + command | Worklog + Spec checkboxes + commit | Reviewer | The agent side of the two-gate model. |
 | Gate | Name | Git hooks / inbox / Spec | System | Commit / merge / evidence / decision / done. |
@@ -296,7 +296,7 @@ metadata block of `.osp/plan.md`; a Feature T-small always has a small Spec.
 | `size` | T-small / T-medium / T-large |
 | `severity` | Bug only: P0 / P1 / P2; drives urgency and interruption, not ceremony |
 | `stage` | intake / framing / specify / dispatch / execute / review / accept / writeback / close |
-| `account_owner` | Always the AM |
+| `account_owner` | The route lead: router for delivery (AM in `direct`, PM in `relay`), decision lead for architecture/algorithm |
 | `stage_owner` | The role responsible for the current stage; at most one |
 | `links` | `blocked_by` / `informed_by` |
 | `parent` | Parent `K<n>` for a child work item; empty for a top-level item |
@@ -305,8 +305,8 @@ metadata block of `.osp/plan.md`; a Feature T-small always has a small Spec.
 
 ### Invariants
 
-1. A work item has exactly one id, one type, one family, one account owner (AM),
-   and at most one stage owner.
+1. A work item has exactly one id, one type, one family, one account owner
+   (router or decision lead), and at most one stage owner.
 2. Every durable document has front-matter (`id / type / work_item / status /
    supersedes`), except the SAD, whose contract is `type: sad`, `version`,
    `applies_to`. This is the precondition for rebuilding the docs index.
@@ -316,8 +316,8 @@ metadata block of `.osp/plan.md`; a Feature T-small always has a small Spec.
 4. Every execution task leaves a dispatch id in the worklog so the log can
    locate the session.
 5. A work item is done only after the reviewer evidence gate and the human
-   acceptance gate; the AM may sign neither. The Feature reversible exception is
-   in [06 Runtime view](06_runtime_view.md).
+   acceptance gate; the route lead may sign neither. The Feature reversible
+   exception is in [06 Runtime view](06_runtime_view.md).
 6. `.osp/docs/index.jsonl` is a derived cache; `kanban + docs + worklog` are the
    truth.
 7. The SAD is not a `primary_doc` and never becomes a gate item.
@@ -327,12 +327,12 @@ metadata block of `.osp/plan.md`; a Feature T-small always has a small Spec.
 | Interface | Contract | Consumer |
 |---|---|---|
 | Document front-matter | YAML block at file start | Docs index, watchdog, SAD check |
-| Kanban row | Fixed eight columns | Board, watchdog, AM |
-| Inbox event | Append-only JSONL with ticket fields | Attention, watchdog, AM |
-| Worklog line | Append-only JSONL with item/session/evidence | Reviewer, AM, metrics |
+| Kanban row | Fixed eight columns | Board, watchdog, route lead |
+| Inbox event | Append-only JSONL with ticket fields | Attention, watchdog, route lead |
+| Worklog line | Append-only JSONL with item/session/evidence | Reviewer, route lead, metrics |
 | Commit request | `.osp/commit-request.json` with approved status | Git hooks |
 | Attention event | `~/.osp/attention.jsonl` with slot metadata | Global ledger, watchdog |
-| Script CLI | Stdlib `argparse`, exit code 0/1 | Skills, hooks, AM |
+| Script CLI | Stdlib `argparse`, exit code 0/1 | Skills, hooks, route lead |
 
 ## Related views
 
