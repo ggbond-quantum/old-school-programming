@@ -9,7 +9,7 @@ teaching rules live in `../../osp-workflow/teaching.md`.
 
 | # | Stage | Owner | Inputs | Outputs | Gate | Decision-support |
 |---|---|---|---|---|---|---|
-| 1 | Intake | AM / algo-designer | client question | `K<n>`, scope, decision class, budget | triage recorded | — |
+| 1 | Intake | algo-designer (user-initiated decision lead) | client question | `K<n>`, scope, decision class, budget | triage recorded | — |
 | 2 | Framing + metric gate | algo-designer + client | problem, constraints, metric candidates | Algorithm Note draft shell + Metric section + candidate table | **brief gate**: candidate table in the Note before the ticket | brief (three-piece) |
 | 3 | Formalize | algo-designer | confirmed framing | Problem section (input, output, objective, constraints) | no method yet, no implementation | — |
 | 4 | Baseline and candidates | algo-designer | approved metric | baseline measurement + ≥ 2 candidates with trade-offs | same metric for baseline and candidates | — |
@@ -19,7 +19,7 @@ teaching rules live in `../../osp-workflow/teaching.md`.
 | 8 | Instrument TDD | algo-designer | child Specs | RED → GREEN evidence | failing output + passing command recorded | — |
 | 9 | Run, measure, verdict | client | recorded results | verdict in Note + child Specs | **brief gate**: verdict options explained before the ticket | brief (three-piece) |
 | 10 | Propagation and write-back | algo-designer | verdict | downstream updates, Note `accepted`, parent close | all children `done` before the parent closes | — |
-| 11 | Close | AM | all artifacts | board `done`; worklog | done gate | — |
+| 11 | Close | algo-designer (decision lead) | all artifacts | board `done`; worklog | done gate | — |
 
 The metric gate is part of framing: one client touch confirms the problem,
 constraints, and the metric. The protocol and the verdict are the other two
@@ -32,11 +32,11 @@ verdict is the acceptance.
   but may not choose.
 - Record the metric, its direction, and the acceptance threshold in the
   **Metric** section.
-- When two or more candidate metrics have genuine defenders, the AM **must
-  propose** a stress-test roundtable before the ticket (scenario 3 in
+- When two or more candidate metrics have genuine defenders, the decision lead
+  **must propose** a stress-test roundtable before the ticket (scenario 3 in
   `../../osp-workflow/roundtable.md`); the user decides whether to convene; it
   is never a gate, and evidence-backed conclusions feed the brief through the
-  AM handoff — the room never writes the Note or the ticket.
+  decision lead — the room never writes the Note or the ticket.
 - A request with no client-defined metric is not ready; open the framing ticket
   and stop. Never infer the objective.
 
@@ -65,7 +65,7 @@ that reaches the client without its brief is blocked, not answered from chat.
   only when all children are done.
 - No code merge and no separate acceptance gate; the verdict is the acceptance.
 
-## AM checklist
+## Decision-lead checklist
 
 - [ ] Triage recorded type `algorithm`, family `decision`, size, budget, links,
       and capabilities.

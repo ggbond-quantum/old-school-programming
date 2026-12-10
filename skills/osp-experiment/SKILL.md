@@ -92,8 +92,8 @@ into the verdict/writeback.
 
 ## Detailed route
 
-- `routes/experiment-diagnostic.md` — the diagnostic stage table and AM checklist.
-- `routes/experiment-validation.md` — the validation stage table and AM checklist.
+- `routes/experiment-diagnostic.md` — the diagnostic stage table and route checklist.
+- `routes/experiment-validation.md` — the validation stage table and route checklist.
 - Shared protocol: `../osp-workflow/protocol.md`.
 - Size rubric: `../osp-triage/triage.md`.
 - Attention tickets and checkpoints: `/osp-attention`.

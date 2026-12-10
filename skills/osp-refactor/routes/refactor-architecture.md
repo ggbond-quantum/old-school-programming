@@ -10,8 +10,8 @@ and UX work.
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | parent `K<n>`, type `refactor`, T-large | intake | No |
-| 2 | framing + parent Spec | architect + pm | eight-section parent Refactor Spec | framing | goal confirmation |
+| 1 | intake | router | parent `K<n>`, type `refactor`, T-large | intake | No |
+| 2 | framing + parent Spec | pm (worker lead) + architect | eight-section parent Refactor Spec; requirement commit | framing + requirement commit | goal confirmation |
 | 3 | full scan | `osp-architecture-scan` mode `full` | `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
 | 4 | behavior baseline | `osp-baseline` mode `refactor` record | `## Behavior baseline` | baseline | No |
 | 5 | target design | `osp-codebase-design` + `osp-architecture-design` | change TRD + ADR draft with plain-language summary + SAD view deltas | target design | No |
@@ -22,7 +22,7 @@ and UX work.
 | 10 | propagation | `osp-propagate` | change TRD/SAD views/decision log/docs index | propagation | No |
 | 11 | post-propagation review | `osp-doc-review` | second review verdict | design review | No |
 | 12 | integrated acceptance | `osp-integrated-acceptance` refactor mode + `osp-merge` | tickets done, baseline verify, structure goal, merge+accept ticket | integrated acceptance + merge | Yes, 2-3 total |
-| 13 | writeback + close | AM / reviewer | done gate | done | No |
+| 13 | writeback + close | worker lead / reviewer; router closes | done gate | done | No |
 
 ## Rules
 
@@ -45,7 +45,7 @@ and UX work.
 - No child Ks; `osp-decompose`'s "no pure refactor child" rule still applies to
   Feature/Bug parents.
 
-## AM checklist
+## Route checklist
 
 - [ ] Triage recorded type `refactor`, T-large, decision class, budget, links,
       and capabilities.

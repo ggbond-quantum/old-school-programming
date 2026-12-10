@@ -11,7 +11,7 @@ Run a roundtable where two to four roles under `roles/` talk to each other and t
 
 Use when a question genuinely benefits from several viewpoints: product scope, technical approach, requirement conflict, or reviewing a finished change. Do not use for a question one role can answer, for a document-writing task, or as a substitute for the evidence gate in `reviewer`.
 
-When the AM or a route **proposes** a room under `../osp-workflow/roundtable.md` (requirement conflict, T-large option comparison, one-way-door stress test), this skill runs it — the trigger contract lives there, the room mechanics live here.
+When a route lead **proposes** a room under `../osp-workflow/roundtable.md` (requirement conflict, T-large option comparison, one-way-door stress test), this skill runs it — the trigger contract lives there, the room mechanics live here. The proposer is the PM worker lead in a delivery item and the decision lead in an architecture/algorithm item.
 
 ## Cast the room
 
@@ -82,7 +82,7 @@ When the user signals done, or the room has clearly exhausted the question:
 2. **Owners.** One role id per decision. Never assign work to a role that was not in the room unless the user agrees.
 3. **Unresolved conflicts.** Name them plainly; do not pretend consensus.
 4. **Next action.** One concrete step with its invocation (`osp-prd`, `osp-architecture-design`, `osp-build`, or a board row).
-5. **Optional record.** Offer a short Markdown recap in the conversation, or offer to append a board row to `.osp/kanban.md` (with the Spec path when one exists). With user approval, offer to record **minutes** at `docs/meetings/<date>-<slug>.md` (`../../templates/process/minutes.md`): topic, cast, main conflicts (with the consensus-check result), evidence-backed conclusions, unresolved, next action — approved item by item, then committed. Conclusions reach an ADR only through the **handoff**: the AM passes the minutes path to the owning writer skill (`osp-architecture-design` or the route's writer); if no ADR exists yet, they serve as plain-language brief material. The room never writes the ADR itself. Wait for approval; never write unasked.
+5. **Optional record.** Offer a short Markdown recap in the conversation, or offer to append a board row to `.osp/kanban.md` (with the Spec path when one exists). With user approval, offer to record **minutes** at `docs/meetings/<date>-<slug>.md` (`../../templates/process/minutes.md`): topic, cast, main conflicts (with the consensus-check result), evidence-backed conclusions, unresolved, next action — approved item by item, then committed. Conclusions reach an ADR only through the **handoff**: the route lead passes the minutes path to the owning writer skill (`osp-architecture-design` or the route's writer); if no ADR exists yet, they serve as plain-language brief material. The room never writes the ADR itself. Wait for approval; never write unasked.
 6. **Drop back.** Return to the active role and normal mode.
 
 ```

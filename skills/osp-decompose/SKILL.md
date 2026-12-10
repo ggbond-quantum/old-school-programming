@@ -52,8 +52,8 @@ child that is already small, or implementation.
    orphan child.
 7. Order by dependency, then risk, then value. Update the parent `## Child
    index` and the board `parent` column. Keep one parent branch.
-8. Present the coverage matrix and the order to the AM. The client decision
-   already happened; decomposition adds no client touch.
+8. Present the coverage matrix and the order to the worker lead. The client
+   decision already happened; decomposition adds no client touch.
 
 ## MVP parent (greenfield)
 

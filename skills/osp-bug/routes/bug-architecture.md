@@ -9,20 +9,25 @@ sequence, the artifacts, the gates, and the human decisions.
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | Parent Bug `K<n>`, size T-large, severity | intake | P0 notification |
-| 2 | framing + parent Spec | pm + client | `osp-bug-framing`: parent Bug Spec from `templates/spec/bug-spec.md`; six framing items; `osp-problem-definition` only when the expectation is contested | framing | Yes, once |
+| 1 | intake | router | Parent Bug `K<n>`, size T-large, severity | intake | P0 notification |
+| 2 | framing + parent Spec | pm (worker lead) + client | `osp-bug-framing`: parent Bug Spec from `templates/spec/bug-spec.md`; six framing items; `osp-problem-definition` only when the expectation is contested; requirement commit | framing + requirement commit | Yes, once |
 | 3 | impact analysis | architect | `osp-architecture-scan` mode `impact`: `.osp/context/scans/K<n>-impact.md` + receipt | impact | No |
 | 4 | mainline baseline | architect + engineer | `osp-baseline` mode `record`: `## Mainline baseline` in the parent Spec (build, critical entry smoke, core pipeline golden path) | baseline (+ P0 containment exception) | P0 containment only |
 | 5 | full-repo scan | architect | `osp-architecture-scan` mode `full`: `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
-| 6 | architecture design | architect | `osp-domain-modeling` / `osp-codebase-design` / `osp-architecture-design` (sole change-TRD/SAD writer); change-level TRD + ADR(s) with plain-language summary + SAD view deltas; `osp-prototype` only when a question cannot be settled on paper | commit | No |
+| 6 | architecture design | architect | `osp-domain-modeling` / `osp-codebase-design` / `osp-architecture-design` (sole change-TRD/SAD writer); change-level TRD + ADR(s) with plain-language summary + SAD view deltas; `osp-prototype` only when a question cannot be settled on paper | delta | No |
 | 7 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD consistency) | design review | No |
 | 8 | decision | client | One-way-door ticket; ADR accepted; plain-language summary referenced | decision | Yes |
-| 9 | decomposition | AM + architect | `osp-decompose`: child Bug Ks only (T-small/T-medium) with `parent`; child Spec skeletons; parent child index | decomposition | No |
-| 10 | child delivery | each child's roles | Each child runs `bug-agile.md` with `osp-tdd` / `osp-build` / `osp-implement-spec` parent-branch mode; the baseline stays green after every child | per child | Child acceptance, batchable |
+| 9 | decomposition | worker lead + architect | `osp-decompose`: child Bug Ks only (T-small/T-medium) with `parent`; child Spec skeletons; parent child index | decomposition | No |
+| 10 | child delivery | each child's roles (PM-dispatched) | Each child runs `bug-agile.md` with `osp-tdd` / `osp-build` / `osp-implement-spec` parent-branch mode; the baseline stays green after every child | per child | Child acceptance, batchable |
 | 11 | propagation | architect | `osp-propagate`: change TRD / SAD views + decision log / ADR links / docs index / module map updated | propagation | No |
 | 12 | post-propagation review | reviewer | `osp-doc-review`: second `## Document review` verdict | design review | No |
-| 13 | integrated acceptance | AM + client | `osp-integrated-acceptance` + `osp-merge`; `osp-baseline` mode `verify`; baseline green, observed behavior gone, regression retained, SAD/change-TRD check | integrated acceptance + merge | Yes |
-| 14 | writeback + close | AM / reviewer | Parent done gate | done | No |
+| 13 | integrated acceptance | router + client | `osp-integrated-acceptance` + `osp-merge`; `osp-baseline` mode `verify`; baseline green, observed behavior gone, regression retained, SAD/change-TRD check | integrated acceptance + merge | Yes |
+| 14 | writeback + close | worker lead / reviewer; router closes | Parent done gate | done | No |
+
+The parent Bug Spec is the requirement commit at stage 2. The architecture
+documents stay uncommitted in the item worktree and join the delivery
+post-review batch after the final code review, before merge; the client
+decision reads the ADR from the worktree.
 
 ## Impact analysis gate
 
@@ -71,7 +76,7 @@ design**.
   evidence for every architectural assertion and a `## Receipt`.
 - **Gate**: the artifact exists, the receipt matches HEAD, skipped items are
   recorded, and no load-bearing assertion is unknown. No scan, no architecture
-  design. The AM checks the receipt; the architect owns the content.
+  design. The worker lead checks the receipt; the architect owns the content.
 
 ## Architecture design and decision
 
@@ -118,11 +123,11 @@ design**.
   green, the parent Spec's integration criteria are checked, the living documents
   are updated, the docs index is rebuilt, and the client accepts the integrated
   result.
-- The AM reports the parent work item, child ids, commit hashes, worklog paths,
-  touches used versus budget (3 without P0 containment, 4 with it), and
-  remaining risks.
+- The worker lead reports the parent work item, child ids, commit hashes,
+  worklog paths, touches used versus budget (3 without P0 containment, 4 with
+  it), and remaining risks.
 
-## AM checklist
+## Route checklist
 
 - [ ] Triage recorded T-large, severity, the architecture lane, budget, links,
       and capabilities.

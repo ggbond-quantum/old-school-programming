@@ -9,13 +9,13 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | `K<n>`, severity, size T-small, `.osp/plan.md` metadata | intake | P0 notification |
-| 2 | RED reproduce | engineer (`osp-tdd`; pm internal framing) | Failing test or deterministic script with captured output | RED | No |
-| 3 | fix | engineer | Code; one-line root cause in `plan.md` | commit | No |
-| 4 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | commit | No |
-| 5 | evidence review | reviewer | Worklog verdict | review | No |
-| 6 | framing confirmation + merge + accept | AM + client | One combined ticket | merge+accept | Yes, once |
-| 7 | writeback + close | AM / reviewer | Criteria checked, worklog, board `done` | done | No |
+| 1 | intake | router | `K<n>`, severity, size T-small, `.osp/plan.md` metadata | intake | P0 notification |
+| 2 | RED reproduce | engineer (`osp-tdd`; pm worker-lead framing) | Failing test or deterministic script with captured output | RED | No |
+| 3 | fix | engineer | Code; one-line root cause in `plan.md` | review baseline | No |
+| 4 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | review baseline | No |
+| 5 | evidence review | reviewer | Worklog verdict; reviews the worktree before commit | review | No |
+| 6 | commit + framing confirmation + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined ticket | commit + merge+accept | Yes, once |
+| 7 | writeback + close | worker lead / reviewer; router closes | Criteria checked, worklog, board `done` | done | No |
 
 Rules:
 
@@ -32,7 +32,8 @@ Rules:
   refactors, no adjacent defects in the same commit.
 - Each Bug uses its own `fix/K<n>-<slug>` branch; a T-small batch shares only the
   checkpoint, never the commits or the regression tests.
-- Review is an evidence check, not a deep code review. The AM never signs it.
+- Review is an evidence check, not a deep code review. The worker lead never
+  signs it; the PM commits the batch only after the reviewer's verdict.
 - Up to three T-small Bugs in the same subsystem may share one merge+accept
   checkpoint; each Bug keeps its own commits and regression test.
 - Batch merge order is dependency order, then regression risk (highest first),
@@ -46,14 +47,14 @@ Rules:
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | `K<n>`, severity, size T-medium | intake | No |
-| 2 | framing + Spec | pm + client | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; six framing items; at most one clarification round | framing + readiness | Yes, once |
-| 3 | RED reproduce | engineer (`osp-tdd`) | Failing test or deterministic script with output | commit | No |
-| 4 | fix | engineer | Code; root cause written before GREEN | commit | No |
-| 5 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | commit | No |
+| 1 | intake | router | `K<n>`, severity, size T-medium | intake | No |
+| 2 | framing + Spec | pm (worker lead) + client | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; six framing items; at most one clarification round; requirement commit | framing + readiness | Yes, once |
+| 3 | RED reproduce | engineer (`osp-tdd`) | Failing test or deterministic script with output | review baseline | No |
+| 4 | fix | engineer | Code; root cause written before GREEN | review baseline | No |
+| 5 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | review baseline | No |
 | 6 | evidence review | reviewer | `## Review` plus worklog; deep review only for cross-module/public-interface/security/data-loss | review | No |
-| 7 | merge + accept | AM + client | One combined ticket | merge+accept | Yes, once |
-| 8 | writeback + close | AM / reviewer | Docs index, worklog, board `done` | done | No |
+| 7 | commit + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined ticket | commit + merge+accept | Yes, once |
+| 8 | writeback + close | worker lead / reviewer; router closes | Docs index, worklog, board `done` | done | No |
 
 Rules:
 
@@ -74,8 +75,8 @@ Rules:
   scope-change framing decision); the Bug type does not change.
 - `osp-tdd` is the RED/GREEN instrument; `osp-build` is not used for an ordinary
   Bug. Only a multi-step T-large child may use it.
-- Review is an evidence check plus a risk-based deep review; the AM never signs
-  the Bug evidence gate.
+- Review is an evidence check plus a risk-based deep review; the worker lead
+  never signs the Bug evidence gate.
 
 ## Child delivery (parent: K<n>)
 
@@ -84,19 +85,20 @@ A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
 in sequence, the Bug baseline `verify` runs after the child, and no per-child
 branch or merge is created. The parent returns to `review`.
 
-## AM checklist (both tiers)
+## Route checklist (both tiers)
 
 - [ ] Triage recorded type, severity, size, lane, budget, links, and
       capabilities.
 - [ ] `K<n>` row is `doing`; `.osp/plan.md` mirrors the criteria.
 - [ ] Framing records the expectation source, not just the symptom.
-- [ ] RED evidence exists before the fix; the failing output is in the commit
-      evidence and the worklog.
+- [ ] RED evidence exists before the fix; the failing output is in the worklog
+      and the post-review batch evidence.
 - [ ] Root cause is written before GREEN.
 - [ ] The fix touches only the root-cause files, the regression test, and
       necessary writeback; adjacent defects are new items.
-- [ ] Reviewer evidence check is recorded; the AM did not sign it.
-- [ ] One merge+accept ticket; the client approved both; the AM merged.
+- [ ] Reviewer evidence check is recorded; the worker lead did not sign it.
+- [ ] One merge+accept ticket; the client approved both; the router merged (PM
+      in relay).
 - [ ] Writeback, docs index, worklog, and the type-aware done gate passed.
 - [ ] No server, database, console, or terminal CLI is started.
 

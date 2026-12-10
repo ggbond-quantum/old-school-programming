@@ -59,8 +59,9 @@ that reaches the client without its brief is blocked, not answered from chat.
 
 ## Shared gates
 
-- The first step is `/osp-triage`: record type `algorithm`, family `decision`,
-  size, attention budget, links, and create `K<n>`.
+- The client starts this route with you directly. The first step is
+  `/osp-triage`: record type `algorithm`, family `decision`, size, attention
+  budget, links, and create `K<n>`.
 - `../osp-workflow/protocol.md` carries the commit request, worklog, review,
   write-back, and stage-handoff gates; the verdict is the acceptance, with no
   code merge.
@@ -75,10 +76,11 @@ that reaches the client without its brief is blocked, not answered from chat.
   and metric in one touch. The agent may propose metric options in the brief but
   may not choose. Record the metric, its direction, and the acceptance threshold
   in the **Metric** section. When two or more candidate metrics have genuine
-  defenders, the AM **must propose** a stress-test roundtable before the ticket
-  (scenario 3 in `../osp-workflow/roundtable.md`); the user decides whether to
-  convene, it is never a gate, and evidence-backed conclusions feed the brief
-  through the AM handoff — the room never writes the Note or the ticket.
+  defenders, the decision lead **must propose** a stress-test roundtable before
+  the ticket (scenario 3 in `../osp-workflow/roundtable.md`); the user decides
+  whether to convene, it is never a gate, and evidence-backed conclusions feed
+  the brief through the decision lead — the room never writes the Note or the
+  ticket.
 - **Formalize** writes the Problem section from the confirmed framing: input,
   output, objective, constraints. No method yet, no implementation.
 - **Baseline and candidates**: measure the current method with the same metric

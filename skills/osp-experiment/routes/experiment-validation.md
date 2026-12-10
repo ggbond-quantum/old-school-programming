@@ -10,15 +10,15 @@ lives in `../../osp-triage/triage.md`.
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | `K<n>`, mode=validation, size, parent, budget | intake | 0 |
-| 2 | framing | algo-designer / pm + client | hypothesis, variables, metric, decision impact | framing | 1 |
-| 3 | protocol + freeze | owner + client | full pre-registration; commit; `frozen_at: <commit>` | protocol + readiness | 1 |
-| 4 | instrument RED→GREEN + candidate sanity | engineer (`osp-tdd`) | known-answer RED/GREEN, determinism, tiny-fixture sanity | commit | 0 |
+| 1 | intake | router (delivery parent) / decision lead (algorithm child) | `K<n>`, mode=validation, size, parent, budget | intake | 0 |
+| 2 | framing | pm worker lead / algo-designer + client | hypothesis, variables, metric, decision impact | framing | 1 |
+| 3 | protocol + freeze | owner + client | full pre-registration; requirement commit; `frozen_at: <commit>` | protocol + readiness | 1 |
+| 4 | instrument RED→GREEN + candidate sanity | engineer (`osp-tdd`) | known-answer RED/GREEN, determinism, tiny-fixture sanity | review baseline | 0 |
 | 5 | run | engineer | Run record; failure classification | run | 0 |
-| 6 | measure | engineer | raw numbers, artifacts, `evidence.json` with hashes | commit | 0 |
-| 7 | analyze | engineer / owner | pre-registered analysis, decision order, exploratory labels | commit | 0 |
+| 6 | measure | engineer | raw numbers, artifacts, `evidence.json` with hashes | review baseline | 0 |
+| 7 | analyze | engineer / owner | pre-registered analysis, decision order, exploratory labels | review baseline | 0 |
 | 8 | verdict | client | `adopt` / `reject` / `iterate` / `inconclusive` | verdict | 1 |
-| 9 | writeback/close | AM / reviewer | parent doc, docs index, worklog; iterate → new child | done | 0 |
+| 9 | writeback/close | worker lead / reviewer; router closes | parent doc, docs index, worklog; iterate → new child | done | 0 |
 
 ## Rules
 
@@ -69,7 +69,7 @@ lives in `../../osp-triage/triage.md`.
   `experiments/K<n>-<slug>/`; the product build and dependency manifests are
   unchanged. A reusable instrument is promoted by a Feature child.
 
-## AM checklist
+## Route checklist
 
 - [ ] Triage recorded type `experiment`, mode `validation`, size, parent,
       budget, links, and capabilities.
@@ -87,7 +87,7 @@ lives in `../../osp-triage/triage.md`.
       experiment closes.
 - [ ] The parent document is updated; a standalone experiment's evidence branch
       merged once; a child experiment did not merge separately.
-- [ ] The reviewer evidence check is recorded; the AM did not sign it.
+- [ ] The reviewer evidence check is recorded; the worker lead did not sign it.
 - [ ] No production code, no product dependency change, no server/CLI/daemon.
 
 ## Refs

@@ -9,16 +9,16 @@ rubric lives in `../../osp-triage/triage.md`.
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | `K<n>`, type `refactor`, size | intake | No |
-| 2 | framing + Refactor Spec | architect + pm | eight-section Spec: goal, behavior contract, inventory, target, batch plan, baseline, acceptance, write-back | framing + readiness | T-small batched; T-medium goal |
-| 3 | inventory + targeted scan | architect | current structure, callers, coverage, friction points with `file:line` | scan + commit | No |
+| 1 | intake | router | `K<n>`, type `refactor`, size | intake | No |
+| 2 | framing + Refactor Spec | pm (worker lead) + architect | eight-section Spec: goal, behavior contract, inventory, target, batch plan, baseline, acceptance, write-back; requirement commit | framing + readiness | T-small batched; T-medium goal |
+| 3 | inventory + targeted scan | architect (PM-dispatched) | current structure, callers, coverage, friction points with `file:line` | scan | No |
 | 4 | behavior baseline | engineer + architect | `## Behavior baseline` record | baseline | No |
 | 5 | target design | architect | target module/seam, deletion test, expand-contract decision | target review | T-medium target checkpoint; T-small batched |
-| 6 | execute batches | engineer | `osp-build` or `osp-implement-spec` refactor mode; baseline green after every batch | commit + per batch | No |
+| 6 | execute batches | engineer | `osp-build` or `osp-implement-spec` refactor mode; baseline green after every batch | review baseline + per batch | No |
 | 7 | verify | engineer + reviewer | baseline verify, behavior-contract evidence, structure-goal evidence | verify | No |
-| 8 | review | reviewer | `osp-code-review` refactor lens + `## Review` | review | No |
-| 9 | merge + accept | AM + client | one merge+accept ticket | merge + accept | T-small 1; T-medium 2 |
-| 10 | writeback + close | AM / reviewer | change TRD/SAD/docs index/worklog | done | No |
+| 8 | review | reviewer | `osp-code-review` refactor lens + `## Review`; reviews the worktree before commit | review | No |
+| 9 | commit + merge + accept | pm commit batch; router + client merge | post-review batch; one merge+accept ticket | commit + merge + accept | T-small 1; T-medium 2 |
+| 10 | writeback + close | worker lead / reviewer; router closes | change TRD/SAD/docs index/worklog | done | No |
 
 ## Rules
 
@@ -34,10 +34,11 @@ rubric lives in `../../osp-triage/triage.md`.
   change. If an assertion must change, the behavior changed: re-triage.
 - No drive-by behavior change, defect fix, or new dependency inside the
   refactor.
-- Every commit follows the commit request and worklog protocol.
+- Every commit follows the delivery commit flow and worklog protocol: the
+  Refactor Spec is the requirement commit; the post-review batch follows.
 - No child Ks; a T-medium refactor is one Spec, optionally with tickets.
 
-## AM checklist
+## Route checklist
 
 - [ ] Triage recorded type `refactor`, size, decision class, budget, links, and
       capabilities.

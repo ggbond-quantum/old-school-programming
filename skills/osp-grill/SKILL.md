@@ -79,29 +79,32 @@ Host card:
 
 Read `client_interaction` from `.osp/plan.md`; default `direct` when absent.
 
-**direct** (a multi-agent host with a channel per role, such as an Orca bot
-Home):
+**Delivery routes** (`feature`, `bug`, `refactor`, `experiment`, `mvp`):
 
-- The owning role presents the round in its own channel: the Home **Needs you**
+- The PM worker lead presents the round in both modes: the Home **Needs you**
   item when the host has one, otherwise its chat.
-- The role invokes the host question surface itself, then records the answers in
-  `note.md` / `grill.md` and its worklog, writes its own ticket events, and
-  reports the structured conclusion to the front role (AM in `direct`).
-- The front role does not relay and does not re-ask.
+- PM presents its own requirement round directly (`proxy: false`).
+- A specialist prepares its round and writes the ticket `opened`; PM presents
+  it verbatim (`presented_by: pm`, `proxy: true`) and returns the raw answer to
+  that role, which records it and writes `answered`.
+- PM may not rewrite, reorder, or add options. A specialist never opens a
+  client channel in a delivery item.
 
-**relay** (a single-agent host with one Q&A surface; the front role is PM):
+**Decision routes** (`architecture`, `algorithm`):
 
-- PM presents its own round directly (`proxy: false`).
-- A non-front role prepares its round and writes the ticket `opened`; PM
-  presents it verbatim (`presented_by: pm`, `proxy: true`) and returns the raw
-  answer to that role, which records it and writes `answered`.
-- PM may not rewrite, reorder, or add options.
+- The decision lead presents its own round in its own channel
+  (`proxy: false`) in both modes; no router or PM relays.
 
-**Fallback.** If the owner cannot present and the front role must stand in, the
-front role presents verbatim and the ticket records `presented_by:
-<front-role id>` and `proxy: true`. Never fall back silently. A subagent that
-neither owns a channel nor can invoke the host card returns the round to the
-front role instead of asking in chat.
+**Router-level rounds** (branch/workspace, merge, blocked item):
+
+- The AM presents in `direct`; the relay PM presents because it is also the
+  router.
+
+**Fallback.** If the owner cannot present and the route lead must stand in, the
+route lead presents verbatim and the ticket records `presented_by: <lead id>`
+and `proxy: true`. Never fall back silently. A subagent that neither owns a
+channel nor can invoke the host card returns the round to the route lead
+instead of asking in chat.
 
 ## Round lifecycle
 

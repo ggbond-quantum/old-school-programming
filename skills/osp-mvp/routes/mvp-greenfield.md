@@ -9,22 +9,27 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | `K<n>`, type `mvp`, T-large, entry checks, four-gate budget | intake | No |
-| 2 | problem definition | pm | `osp-problem-definition` (Socratic + conditional brainstorming/deep-recon); grill <=6 rounds, <=4 questions each; living PRD six files; parent Spec skeleton | commit + G1 | Yes (G1) |
-| 3 | MVP scope | pm | In/out list, success metric, demo path -> PRD `features.md`/`roadmap.md` + parent Spec acceptance themes | commit + G2 | Yes (G2) |
+| 1 | intake | router | `K<n>`, type `mvp`, T-large, entry checks, four-gate budget | intake | No |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition` (Socratic + conditional brainstorming/deep-recon); grill <=6 rounds, <=4 questions each; living PRD six files; parent Spec skeleton; requirement commit | requirement commit + G1 | Yes (G1) |
+| 3 | MVP scope | pm (worker lead) | In/out list, success metric, demo path -> PRD `features.md`/`roadmap.md` + parent Spec acceptance themes | delta + G2 | Yes (G2) |
 | 4 | greenfield recon | architect | `osp-architecture-scan` mode `greenfield`: repository, documents, toolchain, external dependencies, reference implementations, constraints, unknowns; receipt; no invented import graph | scan | No |
-| 5 | UX contract (conditional) | ux-designer | `osp-ux` only when the MVP has a user-visible interface -> PRD `user-flows.md`/`features.md` | commit | No |
-| 6 | domain model | architect | `osp-domain-modeling` -> `docs/CONTEXT.md` + SAD delta proposal | commit | No |
-| 7 | initial codebase design | architect | `osp-codebase-design` blank-slate mode -> module map and seams -> SAD 05/08 + TRD module chapter | commit | No |
-| 8 | architecture bootstrap | architect | `osp-architecture-design` bootstrap mode -> SAD twelve sections + `index.md` + `views/data-and-state.md` at `0.1.0`; full change TRD; ADR(s) with plain-language summary; decision-log seed | commit | No |
+| 5 | UX contract (conditional) | ux-designer | `osp-ux` only when the MVP has a user-visible interface -> PRD `user-flows.md`/`features.md` | delta | No |
+| 6 | domain model | architect | `osp-domain-modeling` -> `docs/CONTEXT.md` + SAD delta proposal | delta | No |
+| 7 | initial codebase design | architect | `osp-codebase-design` blank-slate mode -> module map and seams -> SAD 05/08 + TRD module chapter | delta | No |
+| 8 | architecture bootstrap | architect | `osp-architecture-design` bootstrap mode -> SAD twelve sections + `index.md` + `views/data-and-state.md` at `0.1.0`; full change TRD; ADR(s) with plain-language summary; decision-log seed | delta | No |
 | 9 | design review | reviewer | `osp-doc-review`: SAD/PRD/TRD/ADR consistency and the plain-language summary; no open Blocker/High | design review | No |
 | 10 | architecture decision | client | One-way-door ticket referencing the ADR summary and the SAD `0.1.0` | decision (G3) | Yes |
-| 11 | decomposition | AM + architect | `osp-decompose`: one foundation child + 2-5 vertical-slice children, total <=6; child Spec skeletons; parent child index; board `parent` | decomposition | No |
-| 12 | child delivery | each child's roles | `feature-agile.md` + `osp-build`/`osp-implement-spec` parent-branch mode; foundation first; verification stays green | per child | No |
+| 11 | decomposition | worker lead + architect | `osp-decompose`: one foundation child + 2-5 vertical-slice children, total <=6; child Spec skeletons; parent child index; board `parent` | decomposition | No |
+| 12 | child delivery | each child's roles (PM-dispatched) | `feature-agile.md` + `osp-build`/`osp-implement-spec` parent-branch mode; foundation first; verification stays green | per child | No |
 | 13 | propagation | architect | `osp-propagate`: SAD views/decision log, PRD, TRD, ADR links, docs index, module map; stale-reference sweep | propagation | No |
 | 14 | post-propagation review | reviewer | `osp-doc-review` second verdict | design review | No |
-| 15 | integrated acceptance | AM + client | `osp-integrated-acceptance` mvp mode + `osp-merge`: evidence table, full suite, clean-environment quickstart, SAD/PRD consistency, `osp_sad_check`, docs index check, client demo; one merge | acceptance + merge (G4) | Yes |
-| 16 | writeback and close | AM / reviewer | Parent done gate | done | No |
+| 15 | integrated acceptance | router + client | `osp-integrated-acceptance` mvp mode + `osp-merge`: evidence table, full suite, clean-environment quickstart, SAD/PRD consistency, `osp_sad_check`, docs index check, client demo; one merge | acceptance + merge (G4) | Yes |
+| 16 | writeback and close | worker lead / reviewer; router closes | Parent done gate | done | No |
+
+The parent Spec/PRD at stage 2 is the requirement commit. The architecture
+documents stay uncommitted in the item worktree and join the delivery
+post-review batch after the final code review, before merge; the G3 decision
+reads the ADR from the worktree. Child delivery follows the same flow.
 
 ## Client gates
 
@@ -136,7 +141,7 @@ The parent row moves to `done` only when all of the following hold:
 | The SAD and the code disagree at acceptance | Block; the architect corrects the SAD first. |
 | The README quickstart fails from a clean environment | MVP is not done; fix the foundation or the affected child. |
 
-## AM checklist
+## Route checklist
 
 - [ ] Triage recorded type `mvp`, T-large, the four-gate budget, links, and
       capabilities; all three entry checks passed.

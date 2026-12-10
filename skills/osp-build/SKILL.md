@@ -76,14 +76,16 @@ parent:
 
 - Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>`,
   `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`). If either is missing, stop and ask
-  the AM; do not invent a branch.
-- Commit every child commit on the parent branch in sequence. Do not create a
-  child branch, a worktree, or a per-child merge.
+  the worker lead; do not invent a branch.
+- Do not commit; report the child's files and evidence. The worker lead commits
+  the post-review batch on the parent branch. Do not create a child branch, a
+  worktree, or a per-child merge.
 - After the child, run the parent's verification: the Bug baseline `verify` for
   a Bug parent, or the project's documented verification for a Feature parent.
   A child that breaks it is not done.
-- Record the child commit range in the child Spec/plan and the parent child
-  index; return the parent to `review`. Never set `done`, merge, or push.
+- Report the child's files and evidence; the worker lead records the batch
+  commit range and the parent child index. Return the parent to `review`. Never
+  set `done`, merge, or push.
 
 ## Refactor mode
 
@@ -205,18 +207,19 @@ table.
 
 1. Check off every criterion in the Spec and in `.osp/plan.md` that is actually
    verified.
-2. Execute the Spec's Write-back check: new decision → ADR; conventions or
+2. Report the Spec's write-back needs: new decision → ADR; conventions or
    architecture changed → change-level TRD and SAD views/decision log;
-   structure changed → `/osp-init`.
-3. Set the board row to `review` (or the plan's `built` state). Do not set
-   `done`; review, merge, and acceptance close the work item.
-4. If `parent: K<n>` is present, record the child commit range and the parent
-   verification result; the parent returns to `review`.
+   structure changed → `/osp-init`. The worker lead assigns the writer.
+3. Report the stage result; the worker lead sets the board row to `review` (or
+   the plan's `built` state). Do not set `done`; review, merge, and acceptance
+   close the work item.
+4. If `parent: K<n>` is present, report the child's files/evidence and the
+   parent verification result; the parent returns to `review`.
 5. If a human-only step blocks completion (credentials, CI secrets, a third-party
    dashboard, a one-off migration), invoke `osp-wizard`; do not fake the step.
 6. Report one short summary: what changed, the verification result, the review
-   outcome, deferred items, and the `built`/`review` state. Offer a commit; do
-   not create one or push unless asked.
+   outcome, deferred items, and the `built`/`review` state. Do not commit or
+   push; the worker lead owns the post-review batch.
 
 ## Execution model
 
@@ -224,7 +227,7 @@ table.
   bounded implementation subagent may implement one sequential step, one writer
   per workspace.
 - L0 without subagents: the main engineer implements; the gates stay the same.
-- L1: `osp-dispatch` owns the worktree and remote branch; `osp-merge` integrates.
+- L1: the item owns one worktree; no per-ticket merge and no per-role branch.
 - Subagent briefs are bounded: what to read, what to change, the acceptance, and
   the forbidden actions. Communicate through pointers to the Spec, plan, and
   commits.
@@ -260,7 +263,7 @@ Evidence to show:
 - The green run, with counts.
 - The criterion-to-evidence table.
 - The review findings and their resolution; deferred items.
-- In parent-branch mode, the child commit range and the parent verification
+- In parent-branch mode, the child's files/evidence and the parent verification
   result.
 - The final `.osp/kanban.md` row state (`review`) and the plan state (`built`).
 

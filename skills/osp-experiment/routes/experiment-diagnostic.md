@@ -10,20 +10,20 @@ deterministic failure signature to the parent Bug. Shared gates live in
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | AM | `K<n>`, mode=diagnostic, parent Bug, size T-small/T-medium | intake | 0 |
-| 2 | framing | engineer (pm only if the question is ambiguous) | failure signature, conditions, N, environment, what counts as a cause/signature | framing (the parent Bug already confirmed the question) | 0 |
-| 3 | protocol | engineer + AM record | N-run plan, seed/environment, instrumentation, stopping rule, compute budget | protocol (AM approves; no client touch) | 0 |
-| 4 | instrument RED→GREEN | engineer (`osp-tdd`) | signature detector/capture harness with a known-answer test and a determinism check | commit | 0 |
+| 1 | intake | router | `K<n>`, mode=diagnostic, parent Bug, size T-small/T-medium | intake | 0 |
+| 2 | framing | engineer (pm worker lead only if the question is ambiguous) | failure signature, conditions, N, environment, what counts as a cause/signature | framing (the parent Bug already confirmed the question) | 0 |
+| 3 | protocol | engineer + worker lead records | N-run plan, seed/environment, instrumentation, stopping rule, compute budget | protocol (worker lead approves; no client touch) | 0 |
+| 4 | instrument RED→GREEN | engineer (`osp-tdd`) | signature detector/capture harness with a known-answer test and a determinism check | review baseline | 0 |
 | 5 | run | engineer | Run record; environment retries | run | 0 |
-| 6 | measure/analyze | engineer | failure rate, conditions, correlation, minimal repro | commit | 0 |
+| 6 | measure/analyze | engineer | failure rate, conditions, correlation, minimal repro | review baseline | 0 |
 | 7 | finding | reviewer | `cause-found` / `signature-found` / `not-reproduced` | review (evidence) | 0 |
-| 8 | writeback/close | AM / reviewer | parent Bug Spec RED/root cause/signature, docs index, worklog | done | 0 |
+| 8 | writeback/close | worker lead / reviewer; router closes | parent Bug Spec RED/root cause/signature, docs index, worklog | done | 0 |
 
 ## Rules
 
 - **No extra human touch.** The parent Bug already confirmed the question and
-  owns acceptance; the diagnostic adds 0 touches. The AM records the protocol
-  approval instead of opening a client ticket.
+  owns acceptance; the diagnostic adds 0 touches. The worker lead records the
+  protocol approval instead of opening a client ticket.
 - **N-run protocol.** Default N=10, minimum 3 runs, early stop after 3 failures.
   The protocol may override the N, the stop rule, and the environment, but it
   must record them before the first run.
@@ -51,18 +51,18 @@ deterministic failure signature to the parent Bug. Shared gates live in
   `experiments/K<n>-<slug>/`; the product dependency manifest is unchanged. A
   reusable test is promoted by a Feature child.
 
-## AM checklist
+## Route checklist
 
 - [ ] Triage recorded type `experiment`, mode `diagnostic`, parent Bug, size
       T-small/T-medium, links, and capabilities.
 - [ ] The reproduction framing names the failure signature, conditions, N, and
       environment; no new client touch.
 - [ ] The protocol (N, seed, instrumentation, stop rule, budget) is recorded and
-      AM-approved before the first run.
+      worker-lead-approved before the first run.
 - [ ] The instrument has known-answer RED/GREEN and a determinism check.
 - [ ] Every run is in the Run record; environment retries are recorded; no
       cherry-picked runs.
-- [ ] The reviewer signed the finding; the AM did not sign it.
+- [ ] The reviewer signed the finding; the worker lead did not sign it.
 - [ ] The parent Bug Spec is updated with the RED/root cause/signature and the
       Bug resumes; a scope change created a Feature child.
 - [ ] No production code, no product dependency change, no server/CLI/daemon.

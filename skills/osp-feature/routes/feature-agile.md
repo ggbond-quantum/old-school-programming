@@ -8,22 +8,23 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | front role | Work item `K<n>`, size T-small, route agile | intake | No |
-| 2 | problem definition | pm | `osp-problem-definition` compressed mode: Socratic + up to 3 grill rounds; then `docs/specs/<date>-<slug>.md` | framing + commit | Up to 3 rounds (<=4 questions each) |
-| 3 | implement | engineer | `osp-build` (one-shot allowed) + `osp-tdd`; one commit request per commit | commit | No |
-| 4 | review | reviewer (optional) | `## Review` section in the Spec + worklog | review | No |
-| 5 | merge + accept | front role + client | One combined merge+accept ticket | merge+accept | Yes, once |
-| 6 | writeback + close | front role / reviewer | Docs index, worklog, Spec criteria checked, board `done` | done | No |
+| 1 | intake | router | Work item `K<n>`, size T-small, route agile | intake | No |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition` compressed mode: Socratic + up to 3 grill rounds; then `docs/specs/<date>-<slug>.md`; requirement commit | framing + requirement commit | Up to 3 rounds (<=4 questions each) |
+| 3 | implement | engineer | `osp-build` (one-shot allowed) + `osp-tdd`; files and evidence reported to the PM | review baseline | No |
+| 4 | review | reviewer | `## Review` section in the Spec + worklog; reviews the worktree before commit | review | No |
+| 5 | commit + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined merge+accept ticket | commit + merge+accept | Yes, once |
+| 6 | writeback + close | worker lead / reviewer; router closes | Docs index, worklog, Spec criteria checked, board `done` | done | No |
 
 Rules:
 
 - PM and architect are skipped. If the work touches product scope or
-  architecture, the front role re-grades it to T-medium at the next boundary.
+  architecture, the worker lead re-grades it to T-medium at the next boundary.
 - pm runs `osp-problem-definition` in compressed mode. It presents each grill
-  card itself in both modes; in `relay` PM is the front role. The grill is the
-  framing gate, so there is no separate framing ticket.
-- Review is optional; the front role decides, and the client may request one. When
-  skipped, the front role signs the evidence gate only for reversible changes.
+  card itself in both modes as the worker lead. The grill is the framing gate,
+  so there is no separate framing ticket.
+- Review is optional; the worker lead decides, and the client may request one.
+  When skipped, the route lead (the router in `direct`, the PM in `relay`) signs
+  the evidence gate only for reversible changes.
 - The Spec is durable; `.osp/plan.md` mirrors its `- [ ]` criteria, and the Stop
   hook keeps reading `plan.md`.
 - The done gate reads the Spec, not `plan.md`.
@@ -32,14 +33,14 @@ Rules:
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
-| 1 | intake | front role | Work item `K<n>`, size T-medium, route agile | intake | No |
-| 2 | problem definition | pm | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; grill up to 5 rounds; PM writes the living PRD and the Spec (framing baseline) | commit + framing tickets | Up to 5 rounds (<=4 questions each) |
-| 3 | architecture design deltas | ux-designer, then architect | Ordered: `osp-ux` if user-visible -> `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design`; the architect merges SAD/change-TRD deltas. No PRD/Spec edits here; downstream consequences go to the change TRD `## Downstream deltas`. | design deltas recorded | One-way doors only |
-| 4 | document convergence | PM + ux-designer; architect finalizes | One pass per document: PM syncs the Spec once; PM and UX sync the PRD once on disjoint files; architect finalizes the change TRD/SAD. One review covers all. | convergence + commit | No |
-| 5 | implement | engineer | `osp-build` (full plan if over the threshold) + `osp-tdd`; one commit request per commit | commit | No |
-| 6 | review | reviewer (conditional) | `## Review` section + worklog | review | No |
-| 7 | merge + accept | front role + client | One combined merge+accept ticket | merge+accept | Yes, once |
-| 8 | writeback + close | front role / reviewer | Docs index, worklog, board `done` | done | No |
+| 1 | intake | router | Work item `K<n>`, size T-medium, route agile | intake | No |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; grill up to 5 rounds; PM writes the living PRD and the Spec (framing baseline); requirement commit | requirement commit + framing tickets | Up to 5 rounds (<=4 questions each) |
+| 3 | architecture design deltas | ux-designer, then architect (PM-dispatched) | Ordered: `osp-ux` if user-visible -> `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design`; the architect merges SAD/change-TRD deltas. No PRD/Spec edits here; downstream consequences go to the change TRD `## Downstream deltas`. | design deltas recorded | One-way doors only |
+| 4 | document convergence | PM + ux-designer; architect finalizes | One pass per document: PM syncs the Spec once; PM and UX sync the PRD once on disjoint files; architect finalizes the change TRD/SAD. One review covers all. | convergence | No |
+| 5 | implement | engineer (PM-dispatched) | `osp-build` (full plan if over the threshold) + `osp-tdd`; files and evidence reported to the PM | review baseline | No |
+| 6 | review | reviewer (conditional) | `## Review` section + worklog; reviews the worktree before commit | review | No |
+| 7 | commit + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined merge+accept ticket | commit + merge+accept | Yes, once |
+| 8 | writeback + close | worker lead / reviewer; router closes | Docs index, worklog, board `done` | done | No |
 
 Rules:
 
@@ -54,7 +55,7 @@ Rules:
   and acceptance through the rounds.
 - **Roundtable proposal (framing)**: when the framing surfaces a real
   requirement or scope conflict — goals or stakeholders pulling in opposite
-  directions that grill rounds cannot dissolve — the front role must propose a
+  directions that grill rounds cannot dissolve — the worker lead must propose a
   roundtable (`pm`, `b-analyst`; scenario 1 in
   `../../osp-workflow/roundtable.md`). The user decides whether to convene;
   it is never a gate and never a ticket.
@@ -73,14 +74,16 @@ Rules:
   before implementation: one Spec pass, one PRD pass on disjoint files, one
   TRD/SAD finalization, and one review. A second pass requires a named new
   decision or a client ticket.
-- **Handoff budget.** The AM dispatches a role at most twice per stage: one
-  initial dispatch and one batched revision. All review findings go into that
+- **Handoff budget.** The worker lead dispatches a role at most twice per stage:
+  one initial dispatch and one batched revision. All review findings go into that
   revision brief; a third dispatch requires a named new decision or a client
   ticket. A consequence already settled by a confirmed rule is applied by the
   document owner with its source recorded, not re-asked across roles.
 - Review is mandatory when the code crosses more than one module or changes a
-  public interface; otherwise the front role decides. The client may request one.
-- Every stage follows the commit and worklog timing in `../../osp-workflow/protocol.md`.
+  public interface; otherwise the worker lead decides. The client may request one.
+- Every stage follows the delivery commit flow and worklog timing in
+  `../../osp-workflow/protocol.md`: the requirement artifact is committed first,
+  the worktree is reviewed, then the PM commits the post-review batch.
 
 ## Child delivery (parent: K<n>)
 
@@ -89,31 +92,32 @@ A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
 in sequence, the Feature project verification runs after the child, and no
 per-child branch or merge is created. The parent returns to `review`.
 
-## Front-role checklist (both tiers)
+## Route checklist (both tiers)
 
 - [ ] Triage recorded type, size, lane, budget, links, and capabilities.
 - [ ] `K<n>` row is `doing`; `.osp/plan.md` mirrors the Spec criteria.
-- [ ] Every commit request has the exact files and non-empty evidence; no
-      `--no-verify`; no out-of-scope files.
+- [ ] The requirement commit exists before design; every batch commit request
+      names the producing role, lists the exact files, and carries non-empty
+      evidence; no `--no-verify`; no out-of-scope files.
 - [ ] T-small: PM/architect skipped or the item re-graded.
 - [ ] T-small: at most 3 grill rounds; T-medium: at most 5 rounds; each round
       has at most 4 questions.
-- [ ] Each grill card was presented by its owner in `direct`, or by PM in
-      `relay` (`proxy: true` when PM relays another role); `presented_by` /
-      `proxy` recorded.
+- [ ] Each grill card was presented by the PM worker lead (delivery single
+      client interface); `presented_by` / `proxy` recorded.
 - [ ] T-medium: grill answers are recorded in the shared note before the
       architecture stage.
 - [ ] T-medium: the stage-2 Spec/PRD are marked as the framing baseline; no
       PRD/Spec edit happened between stage-3 design sub-steps.
 - [ ] T-medium: UX/domain/codebase/architecture deltas are merged into the TRD;
       one writer; the NFR sweep and component map are present.
-- [ ] T-medium: stage 4 is one convergence pass per document; the front role did not
-      dispatch a role per finding or per document consequence.
+- [ ] T-medium: stage 4 is one convergence pass per document; the worker lead did
+      not dispatch a role per finding or per document consequence.
 - [ ] T-medium: no role received a third dispatch in one stage without a named
       new decision or a client ticket.
 - [ ] Review decision follows `../../osp-workflow/protocol.md`; a skipped review records why and
       signs evidence only for reversible changes.
-- [ ] One merge+accept ticket; the client approved both; the front role merged.
+- [ ] One merge+accept ticket; the client approved both; the router merged (PM
+      in relay).
 - [ ] Writeback, docs index, worklog, and the type-aware done gate passed.
 - [ ] No server, database, console, or terminal CLI is started.
 

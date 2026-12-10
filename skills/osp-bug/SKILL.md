@@ -64,7 +64,7 @@ full scan -> architecture design -> `osp-doc-review` -> client decision ->
 - **Review.** Every tier gets a reviewer evidence check (RED failed before,
   GREEN passes, the test exercises the root cause, no unrelated files). Deep
   code review is mandatory only for cross-module, public-interface, security, or
-  data-loss changes. The AM never signs the Bug evidence gate.
+  data-loss changes. The worker lead never signs the Bug evidence gate.
 - **Shared gates.** `../osp-workflow/protocol.md` — commit requests, worklog,
   review, branch, merge, accept, and stage handoff.
 
@@ -78,7 +78,7 @@ full scan -> architecture design -> `osp-doc-review` -> client decision ->
 
 ## Detailed route
 
-- `routes/bug-agile.md` — T-small and T-medium stage tables and AM checklist.
+- `routes/bug-agile.md` — T-small and T-medium stage tables and route checklist.
 - `routes/bug-architecture.md` — T-large impact, baseline, scan, decision,
   decomposition, and integrated acceptance.
 - Shared protocol: `../osp-workflow/protocol.md`.

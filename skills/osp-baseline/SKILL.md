@@ -90,8 +90,8 @@ or a product behavior change.
 
 ## Failure and stop rules
 
-- A command that cannot be discovered is an open question for the AM, not a
-  guess.
+- A command that cannot be discovered is an open question for the worker lead,
+  not a guess.
 - A Bug baseline that cannot pass blocks design unless the P0 containment
   exception applies.
 - A red refactor baseline blocks until a Bug fix restores green.

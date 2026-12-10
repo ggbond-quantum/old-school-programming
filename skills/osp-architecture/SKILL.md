@@ -20,7 +20,8 @@ brief is gate-enforced. Teaching and explanation rules live in
 
 ## First step
 
-Run `/osp-triage` to record type `architecture`, family `decision`, size,
+The client starts this route with you directly; there is no router or PM above
+you. Run `/osp-triage` to record type `architecture`, family `decision`, size,
 decision class, attention budget, links, and capabilities, and to create
 `K<n>`.
 
@@ -39,23 +40,23 @@ the client decision is the acceptance.
 
 One pipeline; the decision class recorded at intake controls compression:
 
-- **Two-way door**, reversible small decision: the AM may skip the review
-  stage by signing an evidence gate that records why review is unnecessary.
-  The brief is still required.
+- **Two-way door**, reversible small decision: the decision lead may skip the
+  review stage by signing an evidence gate that records why review is
+  unnecessary. The brief is still required.
 - **One-way door**: the full pipeline runs; review and the brief are never
   skipped. The brief gate is absolute: no brief, no ticket. A one-way-door
   decision that arrives without a brief returns to stage 6 — the reviewer
   blocks the ticket, it does not reach the client.
 - **Option comparison (stage 6)**: when two or more viable designs remain at
-  the option checkpoint, the AM **must propose** a roundtable to weigh them
+  the option checkpoint, the decision lead **must propose** a roundtable to weigh them
   (`architect`, `engineer`, `dev`; scenario 2 in `../osp-workflow/roundtable.md`).
   The user decides; it is never a gate and never a ticket.
-- **One-way-door stress test**: before the stage-8 ticket opens, the AM
-  **must propose** a stress-test roundtable to attack the emerging decision
+- **One-way-door stress test**: before the stage-8 ticket opens, the decision
+  lead **must propose** a stress-test roundtable to attack the emerging decision
   (`architect`, `engineer`, `reviewer`; scenario 3 in
   `../osp-workflow/roundtable.md`, independent mode suggested). The user
   decides whether to convene; it is never a gate and never a ticket.
-  Evidence-backed conclusions feed the ADR's brief through the AM handoff —
+  Evidence-backed conclusions feed the ADR's brief through the decision lead —
   the room never writes the ADR.
 
 ## The decision brief
@@ -69,7 +70,7 @@ not from chat history.
 
 ## Checkpoint explanations
 
-Stages 3–6 have no client in the loop. When the front role presents their artifacts at
+Stages 3–6 have no client in the loop. When the decision lead presents their artifacts at
 a checkpoint, attach a plain-language what / why / next note per
 `../osp-workflow/teaching.md`. Suggestion-level; no brief, no gate.
 
