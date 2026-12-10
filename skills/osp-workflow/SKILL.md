@@ -11,8 +11,13 @@ This is the shared core, not a user-facing entry. The seven type workflows own
 their triggers, primary documents, and type-specific stage tables; this core
 owns the stages and gates they all use.
 
-The **front role** is the client's account entry and process owner for the
-session: `am` in `direct` (multi-agent), `pm` in `relay` (single agent).
+OSP has three lead roles. The **router** (`am` in `direct` delivery) owns
+intake, the work item, the one branch/worktree, the PM handoff, the merge
+queue, and close. The **worker lead** (`pm` for every delivery route; also the
+router in `relay`) owns the item's content: the delivery client interface,
+requirement documents, specialist dispatch, the review loop, and the commit
+batch. The **decision lead** (`architect` for architecture, `algo-designer`
+for algorithm) is user-initiated and owns its route from intake to close.
 
 ## Seven workflows
 
@@ -31,38 +36,36 @@ five-signal size rubrics live in `osp-triage`.
 
 ## Shared stages
 
-0. **Load the front role** — read the role package in this order: `SOUL.md`,
-   `role.toml`, `SKILL.md`. In `direct` mode the front role is `am`; in `relay`
-   it is `pm`. The front role is the client's account entry and process owner
-   for the session.
-0a. **Watchdog** — the front role runs `/osp-watchdog` before dispatch and at
+0. **Load the route lead** — read the role package in this order: `SOUL.md`,
+   `role.toml`, `SKILL.md`. Delivery in `direct`: the router (`am`) runs intake
+   and hands to the worker lead (`pm`). Delivery in `relay`: the PM is both.
+   A decision route loads the decision lead (`architect` / `algo-designer`).
+0a. **Watchdog** — the route lead runs `/osp-watchdog` before dispatch and at
     each checkpoint.
 0b. **Triggers** — drain `route=am|ticket` from `.osp/triggers.jsonl` with
     `osp_trigger.py list`; route each to a work item or a ticket before new
-    work. In relay the front role drains `route=am` too.
-1. **Intake** — the front role runs `/osp-triage`: type, family, size,
-   decision class, attention budget, links, capabilities; create `K<n>` and move
-   it to `doing`.
-2. **Framing** — route to the specialist named by the type workflow. The client
-   confirms the problem, boundaries, and acceptance at the framing gate. Never
-   skip it; record the confirmed framing in the primary document.
-3. **Specify** — the specialist writes the primary document:
-   - Spec for feature / bug / experiment;
-   - Refactor Spec for refactor;
-   - ADR + TRD for architecture;
-   - Algorithm Note for algorithm;
-   - parent Spec plus the living PRD, living SAD, change TRD, and ADR(s) for
-     mvp.
-   Specs use checkable `- [ ]` criteria; an ADR or Algorithm Note needs an
-   accepted status and a recorded decision.
-4. **Session checklist and board** — the front role refreshes `.osp/plan.md`
-   with Task / Spec / Board / Stage / Type / Owner / Attention budget, and
-   mirrors the Spec criteria. Keep the board row `doing`; update
-   `.osp/state.md`.
-5. **Role cast** — the front role reads `roles/<id>/SOUL.md`, `role.toml`, and
-   `SKILL.md` (in that order) for the 1–4 roles the workflow is considering.
-   Do not load a role you have not read. In `relay`, PM calls those roles as
-   sub-agents; in `direct`, the AM hands work to them. During implementation,
+    work. In relay the PM drains them too.
+1. **Intake** — the router (decision lead for a decision route) runs
+   `/osp-triage`: type, family, size, decision class, attention budget, links,
+   capabilities; create `K<n>` and move it to `doing`. A delivery item is
+   handed to the worker lead; the router keeps the board/state.
+2. **Framing** — the worker lead (delivery) or the decision lead (decision)
+   runs the framing conversation. The client confirms the problem, boundaries,
+   and acceptance at the framing gate. Never skip it; record the confirmed
+   framing in the primary document. Delivery specialists do not open a client
+   channel; their questions go through the PM.
+3. **Specify** — the worker lead writes the requirement artifact: PRD for
+   T-large, Plan + Spec otherwise (Spec alone for T-small), using checkable
+   `- [ ]` criteria. A decision lead writes its ADR or Algorithm Note with an
+   accepted status and a recorded decision. This is the requirement commit in
+   a delivery item.
+4. **Session checklist and board** — the worker lead refreshes `.osp/plan.md`
+   with Task / Spec / Board / Stage / Type / Owner / Attention budget and
+   mirrors the Spec criteria; the router keeps the board row `doing` and
+   `.osp/state.md`. In relay the PM does both.
+5. **Role cast** — the worker lead reads `roles/<id>/SOUL.md`, `role.toml`, and
+   `SKILL.md` (in that order) for the 1–4 specialist workers the route is
+   considering. Do not load a role you have not read. During implementation,
    wake `ui-designer` when the request touches user interfaces, 3D modeling, or
    game assets.
 6. **Capability routing** — read `.osp/capabilities.md`. It lists each agent's
@@ -75,59 +78,67 @@ five-signal size rubrics live in `osp-triage`.
    `.osp/plan.md`. A missing required capability is `BLOCKED: missing
    <capability>`; a missing optional one records `none` and uses the OSP
    fallback. Serena is optional (fallback: file reads + grep).
-7. **Dispatch** — `relay` (L0): the front role PM builds one self-contained
-   brief with `scripts/osp_brief.py` and calls a sub-agent; no worktree by
-   default, sub-agents run serially in the work-item working tree. `direct`
-   (L1): run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers.
-   Worker worktrees are Orca-native: OSP follows the `orca worktree create`
-   receipt as the placement of record and never second-guesses drives or
-   roots. Each bot session gets one child branch created with
-   `orca worktree create`; never reuse a branch. In `direct` mode a
-   direct-mode handoff goes to the role's bot with
-   `orca orchestration send --to bot:<name> --type handoff`; the AM must never
-   start a worker as a substitute, and a failed handoff stops the item. Prefer worklog entries over documents when assembling context: select records via
-   `.osp/context/manifests/<id>.json` (parallel `worklog` selectors), and use
-   `--context` excerpts only for what the log cannot answer. For an L1 worker
-   dispatch, record it with `scripts/osp_events.py worker-start`.
-8. **Execute** — the engineer runs TDD (RED → GREEN) using `osp-build` /
-   `osp-implement-spec` / `osp-tdd`; a refactor uses the behavior baseline
-   instead of RED/GREEN. The commit gate:
-   `.osp/commit-request.json` with role / item / session / message / files /
-   evidence; the front role approves it, stages exactly the listed files, and
-   commits.
-9. **Review** — the reviewer independently verifies the diff, the Spec criteria,
-   and the evidence, then records the verdict in the worklog. The front role
-   does the first pass on scope, files, evidence, and conflicts.
-10. **Merge** — for delivery workflows, run `/osp-merge`:
+7. **Dispatch** — `direct` delivery has exactly two direct-mode handoff links:
+   the router hands the item to the PM bot, and the PM hands stages to
+   specialist bots; never the router to a specialist. `relay` (L0): the PM builds one
+   self-contained brief with `scripts/osp_brief.py` and calls a sub-agent.
+   Delivery uses one work item = one branch = one worktree; every delivery
+   worker runs in that worktree, serially, with no per-role session branch.
+   Placement follows the `orca worktree create` receipt and every receiving
+   role runs the placement self-check. A failed handoff stops the item
+   (`blocked`); the sender must never start a worker, and there is no worker,
+   L0, or self-execution fallback. Record a
+   dispatch in the worklog and board note; prefer worklog entries over
+   documents when assembling context (`.osp/context/manifests/<id>.json`).
+8. **Execute** — the worker lead runs the chain: design specialist ->
+   `engineer` (TDD, RED -> GREEN) -> independent `reviewer`. A refactor uses
+   the behavior baseline instead of RED/GREEN. Workers produce files and
+   evidence; they do not commit. The commit gate stays in
+   `.osp/commit-request.json`.
+9. **Review** — the reviewer independently verifies the worktree against the
+   requirement commit, the Spec criteria, and the evidence, then records the
+   verdict in the worklog. A delivery review happens before the commit batch,
+   so it sees untracked files and working-tree changes. The worker lead does no
+   self-review.
+10. **Commit batch** — the requirement artifact was committed first. After a
+    passing review, the worker lead commits in order: architecture documents,
+    implementation documents, code, then `.osp/` worklogs/board. Each commit
+    request names the producing role; the worker lead approves and executes.
+    A failed review returns to the worker chain; a scope change returns to
+    framing and a new requirement commit.
+11. **Merge** — the worker lead signals done (branch head, commit list, review
+    verdict) to the router. The router runs `/osp-merge`:
     `scripts/osp_merge_gate.py check`, then the mandatory merge ticket; the
-    client approves; the front role merges locally with `--no-ff`. Local
-    branches only; no PR-hosted merge, never auto-merge. A decision workflow
-    (Architecture or Algorithm) skips merge; its client decision is the
-    acceptance.
-11. **Accept** — the reviewer evidence gate plus the client acceptance gate, per
+    client approves; the router merges locally with `--no-ff`. In `relay` the
+    PM does it. Local branches only; no PR-hosted merge, never auto-merge. A
+    decision workflow skips merge; its client decision is the acceptance.
+12. **Accept** — the reviewer evidence gate plus the client acceptance gate, per
     the type matrix. A decision workflow accepts at its decision gate; it has no
-    separate acceptance gate. The front role signs neither gate, except the
+    separate acceptance gate. The route lead signs neither gate, except the
     Feature route's reversible small changes when review is skipped; one-way
     doors and T-large never skip review.
-12. **Writeback and close** — the front role updates the primary document,
-    appends the docs index event, appends the worklog, refreshes the digest if
-    the structure changed, checks off every criterion, then moves the board row
-    to `done` only when the applicable gates pass.
-13. **Report** — the work item, commit hashes, worklog paths, attention touches
+13. **Writeback and close** — the worker lead updates the primary document and
+    the docs index event, appends the worklog, refreshes the digest if the
+    structure changed, checks off every criterion. The router moves the board
+    row to `done` only when the applicable gates pass; in `relay` the PM does
+    it; a decision lead closes its own item.
+14. **Report** — the work item, commit hashes, worklog paths, attention touches
     used versus budget, and remaining risks.
-14. **Never argue with the evidence gate** — if the Stop hook bounces the
+15. **Never argue with the evidence gate** — if the Stop hook bounces the
     wrap-up, finish the unchecked criteria or mark stale ones updated; never
     bypass.
 
 ## Shared contracts
 
-- `protocol.md` — commit requests, worklog timing, review matrix, merge/accept,
-  stage handoff.
+- `protocol.md` — the three lead roles, commit requests and the delivery
+  requirement/batch flow, worklog timing, review matrix, merge/accept, stage
+  handoff.
 - `osp-triage` — type/family/size, the type -> workflow table, and the
   five-signal rubrics.
-- Role packages live in `roles/<id>/`. The front role (AM in `direct`, PM in
-  `relay`) schedules and records; specialists own content; the client owns
-  product, architecture, algorithm, merge, and acceptance.
+- Role packages live in `roles/<id>/`. The router schedules and records; the
+  worker lead owns the delivery item; the decision lead owns a decision item;
+  specialists own content; the client owns product, architecture, algorithm,
+  merge, and acceptance.
 - Attention tickets, slots, and checkpoints live in `/osp-attention`.
 
 ## Boundaries

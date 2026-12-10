@@ -47,7 +47,7 @@ When the client signals a message did not land ("wait what", "没听懂",
 
 ## Checkpoint explanations
 
-When the front role presents intermediate artifacts at a checkpoint (for example an
+When the route lead presents intermediate artifacts at a checkpoint (for example an
 Architecture scan receipt or a module map), attach a plain-language note:
 **what** was produced, **why** it matters for the coming decision, **what**
 comes next. Suggestion-level; same style rules; no word budget beyond brevity.

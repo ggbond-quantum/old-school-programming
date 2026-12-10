@@ -6,9 +6,11 @@ files reference this page at their trigger points; `osp-party-mode` owns
 
 ## Enforcement tier
 
-**Suggestion (must-propose).** When a trigger below matches, the front role or the
-active route **must propose** convening a roundtable to the user, with the
-suggested cast; the user decides whether to convene. A roundtable is:
+**Suggestion (must-propose).** When a trigger below matches, the route lead
+(the PM worker lead for a delivery item, the decision lead for an
+architecture/algorithm item) **must propose** convening a roundtable to the
+user, with the suggested cast; the user decides whether to convene. A
+roundtable is:
 
 - **never a gate** — no work item blocks because a roundtable did not happen;
 - **never an attention ticket** — the room is attention the user chooses to
@@ -53,7 +55,7 @@ user approval:
 1. **Minutes** — the session may be recorded at
    `docs/meetings/<date>-<slug>.md` (`templates/process/minutes.md`), approved by the
    user, then committed.
-2. **Decisions reach an ADR only by handoff** — the front role hands off (message +
+2. **Decisions reach an ADR only by handoff** — the route lead hands off (message +
    minutes path + checklist) to the owning writer skill, e.g.
    `osp-architecture-design`. If the target ADR does not exist yet, the
    conclusions serve as plain-language brief material (style rules:
