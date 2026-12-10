@@ -102,3 +102,4 @@
 | K92 | Merge the r-analyst role into pm and delete r-analyst | feature | done | docs/specs/2026-12-09-merge-r-analyst-into-pm.md | 2026-12-09T09:00:00 | done=c7a3353 |  |
 | K93 | PM foreground in relay; AM duties and worktree ownership | feature | done | docs/specs/2026-12-09-pm-front-relay.md | 2026-12-09T20:47:40 |  |  |
 | K94 | Orca-native placement and the placement self-check | feature | done | docs/specs/2026-12-10-orca-native-placement-self-check.md | 2026-12-10T10:30:00 | done=516b58e |  |
+| K95 | Super-Agent worker layer: two-layer role contract, one worktree, PM-controlled commits | feature | done | docs/specs/2026-12-10-super-agent-worker-layer.md | 2026-12-10T21:00:39 | done=43e1696 |  |
