@@ -250,6 +250,10 @@ Algorithm Note with child Experiments and the pre-registered protocol. The other
 `skills/serena` is the optional code-intelligence advisory: with the Serena MCP
 installed, query symbols and references before broad file reads; the fallback is
 file reads + grep, and a missing Serena never blocks a work item.
+`skills/osp-extension` owns the declarative extension interface:
+`.osp/extensions.json` registers future software-engineering disciplines with
+stages, checks, document requirements, and an optional skill; the plan opts in
+with `Extensions:`, and `scripts/osp_extension.py check` validates it.
 `scripts/osp_hook.py` handles SessionStart,
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.

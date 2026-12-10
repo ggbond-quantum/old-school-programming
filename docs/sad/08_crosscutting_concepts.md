@@ -197,3 +197,22 @@ detail stays in the document
   templates, packaging, and version sources.
 - No hidden background process changes state; every write is attributable to a
   role or a script.
+
+## 8.15 Extension interface
+
+- `.osp/extensions.json` (schema version 1) is the declarative registry for
+  future software-engineering disciplines. Entries declare `id`, `title`,
+  `stages`, and `enforcement`, plus optional `checks`, `documents`, `skill`, and
+  `notes`. There is no executable hook and no eighth work type.
+- Stages are `framing`, `specify`, `architecture`, `execute`, `review`,
+  `accept`, and `close`. At a matching stage the enabled checks join the
+  checklist, the document requirements apply to the named artifacts, and the
+  optional skill is loaded as a reference.
+- Activation is the `- Extensions: <id>, ...` line in `.osp/plan.md` (`none` by
+  default). `advisory` entries add items only; `required` entries block once
+  enabled. Registration alone never enforces anything.
+- `scripts/osp_extension.py check` validates the schema and the enabled ids; an
+  invalid enabled registry is `BLOCKED: invalid extensions`. `list` reports
+  `enabled` or `available`. The validator never executes code or edits files.
+- The contract is owned by `skills/osp-extension/SKILL.md`; templates live in
+  `templates/extension/`.
