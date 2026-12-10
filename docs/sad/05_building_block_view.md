@@ -148,6 +148,7 @@ preferred context channel; documents fill only what the log cannot answer.
 | Document | `osp-doc`, `osp-prd`, `osp-product-brief`, `osp-ux`, `osp-domain-modeling`, `osp-codebase-design`, `osp-architecture-design` | Produce and validate durable documents. |
 | Delivery | `osp-build`, `osp-implement-spec`, `osp-tdd`, `osp-wizard`, `osp-qa-generate-e2e-tests` | Build one Spec or a ticket frontier in small steps. |
 | Review / merge | `osp-code-review`, `osp-receive-review`, `osp-merge`, `osp-pr` | Independent review, feedback intake, branch integration. |
+| Code intelligence | `serena` | Optional read-only symbol navigation, references, and diagnostics when the Serena MCP is installed; edits stay in the normal editor; fallback is file reads + grep. |
 | Attention / state | `osp-triage`, `osp-attention`, `osp-board`, `osp-status`, `osp-watchdog`, `osp-arm`, `osp-why` | Queue, state, health, enforcement, explanations. |
 | Research / design | `osp-problem-definition`, `osp-grill`, `osp-brainstorming`, `osp-deep-recon`, `osp-advanced-elicitation`, `osp-prototype`, `osp-party-mode` | Frame the problem before committing to a solution. |
 | Lifecycle | `osp-init`, `osp-bootstrap`, `osp-sprint-planning`, `osp-create-epics-and-stories`, `osp-correct-course`, `osp-retrospective`, `osp-help`, `osp-customize`, `osp-dispatch` | Project setup, planning, corrections, learning, operations. |

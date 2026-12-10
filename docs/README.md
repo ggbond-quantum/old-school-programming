@@ -247,6 +247,9 @@ events back to files (`scripts/osp_events.py`); `/osp-merge` enforces the local
 branch merge gate (`scripts/osp_merge_gate.py`). `/osp-algorithm` runs an
 Algorithm Note with child Experiments and the pre-registered protocol. The other
 `osp-*` skills cover documents, research, review, and role work.
+`skills/serena` is the optional code-intelligence advisory: with the Serena MCP
+installed, query symbols and references before broad file reads; the fallback is
+file reads + grep, and a missing Serena never blocks a work item.
 `scripts/osp_hook.py` handles SessionStart,
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.

@@ -1,5 +1,9 @@
 # Architecture scan — K84
 
+> Superseded in part by K96 (2026-12-10): `skills/serena/SKILL.md` now
+> implements the optional read-only code-intelligence advisory. The scan facts
+> below remain as of HEAD `3630fe3`.
+
 ## Scope
 
 Read-only full scan of the OSP repository at HEAD `3630fe3`, answering: which
