@@ -1,9 +1,12 @@
-"""Orca dispatch must keep worker worktrees on the repository drive.
+"""Dispatch placement follows Orca's receipts, not an OSP-side root.
 
-Observed failure: a bot-created worktree lived at
+Observed failure (K89 era): a bot-created worktree lived at
 C:/Users/fred/orca/workspaces/jianzi/K5-component-editing while the repository
-was E:/Projects/jianzi, because the project setup had no worktreeBasePath and
-`worker-start --worktree new-child` used the C: default root.
+was E:/Projects/jianzi. K94 resolves this the Orca-native way: placement
+follows Orca's own project settings and the `orca worktree create` receipt is
+the truth; the OSP-side path contract (root record, base-path pinning, the
+C: default refusal, root-escape failure) is cut. `Work dir:` stays recorded
+as the repo ground truth.
 """
 from pathlib import Path
 
@@ -14,22 +17,28 @@ def read(path: str) -> str:
     return " ".join((REPO / path).read_text(encoding="utf-8").split())
 
 
-def test_dispatch_pins_the_worktree_base_path_to_the_repository_drive():
+def test_dispatch_follows_the_receipt_path():
     dispatch = read("skills/osp-dispatch/SKILL.md")
-    assert "orca project setups --json" in dispatch
-    assert "--worktree-base-path" in dispatch
-    assert "%USERPROFILE%\\orca\\workspaces" in dispatch
-    assert "created worktree path" in dispatch
-    assert "placement failure" in dispatch
+    assert "receipt" in dispatch
+    assert "orca worktree create" in dispatch
+    assert "Work dir:" in dispatch
+    assert "the receipt path is the placement of record" in dispatch
+    assert "worktree-base-path" not in dispatch
+    assert "USERPROFILE\\orca\\workspaces" not in dispatch
+    assert "Worktree root" not in dispatch
 
 
-def test_workflow_core_carries_the_placement_rule():
+def test_workflow_core_carries_the_receipt_rule():
     workflow = read("skills/osp-workflow/SKILL.md")
-    assert "worktree-base-path" in workflow
-    assert "%USERPROFILE%\\orca\\workspaces" in workflow
+    assert "receipt" in workflow
+    assert "worktree-base-path" not in workflow
+    assert "USERPROFILE\\orca\\workspaces" not in workflow
 
 
-def test_am_dispatch_step_refuses_the_system_drive_default():
+def test_am_skill_leaves_placement_to_orca():
     am = read("roles/am/SKILL.md")
-    assert "worktree-base-path" in am
-    assert "%USERPROFILE%\\orca\\workspaces" in am
+    assert "receipt" in am
+    assert "Work dir:" in am
+    assert "worktree-base-path" not in am
+    assert "USERPROFILE\\orca\\workspaces" not in am
+    assert "Worktree root" not in am

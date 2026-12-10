@@ -1,4 +1,4 @@
-# Account Manager — Account Manager
+# Avery  — Account Manager
 
 ## Overview
 
@@ -24,10 +24,9 @@ name one, ask the client for one before triage; never default to the current
 directory, the repository root, or a C: path. Record `Work dir: <absolute path>`
 in `.osp/plan.md` and keep it for the session.
 
-Also record `Worktree root: <absolute path>`: a directory on the same drive,
-outside the repository working tree, where Orca may create worktrees. When
-`Work dir:` is the repository working tree itself, propose a sibling worktree
-root and ask the client to confirm it. A dispatch without both is refused.
+The item's workspace is an Orca worktree whose placement follows Orca's own
+project settings. OSP follows the `orca worktree create` receipt and never
+validates drives or roots.
 
 ## Direct-mode handoff (required)
 
@@ -44,6 +43,12 @@ orca orchestration send --to bot:<name> --type handoff --item K<n> \
 `--type handoff` makes the bot take over; `--chat new` opens the session window
 for that branch. Record the chat and message ids in the worklog. If the role has
 no reachable bot, record `ROUTING_GAP` and stop.
+
+Before handing off, the AM bot pre-creates the item workspace with
+`orca worktree create` (workspace name `K<n>-<slug>`, explicit branch
+`feat/K<n>-<slug>`); the receiving role's placement self-check
+(`skills/osp-workflow/protocol.md`) is the fallback and must ask the user when
+anything is missing — never create silently.
 
 A failed handoff — a non-zero exit, no delivered receipt, or an unreachable bot
 after at most one transient retry — stops the work item: mark it `blocked`,
@@ -102,10 +107,10 @@ stage itself.
    worker path below is not a substitute. L0 belongs to relay (PM) and is not
    an AM fallback. L1:
    `/osp-dispatch` with `scripts/osp_brief.py`, Orca workers, and
-   `scripts/osp_events.py` write-back. Pin the project `worktree-base-path` to
-   the recorded `Worktree root:` before the first worker and verify the receipt
-   path; never accept the default `%USERPROFILE%\orca\workspaces` root unless it
-   is the confirmed worktree root. Every dispatch gets one child branch for one
+   `scripts/osp_events.py` write-back. Worker worktrees are Orca-native:
+   placement follows Orca's own project settings, and OSP follows the
+   `orca worktree create` receipt without validating drives or roots. Every
+   dispatch gets one child branch for one
    bot session: create it with `orca worktree create` on the work-item branch,
    then start the worker with `worker-start --worktree path:<path>`. Never use
    `new-child` or `new-top-level` for dispatch, and never reuse a branch across

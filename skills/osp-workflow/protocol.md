@@ -271,9 +271,10 @@ Every commit goes through `.osp/commit-request.json`:
 - The front role creates the work-item branch from `main`/`master` before the
   first dispatch.
 - Relay defaults to no worktree: sub-agents run serially in the work-item
-  working tree. A worktree is created only when parallel writers need
-  isolation, under the `Worktree root` recorded in `.osp/plan.md`; the front
-  role creates, merges, and cleans it.
+  working tree. When parallel writers need isolation, the front role runs the
+  placement self-check, asks the user, and creates each worktree with
+  `orca worktree create`; the receipt path is its placement, and the front
+  role merges and cleans it up.
 - Every working branch is based on `main`/`master`, never on another working
   branch.
 
@@ -408,6 +409,27 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
   skipped.
 - The containment merge is the only exception to "one merge per parent" and
   counts against the T-large budget (3-4 touches with containment).
+
+## Placement self-check (required)
+
+Every role that receives a stage — by direct-mode handoff or by an L0 brief —
+runs the placement self-check first, before any stage work:
+
+1. Verify the session's workspace maps to the work item: the correct
+   repository and the work-item branch (`feat/K<n>-<slug>` and its type
+   variants), never `main`.
+2. If the worktree or the work-item branch is missing, ask the user whether
+   to create it with `orca worktree create` (workspace name `K<n>-<slug>`,
+   explicit branch name). Never create a worktree or a branch silently.
+3. If the session sits on the wrong checkout (for example the main checkout),
+   switch to the item's workspace, or ask the user when it cannot switch.
+4. Record the outcome in the role worklog.
+
+The item's workspace is an Orca worktree whose placement follows Orca's own
+project settings; the `orca worktree create` receipt is the truth, and OSP
+never validates drives or roots. In `direct` mode the AM bot pre-creates the
+item workspace before handoff as an optimization; the self-check is the
+fallback. In `relay` mode there is no AM and the self-check is the only gate.
 
 ## Stage handoff
 

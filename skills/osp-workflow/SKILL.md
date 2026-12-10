@@ -78,15 +78,14 @@ five-signal size rubrics live in `osp-triage`.
 7. **Dispatch** — `relay` (L0): the front role PM builds one self-contained
    brief with `scripts/osp_brief.py` and calls a sub-agent; no worktree by
    default, sub-agents run serially in the work-item working tree. `direct`
-   (L1): run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers. Orca
-   worktrees stay on the project's drive: pin the project `worktree-base-path`
-   and verify the receipt path; never accept the default
-   `%USERPROFILE%\orca\workspaces` root when the repository lives elsewhere.
-   Each bot session gets one child branch created with `orca worktree create`;
-   never reuse a branch. In `direct` mode a direct-mode handoff goes to the
-   role's bot with `orca orchestration send --to bot:<name> --type handoff`;
-   the AM must never start a worker as a substitute, and a failed handoff stops
-   the item. Prefer worklog entries over documents when assembling context: select records via
+   (L1): run `/osp-dispatch` with `scripts/osp_brief.py` and Orca workers.
+   Worker worktrees are Orca-native: OSP follows the `orca worktree create`
+   receipt as the placement of record and never second-guesses drives or
+   roots. Each bot session gets one child branch created with
+   `orca worktree create`; never reuse a branch. In `direct` mode a
+   direct-mode handoff goes to the role's bot with
+   `orca orchestration send --to bot:<name> --type handoff`; the AM must never
+   start a worker as a substitute, and a failed handoff stops the item. Prefer worklog entries over documents when assembling context: select records via
    `.osp/context/manifests/<id>.json` (parallel `worklog` selectors), and use
    `--context` excerpts only for what the log cannot answer. For an L1 worker
    dispatch, record it with `scripts/osp_events.py worker-start`.

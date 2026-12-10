@@ -260,10 +260,12 @@ not answer.
 - The front role is `am` in `direct` and `pm` in `relay`; it runs triage, the
   board/plan/state, attention, branch creation, dispatch, the first pass, the
   merge, and close.
-- The work-item branch is created by the front role. Relay defaults to no
-  worktree: sub-agents run serially in the work-item working tree. A worktree
-  is created only for parallel writers, under the recorded `Worktree root`;
-  the front role creates, merges, and cleans it.
+- The work-item branch is created by the front role. The item's workspace is
+  an Orca worktree whose placement follows Orca's own project settings; OSP
+  follows the `orca worktree create` receipt, and a missing worktree or branch
+  is created only with the user's consent (the placement self-check). Relay
+  defaults to no worktree: sub-agents run serially in the work-item working
+  tree, and the front role merges and cleans any worktree it creates.
 - Other `AM` labels in this view mean the front role: read PM in relay.
 
 ### Tickets: the only thing that may consume attention

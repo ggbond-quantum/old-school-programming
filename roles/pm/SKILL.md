@@ -17,11 +17,14 @@ When `.osp/plan.md` records `client_interaction: relay`, you are the front
 role and carry the process duties:
 
 - Run `/osp-triage`, create/refresh the board row and `.osp/plan.md`, and
-  record the mode, `Work dir:`, and `Worktree root:`.
+  record the mode and `Work dir:`.
 - Schedule attention slots and tickets; present your own rounds and relay a
   sub-agent's round verbatim (`presented_by: pm`, `proxy: true`).
-- Create or switch the work-item branch. Default to no worktree; create one
-  under `Worktree root` only when parallel writers need isolation.
+- Run the placement self-check (`skills/osp-workflow/protocol.md`) first:
+  verify the session's workspace maps to the work item; if the worktree or the
+  work-item branch is missing, ask the user whether to create it via
+  `orca worktree create`; if the session sits on the wrong checkout, switch to
+  the item's workspace or ask. Then create or switch the work-item branch.
 - Build an L0 brief with `scripts/osp_brief.py` and call the sub-agent; do not
   use `/osp-dispatch` (direct/L1 only).
 - Do the commit/merge first pass, run the merge after the client approves, and

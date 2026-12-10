@@ -24,16 +24,12 @@ worktree by default.
 - The work-item branch exists (`feat/`, `fix/`, `refactor/`, `algo/`, `exp/`, or
   `mvp/`); the front role creates it from `main`/`master` before the first
   dispatch. Never base a ticket worktree on `main` directly.
-- `Work dir:` and `Worktree root:` are recorded in `.osp/plan.md` as absolute
-  paths. A dispatch without both is refused; never infer `Work dir:` from the
-  cwd or the repository root. The worktree root must be on the same drive,
-  outside the repository working tree.
-- The Orca project setup pins `worktree-base-path` (JSON `worktreeBasePath`) to
-  that worktree root or a subdirectory of it. Verify with `orca project setups
-  --json`; if it is missing or differs, set it with `orca project setup-update
-  --setup <id> --worktree-base-path <worktree-root>` before the first dispatch.
-  The default `%USERPROFILE%\orca\workspaces` root on C: is refused unless it
-  is the confirmed worktree root.
+- `Work dir:` (the project path) is recorded in `.osp/plan.md` as the repo
+  ground truth; a dispatch without it is refused, and it is never inferred
+  from the cwd or the repository root. Worktree placement follows Orca's own
+  project settings: read the created worktree path from the
+  `orca worktree create` receipt and use it as-is. OSP never second-guesses
+  drives, roots, or base paths.
 - The item's new triggers are drained (`osp_trigger.py list --item K<n> --status
   new`) and the latest thread events are in the brief; `route=am|ticket`
   triggers are handled before dispatch.
@@ -105,13 +101,10 @@ integrates back into that branch; only the work-item branch merges to `main` at
 close.
 
 Read the created worktree path from the `orca worktree create` receipt before
-starting the worker. It must be under `Worktree root:` and outside the
-repository working tree. Start the worker in that existing worktree with
-`worker-start --worktree path:<path>`. A path outside `Worktree root:` is a
-placement failure — stop, remove the stray worktree, fix the `worktree-base-path`,
-and create the branch again. `new-child` and `new-top-level` are prohibited for
-dispatch: they nest under the caller bot's own workspace, which is how a C: bot
-home leaks worktrees onto C:.
+starting the worker; the receipt path is the placement of record. Start the
+worker in that existing worktree with `worker-start --worktree path:<path>`.
+`new-child` and `new-top-level` are prohibited for dispatch: they nest under
+the caller bot's own workspace instead of the receipt's worktree.
 
 The worker-start receipt returns the dispatch id; keep it. A new session for the
 same bot gets a new `s<n>` child branch; the previous branch is never reused.
@@ -190,8 +183,8 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
 - No dispatch without a brief. No client contact from a worker in `relay`; in
   `direct` a worker presents only its own domain questions in its bot Home/chat
   and writes the exchange to files.
-- No dispatch before `Work dir:` and `Worktree root:` are recorded and the
-  project `worktree-base-path` is inside the worktree root.
+- No dispatch before `Work dir:` is recorded; worktree placement follows the
+  `orca worktree create` receipt, never a second-guessed drive or root.
 - No `worker-start` as a substitute for a direct-mode bot handoff; a failed
   handoff stops the item.
 - No `new-child` or `new-top-level` worktree selector on `worker-start`; create
@@ -200,9 +193,6 @@ commit. A worker that stops without `worker_done` is an orphan, not a success.
   work-item branch and release its worktree when the session ends.
 - No dispatch of an item with `parent: K<n>`; parent-branch mode owns it.
 - No ticket worktree based on `main`; use the work-item branch.
-- No worker start while the project `worktree-base-path` is unset or on another
-  drive than the repository; no worktree under `%USERPROFILE%\orca\workspaces`
-  when the repository lives elsewhere.
 - No worker `git add`, `commit`, `push`, `reset`, `checkout`, or `--no-verify`.
 - No merging here — that is `/osp-merge`.
 - No treating Orca history as truth; files win.

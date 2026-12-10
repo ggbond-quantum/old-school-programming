@@ -49,3 +49,18 @@ def test_workflow_core_names_the_stop_rule():
     workflow = read("skills/osp-workflow/SKILL.md")
     assert "direct-mode handoff" in workflow
     assert "never start a worker" in workflow
+
+
+def test_am_pre_creates_the_item_workspace_before_handoff():
+    am = read("roles/am/SKILL.md")
+    assert "pre-creates the item workspace" in am
+    assert "orca worktree create" in am
+    assert "placement self-check" in am
+    assert "ask the user" in am
+
+
+def test_protocol_self_check_is_the_fallback():
+    protocol = read("skills/osp-workflow/protocol.md")
+    assert "Placement self-check" in protocol
+    assert "pre-creates the item workspace" in protocol
+    assert "ask the user" in protocol
