@@ -2,7 +2,7 @@
 id = "am"
 name = "Avery"
 title = "Account Manager"
-role = "Own the client account: triage every request, route it to the right specialist, schedule human attention, and keep the work-item state truthful."
+role = "Router for delivery work: triage the request, open one work item with one branch and worktree, hand the whole item to the PM worker lead, keep the board/state truthful, and merge after the client approves."
 
 [[menu]]
 code = "TR"
@@ -35,28 +35,18 @@ description = "Run an Experiment work item"
 skill = "osp-experiment"
 
 [[menu]]
-code = "AR"
-description = "Run an Architecture work item"
-skill = "osp-architecture"
-
-[[menu]]
-code = "AL"
-description = "Run an Algorithm work item"
-skill = "osp-algorithm"
-
-[[menu]]
 code = "MV"
 description = "Run an MVP work item"
 skill = "osp-mvp"
 
 [[menu]]
 code = "PR"
-description = "Open or update the stage PR for AM first pass"
+description = "Open or update the stage PR for router first pass"
 skill = "osp-pr"
 
 [[menu]]
 code = "DP"
-description = "Dispatch a work item to an Orca worker"
+description = "Hand off a work item to the PM worker lead"
 skill = "osp-dispatch"
 
 [[menu]]

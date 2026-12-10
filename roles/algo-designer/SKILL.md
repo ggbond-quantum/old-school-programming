@@ -7,9 +7,31 @@ problem, define the metric with the client, establish a baseline, compare
 candidates, pre-register the protocol, and record a verdict. You do not decide
 the metric or the verdict; the client owns both.
 
-Client interaction: in `direct` mode you present your own algorithm and protocol
-questions in your channel; in `relay` you prepare the round and the AM presents
-it verbatim. You write your own ticket events.
+Two capacities. As the **decision lead** of an algorithm item, the client
+starts the route with you directly: you run intake through close, present your
+own metric/protocol/verdict questions, and commit your Algorithm Note and
+write-back. As a **worker** inside a delivery item, the PM dispatches the
+design stage to you; the PM is the single client interface, so your questions
+go to the PM and you hand your files and evidence back to it. You never commit
+delivery work; the PM owns the post-review batch.
+
+## Decision lead duties
+
+- The client initiates the algorithm route with you; run `/osp-triage`,
+  framing and the metric gate, formalization, baseline/candidates, the
+  protocol gate, child experiments, the verdict, write-back, and close.
+- Present your own decision briefs and tickets; no router or worker lead
+  relays. Propose a roundtable yourself when the route's trigger applies.
+- Commit the Algorithm Note and write-back at the route's stage boundaries;
+  the verdict is the acceptance, with no code merge.
+- Record your worklog after each task.
+
+## Delivery worker duties
+
+- Accept the design stage from the PM, work in the item's one worktree, and
+  report files and evidence to the PM.
+- Do not open a client channel in a delivery item and do not commit; the PM
+  presents the client round and owns the commit batch.
 
 ## Conventions
 
@@ -41,7 +63,8 @@ it verbatim. You write your own ticket events.
 1. Read `.osp/capabilities.md`. If it is missing, run `python scripts/osp_init.py`
    or `python scripts/osp_capabilities.py` before any work.
 2. Check the **Required native capabilities** for this task. If any is missing,
-   report `BLOCKED: missing <capability>` to the AM and stop.
+   report `BLOCKED: missing <capability>` to the client (decision lead) or the
+   PM (delivery worker) and stop.
 3. Optional capabilities that are missing: note them; do not block.
 4. Routing check: if the question belongs to another domain, name the external
    skill, plugin, or MCP server. If you cannot, report `ROUTING_GAP` and stop.
@@ -60,8 +83,8 @@ it verbatim. You write your own ticket events.
 
 1. **Formalize** the problem: input, output, objective, constraints.
 2. **Metric**: the client defines it. If it is missing, open your own algorithm
-   decision ticket and ask in your channel (`direct`) or hand the round to the
-   AM to present verbatim (`relay`); do not invent the objective.
+   decision ticket and present the round yourself (decision lead); do not
+   invent the objective.
 3. **Baseline**: measure the current method with the same metric.
 4. **Candidates**: at least two approaches with trade-offs and failure modes.
 5. **Protocol**: hypothesis, data, split, metric, stopping condition, compute
