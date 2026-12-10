@@ -1,26 +1,27 @@
 ---
 name: osp-pr
-description: 'Open and maintain the stage PR from the working branch to main/master: one PR per parent work item, updated by each stage, with a Summary/Evidence/Merge Danger body and an AM first pass that decides whether the client must decide. Use when a stage has committed work ready for AM review. Not for the final merge gate (use osp-merge) or the deep code review (use osp-code-review).'
+description: 'Open and maintain the stage PR from the working branch to main/master: one PR per parent work item, updated by each commit batch, with a Summary/Evidence/Merge Danger body and a router first pass that decides whether the client must decide. Use when a batch is ready for router review. Not for the final merge gate (use osp-merge) or the deep code review (use osp-code-review).'
 ---
 
 # OSP PR
 
 ## Overview
 
-Every stage's commits form a PR delivered to the AM. The working branch is
+Every commit batch forms a PR delivered to the router. The working branch is
 created from `main` or `master`; the PR goes from the working branch to that
-base. One parent `K<n>` has one PR; each stage's commits update it and trigger a
-stage review request.
+base. One parent `K<n>` has one PR; each batch updates it and triggers a stage
+review request.
 
-The AM does the first pass: scope, files, evidence, risk, and one-way doors. If
-no client decision is needed, the AM approves and the stage continues; otherwise
-the AM opens a decision ticket. The merge gate is a separate integration check.
+The router does the first pass: scope, files, evidence, risk, and one-way
+doors. If no client decision is needed, the router approves and the stage
+continues; otherwise the router opens a decision ticket. The merge gate is a
+separate integration check. In `relay` the PM is the router.
 
 ## PR form
 
 | Context | Form |
 |---|---|
-| L0 (default) | Local PR package: branch, base/head SHA, PR body, AM review request |
+| L0 (default) | Local PR package: branch, base/head SHA, PR body, router review request |
 | L1 / remote | Real PR from the working branch to `main` / `master`, same contract |
 
 The local package is not a remote PR; state the form in the body so nobody
@@ -30,10 +31,10 @@ mistakes it for a hosted review.
 
 - Create the working branch from `main` or `master`; never from another working
   branch.
-- One PR per parent `K<n>`; stage commits accumulate on the working branch.
-- Ticket worktrees are not stage PR branches. They are based on the work-item
-  branch and integrate back into it; the PR head stays the work-item branch.
-- Each stage sends the AM a stage delta (base SHA -> head SHA), the PR body
+- One PR per parent `K<n>`; batch commits accumulate on the working branch.
+- A delivery item has one branch and one worktree; the PR head stays that
+  branch.
+- Each batch sends the router a stage delta (base SHA -> head SHA), the PR body
   update, and the review verdict.
 - Do not open a PR per child or per commit; one parent, one PR, one final merge.
 
@@ -66,14 +67,14 @@ mistakes it for a hosted review.
 - Use the domain language from `docs/CONTEXT.md`.
 - Keep prose brief; use the smallest view that makes the point clear.
 
-## AM first pass
+## Router first pass
 
 - Scope: every changed file is inside the Spec's scope.
 - Evidence: tests, RED/GREEN, criterion-to-evidence, review verdict.
 - Risk: one-way door, blast radius, open Blocker/High, deferred Mediums.
 - Decision: approve and continue, or open a decision ticket; silence blocks.
-- The AM reviews both the PR and the branch merge; the PR first pass is not a
-  deep code review.
+- The router reviews both the PR and the branch merge; the PR first pass is not
+  a deep code review.
 
 ## Boundaries
 
@@ -92,5 +93,5 @@ mistakes it for a hosted review.
   recorded.
 - The PR body has Summary, Evidence, Merge Danger, links, commit list, and the
   review verdict.
-- The AM first pass is recorded; a decision ticket exists when needed.
-- The PR is updated after each stage; no merge has happened yet.
+- The router first pass is recorded; a decision ticket exists when needed.
+- The PR is updated after each batch; no merge has happened yet.

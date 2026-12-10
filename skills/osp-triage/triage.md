@@ -52,7 +52,7 @@ Re-grade only at:
 3. after architecture design;
 4. at child decomposition.
 
-Any role may raise a size signal; the AM re-grades with this rubric and records
+Any role may raise a size signal; the worker lead re-grades with this rubric and records
 `size_history` in the primary document front-matter and the worklog.
 
 ### Upgrade and downgrade
@@ -119,9 +119,9 @@ Re-grade only at:
 4. at child decomposition.
 
 A root cause that points at an invariant or a module boundary triggers the
-re-grade at the root-cause boundary. Any role may raise a size signal; the AM
-re-grades with this rubric and records `size_history` in the primary document
-front-matter and the worklog.
+re-grade at the root-cause boundary. Any role may raise a size signal; the
+worker lead re-grades with this rubric and records `size_history` in the
+primary document front-matter and the worklog.
 
 ### Upgrade and downgrade
 
@@ -235,7 +235,7 @@ Re-grade only at:
 3. after instrument GREEN;
 4. at child decomposition.
 
-Any role may raise a size signal; the AM re-grades with this rubric and records
+Any role may raise a size signal; the worker lead re-grades with this rubric and records
 `size_history` in the primary document front-matter and the worklog.
 
 ### Upgrade and downgrade

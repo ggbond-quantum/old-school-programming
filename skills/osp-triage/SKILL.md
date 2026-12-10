@@ -1,13 +1,16 @@
 ---
 name: osp-triage
-description: 'Front-role intake triage: classify a request into one of the seven work types, set family, size, decision class, attention budget, links, and capabilities, then create the work item. Use when the front role receives a new request, a proposal, or a P0 signal.'
+description: 'Route-lead intake triage: classify a request into one of the seven work types, set family, size, decision class, attention budget, links, and capabilities, then create the work item. Use when the router, relay PM, or decision lead receives a new request, a proposal, or a P0 signal.'
 ---
 
 # OSP Triage
 
-The front role runs triage before any specialist starts. It answers one
+The route lead runs triage before any specialist starts. It answers one
 question: **what kind of work item is this, who owns the next stage, and what
-does the client have to decide?**
+does the client have to decide?** The route lead is the router (`am`) for
+delivery in `direct`, the PM for delivery in `relay`, and the decision lead
+(`architect` / `algo-designer`) for an architecture/algorithm item the user
+starts directly.
 
 ## Inputs
 
@@ -29,9 +32,13 @@ does the client have to decide?**
 | bug | delivery | Spec (T-small: `.osp/plan.md`) | pm |
 | refactor | delivery | Refactor Spec | architect + pm |
 | experiment | evidence | Spec | by parent: Algorithm → algo-designer; Bug diagnostic → engineer; Feature/standalone → pm |
-| architecture | decision | ADR (+ SAD update / change TRD) | architect |
-| algorithm | decision | Algorithm Note | algo-designer |
+| architecture | decision | ADR (+ SAD update / change TRD) | architect (user-initiated decision lead) |
+| algorithm | decision | Algorithm Note | algo-designer (user-initiated decision lead) |
 | mvp | delivery | Parent Spec (+ PRD / SAD / TRD / ADR) | pm |
+
+A delivery item is created by the router and led by the PM worker lead; an
+architecture/algorithm item is started by the user with the decision lead and
+has no router or worker lead above it.
 
 2. **Set the size**: T-small / T-medium / T-large, per `docs/README.md`.
    Feature, Bug, Experiment, and Refactor use their five-signal rubrics in
@@ -98,12 +105,17 @@ merge and acceptance share one ticket.
    when the parent protocol covers it. Record `client_interaction:
    relay|direct` in `.osp/plan.md` (default `direct`; a channel per role such as
    an Orca bot Home → `direct`, one Q&A surface → `relay`), and update
-   `.osp/state.md`.
-8. **Route the framing conversation** to the specialist in the table. The client
-   confirms at the framing gate; the front role never skips it.
-9. **Record** the triage in the front role's worklog: `.osp/roles/pm/worklog.jsonl`
-   in `relay`, `.osp/roles/am/worklog.jsonl` in `direct`, with the item, type,
-   mode (Experiment), severity (Bug), size, budget, links, and next owner.
+   `.osp/state.md`. A delivery item is then handed to the PM; a decision item
+   stays with the decision lead.
+8. **Route the framing conversation** to the specialist in the table. For a
+   delivery item that is the PM worker lead (the PM runs the whole chain); for
+   a decision item it is the decision lead. The client confirms at the framing
+   gate; the route lead never skips it.
+9. **Record** the triage in the route lead's worklog:
+   `.osp/roles/am/worklog.jsonl` for a `direct` delivery router,
+   `.osp/roles/pm/worklog.jsonl` for `relay`, and the decision lead's worklog
+   for architecture/algorithm, with the item, type, mode (Experiment), severity
+   (Bug), size, budget, links, and next owner.
 
 ## Workflow routing
 
@@ -159,8 +171,8 @@ Condition rules:
   a product decision ticket first.
 - T-small compresses ceremony, not gates: framing may be batched, merge and
   accept may share one checkpoint.
-- The front role does not answer the specialist's domain question during
-  triage.
+- The route lead does not answer the specialist's domain question during
+  triage; a delivery router hands the item to the PM without framing it.
 
 ## Checklist
 

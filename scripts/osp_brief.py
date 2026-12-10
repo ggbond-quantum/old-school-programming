@@ -4,7 +4,7 @@
 
 The AM reads the role package (SOUL.md + role.toml + SKILL.md), the item's
 primary document, the role's worklog (default last five records, or the
-AM-selected records from .osp/context/manifests/<role>.json), and optional
+lead-selected records from .osp/context/manifests/<role>.json), and optional
 .osp/context/ excerpts, then emits one Markdown brief. The brief never copies
 the repository: only the named files appear, and an oversized context is
 refused instead of truncated silently.
@@ -332,7 +332,7 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
     constraints = str(constraints).strip() or (
         "Follow the repo conventions; change only the May edit paths; no "
         "unrequested refactors; never bypass the commit gate.")
-    placement = str(placement).strip() or "worktree: set by the AM"
+    placement = str(placement).strip() or "worktree: set by the dispatching lead"
     tail = _worklog_tail(root, role)
     tail_lines = []
     for record in tail:
@@ -353,7 +353,7 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "> Bounded brief built by `scripts/osp_brief.py` at %s. Do not read the"
         % datetime.now().isoformat(timespec="seconds"),
         "> whole repository: the files named below are the complete working set.",
-        "> Ask the AM instead of guessing when something is missing.",
+        "> Ask the dispatching lead instead of guessing when something is missing.",
         "",
         "## Task",
         "",
@@ -376,7 +376,7 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         record_lines, error = _render_selected_records(role, selected)
         if error:
             return None, error
-        lines += ["", "### Worklog records (AM-selected)", ""] + record_lines
+        lines += ["", "### Worklog records (lead-selected)", ""] + record_lines
     else:
         lines += ["", "### Recent worklog", ""] + tail_lines
     if primary_text:
@@ -406,9 +406,10 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "",
         "## Report contract",
         "",
-        "Report back to the AM with the summary, files, commit hash, and the",
-        "real command output that proves the done evidence. Do not commit",
-        "outside the commit gate, do not merge, and do not contact the client.",
+        "Report back to the dispatching lead with the summary, files, and the",
+        "real command output that proves the done evidence. Do not commit, do",
+        "not merge, and do not contact the client unless the delivery PM asks",
+        "you to prepare a round it will present.",
         "",
     ]
     brief = "\n".join(lines)

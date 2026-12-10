@@ -1,6 +1,6 @@
 ---
 name: osp-merge
-description: 'The local branch merge gate: verify the worker branch passed the commit gate, run the front-role first pass on the branch diff, open a mandatory merge ticket, wait for human approval, merge with --no-ff, and record the merge. Use when a worker returns worker-done and the branch is ready for integration.'
+description: 'The local branch merge gate: verify the worker branch passed the commit gate, run the router first pass on the branch diff, open a mandatory merge ticket, wait for human approval, merge with --no-ff, and record the merge. Use when the worker lead signals item completion and the branch is ready for integration.'
 ---
 
 # OSP Merge
@@ -12,27 +12,27 @@ authorizes the merge. The merge ticket is mandatory; silence blocks.
 ## Preconditions
 
 - The worker branch exists and the commit gate passed on it.
-- The stage PR first pass is approved, or its decision ticket is resolved. A
-  ticket worktree has no separate PR; the stage PR head stays the work-item
-  branch.
+- The worker lead signaled done: branch head, commit list, reviewer verdict, and
+  worklog paths are on file. A delivery item has exactly one branch and one
+  worktree; there is no ticket worktree or ticket-level merge.
+- The stage PR first pass is approved, or its decision ticket is resolved. The
+  stage PR head stays the work-item branch.
 - The branch has a worklog line with the commit hash and non-empty evidence.
-- The integration worktree is clean and checked out on the integration branch
-  (`main`/`master` for the final merge; the work-item branch for a ticket
-  merge).
-- The integration branch is explicit: the work-item branch for a ticket merge,
-  or `main`/`master` for the final work-item merge.
+- The integration worktree is clean and checked out on `main`/`master`.
+- The integration branch is explicit: `main`/`master` for the work-item merge.
 - The candidate is refreshed onto the current integration head and its
   verification was re-run after the refresh.
 - Conflicts are resolved on the branch **before** the ticket.
 - All three Git hooks call `osp_commit_gate` (gate online).
 
-The front role reviews both the stage PR and the branch merge; this gate is the
-integration check, not a deep code review.
+The router reviews both the stage PR and the branch merge; this gate is the
+integration check, not a deep code review. In `relay` the PM is also the
+router, but the reviewer verdict stays independent.
 
 ## Merge queue
 
-- The front role is the only merger; one merge lands on an integration branch
-  at a time. No concurrent merges to `main`/`master` or to a work-item branch.
+- The router is the only merger; one merge lands on an integration branch
+  at a time. No concurrent merges to `main`/`master`.
 - After any merge, every other active branch targeting that integration branch
   is stale. Refresh it by merging the new integration head into it, re-run its
   verification, and re-run the first pass before its ticket.
@@ -42,7 +42,7 @@ integration check, not a deep code review.
 - Refresh is merge-forward. Never rebase, force-push, or rewrite a reviewed
   branch.
 
-## 1. Front-role first pass
+## 1. Router first pass
 
 ```
 python scripts/osp_merge_gate.py check --item K<n> --branch <branch> \
@@ -52,9 +52,9 @@ python scripts/osp_merge_gate.py check --item K<n> --branch <branch> \
 ```
 
 `--main` is optional: the gate uses `main`, then `master`, then the current
-branch, and refuses when none resolves. Pass `--main <work-item-branch>` for a
-ticket merge; omit it only for the final work-item merge. A ticket merge never
-targets `main` directly. The first pass checks branch-ahead, commit-on-branch,
+branch, and refuses when none resolves. Pass it only when the repository's
+integration branch is non-standard; there is no ticket merge. The first pass
+checks branch-ahead, commit-on-branch,
 the hooks, worklog evidence, the diff scope, merge conflicts, and a clean
 integration branch. It only decides "ready for the human"; it is not a deep code
 review. Every file must fall inside the brief's May edit paths; anything else is
@@ -66,18 +66,18 @@ verification and this first pass, and update the evidence.
 
 ## 2. Open the mandatory merge ticket
 
-Append an `opened` event to `.osp/inbox.jsonl` (the front role writes its own
-merge ticket; use `pm`/`pm_chat` in relay, `am`/`am_chat` in direct):
+Append an `opened` event to `.osp/inbox.jsonl` (the router writes its own
+merge ticket; use `am`/`am_chat` in direct, `pm`/`pm_chat` in relay):
 
 ```json
 {"ts":"...","event":"opened","id":"D<n>","item":"K<n>","type":"merge",
  "human_required":true,"reversibility":"two-way",
- "question":"Merge <branch> into <integration-branch> with: <message>?",
+ "question":"Merge <branch> into main/master with: <message>?",
  "options":[{"label":"approve","summary":"merge","consequence":"integration branch moves"},
             {"label":"hold","summary":"wait","consequence":"branch stays open"}],
  "recommendation":"approve","evidence":["commit:<hash>","base:<sha>","pytest: ..."],
  "blast_radius":"integration branch","deadline":null,"default_action":"block",
- "requester":"<front-role id>","channel":"<front-role channel>","status":"open",
+ "requester":"<router id>","channel":"<router channel>","status":"open",
  "merge_branch":"<branch>","merge_message":"<message>"}
 ```
 
@@ -101,9 +101,9 @@ The command re-runs the first pass, merges with `--no-ff`, then records the
 merge event: worklog line, board note `merge=<hash>`, and a docs-index refresh.
 If the integration head moved, the re-run checks against the new head; a ticket
 whose `base:<sha>` no longer matches is stale and must be refreshed and
-re-approved. A ticket merge lands on the work-item branch; only that branch
-merges to `main` once at close. If recording fails after a successful merge,
-report it and repair the files — never re-merge.
+re-approved. The work-item branch merges to `main` once at close. If recording
+fails after a successful merge, report it and repair the files — never
+re-merge.
 
 ## 5. Close
 
@@ -129,10 +129,8 @@ alone does not close the item.
 ## Prohibitions
 
 - No merging without an approved ticket; no auto-merge.
-- No concurrent merges to one integration branch; the front role is the single
+- No concurrent merges to one integration branch; the router is the single
   queue.
-- No ticket merge directly into `main`; ticket merges target the work-item
-  branch.
 - No PR-hosted merge in this project; local branches only.
 - No `--no-verify`, no force-push, no rebase, no rewriting the worker branch;
   refresh is merge-forward.

@@ -1,6 +1,6 @@
 ---
 name: osp-attention
-description: 'The attention protocol: create decision tickets, apply mandatory vs consultation rules, schedule the three attention slots, present checkpoint digests, and enforce the silence defaults. Use when the front role opens, answers, expires, or presents attention tickets.'
+description: 'The attention protocol: create decision tickets, apply mandatory vs consultation rules, schedule the three attention slots, present checkpoint digests, and enforce the silence defaults. Use when a route lead opens, answers, expires, or presents attention tickets.'
 ---
 
 # OSP Attention
@@ -11,11 +11,11 @@ to consume it.
 ## Files
 
 - `.osp/inbox.jsonl` — append-only ticket events; **one writer per ticket id**:
-  the requester writes `opened` / `answered` / `superseded`; the front role
+  the requester writes `opened` / `answered` / `superseded`; the route lead
   writes `reserved` / `released` / `expired` scheduling events and its own
   tickets.
 - `.osp/triggers.jsonl` — external event intake; `route=ticket` triggers become
-  inbox tickets when the front role drains them.
+  inbox tickets when the route lead drains them.
 - `~/.osp/attention.jsonl` — cross-project slot ledger (metadata only).
 - `.osp/state.md` — `Enforcement` and `Health` rows.
 - `.osp/plan.md` — the active session checklist.
@@ -36,7 +36,7 @@ to consume it.
 | `blast_radius` | what is affected if the call is wrong |
 | `deadline` / `default_action` | deadline; what happens on silence |
 | `requester` / `channel` | who opened it; where the conversation happens |
-| `presented_by` | who presented the question: the owning role in `direct`, or the front role in `relay`/fallback |
+| `presented_by` | who presented the question: the PM for a delivery item, the decision lead for a decision item, or the route lead in a fallback |
 | `proxy` | true when the presenter is not the question owner |
 | `status` | open / answered / expired / withdrawn / superseded |
 
@@ -56,22 +56,24 @@ previous, so at most one framing ticket is open at a time.
   `proceed_with_recommendation` after 24 hours.
 - A reversible choice the agent is fully confident about does **not** become a
   ticket; record it in the worklog.
-- External triggers never open tickets directly. The front role drains
+- External triggers never open tickets directly. The route lead drains
   `route=am|ticket` from `.osp/triggers.jsonl` and opens the ticket itself.
 
 ## Presentation
 
-- `client_interaction` from `.osp/plan.md` decides the presenter; default
+- `client_interaction` from `.osp/plan.md` decides the channel; default
   `direct`.
-- `direct`: the requester presents in its own channel and writes its own
-  events; the front role reserves/releases the slot and lists the ticket in the
-  digest.
-- `relay`: the front role is PM. PM presents its own round directly
-  (`proxy: false`); a non-front role's prepared round is presented verbatim by
-  PM (`presented_by: pm`, `proxy: true`); the requester records it and writes
-  `answered`.
-- A proxy presentation records `presented_by: <front-role id>` and
-  `proxy: true`; never silent, never rewritten.
+- **Delivery** (`feature`, `bug`, `refactor`, `experiment`, `mvp`): the PM
+  worker lead is the single presenter, in both modes. It presents its own
+  round directly (`proxy: false`) and a specialist's prepared round verbatim
+  (`presented_by: pm`, `proxy: true`); the specialist records the answer and
+  writes `answered`.
+- **Decision** (`architecture`, `algorithm`): the decision lead presents in
+  its own channel (`proxy: false`) in both modes; no router or PM relays.
+- **Router-level tickets** (branch/workspace, merge, blocked item): the AM
+  presents in `direct`; the relay PM presents because it is also the router.
+- A proxy presentation records `presented_by: <lead id>` and `proxy: true`;
+  never silent, never rewritten.
 
 ## Slots
 
@@ -125,15 +127,14 @@ recorded; the rest go to the human.
 
 | Trigger | Situation | Mode |
 |---|---|---|
-| Front role | Red mainline, data-loss risk, gate offline, security | Immediate |
-| Front role | Branch merge decision | Immediate or checkpoint |
-| pm | Requirement deepening | Scheduled |
-| architect | Architecture decision | Scheduled; immediate when blocked |
-| algo-designer | Algorithm decision, protocol approval | Scheduled; immediate when blocked |
+| Router | Red mainline, data-loss risk, gate offline, security, blocked item | Immediate |
+| Router | Branch merge decision | Immediate or checkpoint |
+| Worker lead (PM) | Delivery requirement, scope, review outcome | Scheduled |
+| Decision lead | Architecture/algorithm decision, protocol approval | Scheduled; immediate when blocked |
 | Anyone | Consultation ticket | Queue, 24-hour default |
 
-In `direct` a listed role presents in its own channel; in `relay` the front
-role (PM) presents its own rounds and relays other roles' rounds verbatim.
+Delivery product questions are always presented by the PM; a decision item's
+questions by its decision lead; router-level questions by the AM (PM in relay).
 
 ## Checkpoint digest
 
@@ -165,7 +166,7 @@ Show at most 5 items; the rest are "N more not shown". Batch answers and
 - Stale ticket → `withdrawn` with a reason; release the slot if no other open
   ticket remains.
 - Specialist floods → throttle and consolidate.
-- Front-role restart → rebuild slots from the board, inbox, and worklogs; no
+- Route-lead restart → rebuild slots from the board, inbox, and worklogs; no
   chat history is required.
 
 ## Checklist

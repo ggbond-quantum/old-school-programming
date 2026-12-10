@@ -40,13 +40,14 @@ dispatch context — there is no manual entry path for them.
 
 Who writes, and when:
 
-- After each **artifact commit**, append one delivery record referencing that
-  commit's ≥ 7-char hash in `commit`.
+- In a delivery item, each worker appends its record after its task with its
+  files and evidence (a pre-commit record); after the post-review batch, the PM
+  appends one batch record whose `commit` cites the artifact commit hashes.
 - **Reviewer conclusions** are recorded per
   `skills/osp-workflow/protocol.md` (verdict and scope in the worklog, gate
   artifacts in the commit request).
-- **AM state changes** (dispatch, escalation, merge, L0 fallback, acceptance)
-  are recorded as decision records.
+- **Route-lead state changes** (dispatch, escalation, merge, L0 fallback,
+  acceptance) are recorded as decision records.
 
 The three-way rule: `summary` = what was produced (≤ 3 sentences, no
 process narration), `evidence` = the proof (the real command and its result),
@@ -73,10 +74,11 @@ dual-read helper, `scripts/osp_worklog.py`, which resolves
 minute-stamp `date`. Legacy records are never migrated, backfilled, or
 reformatted — old lines stay byte-for-byte as they were written.
 
-## 4. `role: am` two-commit checklist (advisory)
+## 4. Route-lead two-commit checklist (advisory)
 
 No mechanical gate blocks a commit on a missing worklog record — the commit
-gate already proves the evidence link. The AM self-checks at each checkpoint:
+gate already proves the evidence link. The route lead self-checks at each
+checkpoint:
 
 - [ ] The artifact commit exists and carries the change.
 - [ ] A worklog record referencing that artifact commit's ≥ 7-char hash was
