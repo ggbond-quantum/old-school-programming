@@ -23,8 +23,8 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 |---|---|
 | Capability routing detail (inventory, `--find`, fields) | `skills/osp-triage/SKILL.md` step 6 |
 | Five-signal size rubrics and re-grade boundaries | `skills/osp-triage/triage.md` |
-| Stage-PR form, L0/L1, first-pass checklist | `skills/osp-pr/SKILL.md` |
-| Merge gate: preconditions, commands, refusals | `skills/osp-merge/SKILL.md` |
+| Stage-PR form, L0/L1, body fields, branch rules, first-pass checklist | `skills/osp-pr/SKILL.md` |
+| Merge gate and queue: ordering, preconditions, commands, refusals | `skills/osp-merge/SKILL.md` |
 | Review lenses, depths (quick/thorough/refactor) | `skills/osp-code-review/SKILL.md` |
 | Review-response protocol | `skills/osp-receive-review/SKILL.md` |
 | Extension registry schema and stage application | `skills/osp-extension/SKILL.md` |

@@ -155,10 +155,10 @@ def test_workflow_protocol_docs_and_templates_carry_the_contract():
         ".osp/extensions.json",
         "Stage 0 reads the",
         "framing",
-        "advisory",
         "required",
         "no eighth work type",
         "never execute code",
+        "skills/osp-extension/SKILL.md",
     ):
         assert token in protocol, token
 
@@ -178,6 +178,7 @@ def test_workflow_protocol_docs_and_templates_carry_the_contract():
         "Stage application",
         "Adding a discipline",
         "No executable hooks",
+        "advisory",
     ):
         assert token in skill, token
 

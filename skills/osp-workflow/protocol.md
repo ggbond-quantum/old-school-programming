@@ -41,13 +41,13 @@ type-specific stage tables; the numbered gates below are shared.
 5. **Role cast** — read `roles/<id>/SOUL.md`, `role.toml`, and `SKILL.md` in
     that order for every specialist under consideration; never dispatch a role
     you have not read.
-6. **Capability routing** — read `.osp/capabilities.md`; match the task by
+6. **Capability routing** — read `.osp/capabilities.md` and match the task by
     name/description, preferring an MCP, then a functionally non-overlapping
-    plugin or skill, then the OSP fallback; record `capability`, `tool`,
-    `fallback`, and `required|optional` in `.osp/plan.md`. A missing required
-    capability is `BLOCKED: missing <capability>`. Serena is optional
-    (`skills/serena/SKILL.md`; fallback: file reads + grep). Detail:
-    `osp-triage` step 6.
+    plugin or skill, then the OSP fallback; record the choice in `.osp/plan.md`.
+    A missing required capability is `BLOCKED: missing <capability>`. The query
+    command and the `capability`/`tool`/`fallback`/`required|optional` fields are
+    owned by `skills/osp-triage/SKILL.md` step 6; Serena is optional
+    (`skills/serena/SKILL.md`, fallback: file reads + grep).
 7. **Dispatch** — direct-mode handoff with exactly two links (router -> PM,
     PM -> specialist); one delivery work item = one branch = one worktree; a
     failed handoff stops the item; the sender must never start a worker.
@@ -200,10 +200,10 @@ type-specific stage tables; the numbered gates below are shared.
 
 ## Review timing and depth
 
-| Depth | Lenses | When |
-|---|---|---|
-| `quick` | Blind + Acceptance (+ Spec) | After a green slice; optional and non-blocking |
-| `thorough` | All six (Blind, Edge, Verification, Acceptance, Standards, Structure) | After implementation and tests are green, before merge; mandatory for cross-module, public-interface, security, data-loss, or T-large work |
+Review depth is `quick` after a green slice and `thorough` before merge; the
+lens set of each depth and the cross-module, public-interface, security,
+data-loss, and T-large mandates are owned by
+`skills/osp-code-review/SKILL.md` ("Depth and timing").
 
 - `osp-doc-review` runs before the architecture decision and again after
   propagation; it checks the SAD against the latest accepted decision and the
@@ -294,10 +294,10 @@ requirement/batch split, and no merge.
   table, the write discipline, and the sanctioned consumers are owned by
   `skills/osp-worklog/SKILL.md`; legacy records are read via
   `scripts/osp_worklog.py`, never rewritten.
-- Every role appends its worklog after its task. In a delivery item the
-  worklogs reach git in the post-review `.osp/` batch; the batch's evidence
-  cites the artifact commit hashes. Decision routes commit their worklog with
-  the document write-back, never later than close.
+- Worklog timing follows the commit flow above: a delivery item's worklogs
+  ride in the post-review `.osp/` batch, whose evidence cites the artifact
+  commits; a decision route commits its worklog with its write-back, never
+  later than close.
 - Docs index: `.osp/docs/index.jsonl` is derived from document front-matter.
   After a document commit, rebuild and check with
   `python scripts/osp_docs_index.py rebuild` and `check`.
@@ -316,16 +316,14 @@ requirement/batch split, and no merge.
 
 ## Stage PR (review artifact)
 
-- The stage PR is a review artifact, never a merge mechanism. It never
-  authorizes a hosted merge; `Merge and accept` is the only integration path.
-- One PR per parent `K<n>`; each commit batch updates it and sends the router
-  a stage delta (base -> head). The working branch is created from `main` or
-  `master`, never from another working branch.
-- The router's first pass decides "ready for the client" — scope, files,
-  evidence, risk, one-way door — not a deep code review; the merge gate
-  remains a separate integration check.
-- Contract owner: `skills/osp-pr/SKILL.md` (PR form, L0 local package vs L1
-  remote, PR body fields, first-pass checklist).
+- The stage PR is a review artifact, never a merge mechanism: it never
+  authorizes a hosted merge, and `Merge and accept` is the only integration
+  path.
+- One PR per parent `K<n>`, updated by each commit batch, and the router's
+  first pass only decides "ready for the client" — not a deep code review; the
+  merge gate remains a separate integration check. PR form (L0 local package
+  vs L1 remote), body fields, branch rules, and the first-pass checklist:
+  `skills/osp-pr/SKILL.md`.
 
 ## Worker-lead state commits
 
@@ -378,21 +376,17 @@ requirement/batch split, and no merge.
 
 ## Merge queue and cross-work-item refresh
 
-- The router is the single merge queue. One merge lands on an integration
-  branch at a time; no concurrent merges. The worker lead's done signal opens
-  the queue; the worker lead never merges in `direct`.
-- The first pass records the integration head SHA as `base:<sha>` in the merge
-  ticket evidence. If the head moves after the first pass, the ticket is stale:
-  refresh, re-run the verification and the first pass, and update the evidence.
-  The router refuses a stale base; it is not a judgment call.
-- Refresh is merge-forward; never rebase, force-push, or rewrite a reviewed
-  branch. The dispatch rule "never dispatch two tasks that touch the same
-  file" is a pre-check; the merge gate re-checks the candidate diff against
-  the current integration head.
-- A T-small Bug batch merges one branch at a time in dependency order, then
-  regression risk (highest first), then item id; Bugs that touch the same file
-  or test surface cannot share a checkpoint.
-- Gate commands, preconditions, and the refusal table: `skills/osp-merge/SKILL.md`.
+- The router is the single merge queue: one merge lands on an integration
+  branch at a time, and the worker lead's done signal opens the queue; the
+  worker lead never merges in `direct`.
+- Refresh is merge-forward onto the current integration head; never rebase,
+  force-push, or rewrite a reviewed branch. A candidate records `base:<sha>`,
+  and a moved head makes its ticket stale.
+- T-small Bug batch merges one branch at a time in dependency order, then
+  regression risk, then item id; same-file or same-test-surface Bugs do not
+  share a checkpoint. Stale-base handling, batch ordering detail,
+  preconditions, gate commands, and the refusal table:
+  `skills/osp-merge/SKILL.md`.
 
 ## T-large architecture lane gates
 
@@ -453,17 +447,12 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 
 ## Handoffs (Bug children)
 
-- A non-deterministic Bug creates an Experiment child: `parent=K<bug>`,
-  `blocked_by=K<bug>`. The Bug stays `blocked` with the wake condition
-  "Experiment returns a cause or a deterministic signature", then resumes RED.
-- A scope change creates a Feature child: `parent=K<bug>`, `blocked_by` the
-  Bug's scope-change framing decision. The Bug type never changes in place; the
-  Bug stays `blocked` with the wake condition "Feature child accepted" and
-  closes after that child.
-- A derived defect is a new Bug linked `informed_by`, outside the current fix
-  scope.
-- A duplicate links `informed_by` the canonical Bug and closes with
-  `duplicate-of K<n>`.
+A Bug child keeps the Bug `blocked` with a wake condition and closes after the
+child: a non-deterministic Bug opens an Experiment child, a scope change opens
+a Feature child, a derived defect is a new Bug linked `informed_by`, and a
+duplicate closes with `duplicate-of K<n>`. The links, caps, and wake
+conditions are owned by `skills/osp-bug/SKILL.md` and
+`skills/osp-bug/routes/bug-agile.md`.
 
 ## Handoffs (Experiment children)
 
@@ -481,17 +470,11 @@ intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
 
 ## Experiment freeze and evidence
 
-- The validation lane commits the Spec with `## Pre-registration` before the
-  first run; front-matter records `frozen_at: <commit>`.
-- Instrument evidence is three-layered: a known-answer RED/GREEN test, a
-  determinism check, and a candidate-implementation sanity check.
-- `experiments/K<n>-<slug>/` holds the instrument, analysis, results, and
-  `evidence.json`; large or sensitive raw data lives in
-  `.osp/experiments/K<n>/runs/` (gitignored) with hashes in the manifest.
-- `experiments/` is excluded from the product build; product dependency
-  manifests are unchanged.
-- A diagnostic finding enum is `cause-found | signature-found | not-reproduced`;
-  a validation verdict enum is `adopt | reject | iterate | inconclusive`.
+The Spec's `## Pre-registration` is committed before the first run and its
+front-matter records `frozen_at: <commit>`; the three instrument-evidence
+layers, the `experiments/K<n>-<slug>/` layout, the product-build exclusion,
+and the verdict/finding enums are owned by `skills/osp-experiment/SKILL.md`
+and its routes.
 
 ## P0 containment (Bug)
 
@@ -625,22 +608,14 @@ route's process; the protocol below names the specific lead.
 
 ## Extension interface
 
-- `.osp/extensions.json` (schema version 1) is the declarative registry for
-  software-engineering disciplines. There is no executable hook and
-  **no eighth work type**.
-- Stage 0 reads the `- Extensions: <id>, ...` line in `.osp/plan.md` (`none`
-  by default); only enabled entries apply, and an unknown enabled id is an
-  error. `python scripts/osp_extension.py check` validates the registry; an
-  invalid enabled registry is `BLOCKED: invalid extensions`; `list` shows each
-  entry as `enabled` or `available`.
-- Allowed stages: `framing`, `specify`, `architecture`, `execute`, `review`,
-  `accept`, `close`. A matching stage adds the enabled `checks`, applies the
-  `documents` requirements, and loads the `skill`; `advisory` adds items only,
-  `required` blocks once enabled.
-- The validator and the registry never execute code or edit files.
-- Contract owner: `skills/osp-extension/SKILL.md` (registry schema,
-  activation, stage-application table, adding a discipline); templates live in
-  `templates/extension/`.
+`.osp/extensions.json` (schema version 1) attaches a discipline's `checks` and
+`documents` to its declared stages, activated only by the `- Extensions:` line
+in `.osp/plan.md`; there is no executable hook and **no eighth work type**, and
+an invalid enabled registry is `BLOCKED: invalid extensions`. Stage 0 reads the
+`- Extensions:` line there. The validator and the registry never execute code
+or edit files. Registry schema, allowed stages, activation, the
+stage-application table, and the validator commands:
+`skills/osp-extension/SKILL.md`; templates live in `templates/extension/`.
 
 ## Triggers, threads, and channels
 
