@@ -106,3 +106,4 @@
 | K96 | Serena code-intelligence skill: symbol-level navigation before broad file reads | feature | done | docs/specs/2026-12-10-serena-code-intelligence-skill.md | 2026-12-10T21:42:29 |  |  |
 | K97 | Grill minimum rounds and frontier census | feature | backlog | docs/specs/2026-12-10-grill-minimum.md | 2026-12-10T22:10:37 |  |  |
 | K98 | Extensibility: interface for software-engineering discipline skills | feature | done | docs/specs/2026-12-10-osp-extension-interface.md | 2026-12-10T22:34:34 |  |  |
+| K99 | Rename the recorded project path label Work dir: to Project dir: | bug | done | .osp/plan.md | 2026-12-11T11:09:10 |  |  |
