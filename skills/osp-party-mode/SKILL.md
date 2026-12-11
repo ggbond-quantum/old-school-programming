@@ -62,12 +62,9 @@ After the first full round, count the opposition. If **nobody pushed back** — 
 
 ### Evidence discipline
 
-The discipline is owned by the trigger contract (`../osp-workflow/roundtable.md`,
-"Evidence discipline"): in-round, every key claim carries a `file:line`, a
-number, or a cited precedent, or is explicitly marked as opinion; at close,
-only evidence-backed decisions enter the closing table, and a belief that
-survived without evidence degrades to the unresolved list. The moderator
-enforces it — personas supply stances, the discipline supplies the record.
+The rules are owned by the trigger contract (`../osp-workflow/roundtable.md`,
+"Evidence discipline"). The moderator enforces them: personas supply stances,
+the discipline supplies the record.
 
 Modes:
 

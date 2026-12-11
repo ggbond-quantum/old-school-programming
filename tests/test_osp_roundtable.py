@@ -57,9 +57,15 @@ def test_party_mode_keeps_name_and_gains_effectiveness_mechanisms():
     # Independent mode is suggested for the one-way-door stress test.
     assert "independent" in text.lower()
     assert "one-way-door" in text
-    # Two-tier evidence discipline: in-round marking + closing-table filter.
-    assert "opinion" in text.lower()
-    assert "unresolved" in text.lower()
+    # Evidence discipline is owned by the roundtable contract; this skill points
+    # there and keeps only the moderator's enforcement duty.
+    assert "../osp-workflow/roundtable.md" in text
+    assert "Evidence discipline" in text
+    assert "every key claim carries" not in text
+    assert "only evidence-backed decisions enter the closing table" not in text
+    owner = _read("skills", "osp-workflow", "roundtable.md")
+    assert "opinion" in owner.lower()
+    assert "unresolved" in owner.lower()
     # Minutes are offered at close; the handoff path is stated.
     assert "minutes" in text.lower()
     assert "handoff" in text.lower()
