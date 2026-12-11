@@ -1,6 +1,6 @@
 ---
 name: old-school-programming
-description: The old-school programming execution skill. Use when the user asks to write or modify code, wants to understand what the AI is doing at every step, or wants development to advance in small runnable increments. Built for programming beginners and newcomers to software development — stepwise generation, explanations, and stop criteria.
+description: '[Design & refactoring] The old-school programming execution skill. Use when the user asks to write or modify code, wants to understand what the AI is doing at every step, or wants development to advance in small runnable increments. Built for programming beginners and newcomers to software development — stepwise generation, explanations, and stop criteria.'
 ---
 
 # Old-School Programming (OSP)

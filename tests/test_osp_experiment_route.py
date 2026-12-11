@@ -97,7 +97,7 @@ def test_docs_and_help_name_the_two_lanes():
     assert "diagnostic" in readme and "validation" in readme
     assert "frozen_at" in readme
     assert "experiments/K<n>-<slug>/" in readme
-    help_text = _read(SKILLS / "osp-help" / "SKILL.md")
+    help_text = _read(SKILLS / "osp-status" / "references" / "osp-help.md")
     assert "**Experiment** [EX]" in help_text
     assert "diagnose" in help_text
     assert "validation" in help_text

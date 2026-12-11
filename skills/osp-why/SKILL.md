@@ -1,6 +1,6 @@
 ---
 name: osp-why
-description: 'The OSP explanation channel — restate what the AI just did or is doing in beginner-friendly language, re-pitch a message that did not land, and explain block reason codes and how to resolve them. Use when confused, blocked, or something did not land.'
+description: '[Process & team] The OSP explanation channel — restate what the AI just did or is doing in beginner-friendly language, re-pitch a message that did not land, and explain block reason codes and how to resolve them. Use when confused, blocked, or something did not land.'
 ---
 
 # OSP Why

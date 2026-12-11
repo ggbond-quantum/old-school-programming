@@ -37,7 +37,7 @@ def test_triage_refuses_without_a_working_directory():
 
 
 def test_dispatch_creates_the_session_branch_explicitly():
-    dispatch = read("skills/osp-dispatch/SKILL.md")
+    dispatch = read("skills/osp-triage/references/osp-dispatch.md")
     assert "orca worktree create" in dispatch
     assert "worker-start --worktree path:<path>" in dispatch
     assert "Project dir:" in dispatch
@@ -82,7 +82,7 @@ def test_project_dir_replaces_the_work_dir_label():
         "roles/am/SKILL.md",
         "roles/pm/SKILL.md",
         "skills/osp-triage/SKILL.md",
-        "skills/osp-dispatch/SKILL.md",
+        "skills/osp-triage/references/osp-dispatch.md",
     ):
         text = read(path)
         assert "Project dir:" in text, path

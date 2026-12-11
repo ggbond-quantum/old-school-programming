@@ -1,6 +1,6 @@
 ---
 name: osp-tdd
-description: 'Test-driven development reference: red, green, one vertical slice at a time, tests at pre-agreed public seams. Use when implementing a feature or bug fix test-first, or when reviewing whether a test is worth keeping. Not for refactoring, architecture design, or test-after verification.'
+description: '[Testing & quality] Test-driven development reference and automated test generation: red, green, one vertical slice at a time, tests at pre-agreed public seams; generate API and end-to-end tests for implemented behavior using the project''s existing framework. Use when implementing test-first, reviewing whether a test is worth keeping, or adding e2e tests. Not for refactoring, architecture design, or test-after verification.'
 ---
 
 # OSP TDD
@@ -83,3 +83,9 @@ adapter, leverage, locality. It is a reference, not a session to run.
 - No implementation-coupled, tautological, or horizontal-slice tests.
 - The full suite runs at the end; skipped or filtered tests do not count.
 - Evidence: the seam list, red output, green counts, and the criterion map.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| qa-generate-e2e-tests | `references/osp-qa-generate-e2e-tests.md` | `osp-qa-generate-e2e-tests` |

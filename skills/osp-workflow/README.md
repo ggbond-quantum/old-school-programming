@@ -13,6 +13,10 @@ files by path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to
 | `protocol.md` | The shared stage pipeline, the document tiers, the per-type review matrices, severity, commit request/flow, commit messages, branch model, merge queue, lane gates, child handoffs, placement self-check, stage handoff, lead roles, client interaction modes, triggers/threads/channels, done gate, decision routes | The seven workflow SKILL.md files and every `routes/*.md` |
 | `teaching.md` | Style rules for client-facing text, the re-pitch protocol, checkpoint explanations | `osp-why`, `osp-architecture`, `osp-algorithm`, decision routes |
 | `roundtable.md` | Roundtable trigger contract (when to propose a room), evidence discipline, write-back rules | `osp-party-mode`, `osp-architecture`, `osp-algorithm`, feature/bug routes |
+| `osp-attention.md` | Decision tickets, mandatory vs consultation rules, slots, digests, silence defaults | `osp-triage`, `osp-board`, `osp-status`, the router role |
+| `osp-watchdog.md` | Gate health, docs/board/attention checks, circuit states, weekly review | The router role and every checkpoint |
+| `osp-worklog.md` | Worklog schema v2, three-way write discipline, consumers, never-rewrite rule | `scripts/osp_events.py`, role packages, `osp-status` |
+| `osp-extension.md` | Extension registry schema, activation, stage application, validation | `scripts/osp_extension.py`, architecture/algorithm routes |
 
 ## Ownership map (one owner per duplicated rule)
 
@@ -24,16 +28,16 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 | Capability routing detail (inventory, `--find`, fields) | `skills/osp-triage/SKILL.md` step 6 |
 | Five-signal size rubrics and re-grade boundaries | `skills/osp-triage/triage.md` |
 | Stage-PR form, L0/L1, body fields, branch rules, first-pass checklist | `skills/osp-pr/SKILL.md` |
-| Merge gate and queue: ordering, preconditions, commands, refusals | `skills/osp-merge/SKILL.md` |
+| Merge gate and queue: ordering, preconditions, commands, refusals | `skills/osp-pr/references/osp-merge.md` |
 | Review lenses, depths (quick/thorough/refactor) | `skills/osp-code-review/SKILL.md` |
-| Review-response protocol | `skills/osp-receive-review/SKILL.md` |
-| Extension registry schema and stage application | `skills/osp-extension/SKILL.md` |
-| Worklog schema v2, write discipline, consumers | `skills/osp-worklog/SKILL.md` |
+| Review-response protocol | `skills/osp-code-review/references/osp-receive-review.md` |
+| Extension registry schema and stage application | `skills/osp-workflow/osp-extension.md` |
+| Worklog schema v2, write discipline, consumers | `skills/osp-workflow/osp-worklog.md` |
 | Roundtable room mechanics and casting | `skills/osp-party-mode/SKILL.md` |
 | Bug child rules (diagnostic/scope-change/duplicate) | `skills/osp-bug/SKILL.md` contract |
 | Experiment freeze detail and verdict enums | `skills/osp-experiment/SKILL.md` + `routes/experiment-validation.md` |
 | Refactor lane execution detail | `skills/osp-refactor/routes/refactor-architecture.md` |
-| T-large lane child execution | `osp-decompose`, `osp-build`/`osp-implement-spec`, `osp-integrated-acceptance` |
+| T-large lane child execution | `osp-decompose`, `osp-build` (implement-spec mode), `osp-integrated-acceptance` |
 
 Rules with no owner outside this directory (protocol.md is canonical): the
 document tiers, the per-type review matrices, severity and response, the

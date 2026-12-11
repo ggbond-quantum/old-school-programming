@@ -111,7 +111,7 @@ def test_triage_has_the_refactor_type_and_rubric():
 
 
 def test_baseline_has_refactor_mode():
-    text = read("skills/osp-baseline/SKILL.md")
+    text = read("skills/osp-integrated-acceptance/references/osp-baseline.md")
     for token in (
         "Refactor mode",
         "## Behavior baseline",
@@ -124,7 +124,7 @@ def test_baseline_has_refactor_mode():
 
 
 def test_build_and_implement_spec_have_refactor_modes():
-    for rel in ("skills/osp-build/SKILL.md", "skills/osp-implement-spec/SKILL.md"):
+    for rel in ("skills/osp-build/SKILL.md", "skills/osp-build/references/osp-implement-spec.md"):
         text = read(rel)
         assert "Refactor mode" in text, rel
         assert "behavior baseline" in text.lower(), rel
@@ -188,7 +188,7 @@ def test_refactor_is_in_the_am_menu_help_and_readme():
     assert 'code = "RF"' in role
     assert 'skill = "osp-refactor"' in role
 
-    help_text = read("skills/osp-help/SKILL.md")
+    help_text = read("skills/osp-status/references/osp-help.md")
     assert "osp-refactor" in help_text
     assert "[RF]" in help_text
 

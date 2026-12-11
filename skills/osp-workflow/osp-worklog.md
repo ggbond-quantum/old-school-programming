@@ -95,7 +95,7 @@ catch it at the next checkpoint instead.
 One record per line (JSONL). Delivery record (item K68):
 
 ```json
-{"date": "2026-12-06T10:32", "role_id": "engineer", "item": "K68", "summary": "Added the osp-worklog skill and switched the three consumers to the dual-read helper.", "files": ["skills/osp-worklog/SKILL.md", "scripts/osp_worklog.py", "scripts/osp_events.py"], "commit": "9f2c4e1", "evidence": "uv run pytest -q -> 214 passed", "session": "docs/specs/2026-12-06-worklog-skill.md", "spec": "docs/specs/2026-12-06-worklog-skill.md", "orca_session_id": "orca:run/R12/dispatch/w3", "worktree_id": "folder:9", "decision": null}
+{"date": "2026-12-06T10:32", "role_id": "engineer", "item": "K68", "summary": "Added the osp-worklog skill and switched the three consumers to the dual-read helper.", "files": ["skills/osp-workflow/osp-worklog.md", "scripts/osp_worklog.py", "scripts/osp_events.py"], "commit": "9f2c4e1", "evidence": "uv run pytest -q -> 214 passed", "session": "docs/specs/2026-12-06-worklog-skill.md", "spec": "docs/specs/2026-12-06-worklog-skill.md", "orca_session_id": "orca:run/R12/dispatch/w3", "worktree_id": "folder:9", "decision": null}
 ```
 
 Decision record (no commit, non-empty `decision`):

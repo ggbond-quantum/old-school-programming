@@ -7,37 +7,37 @@ from scripts import osp_capabilities, osp_init
 
 REPO = Path(__file__).resolve().parents[1]
 
-DOMAIN_SKILLS = (
-    "osp-deep-recon",
-    "osp-code-review",
-    "osp-ux",
-    "osp-qa-generate-e2e-tests",
-    "osp-architecture-design",
-    "osp-codebase-design",
-    "osp-domain-modeling",
-    "osp-prototype",
-    "osp-implement-spec",
-    "osp-tdd",
-    "osp-wizard",
-    "osp-feature",
-    "osp-bug",
-    "osp-refactor",
-    "osp-experiment",
-    "osp-architecture",
-    "osp-algorithm",
-    "osp-architecture-scan",
-    "osp-baseline",
-    "osp-doc-review",
-    "osp-bug-framing",
-    "osp-decompose",
-    "osp-propagate",
-    "osp-integrated-acceptance",
-    "osp-receive-review",
-    "osp-pr",
-    "osp-prd",
-    "osp-product-brief",
-    "osp-brainstorming",
-)
+DOMAIN_SKILLS = {
+    "osp-deep-recon": "skills/osp-problem-definition/references/osp-deep-recon.md",
+    "osp-code-review": "skills/osp-code-review/SKILL.md",
+    "osp-ux": "skills/osp-prd/references/osp-ux.md",
+    "osp-qa-generate-e2e-tests": "skills/osp-tdd/references/osp-qa-generate-e2e-tests.md",
+    "osp-architecture-design": "skills/osp-architecture/references/osp-architecture-design.md",
+    "osp-codebase-design": "skills/osp-codebase-design/SKILL.md",
+    "osp-domain-modeling": "skills/osp-codebase-design/references/osp-domain-modeling.md",
+    "osp-prototype": "skills/osp-codebase-design/references/osp-prototype.md",
+    "osp-implement-spec": "skills/osp-build/references/osp-implement-spec.md",
+    "osp-tdd": "skills/osp-tdd/SKILL.md",
+    "osp-wizard": "skills/osp-wizard/SKILL.md",
+    "osp-feature": "skills/osp-feature/SKILL.md",
+    "osp-bug": "skills/osp-bug/SKILL.md",
+    "osp-refactor": "skills/osp-refactor/SKILL.md",
+    "osp-experiment": "skills/osp-experiment/SKILL.md",
+    "osp-architecture": "skills/osp-architecture/SKILL.md",
+    "osp-algorithm": "skills/osp-algorithm/SKILL.md",
+    "osp-architecture-scan": "skills/osp-architecture/references/osp-architecture-scan.md",
+    "osp-baseline": "skills/osp-integrated-acceptance/references/osp-baseline.md",
+    "osp-doc-review": "skills/osp-doc/references/osp-doc-review.md",
+    "osp-bug-framing": "skills/osp-bug/references/osp-bug-framing.md",
+    "osp-decompose": "skills/osp-decompose/SKILL.md",
+    "osp-propagate": "skills/osp-doc/references/osp-propagate.md",
+    "osp-integrated-acceptance": "skills/osp-integrated-acceptance/SKILL.md",
+    "osp-receive-review": "skills/osp-code-review/references/osp-receive-review.md",
+    "osp-pr": "skills/osp-pr/SKILL.md",
+    "osp-prd": "skills/osp-prd/SKILL.md",
+    "osp-product-brief": "skills/osp-prd/references/osp-product-brief.md",
+    "osp-brainstorming": "skills/osp-problem-definition/references/osp-brainstorming.md",
+}
 
 
 def _skill(path, name, description):
@@ -243,8 +243,8 @@ def test_disabled_plugin_contributes_no_advertised_capabilities(tmp_path):
 
 
 def test_domain_skills_have_no_handoff_sections():
-    for name in DOMAIN_SKILLS:
-        text = (REPO / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+    for name, rel in DOMAIN_SKILLS.items():
+        text = (REPO / rel).read_text(encoding="utf-8")
         assert "## Handoff" not in text, name
         assert "## Stage handoff" not in text, name
         assert "Not for" in _frontmatter(text)["description"], name

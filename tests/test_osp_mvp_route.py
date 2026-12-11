@@ -93,10 +93,10 @@ def test_mvp_route_documents_and_version():
 
 
 def test_mvp_route_modes_are_documented():
-    assert "greenfield" in flat("skills/osp-architecture-scan/SKILL.md")
-    assert "product_code: none" in flat("skills/osp-architecture-scan/SKILL.md")
+    assert "greenfield" in flat("skills/osp-architecture/references/osp-architecture-scan.md")
+    assert "product_code: none" in flat("skills/osp-architecture/references/osp-architecture-scan.md")
     assert "Blank-slate mode (MVP)" in flat("skills/osp-codebase-design/SKILL.md")
-    assert "Bootstrap mode (MVP)" in flat("skills/osp-architecture-design/SKILL.md")
+    assert "Bootstrap mode (MVP)" in flat("skills/osp-architecture/references/osp-architecture-design.md")
     acceptance = flat("skills/osp-integrated-acceptance/SKILL.md")
     assert "MVP mode" in acceptance
     assert "clean environment" in acceptance
@@ -158,7 +158,7 @@ def test_mvp_is_in_the_am_menu():
 
 
 def test_help_and_sad_record_seven_workflows():
-    help_text = flat("skills/osp-help/SKILL.md")
+    help_text = flat("skills/osp-status/references/osp-help.md")
     assert "seven user-facing workflows" in help_text
     assert "[MV]" in help_text
     assert "skills/osp-mvp/SKILL.md" in help_text

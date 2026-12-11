@@ -1,6 +1,6 @@
 ---
 name: osp-status
-description: 'Show OSP status — the three-line status (current task / last action / next step), enforcement mode (OBSERVING/ARMED), and recent block previews. Use at any time.'
+description: '[Process & team] Show OSP status and the beginner usage guide: the three-line status (current task, last action, next step), enforcement mode (OBSERVING/ARMED), recent block previews, and the seven user-facing workflows with when to use each, when not to, the first step, and what the user decides. Use at any time, or when the user asks how to use OSP or which workflow to choose.'
 ---
 
 # OSP Status
@@ -16,3 +16,9 @@ Perform the following:
    - **Recent entries**: one line each — time, event, file involved, and the reason code that *would* fire (if any)
 5. If the ledger contains `would_block: true` entries, remind the user: in OBSERVING mode these are previews of "what ARMED would block"; `/osp-arm` switches modes.
 6. If `.osp/` does not exist, suggest running `/osp-init` first.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| help | `references/osp-help.md` | `osp-help` |

@@ -1,6 +1,6 @@
 ---
 name: osp-feature
-description: 'Run a Feature work item: a new or changed product behavior. Use when the client asks to add, build, change, or improve a capability, flow, or user-visible behavior. Not for a broken existing behavior (use osp-bug), a hypothesis (osp-experiment), a standalone architecture decision (osp-architecture), or algorithm formalization (osp-algorithm).'
+description: '[Requirements & product] Run a Feature work item: a new or changed product behavior. Use when the client asks to add, build, change, or improve a capability, flow, or user-visible behavior. Not for a broken existing behavior (use osp-bug), a hypothesis (osp-experiment), a standalone architecture decision (osp-architecture), or algorithm formalization (osp-algorithm).'
 ---
 
 # OSP Feature

@@ -1,6 +1,6 @@
 ---
 name: serena
-description: 'Optional read-only code-intelligence advisory. Summarizes Serena''s full tool catalog (symbol, JetBrains, command, config, file, memory, project-query, REPL, workflow) and every official special guide (C/C++, Unreal Engine, GDScript, Groovy, OCaml, Scala, custom agents, external language servers, ChatGPT/MCPO) into operating rules: query symbols, references, and diagnostics before reading whole files; all edits stay in the normal file editor; fall back to file reads + grep when the MCP is absent. Not a workflow, not a gate, not a replacement for tests, review, or the OSP documents.'
+description: '[Design & refactoring] Optional read-only code-intelligence advisory. Summarizes Serena''s full tool catalog (symbol, JetBrains, command, config, file, memory, project-query, REPL, workflow) and every official special guide (C/C++, Unreal Engine, GDScript, Groovy, OCaml, Scala, custom agents, external language servers, ChatGPT/MCPO) into operating rules: query symbols, references, and diagnostics before reading whole files; all edits stay in the normal file editor; fall back to file reads + grep when the MCP is absent. Not a workflow, not a gate, not a replacement for tests, review, or the OSP documents.'
 ---
 
 # Serena Code Intelligence

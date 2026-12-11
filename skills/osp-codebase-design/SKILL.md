@@ -1,6 +1,6 @@
 ---
 name: osp-codebase-design
-description: 'Design deep modules: a small interface with a large implementation at a clean seam. Use when designing a module interface, finding a deepening opportunity, deciding where a seam goes, or sketching the initial module map for a new product in blank-slate mode. Not for the architecture spine, NFR sweep, or final ADR decisions.'
+description: '[Design & refactoring] Design deep modules and the domain model, and prototype a design question: a small interface with a large implementation at a clean seam, the glossary and bounded contexts, or a throwaway logic/state walkthrough or UI variations. Use when designing a module interface, finding a deepening opportunity, deciding where a seam goes, modeling the domain, or prototyping a question that cannot be settled on paper. Not for the architecture spine, NFR sweep, or final ADR decisions.'
 ---
 
 # OSP Codebase Design
@@ -112,3 +112,10 @@ merges it in `osp-architecture-design`; one writer per SAD file.
 - In blank-slate mode, every module and seam traces to a PRD requirement or an
   MVP scope item, and the map does not claim existing-code facts.
 - Evidence: the map, the delta path, the ADR list, and the open questions.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| domain-modeling | `references/osp-domain-modeling.md` | `osp-domain-modeling` |
+| prototype | `references/osp-prototype.md` | `osp-prototype` |

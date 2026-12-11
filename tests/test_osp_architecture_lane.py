@@ -4,15 +4,15 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 
-LANE_SKILLS = (
-    "osp-architecture-scan",
-    "osp-baseline",
-    "osp-doc-review",
-    "osp-bug-framing",
-    "osp-decompose",
-    "osp-propagate",
-    "osp-integrated-acceptance",
-)
+LANE_SKILLS = {
+    "osp-architecture-scan": "skills/osp-architecture/references/osp-architecture-scan.md",
+    "osp-baseline": "skills/osp-integrated-acceptance/references/osp-baseline.md",
+    "osp-doc-review": "skills/osp-doc/references/osp-doc-review.md",
+    "osp-bug-framing": "skills/osp-bug/references/osp-bug-framing.md",
+    "osp-decompose": "skills/osp-decompose/SKILL.md",
+    "osp-propagate": "skills/osp-doc/references/osp-propagate.md",
+    "osp-integrated-acceptance": "skills/osp-integrated-acceptance/SKILL.md",
+}
 
 REQUIRED_SECTIONS = (
     "## Purpose",
@@ -44,8 +44,8 @@ def frontmatter(text):
 
 
 def test_lane_skills_have_the_contract_shape():
-    for name in LANE_SKILLS:
-        text = read(f"skills/{name}/SKILL.md")
+    for name, rel in LANE_SKILLS.items():
+        text = read(rel)
         fields = frontmatter(text)
         assert fields["name"] == name, name
         assert "Not for" in fields["description"], name
@@ -56,7 +56,7 @@ def test_lane_skills_have_the_contract_shape():
 
 
 def test_scan_contract_has_two_modes_and_a_receipt():
-    text = read("skills/osp-architecture-scan/SKILL.md")
+    text = read("skills/osp-architecture/references/osp-architecture-scan.md")
     for token in (
         "`full`",
         "`impact`",
@@ -70,7 +70,7 @@ def test_scan_contract_has_two_modes_and_a_receipt():
 
 
 def test_baseline_contract_has_record_verify_and_p0():
-    text = read("skills/osp-baseline/SKILL.md")
+    text = read("skills/osp-integrated-acceptance/references/osp-baseline.md")
     for token in (
         "`record`",
         "`verify`",
@@ -81,7 +81,7 @@ def test_baseline_contract_has_record_verify_and_p0():
 
 
 def test_doc_review_contract_checks_sad_and_plain_language():
-    text = read("skills/osp-doc-review/SKILL.md")
+    text = read("skills/osp-doc/references/osp-doc-review.md")
     for token in (
         "SAD",
         "change-level TRD",
@@ -94,7 +94,7 @@ def test_doc_review_contract_checks_sad_and_plain_language():
 
 
 def test_bug_framing_contract_has_six_items_and_parent_spec():
-    text = read("skills/osp-bug-framing/SKILL.md")
+    text = read("skills/osp-bug/references/osp-bug-framing.md")
     for token in (
         "six framing items",
         "expectation source",
@@ -119,7 +119,7 @@ def test_decompose_contract_enforces_child_cap_and_traces():
 
 
 def test_propagate_contract_updates_sad_and_docs_index():
-    text = read("skills/osp-propagate/SKILL.md")
+    text = read("skills/osp-doc/references/osp-propagate.md")
     for token in (
         "change-level TRD",
         "SAD views",
@@ -180,7 +180,7 @@ def test_bug_route_uses_the_lane_skills_and_baseline():
 
 
 def test_parent_branch_mode_is_in_both_delivery_skills():
-    for rel in ("skills/osp-build/SKILL.md", "skills/osp-implement-spec/SKILL.md"):
+    for rel in ("skills/osp-build/SKILL.md", "skills/osp-build/references/osp-implement-spec.md"):
         text = read(rel)
         assert "## Parent-branch mode" in text, rel
         assert "parent: K<n>" in text, rel
@@ -217,6 +217,6 @@ def test_protocol_and_entry_skills_name_the_lane_skills():
     for name in LANE_SKILLS:
         assert name in readme, name
 
-    help_text = read("skills/osp-help/SKILL.md")
+    help_text = read("skills/osp-status/references/osp-help.md")
     assert "**Architecture** [AR]" in help_text
     assert "skills/osp-architecture/SKILL.md" in help_text

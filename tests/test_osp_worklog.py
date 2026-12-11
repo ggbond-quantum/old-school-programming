@@ -63,7 +63,7 @@ def test_worker_done_writes_a_schema_v2_record(tmp_path):
     assert error is None
     result, error = osp_events.apply(
         root, "worker-done", item="K68", role="engineer", run="R1",
-        dispatch="w1", summary="skill written", files=["skills/osp-worklog/SKILL.md"],
+        dispatch="w1", summary="skill written", files=["skills/osp-workflow/osp-worklog.md"],
         commit="abc1234", evidence="pytest -q -> 84 passed")
     assert error is None
     records = raw_records(root)

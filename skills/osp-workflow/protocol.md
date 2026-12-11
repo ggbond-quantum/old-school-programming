@@ -293,7 +293,7 @@ requirement/batch split, and no merge.
 
 - Worklog: `.osp/roles/<id>/worklog.jsonl`, append-only. The schema v2 field
   table, the write discipline, and the sanctioned consumers are owned by
-  `skills/osp-worklog/SKILL.md`; legacy records are read via
+  `skills/osp-workflow/osp-worklog.md`; legacy records are read via
   `scripts/osp_worklog.py`, never rewritten.
 - Worklog timing follows the commit flow above: a delivery item's worklogs
   ride in the post-review `.osp/` batch, whose evidence cites the artifact
@@ -387,7 +387,7 @@ requirement/batch split, and no merge.
   regression risk, then item id; same-file or same-test-surface Bugs do not
   share a checkpoint. Stale-base handling, batch ordering detail,
   preconditions, gate commands, and the refusal table:
-  `skills/osp-merge/SKILL.md`.
+  `skills/osp-pr/references/osp-merge.md`.
 
 ## T-large architecture lane gates
 
@@ -616,7 +616,7 @@ an invalid enabled registry is `BLOCKED: invalid extensions`. Stage 0 reads the
 `- Extensions:` line there. The validator and the registry never execute code
 or edit files. Registry schema, allowed stages, activation, the
 stage-application table, and the validator commands:
-`skills/osp-extension/SKILL.md`; templates live in `templates/extension/`.
+`skills/osp-workflow/osp-extension.md`; templates live in `templates/extension/`.
 
 ## Triggers, threads, and channels
 
@@ -651,7 +651,7 @@ stage-application table, and the validator commands:
 - One merge+accept ticket; the client approves both in one checkpoint; the
   router merges the parent branch; writeback and close follow. In `relay` the
   PM is also the router and performs the same steps. Preconditions and gate
-  commands: `skills/osp-merge/SKILL.md`.
+  commands: `skills/osp-pr/references/osp-merge.md`.
 - T-small may batch framing into the same checkpoint. T-medium/T-large keep
   framing separate. A Bug and a refactor share merge and acceptance in one
   ticket at every tier; T-small Bugs may batch framing, merge, and acceptance

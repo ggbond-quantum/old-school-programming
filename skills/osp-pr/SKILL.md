@@ -1,6 +1,6 @@
 ---
 name: osp-pr
-description: 'Open and maintain the stage PR from the working branch to main/master: one PR per parent work item, updated by each commit batch, with a Summary/Evidence/Merge Danger body and a router first pass that decides whether the client must decide. Use when a batch is ready for router review. Not for the final merge gate (use osp-merge) or the deep code review (use osp-code-review).'
+description: '[Process & team] Open and maintain the stage PR, then run the local merge gate: one PR per parent work item, updated by each commit batch, a router first pass on the branch diff, a mandatory merge ticket with human approval, a --no-ff merge, and a merge record. Use when a batch is ready for review, a branch is ready to integrate, or the user asks to open a PR or merge. Not for the deep code review (use osp-code-review).'
 ---
 
 # OSP PR
@@ -95,3 +95,9 @@ mistakes it for a hosted review.
   review verdict.
 - The router first pass is recorded; a decision ticket exists when needed.
 - The PR is updated after each batch; no merge has happened yet.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| merge | `references/osp-merge.md` | `osp-merge` |

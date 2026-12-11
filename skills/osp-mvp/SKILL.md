@@ -1,6 +1,6 @@
 ---
 name: osp-mvp
-description: 'Run an MVP work item: build a first product from an empty repository, produce its living PRD and SAD, and deliver a demonstrable MVP. Use when the repository has no runnable product code and no accepted product SAD. Not for changing existing behavior (use osp-feature), a defect (osp-bug), a behavior-preserving restructure (osp-refactor), or a decision with no product (osp-architecture).'
+description: '[Requirements & product] Run an MVP work item: build a first product from an empty repository, produce its living PRD and SAD, and deliver a demonstrable MVP. Use when the repository has no runnable product code and no accepted product SAD. Not for changing existing behavior (use osp-feature), a defect (osp-bug), a behavior-preserving restructure (osp-refactor), or a decision with no product (osp-architecture).'
 ---
 
 # OSP MVP

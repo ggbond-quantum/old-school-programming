@@ -1,6 +1,6 @@
 ---
 name: osp-arm
-description: 'Switch the OSP enforcement mode and boundary configuration (OBSERVING ⇄ ARMED, files scope, deps/hash policies). Every change must be confirmed item by item with the user first.'
+description: '[Process & team] Switch the OSP enforcement mode and boundary configuration (OBSERVING ⇄ ARMED, files scope, deps/hash policies). Every change must be confirmed item by item with the user first.'
 ---
 
 # OSP Arm

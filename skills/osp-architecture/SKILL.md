@@ -1,6 +1,6 @@
 ---
 name: osp-architecture
-description: 'Run an Architecture work item: a standalone structural decision that produces ADRs, TRD invariants, and a component-boundary map, with no product feature. Use when the client asks for an architecture decision, a migration shape, or a system boundary. Not for a Feature that needs architecture work (use osp-feature, whose T-large lane owns it), module interface design (osp-codebase-design), or code changes.'
+description: '[Design & refactoring] Run an Architecture work item: scan the repository for architecture decisions with file:line evidence, produce the architecture spine (paradigm, binding invariants, NFR coverage, component-boundary map, ADRs), or record a standalone structural decision, migration shape, or system boundary. Use when the client asks to scan the architecture, make an architecture decision, or define a migration shape or boundary. Not for module interface design (osp-codebase-design) or code changes.'
 ---
 
 # OSP Architecture
@@ -105,3 +105,10 @@ a checkpoint, attach a plain-language what / why / next note per
 - No code changes.
 - No Handoff section; external routing belongs to the role preflight and
   `.osp/capabilities.md`.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| architecture-design | `references/osp-architecture-design.md` | `osp-architecture-design` |
+| architecture-scan | `references/osp-architecture-scan.md` | `osp-architecture-scan` |

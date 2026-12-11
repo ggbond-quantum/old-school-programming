@@ -1,6 +1,6 @@
 ---
 name: osp-build
-description: 'Turn a Spec into working, verified code in small runnable steps, with a failing test first and an independent review, then stop at built/review for the separate merge and acceptance gates. Use when the user delegates one feature, bug fix, behavior-preserving refactor, or meaningful change and a Spec exists or should be created.'
+description: '[Design & refactoring] Turn a Spec into working, verified code in small runnable steps, with a failing test first and an independent review, then stop at built/review for the separate merge and acceptance gates; for a multi-ticket Spec, build the blocked_by frontier and run bounded implementer subagents. Use when the user delegates one change or a Spec with multiple tickets or slices. Not for architecture design or accepting the result.'
 ---
 
 # OSP Build
@@ -56,7 +56,7 @@ A Spec is ready when every criterion is:
 - **Sufficient** — no unresolved requirement, dependency, or implementation gap.
 - **Coherent** — no internal contradiction or unresolved ambiguity.
 
-If it is not ready, stop and run `skills/osp-sprint-planning/SKILL.md`; do not
+If it is not ready, stop and run `skills/osp-board/references/osp-sprint-planning.md`; do not
 guess missing criteria.
 
 ## Route sizing
@@ -281,3 +281,9 @@ Evidence to show:
 - No advanced constructs when plain code does the job.
 - No Handoff section; external routing belongs to the role preflight and
   `.osp/capabilities.md`.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| implement-spec | `references/osp-implement-spec.md` | `osp-implement-spec` |

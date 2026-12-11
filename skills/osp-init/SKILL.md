@@ -1,6 +1,6 @@
 ---
 name: osp-init
-description: 'Initialize OSP — create or refresh the .osp/ state directory in an empty or unfamiliar project, verify its integrity with a read-only checker, and hand off to the right next workflow. Use on first entry or when the project structure changed.'
+description: '[Process & team] Initialize or reconfigure OSP: create or refresh .osp/ state, verify integrity with a read-only checker, distill the repo bootstrap contract from README, manifests, and CI, maintain the committed project-context agent instructions, and customize role behavior via role.toml and SKILL.md. Use on first entry, after a project structure change, when setup verification fails, when refreshing project context, or when customizing a role.'
 ---
 
 # OSP Init
@@ -86,3 +86,11 @@ summary when git is absent or has no commits; a zero-directory project reads
 - Do not present the directory map as a dependency graph, and do not invent
   missing results.
 - The checker is read-only: do not repair or delete state files.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| bootstrap | `references/osp-bootstrap.md` | `osp-bootstrap` |
+| project-context | `references/osp-project-context.md` | `osp-project-context` |
+| customize | `references/osp-customize.md` | `osp-customize` |

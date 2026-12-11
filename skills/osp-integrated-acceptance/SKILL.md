@@ -1,6 +1,6 @@
 ---
 name: osp-integrated-acceptance
-description: 'Prove the integrated parent result: evidence table, full verification, Bug baseline verify, refactor baseline verify, MVP SAD/PRD and clean-environment checks, document review verdict, and the merge+accept ticket. Not for child acceptance, code review, or the merge itself.'
+description: '[Testing & quality] Prove the integrated parent result and record or verify baselines: evidence table, full verification, mainline or behavior baseline (build, entry smoke, golden path, full suite, characterization tests), Bug baseline verify, refactor baseline verify, MVP SAD/PRD and clean-environment checks, document review verdict, and the merge+accept ticket. Use when recording a baseline, verifying a baseline, or accepting an integrated parent. Not for child acceptance, code review, or the merge itself.'
 ---
 
 # OSP Integrated Acceptance
@@ -135,3 +135,9 @@ change-TRD/SAD check, merge+accept ticket, client decision, and merge commit.
 - No skipped document review.
 - No Handoff section; routing belongs to the role preflight and
   `.osp/capabilities.md`.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| baseline | `references/osp-baseline.md` | `osp-baseline` |

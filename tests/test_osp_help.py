@@ -3,7 +3,7 @@
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-HELP = REPO / "skills" / "osp-help" / "SKILL.md"
+HELP = REPO / "skills" / "osp-status" / "references" / "osp-help.md"
 
 WORKFLOWS = ("Feature", "Bug", "Refactor", "Experiment", "Architecture", "Algorithm", "MVP")
 MENU_CODES = ("[FT]", "[BG]", "[RF]", "[EX]", "[AR]", "[AL]", "[MV]")

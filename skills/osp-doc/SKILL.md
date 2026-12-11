@@ -1,6 +1,6 @@
 ---
 name: osp-doc
-description: 'Own the project documents: decide when to write plan/ADR/Spec/PRD/TRD/SAD, sync the living SAD and PRD, scaffold durable documents from the canonical templates with date-based naming, and archive superseded docs. Use when a task is large enough to deserve durable docs (T-medium and above) or when a document decision is unclear.'
+description: '[Process & team] Own the project documents through their lifecycle: decide when to write plan/ADR/Spec/PRD/TRD/SAD, scaffold from templates, sync the living SAD and PRD, propagate an accepted change into TRD links, SAD views, CONTEXT, README, module map, and docs index, and review durable documents for inconsistency, document-code conflict, stale references, and coverage gaps. Use when docs are needed, a change must be propagated, or the docs need review.'
 ---
 
 # OSP Doc
@@ -66,3 +66,10 @@ content is frozen (no edits, no deprecation banners in place).
 6. For the PRD, sections are separate files so each role loads only what it needs — `index.md` is the navigation entry. A TRD is one file (quick) or a chapter directory (standard/full); a SAD is one living directory whose `index.md` is the reading entry.
 
 Never invent a different naming scheme or location; the templates are canonical. A SAD carries only `type: sad`, `version`, and `applies_to` front-matter; the living PRD carries `type: prd`, `version`, and `applies_to`. Neither gets `id`, `status`, `owner`, `work_item`, or `supersedes` by hand. After creation, suggest the natural next step: PRD → write business.md first; SAD → fill the reading paths and decision log first; TRD → context and affected SAD views first; Spec → acceptance criteria first.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| propagate | `references/osp-propagate.md` | `osp-propagate` |
+| doc-review | `references/osp-doc-review.md` | `osp-doc-review` |

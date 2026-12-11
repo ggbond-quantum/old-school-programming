@@ -32,7 +32,7 @@ def test_am_role_stops_when_the_handoff_fails():
 
 
 def test_dispatch_refuses_worker_substitution():
-    dispatch = read("skills/osp-dispatch/SKILL.md")
+    dispatch = read("skills/osp-triage/references/osp-dispatch.md")
     assert "direct-mode handoff" in dispatch
     assert "--to bot:<name> --type handoff" in dispatch
     assert "not a direct-mode fallback" in dispatch

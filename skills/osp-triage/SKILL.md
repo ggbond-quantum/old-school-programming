@@ -1,6 +1,6 @@
 ---
 name: osp-triage
-description: 'Route-lead intake triage: classify a request into one of the seven work types, set family, size, decision class, attention budget, links, and capabilities, then create the work item. Use when the router, relay PM, or decision lead receives a new request, a proposal, or a P0 signal.'
+description: '[Process & team] Route-lead intake triage and dispatch: classify a request into one of the seven work types, set family, size, decision class, attention budget, links, and capabilities, create the work item, and hand an approved brief to the PM or a stage to a specialist in direct mode. Use when the router or PM receives a new request, or when an approved item is ready to dispatch.'
 ---
 
 # OSP Triage
@@ -185,3 +185,9 @@ Condition rules:
 - [ ] Required capabilities are present or the item is blocked.
 - [ ] The framing specialist is named and the client has a framing gate.
 - [ ] The board row, plan, state, and worklog agree on the item id.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| dispatch | `references/osp-dispatch.md` | `osp-dispatch` |

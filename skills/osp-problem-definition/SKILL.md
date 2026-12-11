@@ -1,6 +1,6 @@
 ---
 name: osp-problem-definition
-description: 'Define the problem before a PRD or Spec. Run a Socratic problem-space exploration, conditionally call brainstorming and deep-recon, grill the remaining frontier with osp-grill, then hand a confirmed problem definition to osp-product-brief and the Spec. Product Manager mode; T-small compressed mode.'
+description: '[Requirements & product] Define the problem before a PRD or Spec: Socratic problem-space exploration, grill rounds, brainstorming and ideation, deep recon (market, competitor, technical, user-voice), and critique methods such as pre-mortem, inversion, five whys, constraint removal, stakeholder rotation, and red team. Use when the user asks to define or reframe a problem, brainstorm, research a decision, or pressure-test a PRD, Spec, plan, or decision. Hands a confirmed definition to the PRD.'
 ---
 
 # OSP Problem Definition
@@ -185,3 +185,12 @@ note is process memory, not a deliverable. `note.md` is append-only;
 - `osp-grill` — bounded frontier questioning.
 - `osp-product-brief` — consume the confirmed definition and write the PRD.
 - `osp-doc` — write the Spec.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| grill | `references/osp-grill.md` | `osp-grill` |
+| brainstorming | `references/osp-brainstorming.md` | `osp-brainstorming` |
+| deep-recon | `references/osp-deep-recon.md` | `osp-deep-recon` |
+| advanced-elicitation | `references/osp-advanced-elicitation.md` | `osp-advanced-elicitation` |

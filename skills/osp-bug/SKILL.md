@@ -1,6 +1,6 @@
 ---
 name: osp-bug
-description: 'Run a Bug work item: an existing behavior is wrong and a reproducible failure exists. Use when the client reports a defect, regression, crash, or incorrect result. Not for new or changed behavior (use osp-feature), a hypothesis (osp-experiment), or a standalone architecture decision (osp-architecture).'
+description: '[Testing & quality] Run a Bug work item: frame a reported defect (observed vs expected, expectation source, impact, acceptance, severity), then reproduce and fix an existing behavior that is wrong. Use when the client reports a defect, regression, crash, incorrect result, or asks to frame a defect. Not for new or changed behavior (use osp-feature), a hypothesis (osp-experiment), or a standalone architecture decision (osp-architecture).'
 ---
 
 # OSP Bug
@@ -94,3 +94,9 @@ full scan -> architecture design -> `osp-doc-review` -> client decision ->
 - No `done` before review, merge, and acceptance.
 - No Handoff section; external routing belongs to the role preflight and
   `.osp/capabilities.md`.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| bug-framing | `references/osp-bug-framing.md` | `osp-bug-framing` |

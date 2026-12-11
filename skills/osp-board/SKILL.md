@@ -1,6 +1,6 @@
 ---
 name: osp-board
-description: 'The cross-session task pool (.osp/kanban.md) — add/move/list task rows through a hard gate: a done move requires the row''s Spec criteria all checked. backlog/doing/blocked/done lifecycle; plan.md keeps the session role; state.md''s Current task mirrors the doing row.'
+description: '[Process & team] The cross-session task pool and sprint planning: add, move, or list rows in .osp/kanban.md through the hard gate, seed the board and session checklist from ready Specs, summarize sprint progress, and validate or repair the board. Use when the user asks to show the board, run sprint planning, check implementation readiness, or fix the board.'
 ---
 
 # OSP Board
@@ -13,3 +13,9 @@ Perform the following:
    - Move: change only the row's status and `updated` cells.
 3. The done move is hard-gated by judgement, not a CLI: before setting `done`, read the row's Spec and require that it has no unchecked `- [ ]` criterion. If any remain, list them and leave the row unchanged; finish the work or amend the Spec first.
 4. Never fake a `done` status and never create a second tracking file. Report the changed row plus the counts line.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| sprint-planning | `references/osp-sprint-planning.md` | `osp-sprint-planning` |

@@ -102,7 +102,7 @@ def test_delivery_commit_flow_is_requirement_then_post_review_batch():
 
 def test_one_work_item_uses_one_branch_and_one_worktree():
     protocol = read("skills/osp-workflow/protocol.md")
-    dispatch = read("skills/osp-dispatch/SKILL.md")
+    dispatch = read("skills/osp-triage/references/osp-dispatch.md")
     assert "one delivery work item = one branch = one worktree" in protocol
     assert "per-role session child branches are retired" in protocol
     assert "per-role session branch" in dispatch
@@ -111,7 +111,7 @@ def test_one_work_item_uses_one_branch_and_one_worktree():
 
 def test_direct_handoff_chain_is_router_pm_specialist():
     protocol = read("skills/osp-workflow/protocol.md")
-    dispatch = read("skills/osp-dispatch/SKILL.md")
+    dispatch = read("skills/osp-triage/references/osp-dispatch.md")
     for text in (protocol, dispatch):
         assert "router -> PM" in text
         assert "PM -> specialist" in text
@@ -119,8 +119,8 @@ def test_direct_handoff_chain_is_router_pm_specialist():
 
 def test_shared_skills_name_the_route_leads():
     triage = read("skills/osp-triage/SKILL.md")
-    attention = read("skills/osp-attention/SKILL.md")
-    merge = read("skills/osp-merge/SKILL.md")
+    attention = read("skills/osp-workflow/osp-attention.md")
+    merge = read("skills/osp-pr/references/osp-merge.md")
     assert "router" in triage and "decision lead" in triage
     assert "PM worker lead is the single presenter" in attention
     assert "direct-mode handoff" in attention or "decision lead" in attention

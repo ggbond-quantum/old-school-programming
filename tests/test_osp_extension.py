@@ -158,7 +158,7 @@ def test_workflow_protocol_docs_and_templates_carry_the_contract():
         "required",
         "no eighth work type",
         "never execute code",
-        "skills/osp-extension/SKILL.md",
+        "skills/osp-workflow/osp-extension.md",
     ):
         assert token in protocol, token
 
@@ -171,7 +171,7 @@ def test_workflow_protocol_docs_and_templates_carry_the_contract():
         assert "osp_extension.py check" in route, path
         assert "BLOCKED: invalid extensions" in route, path
 
-    skill = read("skills/osp-extension/SKILL.md")
+    skill = read("skills/osp-workflow/osp-extension.md")
     for token in (
         "Registry schema",
         "Activation",
@@ -194,6 +194,6 @@ def test_workflow_protocol_docs_and_templates_carry_the_contract():
     sad8 = read("docs/sad/08_crosscutting_concepts.md")
     sad9 = read("docs/sad/09_architecture_decisions.md")
     assert "osp-extension" in readme
-    assert "osp-extension" in sad5
+    assert "extension contract" in sad5.lower()
     assert "Extension interface" in sad8
     assert "2026-12-10-osp-extension-interface.md" in sad9

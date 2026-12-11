@@ -148,7 +148,7 @@ def test_t_small_batch_and_merge_queue_contracts():
     ):
         assert token in protocol, token
 
-    merge = " ".join(read("skills/osp-merge/SKILL.md").split())
+    merge = " ".join(read("skills/osp-pr/references/osp-merge.md").split())
     for token in (
         "## Merge queue",
         "one merge lands on an integration branch at a time",
@@ -158,11 +158,11 @@ def test_t_small_batch_and_merge_queue_contracts():
     ):
         assert token in merge, token
 
-    dispatch = " ".join(read("skills/osp-dispatch/SKILL.md").split())
+    dispatch = " ".join(read("skills/osp-triage/references/osp-dispatch.md").split())
     assert "same-file rule is a pre-check" in dispatch
     assert "refresh it onto the new head before its first pass" in dispatch
 
-    implement = " ".join(read("skills/osp-implement-spec/SKILL.md").split())
+    implement = " ".join(read("skills/osp-build/references/osp-implement-spec.md").split())
     assert "Keep the ticket in the item's one worktree" in implement
     assert "No per-ticket merge exists" in implement
     assert "the worker lead commits the post-review batch" in implement
@@ -190,7 +190,7 @@ def test_bug_spec_template_has_required_sections_and_frontmatter():
 
 
 def test_help_and_readme_reference_the_bug_routes():
-    help_text = read("skills/osp-help/SKILL.md")
+    help_text = read("skills/osp-status/references/osp-help.md")
     assert "**Bug** [BG]" in help_text
     assert "reproduction" in help_text
     assert "Bug workflow interface" not in help_text

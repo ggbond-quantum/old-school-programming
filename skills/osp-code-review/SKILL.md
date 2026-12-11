@@ -1,6 +1,6 @@
 ---
 name: osp-code-review
-description: 'Review code changes with independent review layers, verify every finding against the real code, triage it, and write the outcome back to the Spec. Use when the user says "run code review" or "review this code". Not for codebase-wide architecture review or security audits.'
+description: '[Testing & quality] Review code changes with independent review layers, verify every finding against the real code, triage it, and write the outcome back to the Spec; also receive review findings and respond with technical rigor (verify each finding, fix one item at a time, push back with evidence). Use when the user says run code review, review this code, or a review verdict lands on your change. Not for codebase-wide architecture review or security audits.'
 ---
 
 # OSP Code Review
@@ -15,7 +15,7 @@ recorded. Findings are written to the Spec so the review survives the session.
 
 Use after implementation, before declaring a Spec satisfied. For a
 behavior-preserving refactor, use the `refactor` depth and the Refactor lens.
-Not for generating tests (`skills/osp-qa-generate-e2e-tests/SKILL.md`) or
+Not for generating tests (`skills/osp-tdd/references/osp-qa-generate-e2e-tests.md`) or
 implementing a fix.
 
 ## Review layers
@@ -215,3 +215,8 @@ fixes them and asks for a re-check.
 - Do not fix findings by editing the Spec's criteria.
 - Do not invent a severity scale, rank by a layer's severity, or bypass the done gate.
 
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| receive-review | `references/osp-receive-review.md` | `osp-receive-review` |

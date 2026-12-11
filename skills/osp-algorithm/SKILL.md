@@ -1,6 +1,6 @@
 ---
 name: osp-algorithm
-description: 'Run an Algorithm work item: formalize the problem, take the client-defined metric, establish a baseline, compare candidates, pre-register the protocol, create child Experiments, prove the instrument with RED/GREEN, and record the verdict. Use when the client asks for an algorithm design or a metric-driven comparison. Not for production feature work, a reproducible bug fix, or a standalone hypothesis (use osp-experiment).'
+description: '[Design & refactoring] Run an Algorithm work item: formalize the problem, take the client-defined metric, establish a baseline, compare candidates, pre-register the protocol, create child Experiments, prove the instrument with RED/GREEN, and record the verdict. Use when the client asks for an algorithm design or a metric-driven comparison. Not for production feature work, a reproducible bug fix, or a standalone hypothesis (use osp-experiment).'
 ---
 
 # OSP Algorithm

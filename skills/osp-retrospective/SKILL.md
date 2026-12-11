@@ -1,6 +1,6 @@
 ---
 name: osp-retrospective
-description: 'Review a completed Spec and the evidence it left behind — checked criteria, commits, test output, and work logs — and produce a sourced retrospective with action items and an acceptance verdict. Use when the user says "run a retrospective" or "retro the finished Spec".'
+description: '[Process & team] Review a completed Spec and the evidence it left behind — checked criteria, commits, test output, and work logs — and produce a sourced retrospective with action items and an acceptance verdict. Use when the user says "run a retrospective" or "retro the finished Spec".'
 ---
 
 # Retrospective (OSP)

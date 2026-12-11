@@ -13,7 +13,6 @@ REPO = Path(__file__).resolve().parents[1]
 CONVERTED = (
     "osp-arm",
     "osp-board",
-    "osp-bootstrap",
     "osp-doc",
     "osp-init",
     "osp-status",

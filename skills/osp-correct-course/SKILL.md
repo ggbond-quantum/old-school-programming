@@ -1,6 +1,6 @@
 ---
 name: osp-correct-course
-description: 'Assess a significant mid-execution change across PRD, TRD, Spec, and Plan, record the decision as an ADR, amend the active Spec and Plan, and block the affected kanban row. Use when the user says "correct course" or "propose a change" during execution.'
+description: '[Process & team] Assess a significant mid-execution change across PRD, TRD, Spec, and Plan, record the decision as an ADR, amend the active Spec and Plan, and block the affected kanban row. Use when the user says "correct course" or "propose a change" during execution.'
 ---
 
 # Correct Course (OSP)

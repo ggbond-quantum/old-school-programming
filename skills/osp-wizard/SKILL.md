@@ -1,6 +1,6 @@
 ---
 name: osp-wizard
-description: 'Generate an interactive bash wizard that walks a human through steps only they can perform: credentials, CI secrets, third-party dashboards, or a one-off migration. Use when a manual step blocks implementation. Not for steps the agent can perform itself, and not for production code.'
+description: '[Process & team] Generate an interactive bash wizard that walks a human through steps only they can perform: credentials, CI secrets, third-party dashboards, or a one-off migration. Use when a manual step blocks implementation. Not for steps the agent can perform itself, and not for production code.'
 ---
 
 # OSP Wizard

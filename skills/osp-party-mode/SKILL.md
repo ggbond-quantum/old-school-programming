@@ -1,6 +1,6 @@
 ---
 name: osp-party-mode
-description: 'Run a moderated roundtable where two to four OSP roles debate a topic in persona and close with decisions and owners. Use when the user asks for party mode, a roundtable, a panel, or several role perspectives on one question.'
+description: '[Process & team] Run a moderated roundtable where two to four OSP roles debate a topic in persona and close with decisions and owners. Use when the user asks for party mode, a roundtable, a panel, or several role perspectives on one question.'
 ---
 
 # OSP Party Mode

@@ -1,6 +1,6 @@
 ---
 name: osp-experiment
-description: 'Run an Experiment work item: a diagnostic reproduction or a pre-registered validation. Use when a question needs evidence rather than production code, including a non-deterministic Bug, a Feature spike, an Algorithm validation, or a standalone hypothesis. Not for new product behavior (osp-feature), a reproducible defect fix (osp-bug), or algorithm formalization (osp-algorithm).'
+description: '[Testing & quality] Run an Experiment work item: a diagnostic reproduction or a pre-registered validation. Use when a question needs evidence rather than production code, including a non-deterministic Bug, a Feature spike, an Algorithm validation, or a standalone hypothesis. Not for new product behavior (osp-feature), a reproducible defect fix (osp-bug), or algorithm formalization (osp-algorithm).'
 ---
 
 # OSP Experiment

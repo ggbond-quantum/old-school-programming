@@ -1,6 +1,6 @@
 ---
 name: osp-prd
-description: 'Create, update, or validate a PRD by eliciting the user product decisions and filling the six-file PRD scaffold at docs/prd. Use when the user asks to write, revise, or critique a PRD, or to turn a product idea into requirements. Not for document rendering or office-file editing.'
+description: '[Requirements & product] Create, update, or validate the product documents: product brief, PRFAQ (Working Backwards), the six-file PRD scaffold at docs/prd, and UX flows, states, interaction contracts, and accessibility notes. Use when the user asks to write, revise, or critique a PRD or product brief, run a PRFAQ, turn a product idea into requirements, or spec the UX. Not for document rendering or office-file editing.'
 ---
 
 # PRD (OSP)
@@ -83,3 +83,10 @@ If the request is really a one-page concept, use `osp-product-brief`; if it is i
 - No invented market facts, personas, or evidence.
 - No silent assumptions and no success metric without evidence.
 
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| product-brief | `references/osp-product-brief.md` | `osp-product-brief` |
+| prfaq | `references/osp-prfaq.md` | `osp-prfaq` |
+| ux | `references/osp-ux.md` | `osp-ux` |

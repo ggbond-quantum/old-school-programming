@@ -1,6 +1,6 @@
 ---
 name: osp-decompose
-description: 'Decompose an accepted ADR/change TRD/SAD views and parent Spec into child Features or Bugs: vertical slices, T-small/T-medium cap, parent links, covers/verify, and one parent branch. Allows the mandatory foundation child under an MVP parent. Not for PRD-to-epic planning, implementation, or pure refactor children.'
+description: '[Requirements & product] Turn an accepted PRD, ADR, change TRD, SAD view, or parent Spec into buildable work: epics and stories with checkable acceptance criteria and a sequenced kanban, or child Features/Bugs as vertical slices with parent links. Use when the user asks to create epics and stories or decompose a PRD/ADR/Spec into work. Not for implementation or pure refactor children.'
 ---
 
 # OSP Decompose
@@ -115,3 +115,9 @@ and open gaps.
   decomposed into child Ks.
 - No Handoff section; routing belongs to the role preflight and
   `.osp/capabilities.md`.
+
+## Merged references (K103)
+
+| Mode | Reference | Absorbed from |
+|---|---|---|
+| create-epics-and-stories | `references/osp-create-epics-and-stories.md` | `osp-create-epics-and-stories` |

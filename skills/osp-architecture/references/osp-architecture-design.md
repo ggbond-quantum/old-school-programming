@@ -223,7 +223,7 @@ Apply the clear fixes yourself; under validate, report instead.
 ### 13. Close
 
 Share the paths and recommend the next step: break the work into Specs
-(`/osp-doc spec`) and run `skills/osp-sprint-planning/SKILL.md` for the readiness
+(`/osp-doc spec`) and run `skills/osp-board/references/osp-sprint-planning.md` for the readiness
 gate. The client decides the one-way doors and accepts the ADRs.
 
 ## Update rules

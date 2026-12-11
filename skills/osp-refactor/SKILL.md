@@ -1,6 +1,6 @@
 ---
 name: osp-refactor
-description: 'Run a Refactor work item: a behavior-preserving structural change with a named target, a behavior baseline, and expand-contract batches. Use when the client asks to restructure, deepen, split, merge, rename, or remove internal code without changing public behavior. Not for new behavior (osp-feature), a defect (osp-bug), a decision with no code (osp-architecture), or a hypothesis (osp-experiment).'
+description: '[Design & refactoring] Run a Refactor work item: a behavior-preserving structural change with a named target, a behavior baseline, and expand-contract batches. Use when the client asks to restructure, deepen, split, merge, rename, or remove internal code without changing public behavior. Not for new behavior (osp-feature), a defect (osp-bug), a decision with no code (osp-architecture), or a hypothesis (osp-experiment).'
 ---
 
 # OSP Refactor
