@@ -13,7 +13,7 @@ Orca events are triggers; files are the truth. The AM is the only writer:
 Re-running the same event is idempotent. An unknown event is a refusal
 (non-zero exit). The `recover` command rehydrates slots, Orca session ids,
 and orphans after an AM restart, and records an L0 fallback when Orca is
-down. Worklog records are schema v2 (see skills/osp-worklog/SKILL.md); older
+down. Worklog records are schema v2 (see skills/osp-workflow/osp-worklog.md); older
 generations on disk are read through scripts/osp_worklog.py, never rewritten.
 
 Usage:

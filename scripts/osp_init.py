@@ -338,7 +338,7 @@ def main(argv=None):
 
     # 3. Receipt (freshness / scope / omissions / next)
     scanned = sum(len(files) for _, files in entries) + len(root_files)
-    recommended = ("Run /osp-help to choose a workflow (MVP for an empty repository)"
+    recommended = ("Run /osp-status (help mode) to choose a workflow (MVP for an empty repository)"
                    if empty_project else
                    "Use the external TopoCodology CLI for an import-level graph (optional)")
     receipt = {

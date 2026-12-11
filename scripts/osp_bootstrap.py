@@ -6,7 +6,7 @@ Pattern: BootstrapAgent's four stages (extract -> plan -> verify -> repair),
 adapted to a zero-dependency L0. Extracts evidence, plans steps, executes
 verify commands (installs are recorded only unless --run-installs), and
 writes .osp/bootstrap/contract.md + trajectory.jsonl. Always exits 0 (honest
-degradation); the repair loop is agent-driven via /osp-bootstrap (budget 5).
+degradation); the repair loop is agent-driven via /osp-init (bootstrap mode) (budget 5).
 
 L0 honest boundary: line/regex scanning of README.md + known dependency
 manifests + CI files + Makefile. No AST, no full YAML parsing, no container
@@ -182,7 +182,7 @@ def write_outputs(root, repo, now, install_rows, verify_rows, original_total):
         "",
         "> Read this instead of rediscovering setup. Freshness evidence lives in",
         "> trajectory.jsonl (one line per step). Regenerate:",
-        "> `python scripts/osp_bootstrap.py` (guided: /osp-bootstrap).",
+        "> `python scripts/osp_bootstrap.py` (guided: /osp-init (bootstrap mode)).",
         "",
         "## Environment (observed)",
         f"- Repo: {repo} | Python {py_ver} | platform {sys.platform}",
@@ -217,7 +217,7 @@ def write_outputs(root, repo, now, install_rows, verify_rows, original_total):
     else:
         for r in failed:
             lines.append(f"- `{r['cmd']}` {r['status']}: {r['output_tail'][:200]}")
-        lines.append("- Repair loop: /osp-bootstrap — fix the cause, re-run;"
+        lines.append("- Repair loop: /osp-init (bootstrap mode) — fix the cause, re-run;"
                      " budget 5 attempts, then escalate BLOCKED to the user.")
     lines.append("")
     lines.append("## Honest boundary")
@@ -272,7 +272,7 @@ def main():
             print(f"- plan: {len(install_rows) + len(verify_rows)} of {original_total} candidate steps (truncated)")
         if failed:
             print(f"- BLOCKED candidates: {len(failed)} — see contract.md;"
-                  " repair via /osp-bootstrap (budget 5)")
+                  " repair via /osp-init (bootstrap mode) (budget 5)")
         print("- trajectory: .osp/bootstrap/trajectory.jsonl (append-only freshness evidence)")
     except Exception as e:
         # Honest degradation: bootstrap never breaks the agent flow
