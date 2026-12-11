@@ -12,7 +12,9 @@ own — enforcement lives where the brief is required.
   the route files (`osp-architecture`, `osp-algorithm`); gate-enforced; durable
   (the brief lives in the primary document, never in the ticket event).
 - **Teaching** — builds understanding across sessions. Suggestion-level; the
-  material on this page is its whole implementation.
+  material on this page is its whole implementation. Term lookup is the
+  `term` mode of `osp-why`: it reads `docs/CONTEXT.md` and proposes a glossary
+  delta when a term is missing.
 
 ## Style rules (all client-facing text)
 
