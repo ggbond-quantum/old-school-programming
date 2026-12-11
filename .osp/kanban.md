@@ -108,3 +108,4 @@
 | K98 | Extensibility: interface for software-engineering discipline skills | feature | done | docs/specs/2026-12-10-osp-extension-interface.md | 2026-12-10T22:34:34 |  |  |
 | K99 | Rename the recorded project path label Work dir: to Project dir: | bug | done | .osp/plan.md | 2026-12-11T11:09:10 |  |  |
 | K100 | PM SKILL mode split: Common / Direct / Relay | refactor | done | docs/specs/2026-12-11-pm-mode-split.md | 2026-12-11T12:00:00 | done=e38d2d9 |  |
+| K102 | Unify shipped version at 0.4.2 across manifests, docs, and tests | bug | done | .osp/plan.md | 2026-12-11T15:21 | redo of the discarded K102; done=88e0262 |  |
