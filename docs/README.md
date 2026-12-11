@@ -250,7 +250,8 @@ branch merge gate (`scripts/osp_merge_gate.py`). `/osp-algorithm` runs an
 Algorithm Note with child Experiments and the pre-registered protocol. The other
 `osp-*` skills cover documents, research, review, and role work. Every
 registered `SKILL.md` is a five-section entry (Trigger / Modes / Gates / Stop /
-References); its authoritative full body lives in `references/<owner>.md`.
+References); its authoritative full body starts at `references/<owner>.md` and
+may split by topic into further reference documents.
 `skills/serena` is the optional code-intelligence advisory: with the Serena MCP
 installed, query symbols and references before broad file reads; the fallback is
 file reads + grep, and a missing Serena never blocks a work item.

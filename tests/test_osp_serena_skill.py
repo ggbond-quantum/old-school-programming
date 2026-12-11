@@ -1,16 +1,22 @@
 """K96: the optional Serena code-intelligence skill and its pointers.
 
 The skill must summarize the official tool catalog and every official special
-guide, not merely link to them, and it must keep the read-only OSP posture.
+guide, not merely link to them, and it must keep the read-only OSP posture. The
+references are split into a core contract, the tool/API catalog, and one
+document per language guide.
 """
 
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+REF_DIR = REPO / "skills/serena/references"
+GUIDES = ("cpp", "unreal-engine", "gdscript", "groovy", "ocaml", "scala")
 
 
-def read(path: str) -> str:
-    return " ".join((REPO / path).read_text(encoding="utf-8").split())
+def read_all() -> str:
+    """Every reference document, normalized into one string."""
+    texts = [path.read_text(encoding="utf-8") for path in sorted(REF_DIR.rglob("*.md"))]
+    return " ".join(" ".join(text.split()) for text in texts)
 
 
 def frontmatter(text: str) -> dict:
@@ -34,15 +40,36 @@ def test_serena_skill_is_optional_read_only_and_agent_invoked():
     assert "read-only" in description
     assert "not a workflow" in description
     assert "grep" in description
-    body = read("skills/serena/references/serena.md").lower()
+    body = read_all().lower()
     assert "agent-invoked" in body
     assert "never `blocked`" in body
     assert "no serena writes" in body
     assert "file reads + grep" in body
 
 
+def test_serena_references_split_core_tools_and_one_document_per_language_guide():
+    entry = (REPO / "skills/serena/SKILL.md").read_text(encoding="utf-8")
+    core = REF_DIR / "serena.md"
+    tools = REF_DIR / "tools-and-api.md"
+    assert core.is_file()
+    assert tools.is_file()
+    assert "references/serena.md" in entry
+    assert "references/tools-and-api.md" in entry
+    assert len(tools.read_text(encoding="utf-8").splitlines()) <= 160
+    for name in GUIDES:
+        ref = REF_DIR / "special-guides" / f"{name}.md"
+        assert ref.is_file(), name
+        assert f"references/special-guides/{name}.md" in entry, name
+        text = ref.read_text(encoding="utf-8")
+        assert len(text.splitlines()) <= 120, name
+        assert "## OSP use" in text, name
+        assert "## Source" in text, name
+        assert "oraios.github.io/serena/03-special-guides/" in text, name
+    assert (REF_DIR / "special-guides/integrations.md").is_file()
+
+
 def test_serena_skill_catalogs_every_official_symbol_tool():
-    body = read("skills/serena/references/serena.md")
+    body = read_all()
     for token in (
         "get_symbols_overview",
         "find_symbol",
@@ -62,7 +89,7 @@ def test_serena_skill_catalogs_every_official_symbol_tool():
 
 
 def test_serena_skill_catalogs_every_other_tool_group():
-    body = read("skills/serena/references/serena.md")
+    body = read_all()
     for token in (
         "jet_brains_debug",
         "jet_brains_find_declaration",
@@ -109,7 +136,7 @@ def test_serena_skill_catalogs_every_other_tool_group():
 
 
 def test_serena_skill_marks_mutations_out_of_bounds():
-    body = read("skills/serena/references/serena.md")
+    body = read_all()
     for phrase in (
         "OSP never calls it",
         "Out — mutation",
@@ -125,7 +152,7 @@ def test_serena_skill_marks_mutations_out_of_bounds():
 
 
 def test_serena_skill_maps_the_osp_stages():
-    body = read("skills/serena/references/serena.md").lower()
+    body = read_all().lower()
     for token in (
         "root cause",
         "refactor impact inventory",
@@ -138,7 +165,7 @@ def test_serena_skill_maps_the_osp_stages():
 
 
 def test_serena_skill_keeps_the_fallback_and_evidence_rules():
-    body = read("skills/serena/references/serena.md")
+    body = read_all()
     for phrase in (
         "file reads + grep",
         "never install or",
@@ -151,7 +178,7 @@ def test_serena_skill_keeps_the_fallback_and_evidence_rules():
 
 
 def test_serena_skill_summarizes_every_special_guide():
-    body = read("skills/serena/references/serena.md")
+    body = read_all()
     for token in (
         "C/C++",
         "Unreal Engine",
@@ -171,7 +198,7 @@ def test_serena_skill_summarizes_every_special_guide():
 
 
 def test_serena_skill_records_the_language_setup_caveats():
-    body = read("skills/serena/references/serena.md")
+    body = read_all()
     for token in (
         "compile_commands.json",
         "clangd",
@@ -198,8 +225,10 @@ def test_serena_skill_records_the_language_setup_caveats():
 
 
 def test_routing_and_worker_skills_point_to_serena():
-    workflow = read("skills/osp-workflow/protocol.md")
-    triage = read("skills/osp-triage/references/osp-triage.md")
+    workflow = " ".join((REPO / "skills/osp-workflow/protocol.md").read_text(encoding="utf-8").split())
+    triage = " ".join(
+        (REPO / "skills/osp-triage/references/osp-triage.md").read_text(encoding="utf-8").split()
+    )
     for text in (workflow, triage):
         assert "skills/serena/SKILL.md" in text
         assert "Serena is optional" in text
@@ -208,14 +237,14 @@ def test_routing_and_worker_skills_point_to_serena():
         "skills/osp-refactor/references/osp-refactor.md",
         "roles/engineer/SKILL.md",
     ):
-        text = read(path).lower()
+        text = " ".join((REPO / path).read_text(encoding="utf-8").split()).lower()
         assert "serena" in text, path
         assert "file reads + grep" in text, path
 
 
 def test_docs_list_the_serena_skill():
-    readme = read("docs/README.md")
-    sad = read("docs/sad/05_building_block_view.md")
+    readme = " ".join((REPO / "docs/README.md").read_text(encoding="utf-8").split())
+    sad = " ".join((REPO / "docs/sad/05_building_block_view.md").read_text(encoding="utf-8").split())
     for text in (readme, sad):
         assert "serena" in text.lower()
         assert "file reads + grep" in text
