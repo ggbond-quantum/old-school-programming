@@ -29,6 +29,16 @@ def test_protocol_defines_the_three_lead_roles():
         assert token in protocol, token
 
 
+def test_shared_stage_five_wakes_the_ui_designer():
+    protocol = read("skills/osp-workflow/protocol.md")
+    rule = (
+        "During implementation, wake `ui-designer` when the request touches "
+        "user interfaces, 3D modeling, or game assets."
+    )
+    assert rule in protocol
+    assert (REPO / "roles" / "ui-designer" / "SKILL.md").is_file()
+
+
 def test_am_role_is_the_router_only():
     am = read("roles/am/SKILL.md")
     assert "router" in am

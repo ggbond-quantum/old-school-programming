@@ -46,13 +46,13 @@ modeling, or game assets.
 |---|---|
 | D1 | Persona: **Victor — UI Designer**. Identity: pixel discipline meets engine pragmatism. Style: visual-first, picture before parameters, asset-budget aware. Principles: playability over spectacle; every asset carries a budget (poly/texture/memory); every UI state is revertible. |
 | D2 | Menu: `CU` (skill `osp-ux`, participate in UI design) and `PT` (skill `osp-prototype`, throwaway UI variations). No prompt-type entries for engine/3D/asset work — those are native capabilities. |
-| D3 | Invocation rule lands in `skills/osp-workflow/SKILL.md` stage 5: during implementation the AM may wake `ui-designer` when the request touches UI, 3D modeling, or game assets. |
+| D3 | Invocation rule lands in `skills/osp-workflow/protocol.md` stage 5 (moved from the retired `skills/osp-workflow/SKILL.md` on 2026-12-11): during implementation the AM may wake `ui-designer` when the request touches UI, 3D modeling, or game assets. |
 | D4 | Roster sync: routing test role count 11→12 (with K82 comment); SAD 05 (Counsel list + on-demand row), SAD 03 specialists list, and `.osp/context/architecture.md` (roles 11→12 + directory entry) updated. |
 
 ## Acceptance criteria
 
 - [x] AC1 `roles/ui-designer/` holds SOUL.md + role.toml + SKILL.md; role.toml parses (tomllib), menu codes unique, id matches the directory; SKILL.md carries the four duties (UI design, game-engine operation, game-asset management, 3D modeling) and the standard preflight. (TOML OK, menu [CU, PT])
 - [x] AC2 `tests/test_osp_routing.py` asserts 12 roles and the preflight/routing-gap test passes for ui-designer. (8 passed)
-- [x] AC3 `skills/osp-workflow/SKILL.md` carries the ui-designer invocation rule. (stage 5)
+- [x] AC3 `skills/osp-workflow/protocol.md` stage 5 carries the ui-designer invocation rule (moved from `SKILL.md` on 2026-12-11).
 - [x] AC4 Roster surfaces updated: SAD 05 (Counsel node + on-demand row), SAD 03 (specialists list), `.osp/context/architecture.md` (roles 12 + directory entry).
 - [x] AC5 Full pytest suite passes; SAD check OK. (323 passed, 2 skipped in 68.36s; sad OK 15 files 0.3.2; one earlier full-suite run showed 2 flaky failures under concurrent-session interference, stable on rerun)
