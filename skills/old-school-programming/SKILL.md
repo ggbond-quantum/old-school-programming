@@ -20,7 +20,7 @@ Use for any coding task (new feature, bug fix, refactor, script). Invoke explici
 - Calibrate step size: one step = one runnable, verifiable increment. Split steps that are too large; merge steps that are so tiny that retry costs balloon (there is an optimum band, not "the smaller the better").
 - If the task has a `.osp/plan.md`, register steps and completion criteria there; if not, suggest running `/osp-init` first.
 - Large tasks (T-large: feature sets / product changes) should scaffold durable docs first via `/osp-doc` (PRD + TRD + Spec + Plan, per docs/README.md); small fixes may go straight to `.osp/plan.md`.
-- For a full requirement→docs→build→write-back flow (or a bug fix), the user can start `/osp-workflow`, which also bootstraps `.osp/plan.md` from the active Spec.
+- For a full requirement→docs→build→write-back flow (or a bug fix), the user starts `/osp-triage`, which routes the item into the matching workflow skill and records `.osp/plan.md` from the active Spec.
 - If `.osp/bootstrap/contract.md` exists, read it first — setup and verify steps are already distilled there (regenerate via `/osp-bootstrap`).
 
 ### 2. Output format for every step

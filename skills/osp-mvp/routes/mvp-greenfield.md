@@ -53,8 +53,9 @@ G1 ticket, not separate gates; this accounting is scoped to the MVP route.
 - ADRs: `docs/adr/<date>-<slug>.md`.
 - Parent and child Specs: `docs/specs/`.
 - Glossary: `docs/CONTEXT.md`.
-- The PM is the sole living-PRD writer; the architect is the sole SAD/change
-  TRD writer; each role writes its own Spec.
+- The PM is the sole living-PRD writer in bootstrap; the architect's sole
+  SAD/change-TRD writer rule is owned by `osp-architecture-design`; each role
+  writes its own Spec.
 - The PRD and SAD are updated in place and carry `version: 0.1.0` and
   `applies_to: 0.1.0`; every update adds one revision-history row.
 - The SAD uses `templates/sad/`: twelve sections, `index.md`, and

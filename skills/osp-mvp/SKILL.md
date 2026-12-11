@@ -8,8 +8,8 @@ description: 'Run an MVP work item: build a first product from an empty reposito
 ## Overview
 
 MVP is the delivery workflow for a first product. It is the seventh type
-workflow; `osp-workflow` is the shared core and `osp-triage` owns the
-type/size/router record.
+workflow; the shared contracts live in `../osp-workflow/protocol.md`, and
+`osp-triage` owns the type/size/router record.
 
 The workflow owns one route:
 

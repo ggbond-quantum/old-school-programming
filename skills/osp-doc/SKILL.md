@@ -15,10 +15,10 @@ Decide from the work-item size tier set at triage:
 | T-medium | Update the living PRD + the Spec; add a change TRD when the technical requirements are non-trivial. |
 | T-large | Living PRD + SAD + TRD + ADR(s) + parent/child Specs. |
 
-An `mvp` item uses the T-large set. Its SAD is created in bootstrap mode from
-`templates/sad/` (twelve sections + `index.md` + `views/data-and-state.md`) at
-the product version in the root `VERSION` file; its PRD is the living six-file
-set. After the first version, the normal in-place update rules apply.
+An `mvp` item uses the T-large set: the bootstrap SAD is created by
+`osp-architecture-design` (bootstrap mode) from `templates/sad/`, and the
+greenfield document order lives in `skills/osp-mvp/routes/mvp-greenfield.md`.
+After the first version, the normal in-place update rules apply.
 
 Then pick the document type by question:
 

@@ -42,7 +42,7 @@ After this first version, the normal delta and update rules resume.
 ## Inputs
 
 - The confirmed problem definition and the Spec.
-- `.osp/context/architecture-scan.md` for T-large work.
+- `.osp/context/scans/K<n>-architecture-scan.md` for T-large work.
 - For an MVP, the greenfield recon, the living PRD, and the MVP scope instead
   of an existing codebase.
 - The UX contract and its SAD/change-TRD delta proposals.

@@ -60,35 +60,28 @@ previous commit. If a pointer can carry it, do not paste it.
 ## Parent-branch mode
 
 When the Spec or plan carries `parent: K<n>`, this is a child of a T-large
-parent:
+parent; the mode rules are owned by `osp-build` ("Parent-branch mode"):
 
 - Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>`,
   `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`). If either is missing, stop and ask
   the worker lead; do not invent a branch.
-- Do not commit; report each ticket's files and evidence. The worker lead
-  commits the post-review batch on the parent branch. Do not create a child
-  branch, a worktree, or a per-child merge.
-- After each ticket or child, run the parent's verification: the Bug baseline
-  `verify` for a Bug parent, or the project's documented verification for a
-  Feature parent. A child that breaks it is not done.
-- Report the child's files and evidence; the worker lead records the batch
-  commit range in the child Spec/plan and the parent child index. Return the
-  parent to `review`. Never set `done`, merge, or push.
+- Do not commit; the worker lead commits the post-review batch on the parent
+  branch. No child branch, no worktree, no per-child merge.
+- The parent's verification runs after each ticket or child (Bug baseline
+  `verify`, or the project's documented verification); the parent returns to
+  `review`. Never set `done`, merge, or push.
 
 ## Refactor mode
 
 When the board row's type is `refactor`, the tickets are expand, migrate, and
-contract batches:
+contract batches; the mode rules are owned by `osp-build` ("Refactor mode"):
 
-- There is no RED for new behavior. Verify the `## Behavior baseline` before
-  and after each ticket.
-- A ticket is structure-only: no public behavior change, no defect fix, no new
-  dependency.
-- Tests may move to the new seam, but public-behavior assertions must not
-  change. If an assertion must change, stop and re-triage to Feature.
-- Every ticket keeps the baseline green; a ticket that breaks it is not done.
-- All tickets run on the one parent branch; there are no child Ks and no
-  per-ticket merge.
+- No RED for new behavior: verify the `## Behavior baseline` before and after
+  each ticket, and keep every ticket structure-only.
+- Public-behavior assertions must not change; a forced assertion change stops
+  the item and re-triages to Feature.
+- All tickets keep the baseline green on the one parent branch: no child Ks,
+  no per-ticket merge.
 
 ## Implementer brief
 

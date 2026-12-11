@@ -12,8 +12,9 @@ skills.
 ## How to start
 
 OSP has seven user-facing workflows. All seven start with `/osp-triage`, which
-classifies the request and creates a work item. `osp-workflow` is the shared
-engine behind them, not a separate choice.
+classifies the request and creates a work item. The shared contracts behind
+them live in `skills/osp-workflow/protocol.md`; that directory is the engine's
+documentation, not a separate choice.
 
 In every workflow, OSP first confirms the problem and what "done" means, then
 works in small steps and shows you proof that each step works, then asks you for

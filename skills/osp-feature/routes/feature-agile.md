@@ -64,8 +64,8 @@ Rules:
   it is never a gate and never a ticket.
 - The architecture stage uses the living SAD plus a change TRD when needed: `osp-ux` (if user-visible),
   `osp-domain-modeling`, `osp-codebase-design`, and `osp-architecture-design`.
-  Each produces a SAD/change-TRD delta; the architect merges them and is the only SAD/change-TRD
-  writer. A targeted module scan replaces the full-repo scan at this tier.
+  Each produces a SAD/change-TRD delta; the architect merges them (the
+  sole-writer rule is owned by `osp-architecture-design`). A targeted module scan replaces the full-repo scan at this tier.
 - **Framing baseline.** The stage-2 Spec and PRD are a framing baseline, not a
   freeze. Architecture design deltas are recorded in the change TRD's
   `## Downstream deltas` section; neither document is edited between design

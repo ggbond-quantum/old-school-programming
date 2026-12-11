@@ -27,13 +27,12 @@ Use at a natural pause after a PRD section, Spec, Plan, ADR, or design decision,
 
 When `osp-problem-definition` calls this skill with `mode: socratic`, skip the
 method menu. Run the Socratic method against the request, the project documents,
-and the codebase; do not ask the client to pick a method. Cover eight categories:
-problem definition and non-goals; evidence and impact; users and scenarios; goal
-and success signal; scope and affected modules; environment and constraints;
-alternatives and prior attempts; assumptions and risks. Append the
-question/assumption list to the shared note path when one is provided; otherwise
-keep it in the conversation. Return the list to the caller; do not edit the
-target document in this mode.
+and the codebase; do not ask the client to pick a method. Sweep the same eight
+categories the frontier census uses (owned by `osp-grill`: problem and
+non-goals, evidence and impact, users, goal, scope, environment, alternatives,
+assumptions and risks). Append the question/assumption list to the shared note
+path when one is provided; otherwise keep it in the conversation. Return the
+list to the caller; do not edit the target document in this mode.
 
 ## Method bank
 

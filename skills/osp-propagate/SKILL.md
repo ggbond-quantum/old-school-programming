@@ -8,7 +8,8 @@ description: 'Propagate an accepted change into the living documents: change TRD
 ## Purpose
 
 Update the living documents and indexes after child delivery or a decision so
-the repository remains consistent. The architect is the sole writer; the SAD is
+the repository remains consistent. The architect writes here (the sole-writer
+rule is owned by `osp-architecture-design`); the SAD is
 a synthesis, not a decision source.
 
 ## When / When not

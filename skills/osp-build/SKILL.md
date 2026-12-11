@@ -159,16 +159,16 @@ For each step deliver only that step, with the three essentials:
    for every new term.
 3. **What a successful run should show** — the observable result.
 
-Rules for the loop:
+Rules for the loop: `osp-tdd` owns the red → green rules (red before green, one
+vertical slice at a time, show the red output, no refactoring while red) and the
+anti-patterns; consult it before and during the loop. Build adds its step
+discipline:
 
-- Red first: write or run the failing test that proves the missing behavior. Show
-  the failure.
-- Green: make the smallest change that passes. No extra features, no drive-by
+- Green means the smallest change that passes: no extra features, no drive-by
   cleanup.
-- One error at a time: when the run fails, fix that error before adding anything.
-- Never refactor while red, and never rewrite working code or rename used
-  variables without cause.
-- Basic readable syntax first; understandability beats brevity.
+- One error at a time: fix the current error before adding anything.
+- Never rewrite working code or rename used variables without cause; basic
+  readable syntax first; understandability beats brevity.
 - Stop before the next step and let the user confirm the run.
 
 Keep a criterion open until you can show the evidence that closes it.
@@ -210,9 +210,9 @@ table.
 
 1. Check off every criterion in the Spec and in `.osp/plan.md` that is actually
    verified.
-2. Report the Spec's write-back needs: new decision → ADR; conventions or
-   architecture changed → change-level TRD and SAD views/decision log;
-   structure changed → `/osp-init`. The worker lead assigns the writer.
+2. Report the Spec's write-back needs (the set is owned by `osp-propagate`:
+   new decision → ADR; conventions/architecture → SAD views + change TRD;
+   structure → module-map refresh). The worker lead assigns the writer.
 3. Report the stage result; the worker lead sets the board row to `review` (or
    the plan's `built` state). Do not set `done`; review, merge, and acceptance
    close the work item.

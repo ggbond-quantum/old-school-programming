@@ -42,7 +42,7 @@ KEYWORDS = [
 ]
 DEFAULT_PROMPTS = [
     "Initialize OSP in this project with the osp-init skill.",
-    "Run a requirement or bug end-to-end with the osp-workflow skill.",
+    "Run a requirement or bug end-to-end with the osp-triage and osp-feature skills.",
     "Show my status with the osp-status skill.",
 ]
 SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
@@ -53,7 +53,7 @@ SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBo
 AGENTS = """# OSP — Old-School Programming
 
 - Read `skills/old-school-programming/SKILL.md` before coding.
-- Read `skills/osp-workflow/SKILL.md` for structured tasks.
+- Read `skills/osp-workflow/protocol.md` for the shared stage and gate contracts.
 - Read role bundles from `roles/<id>/role.toml` + `SKILL.md`; worklogs live in `.osp/roles/<id>/worklog.jsonl`.
 - Wire hooks and the Git commit gate with `python scripts/osp_install.py --target <project>`.
 """

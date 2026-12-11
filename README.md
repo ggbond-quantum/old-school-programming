@@ -78,13 +78,14 @@ logs.
 ## Daily workflow
 
 ```text
-/osp-init  →  /osp-workflow  →  role work  →  commit request  →  JSONL work log
+/osp-init  →  /osp-triage  →  role work  →  commit request  →  JSONL work log
 ```
 
 - `/osp-init` builds `.osp/` state, the directory structure map, the capability
   inventory, and the receipt.
-- `/osp-workflow` selects roles by reading `roles/<id>/role.toml` and `SKILL.md`,
-  writes `.osp/plan.md`, and records the session.
+- The workflow skills select roles by reading `roles/<id>/role.toml` and
+  `SKILL.md`, write `.osp/plan.md`, and record the session; the shared
+  contracts live in `skills/osp-workflow/protocol.md`.
 - Work is committed only through `.osp/commit-request.json` plus the Git hooks.
 - After the commit, append one JSON line to `.osp/roles/<id>/worklog.jsonl`.
 

@@ -62,10 +62,12 @@ After the first full round, count the opposition. If **nobody pushed back** — 
 
 ### Evidence discipline
 
-Voices and evidence are separate duties. The persona supplies the stance; the discipline supplies the record:
-
-- **In-round**: every key claim carries its evidence — a `file:line`, a number, a cited precedent — or is explicitly marked as *opinion* ("直觉上…", "my hunch is…"). A persona may hold an opinion; the room must be able to tell it apart from a fact.
-- **At close**: only evidence-backed decisions enter the closing table. A belief that survived argument without evidence degrades to the unresolved list. This is the same evidence culture the commit and review gates use, applied to talk.
+The discipline is owned by the trigger contract (`../osp-workflow/roundtable.md`,
+"Evidence discipline"): in-round, every key claim carries a `file:line`, a
+number, or a cited precedent, or is explicitly marked as opinion; at close,
+only evidence-backed decisions enter the closing table, and a belief that
+survived without evidence degrades to the unresolved list. The moderator
+enforces it — personas supply stances, the discipline supplies the record.
 
 Modes:
 

@@ -8,8 +8,9 @@ description: 'Run a Bug work item: an existing behavior is wrong and a reproduci
 ## Overview
 
 Bug is the delivery/evidence workflow for an existing behavior that is wrong. It
-is one of the seven type workflows; `osp-workflow` is the shared core and
-`osp-triage` owns the type/size routing record. The Bug lifecycle is
+is one of the seven type workflows; the shared contracts live in
+`../osp-workflow/protocol.md`, and `osp-triage` owns the type/size routing
+record. The Bug lifecycle is
 intake → framing → RED (reproduce) → fix → GREEN (regression) → review →
 accept → writeback → close.
 
