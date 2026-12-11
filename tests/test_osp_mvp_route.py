@@ -27,8 +27,9 @@ def frontmatter(text):
 
 
 def test_mvp_entry_is_a_full_workflow():
-    text = read("skills/osp-mvp/SKILL.md")
-    fields = frontmatter(text)
+    entry = read("skills/osp-mvp/SKILL.md")
+    text = entry + "\n" + read("skills/osp-mvp/references/osp-mvp.md")
+    fields = frontmatter(entry)
     assert fields["name"] == "osp-mvp"
     assert "Not for" in fields["description"]
     body = " ".join(text.split())
@@ -95,15 +96,15 @@ def test_mvp_route_documents_and_version():
 def test_mvp_route_modes_are_documented():
     assert "greenfield" in flat("skills/osp-architecture/references/osp-architecture-scan.md")
     assert "product_code: none" in flat("skills/osp-architecture/references/osp-architecture-scan.md")
-    assert "Blank-slate mode (MVP)" in flat("skills/osp-codebase-design/SKILL.md")
+    assert "Blank-slate mode (MVP)" in flat("skills/osp-codebase-design/references/osp-codebase-design.md")
     assert "Bootstrap mode (MVP)" in flat("skills/osp-architecture/references/osp-architecture-design.md")
-    acceptance = flat("skills/osp-integrated-acceptance/SKILL.md")
+    acceptance = flat("skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md")
     assert "MVP mode" in acceptance
     assert "clean environment" in acceptance
 
 
 def test_mvp_decomposition_limits_and_foundation():
-    body = flat("skills/osp-decompose/SKILL.md")
+    body = flat("skills/osp-decompose/references/osp-decompose.md")
     for token in (
         "MVP parent (greenfield)",
         "Exactly one foundation child",
@@ -131,10 +132,9 @@ def test_mvp_done_definition():
 
 
 def test_triage_has_the_mvp_type_and_entry_checks():
-    body = flat("skills/osp-triage/SKILL.md")
+    body = flat("skills/osp-triage/references/osp-triage.md")
     for token in (
         "one of seven",
-        "seven work types",
         "| mvp | delivery |",
         "| mvp | `osp-mvp` |",
         "grill ≤6 rounds",

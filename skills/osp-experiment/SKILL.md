@@ -1,110 +1,37 @@
 ---
 name: osp-experiment
-description: '[Testing & quality] Run an Experiment work item: a diagnostic reproduction or a pre-registered validation. Use when a question needs evidence rather than production code, including a non-deterministic Bug, a Feature spike, an Algorithm validation, or a standalone hypothesis. Not for new product behavior (osp-feature), a reproducible defect fix (osp-bug), or algorithm formalization (osp-algorithm).'
+description: '[Testing & quality] Run an Experiment work item: diagnostic reproduction or pre-registered validation that produces evidence. Not for features, bugs, or algorithm formalization.'
 ---
 
 # OSP Experiment
 
-## Overview
+Run an Experiment work item: diagnostic reproduction or pre-registered validation that produces evidence.
 
-An Experiment is an evidence work item: it answers one question under a
-pre-registered protocol and ships no product code. It is a child of a Bug,
-Feature, or Algorithm item, or a standalone hypothesis test. Lifecycle:
-intake → framing → protocol → instrument RED→GREEN → run → measure → analyze →
-verdict → writeback → close.
+## Trigger
 
-## First step
+- Run an Experiment work item: diagnostic reproduction or pre-registered validation that produces evidence
+- Not for features, bugs, or algorithm formalization.
 
-Run `/osp-triage` to record type `experiment`, mode (`diagnostic` or
-`validation`), family, size, decision class, attention budget, links,
-capabilities, and `--parent K<n>` when it is a child; create `K<n>` and move it
-to `doing`. Then choose the lane with the rubric in `../osp-triage/triage.md`.
+## Modes
 
-## Lane selection
+| Mode | Reference |
+|---|---|
+| full | `references/osp-experiment.md` |
+| route: experiment-diagnostic | `routes/experiment-diagnostic.md` |
+| route: experiment-validation | `routes/experiment-validation.md` |
 
-| Question | Lane | Typical parent | Output |
-|---|---|---|---|
-| Why does this happen / can we reproduce it? | `routes/experiment-diagnostic.md` | non-deterministic Bug, standalone reproduction | `cause-found` / `signature-found` / `not-reproduced` |
-| Is the hypothesis true / which candidate is better / is the algorithm valid? | `routes/experiment-validation.md` | Algorithm, Feature spike, standalone hypothesis | `adopt` / `reject` / `iterate` / `inconclusive` |
+## Gates
 
-A controlled-variable experiment uses the validation lane with an explicit
-independent/dependent/control variable set.
+- Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
+- The full contract (`references/osp-experiment.md`) is authoritative; its gates apply unchanged.
 
-## Size route
+## Stop
 
-| Size | Lane | Notes |
-|---|---|---|
-| T-small | either lane | compressed protocol; a diagnostic aims <=500 words; a validation may batch framing + protocol |
-| T-medium | either lane | full protocol; the Bug diagnostic cap is T-medium |
-| T-large | validation | full protocol + reviewer protocol design review; Algorithm / Feature / standalone only |
+- Stop at the boundary defined in `references/osp-experiment.md`; never self-accept.
 
-A Bug diagnostic child is capped at T-medium; a larger diagnosis re-grades the
-parent Bug to T-large and enters `bug-architecture.md`.
+## References
 
-## Contract
-
-- **Pre-registration.** The validation lane writes the hypothesis, variables,
-  data/split, metric/baseline, decision rule, run protocol, compute budget,
-  analysis plan, and instrument plan. Commit `## Pre-registration` before the
-  first run; front-matter records `frozen_at: <commit>`. A post-run change is a
-  new Experiment child.
-- **Three-layer instrument evidence.** (1) A known-answer test on a tiny fixture
-  with a hand-computed expected result: RED fails, GREEN passes. (2) A
-  determinism check; a stochastic instrument records N-run variance. (3) A
-  candidate implementation sanity check on a tiny fixture/golden case before the
-  real run. A failed sanity check is an implementation bug, not evidence against
-  the hypothesis.
-- **Run record.** Every run records the attempt, command, start/end, exit,
-  environment, data version, status, and artifact path. Environment failures may
-  retry from a checkpoint and are recorded; code/instrument failures stop; a
-  budget/timeout stop reports `incomplete` with no verdict.
-- **Analysis.** Report per-run raw numbers, n, dispersion, and per-pair deltas;
-  apply the pre-registered decision order (critical → primary metric → secondary
-  metrics → cost/latency → confirmation). Post-run analysis is exploratory and
-  cannot change the verdict.
-- **Verdict/finding.** The client owns the validation verdict; a diagnostic
-  finding is reviewer-signed and the parent's acceptance is the human value
-  gate. `iterate` closes the current experiment and creates a new child with a
-  new protocol.
-- **Workspace.** `experiments/K<n>-<slug>/` holds the instrument, analysis,
-  results, and `evidence.json` on the parent's working branch; large/sensitive
-  raw data lives in the gitignored `.osp/experiments/K<n>/runs/`. `experiments/`
-  is excluded from the product build; no product code or dependency changes.
-
-## Budget
-
-A standalone/own-verdict validation uses 3 human touches (framing, protocol,
-verdict); T-small may batch framing + protocol → 2. A standalone diagnostic uses
-0–1. A child is covered by the parent's gates: 0 extra touches unless it changes
-the parent's metric, threshold, stopping rule, budget, or scope (+1 protocol
-touch). The child Spec records `protocol_source: K<parent>`. Merge is folded
-into the verdict/writeback.
-
-## Parent links
-
-- A non-deterministic Bug creates a diagnostic child (`parent=K<bug>`,
-  `blocked_by=K<bug>`); the Bug stays `blocked` until the finding returns.
-- A Feature spike creates a validation child (`parent=K<feature>`); the result
-  returns to the Feature's decision.
-- An Algorithm validation creates a validation child (`parent=K<algorithm>`)
-  within the approved protocol envelope.
-- A standalone hypothesis is its own `K<n>` on an `exp/` branch.
-
-## Detailed route
-
-- `routes/experiment-diagnostic.md` — the diagnostic stage table and route checklist.
-- `routes/experiment-validation.md` — the validation stage table and route checklist.
-- Shared protocol: `../osp-workflow/protocol.md`.
-- Size rubric: `../osp-triage/triage.md`.
-- Attention tickets and checkpoints: `/osp-attention`.
-
-## Boundaries
-
-- No production code or dependency change; a reusable instrument is promoted by
-  a Feature child.
-- No Bug fix; return the finding to the parent Bug.
-- No algorithm formalization; `osp-algorithm` owns the metric and protocol.
-- No protocol edits after the run; a change is a new experiment.
-- No self-acceptance; the client gives the validation verdict.
-- No merge of its own branch when it has a parent.
-- No Handoff section; routing belongs to the role preflight.
+- Full contract: `references/osp-experiment.md`
+- Shared stage and gate contract: `../osp-workflow/protocol.md`
+- route: experiment-diagnostic: `routes/experiment-diagnostic.md`
+- route: experiment-validation: `routes/experiment-validation.md`

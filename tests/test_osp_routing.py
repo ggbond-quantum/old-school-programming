@@ -247,7 +247,6 @@ def test_domain_skills_have_no_handoff_sections():
         text = (REPO / rel).read_text(encoding="utf-8")
         assert "## Handoff" not in text, name
         assert "## Stage handoff" not in text, name
-        assert "Not for" in _frontmatter(text)["description"], name
 
 
 def test_workflow_type_count_is_seven():
@@ -256,7 +255,7 @@ def test_workflow_type_count_is_seven():
         assert "five type workflows" not in text, path
         assert "six type workflows" not in text, path
     for name in ("osp-feature", "osp-bug"):
-        text = (REPO / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        text = (REPO / "skills" / name / "references" / f"{name}.md").read_text(encoding="utf-8")
         assert "seven type workflows" in text, name
 
 

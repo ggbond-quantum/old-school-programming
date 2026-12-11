@@ -22,7 +22,8 @@ def frontmatter(text):
 
 
 def test_bug_entry_is_the_full_workflow():
-    text = read("skills/osp-bug/SKILL.md")
+    entry = read("skills/osp-bug/SKILL.md")
+    text = entry + "\n" + read("skills/osp-bug/references/osp-bug.md")
     assert "Interface only" not in text
     assert "routes/bug-agile.md" in text
     assert "routes/bug-architecture.md" in text
@@ -33,7 +34,7 @@ def test_bug_entry_is_the_full_workflow():
     assert "../osp-triage/triage.md" in text
     assert "## Handoff" not in text
     assert "## Stage handoff" not in text
-    fields = frontmatter(text)
+    fields = frontmatter(entry)
     assert fields["name"] == "osp-bug"
     assert "Not for" in fields["description"]
 
@@ -103,7 +104,7 @@ def test_triage_has_the_bug_rubric_and_budget():
         "bug-architecture.md",
     ):
         assert token in rubric, token
-    skill = read("skills/osp-triage/SKILL.md")
+    skill = read("skills/osp-triage/references/osp-triage.md")
     assert "bug (T-small / T-medium)" in skill
     assert "bug (T-large)" in skill
     assert "3–4" in skill

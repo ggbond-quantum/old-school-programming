@@ -14,15 +14,17 @@ def _read(path):
 
 
 def test_experiment_entry_is_the_full_workflow():
-    text = _read(SKILLS / "osp-experiment" / "SKILL.md")
-    fields = parse_front_matter(text)
+    entry = _read(SKILLS / "osp-experiment" / "SKILL.md")
+    text = entry + "\n" + _read(
+        SKILLS / "osp-experiment" / "references" / "osp-experiment.md")
+    fields = parse_front_matter(entry)
     assert fields["name"] == "osp-experiment"
     assert "Not for" in fields["description"]
     assert "diagnostic" in text and "validation" in text
     assert "routes/experiment-diagnostic.md" in text
     assert "routes/experiment-validation.md" in text
     assert "basic content" not in text
-    assert len(text.splitlines()) <= 110
+    assert len(entry.splitlines()) <= 110
 
 
 def test_diagnostic_lane_contract():
@@ -56,7 +58,7 @@ def test_triage_rubric_and_budget():
         "experiment-diagnostic.md", "experiment-validation.md", "size_history",
     ):
         assert needle in rubric
-    triage = _read(SKILLS / "osp-triage" / "SKILL.md")
+    triage = _read(SKILLS / "osp-triage" / "references" / "osp-triage.md")
     assert "experiment (standalone)" in triage
     assert "protocol_source" in triage
     assert "T-medium" in triage
@@ -75,11 +77,11 @@ def test_protocol_experiment_contracts():
 
 
 def test_parent_handoff_lines():
-    bug = _read(SKILLS / "osp-bug" / "SKILL.md")
+    bug = _read(SKILLS / "osp-bug" / "references" / "osp-bug.md")
     assert "capped at T-medium" in bug
-    algorithm = _read(SKILLS / "osp-algorithm" / "SKILL.md")
+    algorithm = _read(SKILLS / "osp-algorithm" / "references" / "osp-algorithm.md")
     assert "protocol_source: K<algorithm>" in algorithm
-    feature = _read(SKILLS / "osp-feature" / "SKILL.md")
+    feature = _read(SKILLS / "osp-feature" / "references" / "osp-feature.md")
     assert "Feature spike" in feature and "osp-experiment" in feature
 
 

@@ -322,7 +322,7 @@ def test_refresh_preserves_the_state_file(tmp_path, monkeypatch):
 
 def test_skill_documents_the_six_sections_and_never_rules():
     repo = Path(__file__).resolve().parents[1]
-    text = (repo / "skills" / "osp-init" / "SKILL.md").read_text(
+    text = (repo / "skills" / "osp-init" / "references" / "osp-init.md").read_text(
         encoding="utf-8")
     for section in (
         "## Trigger",

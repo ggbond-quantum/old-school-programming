@@ -1,24 +1,35 @@
 ---
 name: osp-status
-description: '[Process & team] Show OSP status and the beginner usage guide: the three-line status (current task, last action, next step), enforcement mode (OBSERVING/ARMED), recent block previews, and the seven user-facing workflows with when to use each, when not to, the first step, and what the user decides. Use at any time, or when the user asks how to use OSP or which workflow to choose.'
+description: '[Process & team] Show status, enforcement mode, block previews, and the seven-workflow usage guide.'
 ---
 
 # OSP Status
 
-Perform the following:
+Show status, enforcement mode, block previews, and the seven-workflow usage guide.
 
-1. Read `.osp/state.md` (three-line status and step count).
-2. Read `.osp/contract.json` (enforcement mode and boundary configuration).
-3. Read the last 5 entries of `.osp/ledger.jsonl` (tail only if large).
-4. Present to the user, compactly:
-   - **Three-line status**: what is being done / what was just done / what is next
-   - **Mode**: OBSERVING (observe and record only, no blocking) or ARMED (machine-enforced)
-   - **Recent entries**: one line each — time, event, file involved, and the reason code that *would* fire (if any)
-5. If the ledger contains `would_block: true` entries, remind the user: in OBSERVING mode these are previews of "what ARMED would block"; `/osp-arm` switches modes.
-6. If `.osp/` does not exist, suggest running `/osp-init` first.
+## Trigger
 
-## Merged references (K103)
+- Show status, enforcement mode, block previews, and the seven-workflow usage guide
+- See Boundaries in the full contract.
 
-| Mode | Reference | Absorbed from |
-|---|---|---|
-| help | `references/osp-help.md` | `osp-help` |
+## Modes
+
+| Mode | Reference |
+|---|---|
+| full | `references/osp-status.md` |
+| help | `references/osp-help.md` |
+
+## Gates
+
+- Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
+- The full contract (`references/osp-status.md`) is authoritative; its gates apply unchanged.
+
+## Stop
+
+- Stop at the boundary defined in `references/osp-status.md`; never self-accept.
+
+## References
+
+- Full contract: `references/osp-status.md`
+- Shared stage and gate contract: `../osp-workflow/protocol.md`
+- help: `references/osp-help.md`

@@ -47,7 +47,7 @@ def test_protocol_has_the_stage_handoff_budget():
 
 
 def test_problem_definition_marks_the_t_medium_baseline():
-    text = flat("skills/osp-problem-definition/SKILL.md")
+    text = flat("skills/osp-problem-definition/references/osp-problem-definition.md")
     assert "framing baseline" in text
     assert "convergence" in text
 

@@ -26,22 +26,23 @@ def frontmatter(text: str) -> dict:
 
 
 def test_serena_skill_is_optional_read_only_and_agent_invoked():
-    text = (REPO / "skills/serena/SKILL.md").read_text(encoding="utf-8")
-    fields = frontmatter(text)
+    entry = (REPO / "skills/serena/SKILL.md").read_text(encoding="utf-8")
+    fields = frontmatter(entry)
     assert fields["name"] == "serena"
     description = fields["description"].lower()
     assert "optional" in description
     assert "read-only" in description
     assert "not a workflow" in description
-    assert "file reads + grep" in description
-    body = read("skills/serena/SKILL.md").lower()
+    assert "grep" in description
+    body = read("skills/serena/references/serena.md").lower()
     assert "agent-invoked" in body
     assert "never `blocked`" in body
     assert "no serena writes" in body
+    assert "file reads + grep" in body
 
 
 def test_serena_skill_catalogs_every_official_symbol_tool():
-    body = read("skills/serena/SKILL.md")
+    body = read("skills/serena/references/serena.md")
     for token in (
         "get_symbols_overview",
         "find_symbol",
@@ -61,7 +62,7 @@ def test_serena_skill_catalogs_every_official_symbol_tool():
 
 
 def test_serena_skill_catalogs_every_other_tool_group():
-    body = read("skills/serena/SKILL.md")
+    body = read("skills/serena/references/serena.md")
     for token in (
         "jet_brains_debug",
         "jet_brains_find_declaration",
@@ -108,7 +109,7 @@ def test_serena_skill_catalogs_every_other_tool_group():
 
 
 def test_serena_skill_marks_mutations_out_of_bounds():
-    body = read("skills/serena/SKILL.md")
+    body = read("skills/serena/references/serena.md")
     for phrase in (
         "OSP never calls it",
         "Out — mutation",
@@ -124,7 +125,7 @@ def test_serena_skill_marks_mutations_out_of_bounds():
 
 
 def test_serena_skill_maps_the_osp_stages():
-    body = read("skills/serena/SKILL.md").lower()
+    body = read("skills/serena/references/serena.md").lower()
     for token in (
         "root cause",
         "refactor impact inventory",
@@ -137,7 +138,7 @@ def test_serena_skill_maps_the_osp_stages():
 
 
 def test_serena_skill_keeps_the_fallback_and_evidence_rules():
-    body = read("skills/serena/SKILL.md")
+    body = read("skills/serena/references/serena.md")
     for phrase in (
         "file reads + grep",
         "never install or",
@@ -150,7 +151,7 @@ def test_serena_skill_keeps_the_fallback_and_evidence_rules():
 
 
 def test_serena_skill_summarizes_every_special_guide():
-    body = read("skills/serena/SKILL.md")
+    body = read("skills/serena/references/serena.md")
     for token in (
         "C/C++",
         "Unreal Engine",
@@ -170,7 +171,7 @@ def test_serena_skill_summarizes_every_special_guide():
 
 
 def test_serena_skill_records_the_language_setup_caveats():
-    body = read("skills/serena/SKILL.md")
+    body = read("skills/serena/references/serena.md")
     for token in (
         "compile_commands.json",
         "clangd",
@@ -198,13 +199,13 @@ def test_serena_skill_records_the_language_setup_caveats():
 
 def test_routing_and_worker_skills_point_to_serena():
     workflow = read("skills/osp-workflow/protocol.md")
-    triage = read("skills/osp-triage/SKILL.md")
+    triage = read("skills/osp-triage/references/osp-triage.md")
     for text in (workflow, triage):
         assert "skills/serena/SKILL.md" in text
         assert "Serena is optional" in text
     for path in (
-        "skills/osp-build/SKILL.md",
-        "skills/osp-refactor/SKILL.md",
+        "skills/osp-build/references/osp-build.md",
+        "skills/osp-refactor/references/osp-refactor.md",
         "roles/engineer/SKILL.md",
     ):
         text = read(path).lower()

@@ -1,141 +1,36 @@
 ---
 name: osp-algorithm
-description: '[Design & refactoring] Run an Algorithm work item: formalize the problem, take the client-defined metric, establish a baseline, compare candidates, pre-register the protocol, create child Experiments, prove the instrument with RED/GREEN, and record the verdict. Use when the client asks for an algorithm design or a metric-driven comparison. Not for production feature work, a reproducible bug fix, or a standalone hypothesis (use osp-experiment).'
+description: '[Design & refactoring] Run an Algorithm work item: formalize the problem, metric, baseline, candidates, protocol, and verdict. Not for feature delivery or bugs.'
 ---
 
 # OSP Algorithm
 
-An Algorithm item is a **decision** work item. Its primary document is an
-Algorithm Note; its experiments are **child work items**, not stages inside the
-parent. The client owns the metric, the protocol approval, and the verdict; the
-agent owns formalization and evidence.
+Run an Algorithm work item: formalize the problem, metric, baseline, candidates, protocol, and verdict.
 
-Because those three calls are human-exclusive, each decision gate opens its
-ticket only after a **decision-support brief** is written into the Algorithm
-Note; the brief is gate-enforced. Teaching and explanation rules live in
-`../osp-workflow/teaching.md`.
+## Trigger
 
-## Preconditions
+- Run an Algorithm work item: formalize the problem, metric, baseline, candidates, protocol, and verdict
+- Not for feature delivery or bugs.
 
-- The client's algorithm question and the parent `K<n>` exist on the board.
-- `.osp/capabilities.md` is present; a required capability missing is
-  `BLOCKED: missing <capability>`.
-- The metric is not yet defined by the agent. If the client has not defined it,
-  open an algorithm decision ticket and stop; never infer the objective.
+## Modes
 
-## Route
+| Mode | Reference |
+|---|---|
+| full | `references/osp-algorithm.md` |
+| route: algorithm-decision | `routes/algorithm-decision.md` |
 
-`routes/algorithm-decision.md` owns the stage table, owners, gates, and
-decision-support column. The route runs eleven stages: intake → framing +
-metric gate → formalize → baseline and candidates → Algorithm Note completion
-→ protocol gate → child experiments → instrument TDD → run/measure/verdict →
-propagation and write-back → close.
+## Gates
 
-The metric gate is part of framing: one client touch confirms the problem,
-constraints, and metric. The protocol and verdict are the other two client
-gates. Algorithm has no code merge and no separate acceptance gate; the verdict
-is the acceptance.
+- Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
+- The full contract (`references/osp-algorithm.md`) is authoritative; its gates apply unchanged.
 
-## The decision briefs
+## Stop
 
-Each client gate is a **brief gate**: the same three-piece brief is written into
-the Algorithm Note **before** the ticket opens (≤ 150 words, style rules in
-`../osp-workflow/teaching.md`; the ticket carries a reference to the section):
+- Stop at the boundary defined in `references/osp-algorithm.md`; never self-accept.
 
-1. **Plain-language restatement** — what this gate is asking, in one or two
-   sentences a beginner can parse.
-2. **Candidate trade-off table** —
-   - metric gate: each metric candidate, its direction, its failure mode
-     ("what goes unnoticed when this metric looks fine");
-   - protocol gate: the protocol points in plain words — what pre-registration
-     means and why the protocol freezes;
-   - verdict gate: what adopt / reject / iterate each set in motion next.
-3. **Self-check questions** — 1–3 questions the client should ask themselves,
-   for example "if this metric improves but the product feels worse, whose
-   failure is that?".
+## References
 
-The reviewer checks brief presence and quality at the evidence gate; a gate
-that reaches the client without its brief is blocked, not answered from chat.
-
-## Shared gates
-
-- The client starts this route with you directly. The first step is
-  `/osp-triage`: record type `algorithm`, family `decision`, size, attention
-  budget, links, and create `K<n>`.
-- `../osp-workflow/protocol.md` carries the commit request, worklog, review,
-  write-back, and stage-handoff gates; the verdict is the acceptance, with no
-  code merge.
-- `../osp-workflow/teaching.md` carries the style rules and re-pitch protocol
-  for all client-facing text.
-- Child Experiments follow `osp-experiment`; the parent closes only after every
-  child is done.
-
-## Stage rules
-
-- **Framing and Metric gate**: the client confirms the problem, constraints,
-  and metric in one touch. The agent may propose metric options in the brief but
-  may not choose. Record the metric, its direction, and the acceptance threshold
-  in the **Metric** section. When two or more candidate metrics have genuine
-  defenders, the decision lead **must propose** a stress-test roundtable before
-  the ticket (scenario 3 in `../osp-workflow/roundtable.md`); the user decides
-  whether to convene, it is never a gate, and evidence-backed conclusions feed
-  the brief through the decision lead — the room never writes the Note or the
-  ticket.
-- **Formalize** writes the Problem section from the confirmed framing: input,
-  output, objective, constraints. No method yet, no implementation.
-- **Baseline and candidates**: measure the current method with the same metric
-  and record the command and data version; list at least two candidates with
-  trade-offs and failure modes. A single candidate is a decision, not an
-  algorithm experiment.
-- **Protocol gate**: open a mandatory algorithm ticket with the pre-registered
-  protocol (hypothesis, data, split, metric, stopping rule, compute budget).
-  Do not run before the client approves. After approval, freeze the
-  **Protocol** section; a later change is a new experiment.
-- **Child experiments**: for each hypothesis or candidate comparison, create a
-  child work item:
-
-  ```
-  python scripts/osp_board.py add "<experiment>" \
-    --spec docs/specs/<date>-<experiment>.md --type experiment \
-    --parent K<algorithm>
-  python scripts/osp_board.py move K<child> doing
-  ```
-
-  Write the child Spec from `templates/spec/experiment-spec.md` and record
-  `blocked_by` the parent's protocol approval. Record
-  `protocol_source: K<algorithm>` in the child Spec. If the child stays within
-  the approved metric, direction, threshold, stopping rule, and budget, it adds
-  no human protocol touch; a change opens a new protocol ticket. The parent
-  cannot close until every child is `done`.
-- **Instrument TDD**: before running, write the evaluation/data-pipeline test
-  (RED), then make it pass (GREEN). Record the failing output and the passing
-  command in the Algorithm Note and the child Spec. The hypothesis is not the
-  TDD target; the instrument is.
-- **Run, measure, verdict**: record the exact command, data version, and raw
-  numbers. The client gives the verdict: adopt / reject / iterate. A rejected
-  hypothesis is a successful experiment when the instrument is trustworthy.
-  Record the verdict in the Algorithm Note and the child Experiment Spec.
-  Never self-accept.
-- **Propagation and write-back**: update downstream Specs, ADRs, or TRDs, or
-  mark them unaffected. Update the Algorithm Note status to `accepted` only
-  after the client accepts. Rebuild the docs index, append the worklog, and
-  move the parent to `done` only when all children are done.
-
-## Rules
-
-- No metric invention, no protocol edits after the run, no self-acceptance.
-- No decision ticket without its brief in the Algorithm Note.
-- Roundtable triggers and evidence discipline live in `../osp-workflow/roundtable.md`;
-  the room never writes the Note or opens a ticket.
-- Experiments are child rows with `parent`; do not stuff them into the parent.
-- The Algorithm Note is the primary document; the child Spec is the evidence.
-- Keep the note within its word budget; the template's sections are the contract.
-
-## Checklist
-
-- [ ] The client defined the metric and the protocol was approved before any run.
-- [ ] Every client gate had its three-piece brief in the Note before the ticket.
-- [ ] The baseline and candidates use the same metric.
-- [ ] Every experiment is a child row with `parent` and a frozen pre-registration.
-- [ ] The instrument has RED → GREEN evidence.
-- [ ] The verdict and propagation are recorded; the note is accepted by the client.
+- Full contract: `references/osp-algorithm.md`
+- Shared stage and gate contract: `../osp-workflow/protocol.md`
+- Teaching and explanation rules: `../osp-workflow/teaching.md`
+- route: algorithm-decision: `routes/algorithm-decision.md`

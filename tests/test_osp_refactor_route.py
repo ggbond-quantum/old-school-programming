@@ -22,8 +22,9 @@ def frontmatter(text):
 
 
 def test_refactor_entry_is_a_full_workflow():
-    text = read("skills/osp-refactor/SKILL.md")
-    fields = frontmatter(text)
+    entry = read("skills/osp-refactor/SKILL.md")
+    text = entry + "\n" + read("skills/osp-refactor/references/osp-refactor.md")
+    fields = frontmatter(entry)
     assert fields["name"] == "osp-refactor"
     assert "Not for" in fields["description"]
     for token in (
@@ -86,13 +87,13 @@ def test_refactor_architecture_lane_has_the_tlarge_chain():
 
 
 def test_triage_has_the_refactor_type_and_rubric():
-    skill = read("skills/osp-triage/SKILL.md")
+    skill = read("skills/osp-triage/references/osp-triage.md")
     for token in (
         "| refactor | delivery | Refactor Spec | architect + pm |",
         "| refactor | `osp-refactor` |",
         "refactor (T-small)",
         "refactor (T-large)",
-        "seven work types",
+        "one of seven",
     ):
         assert token in skill, token
 
@@ -124,7 +125,7 @@ def test_baseline_has_refactor_mode():
 
 
 def test_build_and_implement_spec_have_refactor_modes():
-    for rel in ("skills/osp-build/SKILL.md", "skills/osp-build/references/osp-implement-spec.md"):
+    for rel in ("skills/osp-build/references/osp-build.md", "skills/osp-build/references/osp-implement-spec.md"):
         text = read(rel)
         assert "Refactor mode" in text, rel
         assert "behavior baseline" in text.lower(), rel
@@ -132,7 +133,7 @@ def test_build_and_implement_spec_have_refactor_modes():
 
 
 def test_code_review_has_refactor_lens_and_depth():
-    text = read("skills/osp-code-review/SKILL.md")
+    text = read("skills/osp-code-review/references/osp-code-review.md")
     for token in (
         "| Refactor |",
         "`refactor`",
@@ -144,7 +145,7 @@ def test_code_review_has_refactor_lens_and_depth():
 
 
 def test_integrated_acceptance_has_refactor_mode():
-    text = read("skills/osp-integrated-acceptance/SKILL.md")
+    text = read("skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md")
     for token in (
         "Refactor mode",
         "ticket set",
@@ -200,9 +201,9 @@ def test_refactor_is_in_the_am_menu_help_and_readme():
 
 def test_feature_bug_architecture_boundaries_point_to_refactor():
     for rel in (
-        "skills/osp-feature/SKILL.md",
-        "skills/osp-bug/SKILL.md",
-        "skills/osp-architecture/SKILL.md",
+        "skills/osp-feature/references/osp-feature.md",
+        "skills/osp-bug/references/osp-bug.md",
+        "skills/osp-architecture/references/osp-architecture.md",
     ):
         assert "osp-refactor" in read(rel), rel
 

@@ -44,8 +44,10 @@ def test_roundtable_contract_references_neighbors_without_restating_them():
 
 
 def test_party_mode_keeps_name_and_gains_effectiveness_mechanisms():
-    text = _read("skills", "osp-party-mode", "SKILL.md")
-    fields = parse_front_matter(text)
+    entry = _read("skills", "osp-party-mode", "SKILL.md")
+    text = entry + "\n" + _read(
+        "skills", "osp-party-mode", "references", "osp-party-mode.md")
+    fields = parse_front_matter(entry)
     assert fields["name"] == "osp-party-mode"
     # Open-ended session rule is preserved verbatim.
     assert "keep going until the user signals done" in text
@@ -115,10 +117,10 @@ def test_routes_reference_the_roundtable_contract_at_trigger_points():
     for text in (feature_agile, feature_arch):
         assert "../osp-workflow/roundtable.md" in text
         assert "roundtable" in text.lower()
-    arch = _read("skills", "osp-architecture", "SKILL.md")
+    arch = _read("skills", "osp-architecture", "references", "osp-architecture.md")
     assert "../osp-workflow/roundtable.md" in arch
     # The reference sits with the one-way-door material, not in isolation.
     assert "One-way door" in arch
-    algo = _read("skills", "osp-algorithm", "SKILL.md")
+    algo = _read("skills", "osp-algorithm", "references", "osp-algorithm.md")
     assert "../osp-workflow/roundtable.md" in algo
     assert "Metric gate" in algo

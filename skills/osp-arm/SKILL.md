@@ -1,20 +1,33 @@
 ---
 name: osp-arm
-description: '[Process & team] Switch the OSP enforcement mode and boundary configuration (OBSERVING ⇄ ARMED, files scope, deps/hash policies). Every change must be confirmed item by item with the user first.'
+description: '[Process & team] Switch the OSP enforcement mode and boundary configuration (OBSERVING/ARMED, files scope, deps/hash policies); confirm each change.'
 ---
 
 # OSP Arm
 
-Perform the following:
+Switch the OSP enforcement mode and boundary configuration (OBSERVING/ARMED, files scope, deps/hash policies); confirm each change.
 
-1. Read `.osp/contract.json` and present the current configuration to the user:
-   - Mode (OBSERVING = observe and record only; ARMED = machine-enforced)
-   - files scope (null = unrestricted; a list = whitelist)
-   - deps policy (ask = confirm before manifest edits; allow = pass through)
-   - hash policy (ask = confirm before unrequested hash operations; allow = pass through)
-2. Ask which item the user wants to change. Confirm only the items the user names — never touch the others.
-3. After confirmation, use the Edit tool to modify the matching field of `.osp/contract.json` (keep the JSON structure intact; other fields unchanged).
-4. Read the file back to confirm the write, then repeat the new configuration to the user.
-5. Remind: in OBSERVING mode hooks only record (see "would_block" previews via `/osp-status`); in ARMED mode out-of-bounds actions are machine-denied, and `/osp-why` explains any denial.
+## Trigger
 
-Suggested progression (optional, not enforced): observe in OBSERVING for a few rounds, check that the would_block previews in the ledger match expectations, then switch to ARMED — progressive adoption.
+- Switch the OSP enforcement mode and boundary configuration (OBSERVING/ARMED, files scope, deps/hash policies); confirm each change
+- See Boundaries in the full contract.
+
+## Modes
+
+| Mode | Reference |
+|---|---|
+| full | `references/osp-arm.md` |
+
+## Gates
+
+- Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
+- The full contract (`references/osp-arm.md`) is authoritative; its gates apply unchanged.
+
+## Stop
+
+- Stop at the boundary defined in `references/osp-arm.md`; never self-accept.
+
+## References
+
+- Full contract: `references/osp-arm.md`
+- Shared stage and gate contract: `../osp-workflow/protocol.md`

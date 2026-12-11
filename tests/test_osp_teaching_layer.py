@@ -29,8 +29,9 @@ def test_teaching_contract_has_no_gate_of_its_own():
 
 
 def test_osp_why_gains_repitch_and_defers_style_to_the_contract():
-    text = _read("skills", "osp-why", "SKILL.md")
-    fields = parse_front_matter(text)
+    entry = _read("skills", "osp-why", "SKILL.md")
+    text = entry + "\n" + _read("skills", "osp-why", "references", "osp-why.md")
+    fields = parse_front_matter(entry)
     assert fields["name"] == "osp-why"
     assert "re-pitch" in fields["description"].lower()
     assert "../osp-workflow/teaching.md" in text
@@ -41,10 +42,12 @@ def test_osp_why_gains_repitch_and_defers_style_to_the_contract():
 
 
 def test_osp_architecture_route_has_full_stage_table_and_brief_gate():
-    skill = _read("skills", "osp-architecture", "SKILL.md")
+    entry = _read("skills", "osp-architecture", "SKILL.md")
+    skill = entry + "\n" + _read(
+        "skills", "osp-architecture", "references", "osp-architecture.md")
     text = _read("skills", "osp-architecture", "routes", "architecture-decision.md")
     assert "basic content" not in skill.lower()
-    fields = parse_front_matter(skill)
+    fields = parse_front_matter(entry)
     assert fields["name"] == "osp-architecture"
     for stage in (
         "| 1 | Intake",
@@ -81,8 +84,10 @@ def test_decision_routes_have_framing_and_close():
 
 
 def test_osp_algorithm_route_has_stage_table_and_three_brief_gates():
-    text = _read("skills", "osp-algorithm", "SKILL.md")
-    fields = parse_front_matter(text)
+    entry = _read("skills", "osp-algorithm", "SKILL.md")
+    text = entry + "\n" + _read(
+        "skills", "osp-algorithm", "references", "osp-algorithm.md")
+    fields = parse_front_matter(entry)
     assert fields["name"] == "osp-algorithm"
     for gate in ("Metric gate", "Protocol gate", "verdict"):
         assert gate in text

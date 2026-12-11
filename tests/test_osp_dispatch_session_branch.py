@@ -29,7 +29,7 @@ def test_am_role_requires_the_working_directory_before_triage():
 
 
 def test_triage_refuses_without_a_working_directory():
-    triage = read("skills/osp-triage/SKILL.md")
+    triage = read("skills/osp-triage/references/osp-triage.md")
     assert "Project dir:" in triage
     assert "ask the client" in triage
     assert "do not create" in triage
@@ -81,7 +81,7 @@ def test_project_dir_replaces_the_work_dir_label():
     for path in (
         "roles/am/SKILL.md",
         "roles/pm/SKILL.md",
-        "skills/osp-triage/SKILL.md",
+        "skills/osp-triage/references/osp-triage.md",
         "skills/osp-triage/references/osp-dispatch.md",
     ):
         text = read(path)

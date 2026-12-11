@@ -118,7 +118,7 @@ def test_direct_handoff_chain_is_router_pm_specialist():
 
 
 def test_shared_skills_name_the_route_leads():
-    triage = read("skills/osp-triage/SKILL.md")
+    triage = read("skills/osp-triage/references/osp-triage.md")
     attention = read("skills/osp-workflow/osp-attention.md")
     merge = read("skills/osp-pr/references/osp-merge.md")
     assert "router" in triage and "decision lead" in triage

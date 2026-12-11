@@ -236,7 +236,7 @@ def test_query_cli_without_full_file_degrades(tmp_path, monkeypatch, capsys):
 
 
 def test_prose_requires_capability_fields():
-    triage = (REPO / "skills" / "osp-triage" / "SKILL.md").read_text(encoding="utf-8")
+    triage = (REPO / "skills" / "osp-triage" / "references" / "osp-triage.md").read_text(encoding="utf-8")
     assert "capability" in triage
     assert "tool" in triage
     assert "fallback" in triage

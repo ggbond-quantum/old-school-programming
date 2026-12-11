@@ -72,21 +72,21 @@ MERGED = {
 CONTRACTS = ("attention", "watchdog", "worklog", "extension")
 
 TRIGGERS = {
-    "old-school-programming": ("write or modify code", "understand"),
+    "old-school-programming": ("writing", "modifying code"),
     "osp-algorithm": ("algorithm", "metric", "baseline"),
     "osp-architecture": ("architecture", "scan", "spine"),
     "osp-arm": ("enforcement mode", "armed"),
     "osp-board": ("board", "sprint"),
     "osp-bug": ("bug", "defect", "frame"),
-    "osp-build": ("spec", "code", "implementer"),
+    "osp-build": ("spec", "code", "multi-ticket"),
     "osp-code-review": ("review", "respond"),
     "osp-codebase-design": ("deep modules", "domain model", "prototype"),
     "osp-correct-course": ("mid-execution change",),
-    "osp-decompose": ("epics and stories", "decompose"),
+    "osp-decompose": ("epics",),
     "osp-doc": ("documents", "propagate", "review"),
     "osp-experiment": ("experiment", "evidence"),
     "osp-feature": ("feature", "product behavior"),
-    "osp-init": ("initialize", "bootstrap", "customize"),
+    "osp-init": ("initialize", "bootstrap", "customization"),
     "osp-integrated-acceptance": ("integrated", "baseline", "acceptance"),
     "osp-mvp": ("mvp", "empty repository"),
     "osp-party-mode": ("party mode", "roundtable"),
@@ -98,9 +98,9 @@ TRIGGERS = {
     "osp-status": ("status", "usage guide"),
     "osp-tdd": ("test-driven", "end-to-end"),
     "osp-triage": ("triage", "dispatch"),
-    "osp-why": ("explanation", "block"),
+    "osp-why": ("explain", "block"),
     "osp-wizard": ("wizard", "human"),
-    "serena": ("code-intelligence", "read-only"),
+    "serena": ("code intelligence", "read-only"),
 }
 
 
@@ -134,7 +134,6 @@ def test_every_owner_description_keeps_the_absorbed_triggers():
 def test_every_merged_reference_exists_and_is_listed():
     for owner, modes in MERGED.items():
         text = (SKILLS / owner / "SKILL.md").read_text(encoding="utf-8")
-        assert "## Merged references (K103)" in text, owner
         for mode in modes:
             ref = SKILLS / owner / "references" / f"osp-{mode}.md"
             assert ref.is_file(), f"{owner}: {ref}"

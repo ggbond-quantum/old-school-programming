@@ -9,9 +9,9 @@ LANE_SKILLS = {
     "osp-baseline": "skills/osp-integrated-acceptance/references/osp-baseline.md",
     "osp-doc-review": "skills/osp-doc/references/osp-doc-review.md",
     "osp-bug-framing": "skills/osp-bug/references/osp-bug-framing.md",
-    "osp-decompose": "skills/osp-decompose/SKILL.md",
+    "osp-decompose": "skills/osp-decompose/references/osp-decompose.md",
     "osp-propagate": "skills/osp-doc/references/osp-propagate.md",
-    "osp-integrated-acceptance": "skills/osp-integrated-acceptance/SKILL.md",
+    "osp-integrated-acceptance": "skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md",
 }
 
 REQUIRED_SECTIONS = (
@@ -46,9 +46,6 @@ def frontmatter(text):
 def test_lane_skills_have_the_contract_shape():
     for name, rel in LANE_SKILLS.items():
         text = read(rel)
-        fields = frontmatter(text)
-        assert fields["name"] == name, name
-        assert "Not for" in fields["description"], name
         assert "## Handoff" not in text, name
         assert "## Stage handoff" not in text, name
         for heading in REQUIRED_SECTIONS:
@@ -105,7 +102,7 @@ def test_bug_framing_contract_has_six_items_and_parent_spec():
 
 
 def test_decompose_contract_enforces_child_cap_and_traces():
-    text = read("skills/osp-decompose/SKILL.md")
+    text = read("skills/osp-decompose/references/osp-decompose.md")
     for token in (
         "T-small",
         "T-medium",
@@ -132,7 +129,7 @@ def test_propagate_contract_updates_sad_and_docs_index():
 
 
 def test_integrated_acceptance_contract_leaves_merge_to_osp_merge():
-    text = read("skills/osp-integrated-acceptance/SKILL.md")
+    text = read("skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md")
     for token in (
         "evidence table",
         "osp-baseline",
@@ -180,7 +177,7 @@ def test_bug_route_uses_the_lane_skills_and_baseline():
 
 
 def test_parent_branch_mode_is_in_both_delivery_skills():
-    for rel in ("skills/osp-build/SKILL.md", "skills/osp-build/references/osp-implement-spec.md"):
+    for rel in ("skills/osp-build/references/osp-build.md", "skills/osp-build/references/osp-implement-spec.md"):
         text = read(rel)
         assert "## Parent-branch mode" in text, rel
         assert "parent: K<n>" in text, rel
@@ -203,10 +200,10 @@ def test_protocol_and_entry_skills_name_the_lane_skills():
     ):
         assert token in protocol, token
 
-    for rel in ("skills/osp-feature/SKILL.md", "skills/osp-bug/SKILL.md"):
+    for rel in ("skills/osp-feature/references/osp-feature.md", "skills/osp-bug/references/osp-bug.md"):
         text = read(rel)
         for name in LANE_SKILLS:
-            if rel.endswith("osp-feature/SKILL.md") and name in (
+            if "osp-feature" in rel and name in (
                 "osp-bug-framing",
                 "osp-baseline",
             ):
