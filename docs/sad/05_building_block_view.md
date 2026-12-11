@@ -125,7 +125,7 @@ package removed; `architect` is the single architecture role (it absorbed the
 ADR-drafting menu entry).
 
 **Package contents:** `SOUL.md` (persona: Basics bootstrap, Identity,
-Communication style, Principles — the first file a bot receives),
+Principles — the first file a bot receives),
 `role.toml` (machine config: `id`, `name`, `title`, mission, `menu`), and
 `SKILL.md` (operating procedure). Worklogs live in
 `.osp/roles/<id>/worklog.jsonl`, not in the role package. The route lead curates
