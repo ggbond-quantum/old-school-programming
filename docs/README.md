@@ -248,7 +248,9 @@ the ticket queue, slots, and checkpoints.`/osp-triage` in dispatch mode builds a
 events back to files (`scripts/osp_events.py`); `/osp-pr` in merge mode enforces the local
 branch merge gate (`scripts/osp_merge_gate.py`). `/osp-algorithm` runs an
 Algorithm Note with child Experiments and the pre-registered protocol. The other
-`osp-*` skills cover documents, research, review, and role work.
+`osp-*` skills cover documents, research, review, and role work. Every
+registered `SKILL.md` is a five-section entry (Trigger / Modes / Gates / Stop /
+References); its authoritative full body lives in `references/<owner>.md`.
 `skills/serena` is the optional code-intelligence advisory: with the Serena MCP
 installed, query symbols and references before broad file reads; the fallback is
 file reads + grep, and a missing Serena never blocks a work item.

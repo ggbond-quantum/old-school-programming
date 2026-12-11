@@ -151,7 +151,10 @@ preferred context channel; documents fill only what the log cannot answer.
 | Code intelligence | `serena` | Optional read-only symbol navigation, references, and diagnostics when the Serena MCP is installed; edits stay in the normal editor; fallback is file reads + grep. |
 
 **Interface:** every skill has `name` and `description` front-matter and a
-`SKILL.md`; the host loads only the skill it needs.
+`SKILL.md`; the host loads only the skill it needs. Since K104 every
+`SKILL.md` is a five-section entry (Trigger / Modes / Gates / Stop /
+References) of at most 120 lines; the authoritative full body lives in
+`references/<owner>.md`.
 
 The `help` mode of `osp-status` is a static, user-invoked beginner guide to the
 seven workflows; it reads no project state and lists no roles or skills. The
