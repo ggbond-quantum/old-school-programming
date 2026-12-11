@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.4.1
-applies_to: 0.4.1
+version: 0.4.2
+applies_to: 0.4.2
 ---
 
 # 08 Crosscutting Concepts

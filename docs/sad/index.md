@@ -1,13 +1,13 @@
 ---
 type: sad
-version: 0.4.1
-applies_to: 0.4.1
+version: 0.4.2
+applies_to: 0.4.2
 ---
 
 # Software Architecture Document — Old-School Programming (OSP)
 
 - Status: living (current architecture, not a dated snapshot)
-- Applies to: OSP 0.4.1
+- Applies to: OSP 0.4.2
 - Owner: `architect` (sole writer); the route lead schedules updates; the
   reviewer checks consistency with the decision log.
 - Entry point: this file. Every section is a view of the same system at the same
