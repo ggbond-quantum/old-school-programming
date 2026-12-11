@@ -33,7 +33,7 @@ flowchart TB
     end
     subgraph Roles[roles/]
         Manager[am]
-        Counsel[pm, architect, algo-designer, ux-designer, ui-designer, b-analyst, builder]
+        Counsel[pm, architect, algo-designer, ui-designer, builder]
         Execution[engineer, reviewer]
     end
     subgraph Skills[skills/]
@@ -114,17 +114,15 @@ decoupled from any particular agent id.
 | Worker lead | `pm` | Yes | Owns every delivery item in both modes: delivery client interface, PRD/Spec, specialist chain, review loop, commit batch, done signal; relay router. |
 | Decision lead | `architect` | Yes | User-initiated architecture decisions, SAD, invariants, ADRs; PM-dispatched design worker inside delivery items. |
 | Decision lead | `algo-designer` | Yes | User-initiated algorithm decisions, problem formalization, metrics, baselines, protocol, Algorithm Note; PM-dispatched design worker inside delivery items. |
-| Counsel | `ux-designer` | On demand | Flows, states, interaction contracts. |
 | Counsel | `ui-designer` | On demand (implementation) | UI design, game-engine operation, game-asset management, 3D modeling. |
-| Counsel | `b-analyst` | On demand | Early exploration, research, feasibility. |
 | Counsel | `builder` | On demand | Design and evolve role packages. |
 | Execution | `engineer` | No | Implementation, TDD, small steps, evidence. |
 | Execution | `reviewer` | No | Independent review, evidence, write-back. |
 
-Retired roles keep their directories and worklogs: `dev` (merged into
-`engineer`) is marked inactive in `role.toml`. `osp-architect` was merged into
-`architect` in K79 and its package removed; `architect` is the single
-architecture role (it absorbed the ADR-drafting menu entry).
+The retired `dev` package (merged into `engineer`) was removed by client
+decision in K106. `osp-architect` was merged into `architect` in K79 and its
+package removed; `architect` is the single architecture role (it absorbed the
+ADR-drafting menu entry).
 
 **Package contents:** `SOUL.md` (persona: Basics bootstrap, Identity,
 Communication style, Principles — the first file a bot receives),
@@ -153,8 +151,9 @@ preferred context channel; documents fill only what the log cannot answer.
 **Interface:** every skill has `name` and `description` front-matter and a
 `SKILL.md`; the host loads only the skill it needs. Since K104 every
 `SKILL.md` is a five-section entry (Trigger / Modes / Gates / Stop /
-References) of at most 120 lines; the authoritative full body lives in
-`references/<owner>.md`.
+References) of at most 120 lines; the authoritative full body starts in
+`references/<owner>.md` and may split by topic (for example the Serena tool
+catalog and the per-language setup guides).
 
 The `help` mode of `osp-status` is a static, user-invoked beginner guide to the
 seven workflows; it reads no project state and lists no roles or skills. The

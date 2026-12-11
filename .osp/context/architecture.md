@@ -24,7 +24,7 @@ graph TD
 - `.trae/` (5 entries): documents/, hooks.json, hooks.json.bak-20261201220049, runtime-reinstall/, trae-sandbox-hardening/
 - `docs/` (10 entries): README.md, adr/, handoff/, intent/, plans/, prd/, research/, sad/, specs/, trd/
 - `evals/` (4 entries): README.md, cases/, run_evals.py, test_osp_board.py
-- `roles/` (11 entries): algo-designer/, am/, architect/, b-analyst/, builder/, dev/, engineer/, pm/, reviewer/, ui-designer/, ux-designer/
+- `roles/` (8 entries): algo-designer/, am/, architect/, builder/, engineer/, pm/, reviewer/, ui-designer/
 - `rules/` (1 entries): osp-core.md
 - `scripts/` (21 entries): __init__.py, osp_attention.py, osp_board.py, osp_bootstrap.py, osp_brief.py, osp_capabilities.py, osp_check.py, osp_cleanup.py, osp_commit_gate.py, osp_docs_index.py, osp_events.py, osp_hook.py…
 - `skills/` (58 entries): old-school-programming/, osp-advanced-elicitation/, osp-algorithm/, osp-architecture/, osp-architecture-design/, osp-architecture-scan/, osp-arm/, osp-attention/, osp-baseline/, osp-board/, osp-bootstrap/, osp-brainstorming/…

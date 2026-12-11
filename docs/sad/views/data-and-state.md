@@ -274,7 +274,7 @@ is machine-local; project content stays in the project's `.osp/`.
   documents require front-matter.
 - **Legacy kanban:** K1–K36 are `type=legacy`, `status=done`; do not backfill
   types or links; K37 onward uses the new schema.
-- **Legacy roles:** `dev` stays as an inactive package with its worklog;
+- **Legacy roles:** the retired `dev` package was removed in K106;
   `osp-architect` was merged into `architect` (K79) and its package removed.
 - **Legacy data:** `.osp/roles.db` was removed in K81 (client decision); no
   reader depended on it, and the durable audit trail lives in the tracked

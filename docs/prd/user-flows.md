@@ -12,7 +12,7 @@ applies_to: 0.4.2
 ## Personas
 
 Seed list from SAD 03 — the human client, the Account Manager, the specialists
-(pm, architect, algo-designer, ux, b-analyst, builder), the workers
+(pm, architect, algo-designer, ui-designer, builder), the workers
 (engineer, reviewer), and the maintainer. Describe each persona's goal and
 attention budget in product terms.
 
