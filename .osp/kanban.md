@@ -112,3 +112,4 @@
 | K103 | Consolidate the skill surface by phase (59 -> 29 registered skills) | refactor | done | docs/specs/2026-12-11-skill-surface-phase-consolidation.md | 2026-12-11T22:10:08 |  |  |
 | K104 | Slim skill specs to the five-section surface | refactor | done | docs/specs/2026-12-11-skill-spec-slimming.md | 2026-12-11T22:38:14 |  |  |
 | K105 | Add term lookup to the osp-why explanation channel | feature | done | docs/specs/2026-12-11-osp-why-term-lookup.md | 2026-12-11T22:46:52 |  |  |
+| K106 | Slim the role surface to eight roles | refactor | done | docs/specs/2026-12-11-role-surface-slimming.md | 2026-12-11T23:16:20 |  |  |
