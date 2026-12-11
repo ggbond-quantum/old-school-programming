@@ -269,6 +269,16 @@ def test_workflow_routes_capabilities_before_dispatch():
     assert ".osp/capabilities.md" in text
 
 
+def test_each_route_names_its_own_workflow_as_loader():
+    routes = sorted((REPO / "skills").glob("osp-*/routes/*.md"))
+    assert routes
+    for route in routes:
+        text = " ".join(route.read_text(encoding="utf-8").split())
+        workflow = route.parents[1].name
+        assert f"loaded by `{workflow}`" in text, route
+        assert "loaded by `osp-workflow`" not in text, route
+
+
 def test_all_roles_carry_preflight_and_routing_gap():
     role_files = sorted((REPO / "roles").glob("*/SKILL.md"))
     assert len(role_files) == 11  # K79 merged osp-architect; K92 merged r-analyst into pm

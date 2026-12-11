@@ -1,6 +1,6 @@
 # Feature Agile Lane — T-small and T-medium
 
-This route is loaded by `osp-workflow` after triage. It defines the stages, the
+This route is loaded by `osp-feature` after triage. It defines the stages, the
 stage owner, the artifact, the gate, and the human touch. Shared gates live in
 `../../osp-workflow/protocol.md`; the size rubric lives in `../../osp-triage/triage.md`.
 
