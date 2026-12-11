@@ -269,7 +269,9 @@ the route lead includes
 the latest thread events in the bounded brief.
 
 `/osp-status` in help mode is a static, user-invoked beginner guide to the seven workflows; use
-`/osp-status` for state and `/osp-why` for explanations.
+`/osp-status` for state and `/osp-why` for explanations; `/osp-why` also
+answers term or concept questions from `docs/CONTEXT.md` and proposes a
+glossary delta when a term is missing.
 
 The seven user-facing workflows are `osp-feature`, `osp-bug`, `osp-refactor`,
 `osp-experiment`, `osp-architecture`, `osp-algorithm`, and `osp-mvp`;
