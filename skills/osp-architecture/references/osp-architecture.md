@@ -44,7 +44,7 @@ One pipeline; the decision class recorded at intake controls compression:
   blocks the ticket, it does not reach the client.
 - **Option comparison (stage 6)**: when two or more viable designs remain at
   the option checkpoint, the decision lead **must propose** a roundtable to weigh them
-  (`architect`, `engineer`, `dev`; scenario 2 in `../osp-workflow/roundtable.md`).
+  (`architect`, `engineer`; scenario 2 in `../osp-workflow/roundtable.md`).
   The user decides; it is never a gate and never a ticket.
 - **One-way-door stress test**: before the stage-8 ticket opens, the decision
   lead **must propose** a stress-test roundtable to attack the emerging decision

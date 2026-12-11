@@ -12,7 +12,7 @@ sequence, the artifacts, the gates, and the human decisions.
 | 1 | intake | router | Parent work item `K<n>`, size T-large, route architecture | intake | No |
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition`: PM Socratic + brainstorming/deep-recon; grill at least one round (up to 10); parent Spec + PRD; requirement commit | requirement commit + framing tickets | 1–10 rounds (<=4 questions each) |
 | 3 | full-repo scan | architect | `osp-architecture-scan` mode `full`: `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
-| 4 | UX contract | ux-designer | `osp-ux`: PRD `user-flows.md` / `features.md`; SAD/change-TRD delta proposals | delta | No |
+| 4 | UX contract | pm | `osp-ux`: PRD `user-flows.md` / `features.md`; SAD/change-TRD delta proposals | delta | No |
 | 5 | domain model | architect | `osp-domain-modeling`: `docs/CONTEXT.md` + SAD/change-TRD delta | delta | No |
 | 6 | codebase design | architect | `osp-codebase-design`: change-TRD module/seam delta + SAD view proposal | delta | No |
 | 7 | architecture design | architect | `osp-architecture-design`: change-level TRD + ADR(s) with plain-language summary + SAD view deltas | delta | No |
@@ -69,7 +69,7 @@ design**.
   conflict appears that grill rounds cannot dissolve (scenario 1 in
   `../../osp-workflow/roundtable.md`); (b) architecture design, when two or
   more viable designs must be weighed before the ADR draft (scenario 2,
-  `architect` + `dev`/`engineer`); (c) before the one-way-door ticket opens, a
+  `architect` + `engineer`); (c) before the one-way-door ticket opens, a
   stress test with the independent mode suggested (scenario 3). The worker lead
   must propose; the user decides; never a gate, never a ticket.
 - One-way doors are decided by the client using the ADR plain-language summary;

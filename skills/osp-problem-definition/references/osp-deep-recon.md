@@ -135,4 +135,4 @@ Evidence to show the user: the note path, claims by status (verified, single-sou
 - Do not write PRD sections here; hand the evidence to `osp-product-brief`.
 - If a source is paywalled or unreachable, record that; do not guess its contents.
 
-If the analyst persona is active, read `roles/b-analyst/` before greeting.
+If the PM is active, read `roles/pm/` before greeting.

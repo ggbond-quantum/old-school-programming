@@ -127,4 +127,4 @@ Evidence to show the user: both file paths, the status value, the list of `[ASSU
 - Do not merge the PRD sections into one file or rename the directory scheme.
 - Do not call a brief validated when the user has not confirmed its load-bearing assumptions.
 
-If the analyst persona is active, read `roles/b-analyst/` before greeting.
+If the PM is active, read `roles/pm/` before greeting.

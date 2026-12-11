@@ -13,7 +13,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition` (Socratic + conditional brainstorming/deep-recon); grill <=6 rounds, <=4 questions each; living PRD six files; parent Spec skeleton; requirement commit | requirement commit + G1 | Yes (G1) |
 | 3 | MVP scope | pm (worker lead) | In/out list, success metric, demo path -> PRD `features.md`/`roadmap.md` + parent Spec acceptance themes | delta + G2 | Yes (G2) |
 | 4 | greenfield recon | architect | `osp-architecture-scan` mode `greenfield`: repository, documents, toolchain, external dependencies, reference implementations, constraints, unknowns; receipt; no invented import graph | scan | No |
-| 5 | UX contract (conditional) | ux-designer | `osp-ux` only when the MVP has a user-visible interface -> PRD `user-flows.md`/`features.md` | delta | No |
+| 5 | UX contract (conditional) | pm | `osp-ux` only when the MVP has a user-visible interface -> PRD `user-flows.md`/`features.md` | delta | No |
 | 6 | domain model | architect | `osp-domain-modeling` -> `docs/CONTEXT.md` + SAD delta proposal | delta | No |
 | 7 | initial codebase design | architect | `osp-codebase-design` blank-slate mode -> module map and seams -> SAD 05/08 + TRD module chapter | delta | No |
 | 8 | architecture bootstrap | architect | `osp-architecture-design` bootstrap mode -> SAD twelve sections + `index.md` + `views/data-and-state.md` at `0.1.0`; full change TRD; ADR(s) with plain-language summary; decision-log seed | delta | No |

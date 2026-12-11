@@ -152,4 +152,4 @@ Evidence to show the user: the note path, the count of `idea:` lines, the number
 - Do not fabricate ideas in Facilitator stance, and do not decide for the user.
 - Do not edit or reorder the session log to make the story cleaner.
 
-If the analyst persona is active, read `roles/b-analyst/` before greeting.
+If the PM is active, read `roles/pm/` before greeting.

@@ -10,15 +10,15 @@ When a route lead **proposes** a room under `../osp-workflow/roundtable.md` (req
 
 ## Cast the room
 
-Pick two to four roles from the ten packages, chosen for the tension in the question:
+Pick two to four roles from the eight packages, chosen for the tension in the question:
 
 | Question shape | Roles |
 |---|---|
-| Product shaping, scope, and users | `pm`, `b-analyst`, `ux-designer` |
-| Technical design and trade-offs | `architect`, `dev`, `engineer` |
-| Reviewing a finished change | `reviewer`, `dev`, `architect` |
-| Requirement wrangling | `pm`, `b-analyst` |
-| Role or agent design | `builder`, `dev` |
+| Product shaping, scope, and users | `pm`, `architect`, `ui-designer` |
+| Technical design and trade-offs | `architect`, `engineer` |
+| Reviewing a finished change | `reviewer`, `architect`, `engineer` |
+| Requirement wrangling | `pm`, `architect` |
+| Role or agent design | `builder`, `architect` |
 | Delivery pressure versus quality | `pm`, `engineer`, `reviewer` |
 
 Rules:

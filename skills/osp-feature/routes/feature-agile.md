@@ -37,8 +37,8 @@ Rules:
 |---|---|---|---|---|---|
 | 1 | intake | router | Work item `K<n>`, size T-medium, route agile | intake | No |
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition`: PM Socratic + conditional brainstorming/deep-recon; grill at least one round (up to 5); PM writes the living PRD and the Spec (framing baseline); requirement commit | requirement commit + framing tickets | 1–5 rounds (<=4 questions each) |
-| 3 | architecture design deltas | ux-designer, then architect (PM-dispatched) | Ordered: `osp-ux` if user-visible -> `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design`; the architect merges SAD/change-TRD deltas. No PRD/Spec edits here; downstream consequences go to the change TRD `## Downstream deltas`. | design deltas recorded | One-way doors only |
-| 4 | document convergence | PM + ux-designer; architect finalizes | One pass per document: PM syncs the Spec once; PM and UX sync the PRD once on disjoint files; architect finalizes the change TRD/SAD. One review covers all. | convergence | No |
+| 3 | architecture design deltas | pm (UX via osp-prd), then architect (PM-dispatched) | Ordered: `osp-ux` if user-visible -> `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design`; the architect merges SAD/change-TRD deltas. No PRD/Spec edits here; downstream consequences go to the change TRD `## Downstream deltas`. | design deltas recorded | One-way doors only |
+| 4 | document convergence | PM; architect finalizes | One pass per document: PM syncs the Spec once; PM and UX sync the PRD once on disjoint files; architect finalizes the change TRD/SAD. One review covers all. | convergence | No |
 | 5 | implement | engineer (PM-dispatched) | `osp-build` (full plan if over the threshold) + `osp-tdd`; files and evidence reported to the PM | review baseline | No |
 | 6 | review | reviewer (conditional) | `## Review` section + worklog; reviews the worktree before commit | review | No |
 | 7 | commit + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined merge+accept ticket | commit + merge+accept | Yes, once |
@@ -59,7 +59,7 @@ Rules:
 - **Roundtable proposal (framing)**: when the framing surfaces a real
   requirement or scope conflict — goals or stakeholders pulling in opposite
   directions that grill rounds cannot dissolve — the worker lead must propose a
-  roundtable (`pm`, `b-analyst`; scenario 1 in
+  roundtable (`pm`, `architect`; scenario 1 in
   `../../osp-workflow/roundtable.md`). The user decides whether to convene;
   it is never a gate and never a ticket.
 - The architecture stage uses the living SAD plus a change TRD when needed: `osp-ux` (if user-visible),
