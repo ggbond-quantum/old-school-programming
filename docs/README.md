@@ -207,7 +207,7 @@ A missing hook means the gate is offline; `python scripts/osp_install.py
 ## Work logs
 
 Canonical ledger: `.osp/roles/<id>/worklog.jsonl`, append-only. Schema v2
-(contract: [`skills/osp-worklog/SKILL.md`](../skills/osp-worklog/SKILL.md)):
+(contract: [`skills/osp-workflow/osp-worklog.md`](../skills/osp-workflow/osp-worklog.md)):
 `date` is a minute-stamp (`YYYY-MM-DDTHH:MM`), `role_id`/`orca_session_id`/
 `worktree_id` are auto-filled by the writer, `commit` carries the artifact
 commit prefix, `evidence` carries the proof, and a non-empty `decision` marks a
@@ -244,15 +244,15 @@ start with their decision lead;
 The shared contracts live in `skills/osp-workflow/protocol.md` — a document
 directory, not a skill ([ADR 2026-12-11](adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
 `/osp-triage` classifies a request and `/osp-attention` owns
-the ticket queue, slots, and checkpoints.`/osp-dispatch` builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
-events back to files (`scripts/osp_events.py`); `/osp-merge` enforces the local
+the ticket queue, slots, and checkpoints.`/osp-triage` in dispatch mode builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
+events back to files (`scripts/osp_events.py`); `/osp-pr` in merge mode enforces the local
 branch merge gate (`scripts/osp_merge_gate.py`). `/osp-algorithm` runs an
 Algorithm Note with child Experiments and the pre-registered protocol. The other
 `osp-*` skills cover documents, research, review, and role work.
 `skills/serena` is the optional code-intelligence advisory: with the Serena MCP
 installed, query symbols and references before broad file reads; the fallback is
 file reads + grep, and a missing Serena never blocks a work item.
-`skills/osp-extension` owns the declarative extension interface:
+`skills/osp-workflow/osp-extension.md` owns the declarative extension interface:
 `.osp/extensions.json` registers future software-engineering disciplines with
 stages, checks, document requirements, and an optional skill; the plan opts in
 with `Extensions:`, and `scripts/osp_extension.py check` validates it.
@@ -266,7 +266,7 @@ checkpoints. A thread groups events for one work item or external PR/IM topic;
 the route lead includes
 the latest thread events in the bounded brief.
 
-`/osp-help` is a static, user-invoked beginner guide to the seven workflows; use
+`/osp-status` in help mode is a static, user-invoked beginner guide to the seven workflows; use
 `/osp-status` for state and `/osp-why` for explanations.
 
 The seven user-facing workflows are `osp-feature`, `osp-bug`, `osp-refactor`,
@@ -419,7 +419,7 @@ the plugin with `python scripts/osp_package.py --install`.
 
 ## Bootstrap contract (Phase 3)
 
-`/osp-bootstrap` skill (or `python scripts/osp_bootstrap.py`) distills repo setup
+`/osp-init` in bootstrap mode (or `python scripts/osp_bootstrap.py`) distills repo setup
 into `.osp/bootstrap/contract.md`: install steps (recorded only — side-effectful,
 never auto-run) and verify steps (really executed, real exit codes). Freshness
 evidence is append-only in `.osp/bootstrap/trajectory.jsonl` (gitignored).

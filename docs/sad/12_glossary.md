@@ -72,3 +72,7 @@ terms.
 | **Capability inventory** | The generated per-agent list of installed skills, plugins, MCP servers, and CLIs in `.osp/capabilities.md` (compact) and `.osp/capabilities-full.json` (full); no domain classification. The full JSON is queried with `--find`, never read whole. |
 | **Role menu** | A `[[menu]]` entry in `role.toml`; a responsibility extension, not a tool whitelist. |
 | **Overlapping skill spec** | An external skill whose function OSP already absorbed; not a dependency. |
+| **Skill owner** | A retained skill that runs one software-engineering phase or work type; absorbed support skills live in its `references/` and load only for that mode. |
+| **Merged reference** | The unchanged body of an absorbed skill at `skills/<owner>/references/<skill>.md`, listed in the owner's merged-reference table. |
+| **Internal contract** | A mechanism document under `skills/osp-workflow/` (attention, watchdog, worklog, extension) loaded by path and not registered as a skill. |
+| **Phase label** | The bracketed phase prefix on every registered description (`Requirements & product`, `Process & team`, `Design & refactoring`, `Testing & quality`). |

@@ -143,22 +143,19 @@ preferred context channel; documents fill only what the log cannot answer.
 | Group | Skills | Responsibility |
 |---|---|---|
 | Type workflows | `osp-feature`, `osp-bug`, `osp-refactor`, `osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp` | User-facing entry points for the seven work types. |
-| Architecture lane | `osp-architecture-scan`, `osp-baseline`, `osp-doc-review`, `osp-bug-framing`, `osp-decompose`, `osp-propagate`, `osp-integrated-acceptance` | T-large Feature/Bug evidence, review, decomposition, write-back, and acceptance. |
-| Shared contracts | `skills/osp-workflow/` (not a skill) | Stage/gate protocol, teaching rules, roundtable triggers; loaded by path from the seven workflows. |
-| Document | `osp-doc`, `osp-prd`, `osp-product-brief`, `osp-ux`, `osp-domain-modeling`, `osp-codebase-design`, `osp-architecture-design` | Produce and validate durable documents. |
-| Delivery | `osp-build`, `osp-implement-spec`, `osp-tdd`, `osp-wizard`, `osp-qa-generate-e2e-tests` | Build one Spec or a ticket frontier in small steps. |
-| Review / merge | `osp-code-review`, `osp-receive-review`, `osp-merge`, `osp-pr` | Independent review, feedback intake, branch integration. |
+| Requirements & product | `osp-problem-definition`, `osp-prd`, `osp-decompose` | Problem framing, PRD/product brief/PRFAQ/UX, and work breakdown; the absorbed methods live in each owner's `references/`. |
+| Process & team | `osp-triage`, `osp-board`, `osp-pr`, `osp-doc`, `osp-init`, `osp-status`, `osp-why`, `osp-arm`, `osp-correct-course`, `osp-retrospective`, `osp-party-mode`, `osp-wizard` | Intake/dispatch, board/sprint, PR/merge, document lifecycle, setup/context/customization, status/help, explanations, enforcement, change control, learning, roundtable, manual-step wizard. |
+| Design & refactoring | `osp-architecture`, `osp-codebase-design`, `osp-build`, `osp-refactor`, `osp-algorithm`, `old-school-programming` | Architecture spine/scan, deep modules/domain/prototype, Spec implementation, behavior-preserving restructure, algorithm decisions, base execution. |
+| Testing & quality | `osp-bug`, `osp-experiment`, `osp-code-review`, `osp-integrated-acceptance`, `osp-tdd` | Defect framing/fix, evidence experiments, review/response, baseline/acceptance, TDD and test generation. |
+| Shared contracts | `skills/osp-workflow/` (not a skill) | Stage/gate protocol, teaching rules, roundtable triggers, attention, watchdog, worklog, and extension contracts; loaded by path from the phase entries and the seven workflows. |
 | Code intelligence | `serena` | Optional read-only symbol navigation, references, and diagnostics when the Serena MCP is installed; edits stay in the normal editor; fallback is file reads + grep. |
-| Extension | `osp-extension` | Declarative discipline registry: stages, checklist items, document requirements, optional skill; validated by `scripts/osp_extension.py`; opt-in per work item. |
-| Attention / state | `osp-triage`, `osp-attention`, `osp-board`, `osp-status`, `osp-watchdog`, `osp-arm`, `osp-why` | Queue, state, health, enforcement, explanations. |
-| Research / design | `osp-problem-definition`, `osp-grill`, `osp-brainstorming`, `osp-deep-recon`, `osp-advanced-elicitation`, `osp-prototype`, `osp-party-mode` | Frame the problem before committing to a solution. |
-| Lifecycle | `osp-init`, `osp-bootstrap`, `osp-sprint-planning`, `osp-create-epics-and-stories`, `osp-correct-course`, `osp-retrospective`, `osp-help`, `osp-customize`, `osp-dispatch` | Project setup, planning, corrections, learning, operations. |
 
 **Interface:** every skill has `name` and `description` front-matter and a
 `SKILL.md`; the host loads only the skill it needs.
 
-`osp-help` is a static, user-invoked beginner guide to the seven workflows; it
-reads no project state and lists no roles or skills.
+The `help` mode of `osp-status` is a static, user-invoked beginner guide to the
+seven workflows; it reads no project state and lists no roles or skills. The
+`osp-why` entry remains the explanation and teaching channel.
 
 ### BB4 — Deterministic scripts (`scripts/`)
 

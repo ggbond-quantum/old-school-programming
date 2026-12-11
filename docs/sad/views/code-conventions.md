@@ -39,7 +39,7 @@ Every rule mirrors existing repository code; each example is real.
 
 Real examples from this repository: `_append_worklog`, `evidence_for_commit`,
 `MAX_FILES = 8`, `osp_worklog.py`, `test_osp_worklog.py`, `roleloader.mjs`,
-`skills/osp-worklog/SKILL.md`.
+`skills/osp-workflow/osp-worklog.md`.
 
 **Extending the table**: a new language (or a rule change) is one new row
 amended through a new ADR — never an untracked edit.

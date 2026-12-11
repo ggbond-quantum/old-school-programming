@@ -131,7 +131,7 @@ the document wins; rebuild fixes it.
 {"date":"2026-12-06T11:56","role_id":"engineer","item":"K68","summary":"...","files":["a","b"],"commit":"abc1234","evidence":"pytest -q -> 10 passed","session":"docs/specs/x.md","spec":"docs/specs/x.md","orca_session_id":"orca:run/<run>/dispatch/<id>","worktree_id":"","decision":"D12=accept"}
 ```
 
-Schema v2 contract: `skills/osp-worklog/SKILL.md`. `role_id`, `orca_session_id`,
+Schema v2 contract: `skills/osp-workflow/osp-worklog.md`. `role_id`, `orca_session_id`,
 and `worktree_id` are auto-filled by the writer; `commit` replaces
 `commit_hash` and `date` is a minute-stamp. Each role has a lock file; no bare
 concurrent writes. Legacy lines (`date / summary / files / commit_hash /

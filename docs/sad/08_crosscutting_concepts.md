@@ -167,7 +167,7 @@ detail stays in the document
   `session`, `spec`, `orca_session_id`, `worktree_id`, `decision`. The
   machine fields `role_id`, `orca_session_id`, and `worktree_id` are
   auto-filled by the writer; humans never hand-fill them. The full schema,
-  write discipline, and consumers live in `skills/osp-worklog/SKILL.md`.
+  write discipline, and consumers live in `skills/osp-workflow/osp-worklog.md`.
 - Readers tolerate every record generation through one dual-read helper
   (`scripts/osp_worklog.py`): legacy `commit_hash` resolves to `commit`,
   `session_ref` to `orca_session_id`, and date-only vs minute-stamp `date`
@@ -214,5 +214,5 @@ detail stays in the document
 - `scripts/osp_extension.py check` validates the schema and the enabled ids; an
   invalid enabled registry is `BLOCKED: invalid extensions`. `list` reports
   `enabled` or `available`. The validator never executes code or edits files.
-- The contract is owned by `skills/osp-extension/SKILL.md`; templates live in
+- The contract is owned by `skills/osp-workflow/osp-extension.md`; templates live in
   `templates/extension/`.
