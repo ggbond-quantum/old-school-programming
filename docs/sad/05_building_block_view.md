@@ -38,7 +38,7 @@ flowchart TB
     end
     subgraph Skills[skills/]
         Seven[seven type workflows]
-        Core[osp-workflow core]
+        Core["osp-workflow contracts"]
         Support[doc, research, review, role skills]
     end
     subgraph Scripts[scripts/]
@@ -144,7 +144,7 @@ preferred context channel; documents fill only what the log cannot answer.
 |---|---|---|
 | Type workflows | `osp-feature`, `osp-bug`, `osp-refactor`, `osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp` | User-facing entry points for the seven work types. |
 | Architecture lane | `osp-architecture-scan`, `osp-baseline`, `osp-doc-review`, `osp-bug-framing`, `osp-decompose`, `osp-propagate`, `osp-integrated-acceptance` | T-large Feature/Bug evidence, review, decomposition, write-back, and acceptance. |
-| Core | `osp-workflow` | Shared spine, gates, triage, routes, teaching, roundtable triggers. |
+| Shared contracts | `skills/osp-workflow/` (not a skill) | Stage/gate protocol, teaching rules, roundtable triggers; loaded by path from the seven workflows. |
 | Document | `osp-doc`, `osp-prd`, `osp-product-brief`, `osp-ux`, `osp-domain-modeling`, `osp-codebase-design`, `osp-architecture-design` | Produce and validate durable documents. |
 | Delivery | `osp-build`, `osp-implement-spec`, `osp-tdd`, `osp-wizard`, `osp-qa-generate-e2e-tests` | Build one Spec or a ticket frontier in small steps. |
 | Review / merge | `osp-code-review`, `osp-receive-review`, `osp-merge`, `osp-pr` | Independent review, feedback intake, branch integration. |

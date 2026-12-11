@@ -241,7 +241,9 @@ The seven type workflows (`osp-feature`, `osp-bug`, `osp-refactor`,
 `osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp`) are the route
 entry points: delivery starts with the router/PM, architecture and algorithm
 start with their decision lead;
-`osp-workflow` is the internal core. `/osp-triage` classifies a request and `/osp-attention` owns
+The shared contracts live in `skills/osp-workflow/protocol.md` — a document
+directory, not a skill ([ADR 2026-12-11](adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
+`/osp-triage` classifies a request and `/osp-attention` owns
 the ticket queue, slots, and checkpoints.`/osp-dispatch` builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
 events back to files (`scripts/osp_events.py`); `/osp-merge` enforces the local
 branch merge gate (`scripts/osp_merge_gate.py`). `/osp-algorithm` runs an
@@ -269,7 +271,7 @@ the latest thread events in the bounded brief.
 
 The seven user-facing workflows are `osp-feature`, `osp-bug`, `osp-refactor`,
 `osp-experiment`, `osp-architecture`, `osp-algorithm`, and `osp-mvp`;
-`osp-workflow` is the internal core. The Feature routes live in
+the shared contracts live in `skills/osp-workflow/` (not a skill). The Feature routes live in
 `skills/osp-feature/routes/feature-agile.md` and `feature-architecture.md`; the
 Bug routes live in `skills/osp-bug/routes/bug-agile.md` and
 `bug-architecture.md`; the Refactor routes live in

@@ -34,7 +34,8 @@ The system supports seven work types in two families:
 
 Seven user-facing workflows route these types: `osp-feature`, `osp-bug`,
 `osp-refactor`, `osp-experiment`, `osp-architecture`, `osp-algorithm`, and
-`osp-mvp`; `osp-workflow` is the shared core.
+`osp-mvp`; the shared contracts live in `skills/osp-workflow/protocol.md`
+(a document directory, not a skill).
 
 ## Quality goals
 

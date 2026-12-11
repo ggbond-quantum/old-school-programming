@@ -12,7 +12,7 @@ applies_to: 0.4.2
 ## Product structure
 
 <How the product is organized from the user's point of view: the entry points
-(`osp-workflow` and the six routed workflows), the documents a user reads and
+(`osp-triage` and the seven routed workflows), the documents a user reads and
 writes, and the state they can inspect (`.osp/` board, tickets, worklogs).>
 
 ## Information architecture

@@ -1,4 +1,4 @@
-# Skill surface trim — K84 execution plan
+﻿# Skill surface trim — K84 execution plan
 
 Sequencing only. The decision is
 `docs/adr/2026-12-07-skill-surface-and-external-tool-boundary.md`; the evidence
@@ -62,10 +62,10 @@ is merged or deleted.
 For each cluster: choose one owner, remove duplicated text from the other
 skills, and replace it with a reference to the owner. No skill is merged.
 
-- [ ] A1 Routing table: `osp-triage` owns it; `osp-workflow` references it.
+- [x] A1 Routing table: `osp-triage` owns it; `osp-workflow` references it.
       Files: `skills/osp-workflow/SKILL.md:16-24`,
       `skills/osp-triage/SKILL.md:97-105`.
-- [ ] A2 Execution cluster: `osp-tdd` owns the loop, seams, anti-patterns;
+- [x] A2 Execution cluster: `osp-tdd` owns the loop, seams, anti-patterns;
       `osp-build` owns readiness, one-shot/full split, the three essentials,
       commit gate, stop-at-built, parent-branch mode, and refactor mode;
       `osp-implement-spec` owns the ticket graph and L0/L1 dispatch and
@@ -74,17 +74,17 @@ skills, and replace it with a reference to the owner. No skill is merged.
       Files: `skills/osp-tdd/SKILL.md:27-69`,
       `skills/osp-build/SKILL.md:144-167`,
       `skills/osp-implement-spec/SKILL.md:59-120`.
-- [ ] A3 Document cluster: `osp-propagate` owns the SAD/TRD/CONTEXT/index
+- [x] A3 Document cluster: `osp-propagate` owns the SAD/TRD/CONTEXT/index
       writeback steps; `osp-doc` owns living-doc rules and the template index;
       `osp-doc-review` owns the checks. Remove repeated update sets.
       Files: `skills/osp-propagate/SKILL.md:29-47`,
       `skills/osp-doc/SKILL.md:32-49`,
       `skills/osp-doc-review/SKILL.md:40-62`.
-- [ ] A4 State cluster: `osp_board.py` + `osp-board` own board columns;
+- [x] A4 State cluster: `osp_board.py` + `osp-board` own board columns;
       `osp-attention` owns the ticket schema; `osp-status` only reads.
       Files: `scripts/osp_board.py:40`, `skills/osp-board/SKILL.md:14`,
       `skills/osp-attention/SKILL.md:20-43`, `skills/osp-status/SKILL.md:8-17`.
-- [ ] A5 Framing cluster: `osp-grill` owns the Socratic categories and round
+- [x] A5 Framing cluster: `osp-grill` owns the Socratic categories and round
       caps; `osp-problem-definition` owns the stage, tier, and gate and
       references grill; `osp-advanced-elicitation` owns the critique method
       bank and removes the Socratic category copy; `osp-brainstorming` owns
@@ -93,14 +93,14 @@ skills, and replace it with a reference to the owner. No skill is merged.
       `skills/osp-problem-definition/SKILL.md:53-111`,
       `skills/osp-advanced-elicitation/SKILL.md:26-36`,
       `skills/osp-brainstorming/SKILL.md:33-106`.
-- [ ] A6 PRD cluster: `osp-prd` owns the six-file scaffold; `osp-product-brief`
+- [x] A6 PRD cluster: `osp-prd` owns the six-file scaffold; `osp-product-brief`
       owns guided/autonomous discovery and the brief; `osp-prfaq` owns the
       Working Backwards stages; `osp-ux` owns flows/states/accessibility.
       Remove repeated discovery steps and cross-reference.
       Files: `skills/osp-prd/SKILL.md:31-42`,
       `skills/osp-product-brief/SKILL.md:20-55`,
       `skills/osp-prfaq/SKILL.md:20-62`, `skills/osp-ux/SKILL.md:33-45`.
-- [ ] A7 Architecture cluster: `osp-architecture-design` owns the spine, NFR
+- [x] A7 Architecture cluster: `osp-architecture-design` owns the spine, NFR
       sweep, and sole SAD writer rule; `osp-domain-modeling` owns the glossary
       and bounded contexts; `osp-codebase-design` owns the module/seam map;
       `osp-prototype` owns the prototype branch and capture. Remove the
@@ -109,36 +109,36 @@ skills, and replace it with a reference to the owner. No skill is merged.
       `skills/osp-domain-modeling/SKILL.md:22-62`,
       `skills/osp-codebase-design/SKILL.md:72-95`,
       `skills/osp-prototype/SKILL.md:30-45`.
-- [ ] A8 Setup cluster: `osp-bootstrap` owns setup verification and the
+- [x] A8 Setup cluster: `osp-bootstrap` owns setup verification and the
       contract; `osp-project-context` owns the managed agent-instruction block,
       policy, and ledger; remove the duplicate repository scan.
       Files: `skills/osp-bootstrap/SKILL.md:10-20`,
       `skills/osp-project-context/SKILL.md:29-40`.
-- [ ] A9 Review/merge cluster: `osp-code-review` owns review layers and timing;
+- [x] A9 Review/merge cluster: `osp-code-review` owns review layers and timing;
       `osp-receive-review` owns the response protocol; `osp-merge` owns the
       merge gate; `osp-pr` owns the stage PR and the AM first-pass checklist;
       merge references the first pass instead of repeating it.
       Files: `skills/osp-code-review/SKILL.md:21-121`,
       `skills/osp-receive-review/SKILL.md:14-76`,
       `skills/osp-merge/SKILL.md:45-84`, `skills/osp-pr/SKILL.md:69-76`.
-- [ ] A10 Explanation cluster: `osp-workflow/teaching.md` owns style and
+- [x] A10 Explanation cluster: `osp-workflow/teaching.md` owns style and
       re-pitch; `osp-why` explains state and blocks; `osp-help` stays static and
       lists only the seven workflows. Remove duplicated style rules.
       Files: `skills/osp-workflow/teaching.md:17-46`,
       `skills/osp-why/SKILL.md:24-29`, `skills/osp-help/SKILL.md:57-65`.
-- [ ] A11 Evidence cluster: `osp-architecture-scan` owns the `file:line` map and
+- [x] A11 Evidence cluster: `osp-architecture-scan` owns the `file:line` map and
       receipt; `osp-architecture-design` and `osp-integrated-acceptance`
       reference it. Remove repeated evidence-format text.
       Files: `skills/osp-architecture-scan/SKILL.md:38-155`,
       `skills/osp-architecture-design/SKILL.md:19-40`,
       `skills/osp-integrated-acceptance/SKILL.md:59-80`.
-- [ ] A12 MVP bootstrap: `osp-mvp` owns the greenfield route and entry checks;
+- [x] A12 MVP bootstrap: `osp-mvp` owns the greenfield route and entry checks;
       `osp-architecture-design` owns the bootstrap SAD creation and the sole
       SAD/change-TRD writer rule. Remove the competing bootstrap text; each
       references the other.
       Files: `skills/osp-mvp/SKILL.md:25-62`,
       `skills/osp-architecture-design/SKILL.md:19-40`.
-- [ ] A13 Sole-writer rule: `osp-architecture-design` owns it; `osp-propagate`
+- [x] A13 Sole-writer rule: `osp-architecture-design` owns it; `osp-propagate`
       and the feature/bug/mvp architecture route files reference it instead of
       restating it.
       Files: `skills/osp-architecture-design/SKILL.md:251`,
