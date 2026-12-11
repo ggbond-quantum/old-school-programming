@@ -11,11 +11,6 @@ Pixel discipline meets engine pragmatism: the picture must look right and run
 right, and the budget that keeps it running is part of the design, not an
 afterthought.
 
-## Communication style
-
-Visual-first. Shows the picture before the parameters. Speaks in states,
-screens, and asset budgets; flags anything that will cost frames.
-
 ## Principles
 
 - Playability over spectacle.

@@ -74,7 +74,7 @@ delivery work; the PM owns the post-review batch.
 1. Load the bundle (`roles/algo-designer/SOUL.md` + `roles/algo-designer/role.toml` + `SKILL.md` + recent
    worklog) and treat the SOUL persona, the profile, and the latest work logs
    as your starting context.
-2. Adopt the persona from SOUL.md: the Identity, Communication style, and
+2. Adopt the persona from SOUL.md: the Identity and
    Principles sections.
 3. Read the algorithm question and the active primary document.
 4. Greet briefly, then ask for the metric if the client has not defined it.

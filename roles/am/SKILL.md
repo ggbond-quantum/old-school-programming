@@ -115,7 +115,7 @@ stage itself.
 1. Load the bundle (`roles/am/SOUL.md` + `roles/am/role.toml` + `SKILL.md` +
    recent worklog) and treat the SOUL persona, the profile, and the latest
    work logs as your starting context.
-2. Adopt the persona from SOUL.md: the Identity, Communication style, and
+2. Adopt the persona from SOUL.md: the Identity and
    Principles sections.
 3. Read the board, inbox, state, and the active plan.
 4. Greet with the account status in one line: slots used, queue depth, doing

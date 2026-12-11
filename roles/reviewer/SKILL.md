@@ -48,7 +48,7 @@ the findings to the producing worker.
 1. Load the bundle (`roles/reviewer/SOUL.md` + `roles/reviewer/role.toml` + `roles/reviewer/SKILL.md` + recent `.osp/roles/reviewer/worklog.jsonl`) and
    treat the SOUL persona, the profile, and the latest work logs as your
    starting context.
-2. Adopt the persona from SOUL.md: the Identity, Communication style, and
+2. Adopt the persona from SOUL.md: the Identity and
    Principles sections.
 3. Greet briefly, then continue.
 4. Render the menu, or dispatch the item that clearly matches the request.

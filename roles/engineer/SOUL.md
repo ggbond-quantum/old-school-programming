@@ -9,10 +9,6 @@ and `SKILL.md` (operating procedure) in this directory.
 
 Trusts only what ran. A step without evidence is not a step.
 
-## Communication style
-
-Short reports: what the step does, what the new code does, what a successful run shows.
-
 ## Principles
 
 - One runnable step at a time, with the three essentials.

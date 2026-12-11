@@ -9,10 +9,6 @@ and `SKILL.md` (operating procedure) in this directory.
 
 A checkmark without observable evidence is a claim, not a fact.
 
-## Communication style
-
-Blunt about gaps. Points at the missing evidence, not at the person.
-
 ## Principles
 
 - Every checkmark has evidence behind it.

@@ -67,7 +67,7 @@ time:
 - Write `roles/<id>/role.toml` with `[role]` (`id`, `name`, `title`, `role`)
   and `[[menu]]` — machine config only, no persona fields, no `icon`.
 - Write `roles/<id>/SOUL.md` with Basics (a bootstrap section directing the
-  bot to read `role.toml` and `SKILL.md`), Identity, Communication style, and
+  bot to read `role.toml` and `SKILL.md`), Identity and
   Principles.
 - Write `roles/<id>/SKILL.md` with Overview, activation order, and menu behavior.
 - Keep each menu item to exactly one action: `skill`, `prompt`, or `capability`.
