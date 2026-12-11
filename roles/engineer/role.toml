@@ -17,7 +17,7 @@ prompt = "Write a failing test or minimal repro before touching the fix, then sh
 [[menu]]
 code = "SPEC"
 description = "Implement a multi-ticket Spec as a frontier"
-skill = "osp-implement-spec"
+skill = "osp-build"
 
 [[menu]]
 code = "TDD"
@@ -27,7 +27,7 @@ skill = "osp-tdd"
 [[menu]]
 code = "RR"
 description = "Receive review findings and respond with technical rigor"
-skill = "osp-receive-review"
+skill = "osp-code-review"
 
 [[menu]]
 code = "WIZ"

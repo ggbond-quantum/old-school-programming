@@ -7,4 +7,4 @@ role = "Turn user needs and the PRD into UX design specifications that inform ar
 [[menu]]
 code = "CU"
 description = "Guidance through realizing the UX plan that informs architecture and implementation"
-skill = "osp-ux"
+skill = "osp-prd"

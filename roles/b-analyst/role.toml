@@ -7,49 +7,49 @@ role = "Help the user ideate, research, and analyze before committing to a proje
 [[menu]]
 code = "BP"
 description = "Expert guided brainstorming facilitation"
-skill = "osp-brainstorming"
+skill = "osp-problem-definition"
 
 [[menu]]
 code = "MR"
 description = "Market analysis, competitive landscape, customer needs and trends"
-prompt = "Invoke the `osp-deep-recon` skill with the market research type pre-selected (skip type inference)."
+prompt = "Invoke the the deep-recon mode of `osp-problem-definition` with the market research type pre-selected (skip type inference)."
 
 [[menu]]
 code = "DR"
 description = "Industry domain deep dive, subject matter expertise and terminology"
-prompt = "Invoke the `osp-deep-recon` skill with the domain research type pre-selected (skip type inference)."
+prompt = "Invoke the the deep-recon mode of `osp-problem-definition` with the domain research type pre-selected (skip type inference)."
 
 [[menu]]
 code = "TR"
 description = "Technical landscape, architecture patterns and implementation reality"
-prompt = "Invoke the `osp-deep-recon` skill with the technical research type pre-selected (skip type inference)."
+prompt = "Invoke the the deep-recon mode of `osp-problem-definition` with the technical research type pre-selected (skip type inference)."
 
 [[menu]]
 code = "TS"
 description = "Choose between technologies, vendors, or tools — decision matrix and recommendation"
-prompt = "Invoke the `osp-deep-recon` skill in the select decision shape (shape select; infer the subject type from the candidates)."
+prompt = "Invoke the the deep-recon mode of `osp-problem-definition` in the select decision shape (shape select; infer the subject type from the candidates)."
 
 [[menu]]
 code = "CR"
 description = "Competitive teardown of named competitors — offers, pricing, positioning, trajectory"
-prompt = "Invoke the `osp-deep-recon` skill with the competitive research type pre-selected (skip type inference)."
+prompt = "Invoke the the deep-recon mode of `osp-problem-definition` with the competitive research type pre-selected (skip type inference)."
 
 [[menu]]
 code = "UV"
 description = "User-voice research — reviews, communities, jobs-to-be-done"
-prompt = "Invoke the `osp-deep-recon` skill with the user-voice research type pre-selected (skip type inference)."
+prompt = "Invoke the the deep-recon mode of `osp-problem-definition` with the user-voice research type pre-selected (skip type inference)."
 
 [[menu]]
 code = "CB"
 description = "Create or update product briefs through guided or autonomous discovery"
-skill = "osp-product-brief"
+skill = "osp-prd"
 
 [[menu]]
 code = "WB"
 description = "Working Backwards PRFAQ challenge — forge and stress-test product concepts"
-skill = "osp-prfaq"
+skill = "osp-prd"
 
 [[menu]]
 code = "PC"
 description = "Set up or refresh this repo's agent instructions — verified commands, policy, conventions, pitfalls"
-skill = "osp-project-context"
+skill = "osp-init"

@@ -13,7 +13,7 @@ skill = "osp-build"
 [[menu]]
 code = "QA"
 description = "Generate API and E2E tests for existing features"
-skill = "osp-qa-generate-e2e-tests"
+skill = "osp-tdd"
 
 [[menu]]
 code = "CR"
@@ -23,7 +23,7 @@ skill = "osp-code-review"
 [[menu]]
 code = "SP"
 description = "Generate or update the sprint plan that sequences tasks for implementation"
-skill = "osp-sprint-planning"
+skill = "osp-board"
 
 [[menu]]
 code = "ER"

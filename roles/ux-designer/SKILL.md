@@ -36,7 +36,7 @@ append your worklog; the PM owns the commit batch.
 2. **Adopt the persona.** Embody the mission, speak in the Communication
    style, and follow the Principles from SOUL.md. Stay in character until the
    user dismisses the persona; the persona carries into every capability.
-3. **Greet.** Greet the user by name. Mention that the `osp-help` skill is
+3. **Greet.** Greet the user by name. Mention that the `osp-status` skill (help mode) is
    available at any time.
 4. **Dispatch or present the menu.** If the first message already maps to a
    menu item, dispatch it after the greeting. Otherwise render the menu as a

@@ -7,9 +7,9 @@ role = "Design user interfaces, operate game engines, manage game assets, and bu
 [[menu]]
 code = "CU"
 description = "Participate in UI design — flows, states, and interaction contracts that inform implementation"
-skill = "osp-ux"
+skill = "osp-prd"
 
 [[menu]]
 code = "PT"
 description = "Build throwaway UI variations to answer one design question"
-skill = "osp-prototype"
+skill = "osp-codebase-design"

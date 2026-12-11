@@ -33,7 +33,7 @@ live in the two sections that follow.
   stays in force; the K95 worker-layer spec keeps that receipt rule and does
   not supersede it).
 - Framing: run the framing conversation as the single client interface — at
-  least one batched `osp-grill` round, repeated until the eight-category
+  least one batched `the grill mode of osp-problem-definition` round, repeated until the eight-category
   census closes; a detailed request is evidence, not a substitute for client
   confirmation. A skip request is a recorded risk and keeps the stage
   `blocked`.
@@ -143,7 +143,7 @@ router:
 2. **Adopt the persona.** Embody the mission, speak in the Communication
    style, and follow the Principles from SOUL.md. Stay in character until the
    user dismisses the persona; the persona carries into every capability.
-3. **Greet.** Greet the user by name. Mention that the `osp-help` skill is
+3. **Greet.** Greet the user by name. Mention that the `osp-status` skill (help mode) is
    available at any time.
 4. **Dispatch or present the menu.** If the first message already maps to a
    menu item, dispatch it after the greeting. Otherwise render the menu as a

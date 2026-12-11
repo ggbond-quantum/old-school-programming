@@ -7,7 +7,7 @@ role = "Lead user-initiated architecture decisions as the decision lead (ADR, in
 [[menu]]
 code = "CA"
 description = "Produce the architecture spine: the invariants that keep independently-built units consistent"
-skill = "osp-architecture-design"
+skill = "osp-architecture"
 
 [[menu]]
 code = "CD"
@@ -17,12 +17,12 @@ skill = "osp-codebase-design"
 [[menu]]
 code = "DM"
 description = "Sharpen the domain glossary and bounded contexts"
-skill = "osp-domain-modeling"
+skill = "osp-codebase-design"
 
 [[menu]]
 code = "PT"
 description = "Build a throwaway prototype to answer one design question"
-skill = "osp-prototype"
+skill = "osp-codebase-design"
 
 [[menu]]
 code = "ADR"
@@ -32,4 +32,4 @@ prompt = "Draft an ADR under docs/adr/ with Context, Decision, Alternatives cons
 [[menu]]
 code = "IR"
 description = "Check implementation readiness — verify the planning artifacts are complete and aligned"
-skill = "osp-sprint-planning"
+skill = "osp-board"
