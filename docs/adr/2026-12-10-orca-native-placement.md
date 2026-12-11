@@ -34,7 +34,7 @@ C: default, and called any path outside that root a placement failure.
    alone.
 3. The OSP-side path contract (`Worktree root` record + same-drive rule +
    base-path pinning + C: refusal + root-escape failure) is removed.
-   `Work dir:` stays recorded as the repo ground truth; no commit on main.
+   `Project dir:` stays recorded as the repo ground truth; no commit on main.
 
 ## Options considered
 

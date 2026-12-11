@@ -21,7 +21,7 @@ starts directly.
 
 ## Steps
 
-0. **Working directory** — read `Work dir:` from `.osp/plan.md`. If it is
+0. **Project directory** — read `Project dir:` from `.osp/plan.md`. If it is
    missing, ask the client and stop; do not create `K<n>` until the absolute
    path is recorded. Record it in the triage worklog line.
 1. **Classify the type** (one of seven):
@@ -178,7 +178,7 @@ Condition rules:
 
 ## Checklist
 
-- [ ] `Work dir:` is recorded in `.osp/plan.md` before the work item exists.
+- [ ] `Project dir:` is recorded in `.osp/plan.md` before the work item exists.
 - [ ] Type, family, size, decision class, and attention budget are recorded;
       a Bug also records severity.
 - [ ] Links are acyclic and use only `blocked_by` / `informed_by`.

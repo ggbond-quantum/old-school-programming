@@ -33,10 +33,10 @@ project's `worktree-base-path` (`orca project setup-update --worktree-base-path`
 
 1. Every client request begins with the working directory. If the client did not
    give one, the AM asks before triage; there is no default and no C: fallback.
-   The absolute path is recorded in `.osp/plan.md` as `Work dir:`.
+   The absolute path is recorded in `.osp/plan.md` as `Project dir:`.
 2. The AM also records `Worktree root:`: the directory under which Orca may
-   create worktrees. It must be on the same drive as the work dir and outside
-   the repository working tree. When `Work dir:` is the repository working tree
+   create worktrees. It must be on the same drive as the project dir and outside
+   the repository working tree. When `Project dir:` is the repository working tree
    itself, the AM proposes a sibling worktree root (for example
    `E:\orca\workspaces\<project>`) and the client confirms it.
 3. Before the first dispatch, the AM verifies the Orca project

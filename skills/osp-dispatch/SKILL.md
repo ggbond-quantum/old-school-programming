@@ -28,7 +28,7 @@ specialist**. The router never hands a delivery stage to a specialist. In
   `mvp/`) and one worktree. The router creates both in `direct` before the PM
   handoff; the PM creates the branch in `relay`. Never base the work on `main`
   directly and never open a per-role session branch.
-- `Work dir:` (the project path) is recorded in `.osp/plan.md` as the repo
+- `Project dir:` (the project path) is recorded in `.osp/plan.md` as the repo
   ground truth; a dispatch without it is refused, and it is never inferred
   from the cwd or the repository root. Worktree placement follows Orca's own
   project settings: read the created worktree path from the
@@ -192,7 +192,7 @@ commits after review, so a worker-done carries the evidence, not a new commit.
 
 - No dispatch without a brief.
 - No router-to-specialist handoff; the router sends only to the PM.
-- No dispatch before `Work dir:` is recorded; worktree placement follows the
+- No dispatch before `Project dir:` is recorded; worktree placement follows the
   `orca worktree create` receipt, never a second-guessed drive or root.
 - No `worker-start` as a substitute for a direct-mode bot handoff; a failed
   handoff stops the item.

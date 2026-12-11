@@ -53,7 +53,7 @@ and its duties need an owner.
 6. **AM stays for direct.** The AM role remains the Orca/multi-agent front and
    process owner; its package notes that PM carries those duties in relay.
 7. **Triage follows the front role.** The front role runs triage and records
-   the item, the mode, and the work dir/worktree root in its own worklog (PM in
+   the item, the mode, and the project dir/worktree root in its own worklog (PM in
    relay, AM in direct).
 
 ## Consequences

@@ -1,4 +1,4 @@
-"""The AM dispatch norm: work dir first, one child branch per bot session.
+"""The AM dispatch norm: project dir first, one child branch per bot session.
 
 K89 pinned the project worktree base path. K90 closed the remaining gaps:
 the AM must capture the client's working directory before triage, create the
@@ -19,7 +19,7 @@ def read(path: str) -> str:
 
 def test_am_role_requires_the_working_directory_before_triage():
     am = read("roles/am/SKILL.md")
-    assert "Work dir:" in am
+    assert "Project dir:" in am
     assert "working directory" in am
     assert "ask the client" in am
     assert "orca worktree create" in am
@@ -30,7 +30,7 @@ def test_am_role_requires_the_working_directory_before_triage():
 
 def test_triage_refuses_without_a_working_directory():
     triage = read("skills/osp-triage/SKILL.md")
-    assert "Work dir:" in triage
+    assert "Project dir:" in triage
     assert "ask the client" in triage
     assert "do not create" in triage
     assert "Worktree root" not in triage
@@ -40,7 +40,7 @@ def test_dispatch_creates_the_session_branch_explicitly():
     dispatch = read("skills/osp-dispatch/SKILL.md")
     assert "orca worktree create" in dispatch
     assert "worker-start --worktree path:<path>" in dispatch
-    assert "Work dir:" in dispatch
+    assert "Project dir:" in dispatch
     assert "--worktree new-child" not in dispatch
     assert "--worktree new-top-level" not in dispatch
     assert "one worktree" in dispatch
@@ -67,10 +67,23 @@ def test_pm_runs_the_placement_self_check():
     assert "placement self-check" in pm
     assert "orca worktree create" in pm
     assert "ask the user" in pm
-    assert "Work dir:" in pm
+    assert "Project dir:" in pm
 
 
 def test_am_runs_the_placement_self_check_as_handoff_fallback():
     am = read("roles/am/SKILL.md")
     assert "placement self-check" in am
     assert "ask the user" in am
+
+
+def test_project_dir_replaces_the_work_dir_label():
+    """K99: the record stores the project path, so the label says Project dir."""
+    for path in (
+        "roles/am/SKILL.md",
+        "roles/pm/SKILL.md",
+        "skills/osp-triage/SKILL.md",
+        "skills/osp-dispatch/SKILL.md",
+    ):
+        text = read(path)
+        assert "Project dir:" in text, path
+        assert "Work dir:" not in text, path

@@ -55,7 +55,7 @@ When `.osp/plan.md` records `client_interaction: relay`, you are also the
 router:
 
 - Run `/osp-triage`, create/refresh the board row and `.osp/plan.md`, and
-  record the mode and `Work dir:`.
+  record the mode and `Project dir:`.
 - Create the item branch; default to no separate worktree and run sub-agents
   serially in the item working tree.
 - Schedule attention slots and tickets; present your own rounds and relay a

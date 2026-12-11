@@ -26,7 +26,7 @@ agent) the PM is both router and worker lead; this package is not loaded.
 Every delivery request starts with the client's working directory. If the
 client did not name one, ask the client for one before triage; never default to
 the current directory, the repository root, or a C: path. Record
-`Work dir: <absolute path>` in `.osp/plan.md` and keep it for the session.
+`Project dir: <absolute path>` in `.osp/plan.md` and keep it for the session.
 
 The item's workspace is an Orca worktree whose placement follows Orca's own
 project settings. OSP follows the `orca worktree create` receipt and never
@@ -43,7 +43,7 @@ validates drives or roots.
    branch.
 3. **Hand off to PM** — resolve the PM bot with `orca bot list`, write the
    stage brief, and deliver it with the direct-mode handoff below. The brief
-   carries the item, the type, the size, the work dir, the branch/worktree
+   carries the item, the type, the size, the project dir, the branch/worktree
    receipt, and the primary document.
 4. **Monitor** — drain `route=am|ticket` triggers, run the watchdog at
    checkpoints, and keep the board/state truthful. The worker lead presents

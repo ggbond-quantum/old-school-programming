@@ -25,10 +25,10 @@ bot session. This Spec pins the AM dispatch norm that closes both gaps.
 
 - [x] The AM role requires the working directory before triage, asks the client
       when it is missing, forbids a default or C: fallback, and records
-      `Work dir: <absolute path>` plus `Worktree root: <absolute path>` in
+      `Project dir: <absolute path>` plus `Worktree root: <absolute path>` in
       `.osp/plan.md` (evidence: role text).
 - [x] `osp-triage` refuses to create a work item until the plan carries
-      `Work dir:` and records the path in the triage worklog line.
+      `Project dir:` and records the path in the triage worklog line.
 - [x] `osp-dispatch` verifies the Orca project `worktree-base-path` equals the
       recorded `Worktree root:` (or a subdirectory of it), outside the
       repository working tree, before the first dispatch, and sets it with

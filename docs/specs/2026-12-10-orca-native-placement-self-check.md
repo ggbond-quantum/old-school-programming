@@ -59,7 +59,7 @@ worktree or branch.
 | D1 | Placement self-check is a shared protocol step: (1) verify the session's workspace maps to the work item (correct repo, correct branch); (2) missing worktree or missing work-item branch → ask the user before creating (`orca worktree create` with explicit branch name), never create silently; (3) wrong checkout (e.g. the main checkout) → switch to the item's workspace or ask; (4) record the outcome in the worklog. |
 | D2 | Direct mode: the AM bot pre-creates the item workspace via `orca worktree create` before handoff (an optimization); the receiving role's self-check is the fallback. |
 | D3 | Relay mode: pm as front role runs the same self-check; no AM required. |
-| D4 | Cut: the `Worktree root:` record obligation, the same-drive / outside-repo restriction, the `worktree-base-path` pinning verification, the C: default refusal, and the "path outside root = placement failure" rule. `Work dir:` (project path) stays recorded in plan.md as the repo ground truth. |
+| D4 | Cut: the `Worktree root:` record obligation, the same-drive / outside-repo restriction, the `worktree-base-path` pinning verification, the C: default refusal, and the "path outside root = placement failure" rule. `Project dir:` (project path) stays recorded in plan.md as the repo ground truth. |
 | D5 | Worker dispatch placement follows the `orca worktree create` receipt path; OSP never second-guesses drives or roots. Workspace name is `K<n>-<slug>`; the work-item branch stays `feat/K<n>-<slug>`; no committing on main. |
 | D6 | Tests that pinned the old contract (`test_osp_dispatch_placement.py`, `test_osp_dispatch_session_branch.py`) are rewritten to assert the receipt-following and self-check contract; the handoff regression test extends with the self-check. |
 
@@ -68,6 +68,6 @@ worktree or branch.
 - [ ] AC1 protocol.md carries the four-step placement self-check and am/pm SKILL reference it instead of restating mode-specific placement rules.
 - [ ] AC2 No live text enforces `Worktree root`, same-drive, worktree-base-path pinning to a client root, the C: refusal, or root-escape placement failure (grep clean in roles/, skills/, tests/).
 - [ ] AC3 Missing worktree/branch leads to a user question, not silent creation (am + pm + protocol text and tests assert this).
-- [ ] AC4 `Work dir:` record obligation and the `feat/K<n>-<slug>` / no-commit-on-main rules remain in force.
+- [ ] AC4 `Project dir:` record obligation and the `feat/K<n>-<slug>` / no-commit-on-main rules remain in force.
 - [ ] AC5 K91 stop rules unchanged: `tests/test_osp_am_direct_bot_handoff.py` still passes; full pytest suite passes.
 - [ ] AC6 SAD decision log and views synced where they mention the placement contract.

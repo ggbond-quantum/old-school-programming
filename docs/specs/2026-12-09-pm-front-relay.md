@@ -37,7 +37,7 @@ and process duties need an owner.
 |---|---|
 | `skills/osp-workflow/SKILL.md` | Stage 0 loads the **front role** (PM in `relay`, AM in `direct`); stages 1, 7, 9–12 name the front role for triage, dispatch, first pass, merge, accept, and close. |
 | `skills/osp-workflow/protocol.md` | Add a **Front role** definition and mode mapping. Update client interaction modes: relay presents from the front role; PM's own round is `proxy: false`, a non-front role's round is `presented_by: pm`, `proxy: true`. Generalize the branch, commit-approval, and merge-execution duties to the front role. Add the worktree policy: no worktree by default in relay; PM creates the branch; parallel worktrees only under the recorded `Worktree root`, created/merged/cleaned by PM. |
-| `skills/osp-triage/SKILL.md` | The front role runs triage; relay records in the PM worklog, direct in the AM worklog. Keep the step-0 `Work dir` / `Worktree root` gate. |
+| `skills/osp-triage/SKILL.md` | The front role runs triage; relay records in the PM worklog, direct in the AM worklog. Keep the step-0 `Project dir` / `Worktree root` gate. |
 | `skills/osp-attention/SKILL.md` | The front role schedules, presents, and digests; relay presenter is PM; proxy semantics per ticket. |
 | `skills/osp-dispatch/SKILL.md` | Mark direct/L1 only. Relay uses `osp_brief.py` and an L0 sub-agent; no worktree by default. |
 | `skills/osp-merge/SKILL.md` | The front role does the branch first pass, writes the merge ticket, and merges after client approval. |
