@@ -29,7 +29,7 @@ def test_dispatch_follows_the_receipt_path():
 
 
 def test_workflow_core_carries_the_receipt_rule():
-    workflow = read("skills/osp-workflow/SKILL.md")
+    workflow = read("skills/osp-workflow/protocol.md")
     assert "receipt" in workflow
     assert "worktree-base-path" not in workflow
     assert "USERPROFILE\\orca\\workspaces" not in workflow

@@ -197,7 +197,7 @@ def test_serena_skill_records_the_language_setup_caveats():
 
 
 def test_routing_and_worker_skills_point_to_serena():
-    workflow = read("skills/osp-workflow/SKILL.md")
+    workflow = read("skills/osp-workflow/protocol.md")
     triage = read("skills/osp-triage/SKILL.md")
     for text in (workflow, triage):
         assert "skills/serena/SKILL.md" in text

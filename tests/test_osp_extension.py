@@ -143,7 +143,7 @@ def test_registry_example_template_is_valid(tmp_path):
 
 
 def test_workflow_protocol_docs_and_templates_carry_the_contract():
-    workflow = read("skills/osp-workflow/SKILL.md")
+    workflow = read("skills/osp-workflow/protocol.md")
     assert "**Extensions**" in workflow
     assert "Attention budget / Extensions" in workflow
     assert "python scripts/osp_extension.py check" in workflow

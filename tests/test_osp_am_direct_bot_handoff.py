@@ -46,7 +46,7 @@ def test_protocol_stage_handoff_delivers_to_the_bot():
 
 
 def test_workflow_core_names_the_stop_rule():
-    workflow = read("skills/osp-workflow/SKILL.md")
+    workflow = read("skills/osp-workflow/protocol.md")
     assert "direct-mode handoff" in workflow
     assert "never start a worker" in workflow
 

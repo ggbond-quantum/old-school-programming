@@ -18,7 +18,6 @@ CONVERTED = (
     "osp-init",
     "osp-status",
     "osp-why",
-    "osp-workflow",
 )
 
 
@@ -205,7 +204,7 @@ def test_install_copies_the_package_and_writes_success(tmp_path):
     assert success["name"] == "local:old-school-programming"
     assert isinstance(success["installed_at"], int)
     assert (target / ".trae-plugin" / "plugin.json").is_file()
-    assert (target / "skills" / "osp-workflow" / "SKILL.md").is_file()
+    assert (target / "skills" / "osp-workflow" / "protocol.md").is_file()
 
 
 def test_install_prunes_sibling_versions(tmp_path):

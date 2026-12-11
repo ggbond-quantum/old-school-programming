@@ -261,7 +261,9 @@ def test_workflow_type_count_is_seven():
 
 
 def test_workflow_routes_capabilities_before_dispatch():
-    text = (REPO / "skills" / "osp-workflow" / "SKILL.md").read_text(encoding="utf-8")
+    text = (REPO / "skills" / "osp-workflow" / "protocol.md").read_text(
+        encoding="utf-8"
+    )
     assert "Capability routing" in text
     assert "BLOCKED: missing" in text
     assert ".osp/capabilities.md" in text

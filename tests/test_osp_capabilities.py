@@ -244,7 +244,7 @@ def test_prose_requires_capability_fields():
     assert "optional" in triage
     assert "name and description" in triage
 
-    workflow = (REPO / "skills" / "osp-workflow" / "SKILL.md").read_text(
+    workflow = (REPO / "skills" / "osp-workflow" / "protocol.md").read_text(
         encoding="utf-8"
     )
     assert "fallback" in workflow
