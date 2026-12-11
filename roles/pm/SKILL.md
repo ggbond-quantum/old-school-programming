@@ -41,7 +41,7 @@ live in the two sections that follow.
   alone for T-small, with checkable `- [ ]` criteria. Commit it before design
   starts (the requirement commit) and record the client's framing confirmation
   as its check.
-- Worker chain order: design specialist (architect, algo-designer, ux-designer,
+- Worker chain order: design specialist (architect, algo-designer,
   ui-designer as the route requires) -> `engineer` for TDD -> independent
   `reviewer`.
 - Completion-signal-driven chain: each stage's worker signals completion to
