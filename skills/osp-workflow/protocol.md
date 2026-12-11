@@ -1,7 +1,76 @@
 # OSP Workflow Protocol
 
-Shared contracts for every OSP route. Route files define the stages; this file
-defines the gates and the artifacts they touch.
+Shared contracts for every OSP route. This directory is a shared-contract
+document directory, not a registered skill; the seven workflow skills load it
+by path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
+Route files define the stages; this file defines the gates and the artifacts
+they touch.
+
+## Shared stage pipeline
+
+The seven type workflows (`osp-feature`, `osp-bug`, `osp-refactor`,
+`osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp`) run this
+pipeline. Every workflow starts with `/osp-triage`; the type -> workflow table
+and the five-signal size rubrics live in `osp-triage`. Route files own the
+type-specific stage tables; the numbered gates below are shared.
+
+0. **Load the route lead** — read the role package in order: `SOUL.md`,
+   `role.toml`, `SKILL.md`. `direct` delivery: the router (`am`) runs intake
+   and hands the item to the worker lead (`pm`); `relay`: the PM is both. A
+   decision route loads its decision lead.
+0a. **Watchdog** — `/osp-watchdog` before dispatch and at each checkpoint.
+0b. **Triggers** — drain `route=am|ticket` from `.osp/triggers.jsonl` with
+    `osp_trigger.py list`; route each one before new work.
+0c. **Extensions** — read the `Extensions:` line in `.osp/plan.md`; when it
+    names ids, run `python scripts/osp_extension.py check`; an invalid enabled
+    registry is `BLOCKED: invalid extensions`.
+1. **Intake** — triage records type, family, size, decision class, attention
+    budget, links, and capabilities; create `K<n>` and move it to `doing`.
+2. **Framing** — the client confirms problem, boundaries, and acceptance at
+    the framing gate: at least one recorded grill round (or an inherited
+    parent framing `D<n>`) and a closed eight-category census. Delivery
+    specialists do not open a client channel; their questions go through the
+    PM.
+3. **Specify** — the worker lead writes the requirement artifact (PRD for
+    T-large, Plan + Spec otherwise, Spec alone for T-small) with checkable
+    `- [ ]` criteria; a decision lead writes its ADR or Algorithm Note with an
+    accepted status.
+4. **Session checklist and board** — refresh `.osp/plan.md` with Task / Spec /
+    Board / Stage / Type / Owner / Attention budget / Extensions, mirror the
+    criteria, and keep `.osp/state.md` and the board row in step.
+5. **Role cast** — read `roles/<id>/SOUL.md`, `role.toml`, and `SKILL.md` in
+    that order for every specialist under consideration; never dispatch a role
+    you have not read.
+6. **Capability routing** — read `.osp/capabilities.md`; match the task by
+    name/description, preferring an MCP, then a functionally non-overlapping
+    plugin or skill, then the OSP fallback; record `capability`, `tool`,
+    `fallback`, and `required|optional` in `.osp/plan.md`. A missing required
+    capability is `BLOCKED: missing <capability>`. Serena is optional
+    (`skills/serena/SKILL.md`; fallback: file reads + grep). Detail:
+    `osp-triage` step 6.
+7. **Dispatch** — direct-mode handoff with exactly two links (router -> PM,
+    PM -> specialist); one delivery work item = one branch = one worktree; a
+    failed handoff stops the item; the sender must never start a worker.
+8. **Execute** — design specialist -> `engineer` (TDD, RED -> GREEN) ->
+    independent `reviewer`; a refactor uses the behavior baseline instead of
+    RED/GREEN. Workers produce files and evidence; they never commit.
+9. **Review** — the reviewer verifies the worktree against the requirement
+    commit, the Spec criteria, and the evidence; the worker lead does no
+    self-review.
+10. **Commit batch** — the requirement artifact is committed first; after a
+    passing review the worker lead commits architecture documents,
+    implementation documents, code, then `.osp/` worklogs/board.
+11. **Merge** — `/osp-merge`: gate check, mandatory merge ticket, client
+    approval, local `--no-ff` merge. Decision routes skip merge.
+12. **Accept** — reviewer evidence gate plus the client acceptance gate, per
+    the type matrix.
+13. **Writeback and close** — update the primary document, the docs index,
+    and the worklog; check off every criterion; the board row moves to `done`
+    only when the gates pass.
+14. **Report** — item, commit hashes, worklog paths, attention touches used
+    versus budget, remaining risks.
+15. **Never argue with the evidence gate** — finish the unchecked criteria or
+    mark stale ones updated; never bypass.
 
 ## Document tiers (Feature)
 
@@ -221,10 +290,8 @@ requirement/batch split, and no merge.
 
 ## Worklog and docs index
 
-- Worklog: `.osp/roles/<id>/worklog.jsonl`, append-only. Schema v2 fields:
-  `date` (minute-stamp), `role_id`, `item`, `summary`, `files`, `commit`,
-  `evidence`, `session`, `spec`, `orca_session_id`, `worktree_id`,
-  `decision`. The schema, write discipline, and consumers are owned by
+- Worklog: `.osp/roles/<id>/worklog.jsonl`, append-only. The schema v2 field
+  table, the write discipline, and the sanctioned consumers are owned by
   `skills/osp-worklog/SKILL.md`; legacy records are read via
   `scripts/osp_worklog.py`, never rewritten.
 - Every role appends its worklog after its task. In a delivery item the
@@ -251,18 +318,14 @@ requirement/batch split, and no merge.
 
 - The stage PR is a review artifact, never a merge mechanism. It never
   authorizes a hosted merge; `Merge and accept` is the only integration path.
-- The working branch is created from `main` or `master`; never from another
-  working branch.
-- One PR per parent `K<n>`; each commit batch updates it and sends the router a
-  stage delta (base -> head).
-- L0 uses a local PR package (branch + base/head + PR body + router review
-  request); L1/remote uses a real PR under the same contract.
-- PR body: Summary, Evidence, Merge Danger (door + blast radius), Spec/ADR
-  links, commit list, review verdict; title follows Conventional Commits.
-- Router first pass: scope, files, evidence, risk, one-way door. Approve and
-  continue, or open a decision ticket; silence blocks.
-- The router reviews both the PR and the branch merge; the merge gate remains a
-  separate integration check.
+- One PR per parent `K<n>`; each commit batch updates it and sends the router
+  a stage delta (base -> head). The working branch is created from `main` or
+  `master`, never from another working branch.
+- The router's first pass decides "ready for the client" — scope, files,
+  evidence, risk, one-way door — not a deep code review; the merge gate
+  remains a separate integration check.
+- Contract owner: `skills/osp-pr/SKILL.md` (PR form, L0 local package vs L1
+  remote, PR body fields, first-pass checklist).
 
 ## Worker-lead state commits
 
@@ -316,27 +379,20 @@ requirement/batch split, and no merge.
 ## Merge queue and cross-work-item refresh
 
 - The router is the single merge queue. One merge lands on an integration
-  branch at a time; no concurrent merges to `main`/`master` or to a work-item
-  branch. The worker lead's done signal (branch head, commit list, review
-  verdict) opens the merge queue; the worker lead never merges in `direct`.
-- Before a merge ticket, refresh the candidate by merging the current
-  integration head into it (merge-forward), resolve conflicts on the candidate,
-  and re-run its verification. Do not rebase, force-push, or rewrite a reviewed
-  branch; the refresh adds commits and keeps the reviewed range auditable.
+  branch at a time; no concurrent merges. The worker lead's done signal opens
+  the queue; the worker lead never merges in `direct`.
 - The first pass records the integration head SHA as `base:<sha>` in the merge
   ticket evidence. If the head moves after the first pass, the ticket is stale:
   refresh, re-run the verification and the first pass, and update the evidence.
   The router refuses a stale base; it is not a judgment call.
-- The dispatch rule "never dispatch two tasks that touch the same file" is a
-  pre-check; the merge gate re-checks the candidate diff against the current
-  integration head. Same-file or same-module work items serialize; the later
-  item waits or splits.
+- Refresh is merge-forward; never rebase, force-push, or rewrite a reviewed
+  branch. The dispatch rule "never dispatch two tasks that touch the same
+  file" is a pre-check; the merge gate re-checks the candidate diff against
+  the current integration head.
 - A T-small Bug batch merges one branch at a time in dependency order, then
-  regression risk (highest first), then item id. After each merge, refresh the
-  next branch and re-run its regression and the suite. Bugs that touch the same
-  file or test surface cannot share a checkpoint; the later Bug waits for the
-  next checkpoint. The batch ticket lists the order and the `base:<sha>` for
-  each branch.
+  regression risk (highest first), then item id; Bugs that touch the same file
+  or test surface cannot share a checkpoint.
+- Gate commands, preconditions, and the refusal table: `skills/osp-merge/SKILL.md`.
 
 ## T-large architecture lane gates
 
@@ -570,24 +626,20 @@ route's process; the protocol below names the specific lead.
 ## Extension interface
 
 - `.osp/extensions.json` (schema version 1) is the declarative registry for
-  software-engineering disciplines. Each entry declares `id`, `title`, `stages`,
-  and `enforcement`, plus optional `checks`, `documents`, `skill`, and `notes`.
-  There is no executable hook and no eighth work type.
+  software-engineering disciplines. There is no executable hook and
+  **no eighth work type**.
+- Stage 0 reads the `- Extensions: <id>, ...` line in `.osp/plan.md` (`none`
+  by default); only enabled entries apply, and an unknown enabled id is an
+  error. `python scripts/osp_extension.py check` validates the registry; an
+  invalid enabled registry is `BLOCKED: invalid extensions`; `list` shows each
+  entry as `enabled` or `available`.
 - Allowed stages: `framing`, `specify`, `architecture`, `execute`, `review`,
-  `accept`, `close`.
-- Stage 0 reads the `- Extensions:` line in `.osp/plan.md`; when it names ids,
-  run `python scripts/osp_extension.py check`. An invalid enabled registry is
-  `BLOCKED: invalid extensions`; `none` changes nothing.
-- Activation: one `- Extensions: <id>, ...` line in `.osp/plan.md` (`none` by
-  default). Only enabled entries apply; an unknown enabled id is an error.
-- A matching stage adds the enabled `checks` to its checklist, applies
-  `documents` to the named artifacts, and loads the `skill`. `advisory` adds
-  items only; `required` blocks once enabled.
-- `python scripts/osp_extension.py check` validates the registry and the enabled
-  ids; an invalid enabled registry is `BLOCKED: invalid extensions`. `list`
-  shows each entry as `enabled` or `available`.
+  `accept`, `close`. A matching stage adds the enabled `checks`, applies the
+  `documents` requirements, and loads the `skill`; `advisory` adds items only,
+  `required` blocks once enabled.
 - The validator and the registry never execute code or edit files.
-- Contract owner: `skills/osp-extension/SKILL.md`; templates live in
+- Contract owner: `skills/osp-extension/SKILL.md` (registry schema,
+  activation, stage-application table, adding a discipline); templates live in
   `templates/extension/`.
 
 ## Triggers, threads, and channels
@@ -618,38 +670,26 @@ route's process; the protocol below names the specific lead.
 
 ## Merge and accept
 
-- Preconditions: the PR first pass is approved or its decision ticket is
-  resolved; the candidate is refreshed onto the current integration head and its
-  verification re-ran after the refresh; the ticket records `base:<sha>`; no
-  open Blocker/High; green tests; Spec evidence; the merge gate passes; the
-  merge+accept ticket is approved; a T-large Bug's mainline baseline `verify`
-  is green.
 - Order: review gate -> commit batch -> worker-lead done signal -> merge+accept
   ticket -> merge -> writeback -> close.
-- The router's first pass covers scope, files, evidence, conflicts, and tests.
-  It decides "ready for the client", not a deep code review.
 - One merge+accept ticket; the client approves both in one checkpoint; the
   router merges the parent branch; writeback and close follow. In `relay` the
-  PM is also the router and performs the same steps.
+  PM is also the router and performs the same steps. Preconditions and gate
+  commands: `skills/osp-merge/SKILL.md`.
 - T-small may batch framing into the same checkpoint. T-medium/T-large keep
-  framing separate.
-- A Bug shares merge and acceptance in one ticket at every tier; T-small Bugs
-  may batch framing, merge, and acceptance in one checkpoint.
-- A refactor shares merge and acceptance in one ticket at every tier; T-small
-  batches the target into the same checkpoint.
+  framing separate. A Bug and a refactor share merge and acceptance in one
+  ticket at every tier; T-small Bugs may batch framing, merge, and acceptance
+  in one checkpoint.
 - Never auto-merge; silence blocks.
 
 ## Writeback and close
 
-- Decisions -> ADR; conventions/architecture -> SAD views; a change-level
-  technical requirement -> change TRD; structure -> `/osp-init`.
-- Rebuild/check the docs index; append the worklog; refresh the digest when the
-  structure changed; run `python scripts/osp_sad_check.py` only when the SAD
-  version pair moves.
-- Close only after merge + acceptance + writeback, with no open High/Medium.
-- The router moves the row to `done` only after the gate passes; in `relay` the
-  PM does it; a decision item's decision lead does it. Never hand-edit the
-  board.
+- The writeback set — change TRD links, SAD views/decision log, CONTEXT,
+  README/module map, docs index rebuild, stale-reference sweep — is owned by
+  `osp-propagate`; a new decision becomes an ADR first, never an in-place
+  rewrite of a decided document.
+- Close only after merge + acceptance + writeback, with no open High/Medium;
+  the board row moves to `done` only when the gates pass (see Done gate).
 
 ## Size history and route switching
 
@@ -682,10 +722,9 @@ route's process; the protocol below names the specific lead.
   document; legacy keeps the old rule.
 - Parent done = all children done + parent Spec's integration criteria checked +
   living PRD/SAD/ADR updated (plus a change TRD when needed) + docs index
-  rebuilt + client integrated acceptance + writeback.
-- The router moves the row to `done` only after the gate passes; in `relay` the
-  PM does it; a decision item's decision lead does it. Never hand-edit the
-  board.
+  rebuilt + client integrated acceptance + writeback. The router moves the row
+  to `done` only when the gates pass (`relay`: the PM; a decision lead closes
+  its own item). Never hand-edit the board.
 
 ## Decision workflows (Architecture / Algorithm)
 

@@ -1,0 +1,43 @@
+# OSP shared-contract directory (not a skill)
+
+This directory is the shared-contract home for the seven type workflows
+(`osp-feature`, `osp-bug`, `osp-refactor`, `osp-experiment`,
+`osp-architecture`, `osp-algorithm`, `osp-mvp`). It is **not a registered
+skill and has no user trigger**; the workflow skills and routes load these
+files by path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
+
+## Files
+
+| File | Owns | Read by |
+|---|---|---|
+| `protocol.md` | The shared stage pipeline, the document tiers, the per-type review matrices, severity, commit request/flow, commit messages, branch model, merge queue, lane gates, child handoffs, placement self-check, stage handoff, lead roles, client interaction modes, triggers/threads/channels, done gate, decision routes | The seven workflow SKILL.md files and every `routes/*.md` |
+| `teaching.md` | Style rules for client-facing text, the re-pitch protocol, checkpoint explanations | `osp-why`, `osp-architecture`, `osp-algorithm`, decision routes |
+| `roundtable.md` | Roundtable trigger contract (when to propose a room), evidence discipline, write-back rules | `osp-party-mode`, `osp-architecture`, `osp-algorithm`, feature/bug routes |
+
+## Ownership map (one owner per duplicated rule)
+
+When a rule appears here and in another skill, the owner is the source of
+truth; the other copy is a summary or pointer. Owners not in this directory:
+
+| Rule | Owner |
+|---|---|
+| Capability routing detail (inventory, `--find`, fields) | `skills/osp-triage/SKILL.md` step 6 |
+| Five-signal size rubrics and re-grade boundaries | `skills/osp-triage/triage.md` |
+| Stage-PR form, L0/L1, first-pass checklist | `skills/osp-pr/SKILL.md` |
+| Merge gate: preconditions, commands, refusals | `skills/osp-merge/SKILL.md` |
+| Review lenses, depths (quick/thorough/refactor) | `skills/osp-code-review/SKILL.md` |
+| Review-response protocol | `skills/osp-receive-review/SKILL.md` |
+| Extension registry schema and stage application | `skills/osp-extension/SKILL.md` |
+| Worklog schema v2, write discipline, consumers | `skills/osp-worklog/SKILL.md` |
+| Roundtable room mechanics and casting | `skills/osp-party-mode/SKILL.md` |
+| Bug child rules (diagnostic/scope-change/duplicate) | `skills/osp-bug/SKILL.md` contract |
+| Experiment freeze detail and verdict enums | `skills/osp-experiment/SKILL.md` + `routes/experiment-validation.md` |
+| Refactor lane execution detail | `skills/osp-refactor/routes/refactor-architecture.md` |
+| T-large lane child execution | `osp-decompose`, `osp-build`/`osp-implement-spec`, `osp-integrated-acceptance` |
+
+Rules with no owner outside this directory (protocol.md is canonical): the
+document tiers, the per-type review matrices, severity and response, the
+commit request and delivery commit flow, commit messages, the branch model,
+the lead-role table, client interaction modes, the triggers/threads/channels
+contract, the placement self-check, the stage handoff, the handoff budget,
+the done gate, and P0 containment.
