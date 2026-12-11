@@ -280,7 +280,9 @@ def test_each_route_names_its_own_workflow_as_loader():
 
 def test_all_roles_carry_preflight_and_routing_gap():
     role_files = sorted((REPO / "roles").glob("*/SKILL.md"))
-    assert len(role_files) == 11  # K79 merged osp-architect; K92 merged r-analyst into pm
+    # K79 merged osp-architect; K92 merged r-analyst into pm; K106 removed
+    # b-analyst, ux-designer, and the retired dev package.
+    assert len(role_files) == 8
     for path in role_files:
         text = path.read_text(encoding="utf-8")
         assert "## Preflight (required)" in text, path
