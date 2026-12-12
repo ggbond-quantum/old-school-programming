@@ -9,6 +9,8 @@ created: 2026-12-11
 
 # Spec: PM SKILL mode split (Common / Direct / Relay)
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 - Date: 2026-12-11
 - Status: accepted
 - Traces to: client rework notes on the direct/relay workflow description;

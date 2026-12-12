@@ -13,6 +13,8 @@ size_history: none
 
 # Spec: Bug — direct mode hands off to the owning bot and stops on failure
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 - Date: 2026-12-09
 - Status: active
 - Traces to: direct-mode contract in `skills/osp-workflow/protocol.md`; client confirmation (2026-12-09)

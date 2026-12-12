@@ -12,6 +12,8 @@ traces_to: adr-2026-12-10-super-agent-worker-layer
 
 # Spec: Super-Agent Worker Layer
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 - Date: 2026-12-10
 - Status: draft
 - Decision: [ADR Super-Agent worker layer](../adr/2026-12-10-super-agent-worker-layer.md)

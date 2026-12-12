@@ -10,6 +10,8 @@ created: 2026-12-08
 
 # ADR: Client Interaction Modes — Direct and Relay
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 - Date: 2026-12-08
 - Status: accepted (confirmed by the client in the framing rounds)
 - Deciders: client, AM, r-analyst

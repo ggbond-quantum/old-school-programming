@@ -12,6 +12,8 @@ traces_to: adr-2026-12-08-direct-client-qa (amendment)
 
 # Spec: Default Client Interaction to Direct
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 > Amended 2026-12-09 by [K93 Spec](2026-12-09-pm-front-relay.md): in `relay` the
 > presenter is the front role (PM), not the AM.
 

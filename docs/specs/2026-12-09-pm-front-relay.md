@@ -12,6 +12,8 @@ traces_to: adr-2026-12-09-pm-front-relay
 
 # Spec: PM Foreground in Relay
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 - Date: 2026-12-09
 - Status: draft
 - Decision: [ADR PM foreground](../adr/2026-12-09-pm-front-relay.md)

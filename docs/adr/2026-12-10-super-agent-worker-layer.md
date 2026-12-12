@@ -10,6 +10,8 @@ created: 2026-12-10
 
 # ADR: Super-Agent Worker Layer
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 ## Context
 
 OSP gives the Router role to the AM, but the AM accumulated duties far beyond

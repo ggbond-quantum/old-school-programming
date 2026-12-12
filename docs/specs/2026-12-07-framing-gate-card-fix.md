@@ -10,6 +10,8 @@ created: 2026-12-07
 
 # Spec: Framing Gate Q&A Card Fix
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 > Superseded in part by [ADR 2026-12-08](../adr/2026-12-08-direct-client-qa.md):
 > the AM-presents rule becomes `relay` mode and the labeled fallback.
 

@@ -10,6 +10,8 @@ created: 2026-12-09
 
 # ADR: PM Foreground in Relay; AM as the Direct-Mode Front
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 ## Context
 
 In a single-agent host such as Trae, the main agent is the only one that can

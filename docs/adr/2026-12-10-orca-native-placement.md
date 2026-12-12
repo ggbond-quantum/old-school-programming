@@ -9,6 +9,8 @@ supersedes: adr-2025-12-05-role-package-soul-and-context-injection (placement se
 
 # ADR: Orca-native placement and the placement self-check
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 ## Context
 
 Orca is worktree-native: every task gets its own git worktree with its own

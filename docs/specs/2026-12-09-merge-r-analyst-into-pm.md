@@ -10,6 +10,8 @@ created: 2026-12-09
 
 # Spec: Merge the r-analyst role into pm and delete r-analyst
 
+> **Superseded in part (2026-12-12, K108):** `relay`/`direct` interaction modes are removed; OSP now uses the Orca adapter as the only multi-agent transport. This document is kept as historical context.
+
 - Date: 2026-12-09
 - Status: accepted
 - Traces to: [SAD 05 building block view](../sad/05_building_block_view.md);
