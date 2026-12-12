@@ -45,7 +45,7 @@ List each `roles/<id>/` package and show its id, `name`, `title`, and current me
 Field rules:
 
 - `[role].id`, `name`, `title`, and `icon` are required strings; `principles` is a list.
-- `[role].id` is fixed by hand and must equal the package folder name. `name`, `title`, `icon`, `role`, `identity`, and `communication_style` are display/persona fields: changing them keeps every work log attached by `role_id`. Never change the id or delete/recreate the folder as a rename; a deliberate id change is an explicit manual migration (folder, TOML id, and `worklog.jsonl` together) documented in `docs/plans/2026-11-03-role-id-migration.md`.
+- `[role].id` is fixed by hand and must equal the package folder name. `name`, `title`, `icon`, `role`, `identity`, and `communication_style` are display/persona fields: changing them keeps every work log attached by `role_id`. Never change the id or delete/recreate the folder as a rename; a deliberate id change is an explicit manual migration (folder, TOML id, and `worklog.jsonl` together) documented in a migration Spec.
 - `[activation].prepend`, `append`, and `persistent_facts` are lists. A `file:` prefix means a path to read.
 - A menu item needs `code` and `description` and exactly one action key. `skill` names a skill at `skills/osp-*/SKILL.md`; `prompt` is inline text.
 - Never invent a field. If no field fits, say so and offer the nearest honest option: a `persistent_facts` entry, an activation step, a `SKILL.md` edit, or a new role.

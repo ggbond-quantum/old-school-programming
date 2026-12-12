@@ -91,8 +91,7 @@ Markdown view remains the entry point.
 | **ADR** (`docs/adr/`) | What was decided, when, and why? | The decision record. The latest accepted decision wins. |
 | **TRD** (`docs/trd/<date>-<change>.md`) | What does this one change require technically? | Change-level technical requirement; it may cite SAD views and ADRs. |
 | **Spec** (`docs/specs/`) | What must be true for this work item to be accepted? | Durable acceptance criteria and evidence for one work item. |
-| **PRD** (`docs/prd/`) | What is the product and for whom? | Product intent and flows. |
-| **Plan** (`docs/plans/`) | In what order will the work be done? | Sequencing only; not a truth source. |
+| **PRD** (`docs/prd/`) | What is the product and for whom? | A living overview plus the phased product requirements. |
 | **Algorithm Note** (`docs/algorithms/`) | What is the formal problem, protocol, and verdict? | Algorithm decision record. |
 
 The SAD is **not** a `primary_doc`; it does not participate in the done gate. A

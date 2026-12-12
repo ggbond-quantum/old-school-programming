@@ -15,7 +15,7 @@ sequence, the artifacts, the gates, and the human decisions.
 | 4 | UX contract | pm | `osp-prd`: phase behavior and flows; SAD/change-TRD delta proposals | delta | No |
 | 5 | domain model | architect | `osp-domain-modeling`: `docs/CONTEXT.md` + SAD/change-TRD delta | delta | No |
 | 6 | codebase design | architect | `osp-codebase-design`: change-TRD module/seam delta + SAD view proposal | delta | No |
-| 7 | architecture design | architect | `osp-architecture-design`: change-level TRD + ADR(s) with plain-language summary + SAD view deltas | delta | No |
+| 7 | architecture design | architect | `osp-architecture-design`: ADR(s) with plain-language summary + SAD view deltas; a change TRD only when the technical route changes | delta | No |
 | 8 | prototype (conditional) | engineer / architect | `osp-prototype`: throwaway branch + validated decision in the change TRD/ADR | decision captured | No |
 | 9 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD consistency) | design review | No |
 | 10 | decision | client | One-way-door ticket; ADR accepted; plain-language summary referenced | decision | Yes |
@@ -57,9 +57,9 @@ design**.
 - `osp-prd` writes the phase behavior (when user-visible);
   `osp-domain-modeling` produces `docs/CONTEXT.md` and the glossary delta;
   `osp-codebase-design` produces the module/seam delta;
-  `osp-architecture-design` is the sole change-TRD/SAD writer and produces the
-  change-level TRD, the ADR(s) with the mandatory plain-language summary, and
-  the SAD view deltas.
+  `osp-architecture-design` is the sole SAD writer and produces the ADR(s) with
+  the mandatory plain-language summary, the SAD view deltas, and a change-level
+  TRD only when the technical route changes.
 - `osp-prototype` runs only when a design question cannot be settled on paper;
   the validated decision goes to the change TRD/ADR and the prototype stays on
   `prototype/<K>-<slug>`.
@@ -132,7 +132,7 @@ design**.
       carry `parent`, and have Spec skeletons; no pure refactor child.
 - [ ] One parent branch; no per-child merge gates; child delivery used
       parent-branch mode.
-- [ ] `osp-propagate` updated the change TRD/SAD views/decision log/ADR
+- [ ] `osp-propagate` updated the change TRD (when one exists)/SAD views/decision log/ADR
       links/docs index/module map.
 - [ ] Post-propagation `osp-doc-review` has no open Blocker/High.
 - [ ] Integrated acceptance recorded with the SAD/change-TRD check; the router

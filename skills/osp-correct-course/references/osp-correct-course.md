@@ -1,22 +1,27 @@
 # Correct Course (OSP)
 
-Manage a significant change without losing the evidence trail. The trigger may be a failing test, a discovered constraint, a stakeholder decision, or a requirement that turned out wrong. Work out what it touches, offer real options, decide once, and write the decision down.
+## Purpose
 
-This skill never widens scope silently. New work gets a new Spec and a new board row; existing commitments are amended only with visible before/after edits and user approval.
+Manage a significant change without losing the evidence trail: work out what it
+touches, offer real options, decide once, and write the decision down. This
+skill never widens scope silently — new work gets a new Spec and a new board
+row, and existing commitments are amended only with visible before/after edits
+and user approval.
 
-## When to use
+## When / When not
 
-- New evidence invalidates part of an approved plan.
-- A Spec criterion is wrong, unreachable, or incomplete.
-- An architecture assumption fails and the TRD must change.
-- A defect forces a design change larger than a local fix.
+Use when:
 
-## When not to use
+- new evidence invalidates part of an approved Spec or decision;
+- a Spec criterion is wrong, unreachable, or incomplete;
+- an architecture assumption fails and the ADR or TRD must change;
+- a defect forces a design change larger than a local fix.
 
-- A small fix inside one Spec: finish it with the old-school-programming skill; add an ADR only if a real decision was made.
-- A brand-new feature request: run `osp-prd` and `osp-create-epics-and-stories`.
-- Diagnosis is still open: reproduce and isolate first; a change proposal without a cause is a guess.
-- The user only wants an opinion: say it, but do not write artifacts.
+Do not use it for a small fix inside one Spec (finish it with
+`old-school-programming`, adding an ADR only if a real decision was made), for
+a brand-new feature request (`osp-prd` and `osp-decompose` own it), while the
+diagnosis is still open (reproduce and isolate first), or when the user only
+wants an opinion (say it, write no artifact).
 
 ## Inputs
 
@@ -25,72 +30,93 @@ This skill never widens scope silently. New work gets a new Spec and a new board
 | Active Spec | `docs/specs/<yyyy-mm-dd>-<slug>.md` | yes |
 | Session checklist | `.osp/plan.md` | yes |
 | Board | `.osp/kanban.md` | yes |
-| PRD | `docs/prd/<yyyy-mm-dd>-<slug>/` (all six files) | yes for T-large |
-| SAD | `docs/sad/` affected views + decision log; optional change TRD | optional |
-| Decisions | `docs/adr/` | optional |
-| Trigger evidence | failing test output, repro command, incident note, user decision with source | yes |
+| PRD overview and current phase | `docs/prd/index.md`, `docs/prd/<date>-p<n>.md` | yes for T-large |
+| SAD and decision log; a change TRD when one exists | `docs/sad/`; `docs/trd/` | if present |
+| Decisions | `docs/adr/` | if present |
+| Trigger evidence | failing test output, repro command, incident note, or the user's decision with its source | yes |
 
-If the trigger cannot be stated as "what changed and why now", halt. If the active Spec is missing and the task is T-small, use the normal fix loop instead.
+If the trigger cannot be stated as "what changed and why now", halt. If the
+active Spec is missing and the task is T-small, use the normal fix loop instead.
 
 ## Procedure
 
-1. **Confirm the trigger.** Write one paragraph with the evidence. Classify it: requirement change, discovery, defect, or external constraint. If the evidence is missing or contradictory, halt and ask.
-2. **Pick a review mode.** Incremental (present each proposal; approve, edit, or skip) or batch (all proposals together). Default to incremental.
-3. **Run the impact checklist.** Work through the groups interactively; mark each item `[x]` done, `[N/A]`, or `[!]` needs action.
+1. **Confirm the trigger.** Write one paragraph with the evidence and classify
+   it: requirement change, discovery, defect, or external constraint. Halt and
+   ask when the evidence is missing or contradictory.
+2. **Walk the impact checklist.** Mark each group `[x]` done, `[N/A]`, or `[!]`
+   needs action:
    - Spec: which criteria stay, change, or are removed; is each still checkable?
-   - PRD: affected features, flows, business rules, milestone, structure.
-   - TRD: architecture, module boundaries, key flows, conventions; which ADR is superseded?
-   - Plan: stage, mirrored criteria, write-back items.
-   - Board: affected rows, their status, whether completed work must roll back.
+   - PRD: the affected phase features, behavior, states, and phase table.
+   - Architecture: the affected SAD views, and whether an ADR is superseded.
+   - Change TRD: only when the technical route changes.
+   - Board: affected rows, their status, and whether completed work must roll
+     back.
    - Code and tests: touched files, failing tests, data or compatibility impact.
-   - Boundaries: frozen paths, hooks, security constraints.
-   - Risk: blast radius on other Specs and their order.
-4. **Develop at least two real options.** Adjustment (change criteria or order), rollback (revert completed work to simplify), and MVP review (reduce scope or goal) are the defaults. For each: what changes, risk, relative effort, which milestone slips, and whether it is reversible. Recommend one with reasons. Do not present hours or days as commitments.
-5. **Draft before/after proposals.** For each artifact show old and new text plus the evidence that motivates it.
-   - Spec criterion: exact lines, with the old evidence no longer holding.
-   - PRD section: current text, proposed text, impact on scope.
-   - TRD: component or pattern, diagram note, ripple effects.
-   - Flow and UX: screen, state, or flow change and its user impact.
-   In incremental mode, stop on each proposal for approve, edit, or skip. In batch mode, present them all, then resolve.
-6. **Write the ADR.** After the user approves the direction, run `osp-adr` and fill `docs/adr/<yyyy-mm-dd>-<slug>.md`: Context (trigger, evidence, affected artifacts), Decision (one or two imperative sentences), Alternatives considered (each option and why it lost), Consequences (what it buys, what it costs, follow-ups, which Specs and rows change). Set status `accepted` only after approval. Never edit a decided ADR; supersede it.
-7. **Amend the active Spec and Plan.** Add, replace, or remove `- [ ]` criteria so the evidence gate stays honest, update `traces_to` if the trace moved, and adjust Background when scope shifted. Mirror the same checklist in `.osp/plan.md`. Never check a criterion without evidence and never rewrite the Spec wholesale. Show the exact diff to the user.
-8. **Adjust the board.** Set the affected row's status to `blocked` in `.osp/kanban.md`. Record the one-line reason in the ADR's Context and beside the row id in `.osp/plan.md`. New work gets a new Spec and a new row; never expand an old row's scope. Leave done rows alone unless rollback was approved, and then create a new compensating Spec and row rather than reopening history.
-9. **Hand off by scope.** Minor: one Spec, no PRD or TRD change — hand to the engineer role and the old-school-programming skill. Moderate: Spec split or board re-sequence — hand to the product manager and engineer, with the updated Plan. Major: PRD or TRD change — hand to the product manager and architect, then re-run `osp-create-epics-and-stories` for the affected area. Name recipients and the evidence that will prove completion.
-10. **Report.** Trigger, scope, options considered, decision, changed paths, blocked rows, the first recovery step, and where approval was recorded.
+   - Boundaries and risk: frozen paths, hooks, security constraints, and blast
+     radius on other Specs and their order.
+3. **Develop at least two real options.** Adjustment (change criteria or order),
+   rollback (revert completed work to simplify), and scope reduction are the
+   defaults. For each: what changes, risk, relative effort, which milestone
+   slips, and whether it is reversible. Recommend one with reasons; do not
+   present hours or days as commitments.
+4. **Draft before/after proposals.** For each artifact show the old and the new
+   text plus the evidence that motivates it. Stop on each proposal for approve,
+   edit, or skip (incremental), or present them all and resolve (batch).
+5. **Record the decision.** After the user approves the direction, follow
+   `osp-adr`: one ADR with the trigger evidence in Context, the decision, the
+   alternatives, the consequences, and the mandatory plain-language summary. Set
+   `accepted` only after approval; never edit a decided ADR.
+6. **Amend the active Spec.** Follow `osp-spec`: add, replace, or remove `- [ ]`
+   criteria so the evidence gate stays honest, update `traces_to` when the trace
+   moved, and adjust the background when scope shifted. Never check a criterion
+   without evidence and never rewrite the Spec wholesale. Show the exact diff.
+7. **Block the board row.** Set the affected row to `blocked` through the board
+   tool and record the one-line reason in the ADR's Context and beside the row
+   id in `.osp/plan.md`. New work gets a new Spec and a new row; never expand an
+   old row's scope. Leave done rows alone unless rollback was approved, and then
+   create a compensating Spec and row rather than reopening history.
+8. **Hand off by scope.** Minor: one Spec, no PRD or architecture change — hand
+   to the engineer and `old-school-programming`. Moderate: a Spec split or a
+   board re-sequence — hand to the PM and engineer with the updated Spec. Major:
+   a PRD, SAD, ADR, or TRD change — hand to the PM and architect, then re-run
+   `osp-decompose` for the affected area. Name recipients and the evidence that
+   will prove completion.
+9. **Report.** Trigger, scope, options considered, decision, changed paths,
+   blocked rows, the first recovery step, and where approval was recorded.
 
-## Decision points
+## Outputs
+
+- One ADR, the amended Spec, the updated `.osp/plan.md`, and the blocked board
+  row, or a report stating that no row was affected.
+
+## Gates
+
+- The trigger has a reachable source and a stated classification.
+- Every impact group was walked; no group skipped silently.
+- At least two options with trade-offs; the proposals show old and new text.
+- The ADR names the artifacts and rows it changes, and it is accepted only after
+  approval.
+- The Spec criteria stay checkable and evidence-backed; `.osp/plan.md` mirrors
+  them exactly.
+
+## Failure and stop rules
 
 - Trigger unclear: halt; no proposal without a stated cause.
-- Evidence contradicts a PRD goal: treat as major, not minor.
+- Evidence contradicts a PRD goal: treat it as major, not minor.
 - No acceptable option: stop and ask; do not force a change.
-- A done criterion must change: accept the gate cost and create a new Spec; never silently uncheck.
-- User rejects every proposal: record the outcome in the report and write no ADR.
+- A done criterion must change: create a new Spec; never silently uncheck.
+- The user rejects every proposal: record the outcome and write no ADR.
 
-## Done when
+## Done and evidence
 
-- The ADR exists with all four sections and an honest status.
-- The Spec and `.osp/plan.md` carry the approved edits, shown as before/after.
-- The affected board row is blocked, or the report states no row was affected.
-- New work exists as a new Spec and a new row.
-- Approval is recorded and the handoff is named.
-
-## Quality checklist
-
-- [ ] Trigger has a reachable source
-- [ ] All impact groups walked, none skipped silently
-- [ ] At least two options with trade-offs
-- [ ] Proposals show old and new text
-- [ ] ADR names the artifacts and rows it changes
-- [ ] Spec criteria stay checkable and evidence-backed
-- [ ] Plan mirrors the Spec exactly
-- [ ] Board changed only through the tool
-- [ ] Scope classification matches the artifacts touched
-- [ ] No unapproved edits survive
+Show the ADR, the before/after Spec diff, the blocked row (or a "no row
+affected" statement), the new Spec and row when scope grew, and the recorded
+approval.
 
 ## Boundaries
 
-- No silent scope widening and no done-gate bypass.
-- No hand-edited board statuses.
+- No silent scope widening, no done-gate bypass, and no hand-edited board
+  statuses.
 - No rewriting decided ADRs; supersede them.
 - No implementation inside this skill beyond the approved minor handoff.
 - No time estimates treated as commitments, and no new document locations.

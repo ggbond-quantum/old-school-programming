@@ -121,7 +121,7 @@ Convergence is a distinct phase. Never fold it into a generating batch, and do n
 2. Score the shortlist on impact, confidence, and effort, each 1-5. Show the table.
 3. Keep the top 3-5 and write one kill criterion for each.
 4. Record the decision and its reason as a `decision` line.
-5. If the user picks one option and wants to build, scaffold `docs/specs/<yyyy-mm-dd>-<slug>.md` with `osp-spec` and state the pick as checkable `- [ ]` criteria; the build sequence goes to `docs/plans/`.
+5. If the user picks one option and wants to build, scaffold `docs/specs/<yyyy-mm-dd>-<slug>.md` with `osp-spec` and state the pick as checkable `- [ ]` criteria; the build sequence belongs to the board and the Spec.
 
 ## Output and done
 

@@ -139,7 +139,7 @@ SAD (current architecture)
   ├─ ADR (latest decisions; wins on conflict)
   ├─ change TRD (technical requirements for one change)
   ├─ Spec (acceptance and evidence)
-  └─ PRD / Plan (product intent and sequencing)
+  └─ PRD (product intent and phases)
 ```
 
 The SAD is not a `primary_doc`. Architecture work items still use an ADR as

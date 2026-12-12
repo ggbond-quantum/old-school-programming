@@ -14,7 +14,7 @@ sequence, the artifacts, the gates, and the human decisions.
 | 3 | impact analysis | architect | `osp-architecture-scan` mode `impact`: `.osp/context/scans/K<n>-impact.md` + receipt | impact | No |
 | 4 | mainline baseline | architect + engineer | `osp-baseline` mode `record`: `## Mainline baseline` in the parent Spec (build, critical entry smoke, core pipeline golden path) | baseline (+ P0 containment exception) | P0 containment only |
 | 5 | full-repo scan | architect | `osp-architecture-scan` mode `full`: `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
-| 6 | architecture design | architect | `osp-domain-modeling` / `osp-codebase-design` / `osp-architecture-design` (sole change-TRD/SAD writer); change-level TRD + ADR(s) with plain-language summary + SAD view deltas; `osp-prototype` only when a question cannot be settled on paper | delta | No |
+| 6 | architecture design | architect | `osp-domain-modeling` / `osp-codebase-design` / `osp-architecture-design` (sole SAD writer); ADR(s) with plain-language summary + SAD view deltas; a change TRD only when the technical route changes; `osp-prototype` only when a question cannot be settled on paper | delta | No |
 | 7 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD consistency) | design review | No |
 | 8 | decision | client | One-way-door ticket; ADR accepted; plain-language summary referenced | decision | Yes |
 | 9 | decomposition | worker lead + architect | `osp-decompose`: child Bug Ks only (T-small/T-medium) with `parent`; child Spec skeletons; parent child index | decomposition | No |
@@ -82,9 +82,9 @@ design**.
 
 - `osp-domain-modeling` runs when the decision changes the domain vocabulary;
   `osp-codebase-design` produces the module/seam delta;
-  `osp-architecture-design` is the sole change-TRD/SAD writer and produces the
-  change-level TRD, the ADR(s) with the mandatory plain-language summary, and
-  the SAD view deltas.
+  `osp-architecture-design` is the sole SAD writer and produces the ADR(s) with
+  the mandatory plain-language summary, the SAD view deltas, and a change-level
+  TRD only when the technical route changes.
 - `osp-prototype` runs only when a design question cannot be settled on paper;
   the validated decision goes to the change TRD/ADR, and the prototype stays on
   `prototype/<K>-<slug>`.
@@ -113,7 +113,7 @@ design**.
 
 ## Propagation and integrated acceptance
 
-- `osp-propagate` updates the change-level TRD links, the SAD views and decision
+- `osp-propagate` updates the change-level TRD links (when a TRD exists), the SAD views and decision
   log, ADR links, docs index, and module map, then runs a stale-reference sweep.
 - `osp-doc-review` runs again after propagation and before acceptance.
 - `osp-integrated-acceptance` builds the parent evidence table, runs the full
@@ -152,7 +152,7 @@ design**.
 - [ ] One parent branch; no per-child merge gates; the baseline stayed green
       after every child; parent-branch mode was used.
 - [ ] P0 containment, if used, is recorded and counted in the budget.
-- [ ] `osp-propagate` updated the change TRD/SAD views/decision log/ADR
+- [ ] `osp-propagate` updated the change TRD (when one exists)/SAD views/decision log/ADR
       links/docs index/module map.
 - [ ] Post-propagation `osp-doc-review` has no open Blocker/High.
 - [ ] Integrated acceptance recorded with the baseline verify and the

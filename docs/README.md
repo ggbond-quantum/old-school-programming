@@ -11,18 +11,17 @@ regenerable `.osp/context/` digests. Personal research and design inputs live in
 | Type | Location | Naming | Form |
 |---|---|---|---|
 | SAD | `docs/sad/` | fixed (`index.md` + twelve sections + `views/`) | living directory; front-matter `type: sad`, `version`, `applies_to` |
-| Plan | `docs/plans/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | ADR | `docs/adr/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | Spec | `docs/specs/` | `<yyyy-mm-dd>-<title>.md` | single file |
-| PRD | `docs/prd/` | fixed living files (`index.md` + five sections) + `archive/` | living directory: index / business / features / user-flows / roadmap / structure; front-matter `type: prd`, `version`, `applies_to`; updated in place, one Revision history row per update |
-| TRD | `docs/trd/` | `<yyyy-mm-dd>-<slug>/` (standard/full) or `<yyyy-mm-dd>-<slug>.md` (quick) | change-level technical requirements: only the chapters the scale tier includes; see `templates/trd/index.md` |
+| PRD | `docs/prd/` | living overview `index.md` + one `<yyyy-mm-dd>-p<n>.md` per phase + `archive/` | living overview with the functional framework, phase table, change comparison, and business flow; each phase freezes when the next opens; front-matter `type: prd` with `version`/`applies_to` on the overview and `status`/`work_item` on a phase |
+| TRD | `docs/trd/` | `<yyyy-mm-dd>-p<n>-<slug>/` (standard/full) or a quick single file | change-level technical requirements, written only when the technical route changes; only the chapters the scale tier includes; see `templates/trd/index.md` |
 | Algorithm Note | `docs/algorithms/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | Minutes | `docs/meetings/` | `<yyyy-mm-dd>-<title>.md` | single file: roundtable record; front-matter `type: minutes`, `date`, optional `work_item` |
 
 Titles: lowercase ASCII slugs, hyphenated. Scaffold any type with its type skill
 (`osp-prd`, `osp-trd`, `osp-sad`, `osp-adr`, `osp-spec`); canonical templates live in one directory per document type under
 [`templates/`](../templates/) (`templates/adr/`, `templates/spec/`,
-`templates/trd/`, `templates/plan/`, `templates/context/`, `templates/process/`,
+`templates/trd/`, `templates/context/`, `templates/process/`,
 `templates/sad/`, `templates/prd/`; each carries a word budget). Superseded
 dated documents are archived under their type's `archive/` with a redirect
 README — never mix historical and active files at the top level.
@@ -38,7 +37,7 @@ Document hierarchy:
 
 ```text
 SAD (current architecture) → ADR (latest decisions) → change TRD (one per change)
-  → Spec (acceptance) → PRD (product) / Plan (sequencing)
+  → Spec (acceptance) → PRD (product intent)
 ```
 
 On conflict, the latest accepted architecture decision wins; the decision log in

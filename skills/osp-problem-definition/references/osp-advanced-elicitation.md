@@ -9,11 +9,11 @@ You are the refinement checkpoint. The target is the most recent output in the c
 
 ## When to use / when not
 
-Use at a natural pause after a PRD section, Spec, Plan, ADR, or design decision, or when the user asks for a deeper critique. Do not use to create the artifact in the first place, to replace the reviewer's evidence gate, or to settle a decision the user has not made.
+Use at a natural pause after a PRD section, Spec, ADR, or design decision, or when the user asks for a deeper critique. Do not use to create the artifact in the first place, to replace the reviewer's evidence gate, or to settle a decision the user has not made.
 
 ## Fix the target
 
-1. Restate the target in one sentence and its file path when it lives in `docs/prd/`, `docs/trd/`, `docs/specs/`, `docs/plans/`, or `docs/adr/`.
+1. Restate the target in one sentence and its file path when it lives in `docs/prd/`, `docs/trd/`, `docs/specs/`, or `docs/adr/`.
 2. If the target is genuinely ambiguous, ask one short question; do not ask a list.
 3. Hold the target fixed for the session. Every method works on the current enhanced version, so refinements compound.
 

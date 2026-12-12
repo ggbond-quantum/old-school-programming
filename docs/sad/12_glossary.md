@@ -59,8 +59,8 @@ terms.
 | **ADR** | Architecture Decision Record: a durable decision with context, alternatives, and consequences. |
 | **TRD (change-level)** | Technical Requirements Document for one change: `docs/trd/<date>-<change>.md`. No longer a project-level design document. |
 | **Spec** | Durable acceptance criteria and evidence for one work item. |
-| **PRD** | Product requirements: index, business, features, user flows, roadmap, structure. |
-| **Plan** | Sequencing document; not a truth source. |
+| **PRD** | Product requirements: a living overview (product, users, functional framework, phase table, change comparison, business flow) plus one frozen document per phase. |
+| **PRD phase** | One `<yyyy-mm-dd>-p<n>.md` document: scope, feature IDs, per-feature behavior/states/failure paths, and the phase flow; frozen when the next phase opens. |
 | **Algorithm Note** | The primary document for an Algorithm item: problem, metric, baseline, protocol, results, verdict. |
 | **Experiment** | A delivery/evidence work item with a diagnostic or validation lane and a pre-registered protocol. |
 | **Watchdog** | A route-lead duty that checks gate, index, front-matter, board, attention, bypass, and worktree health. Not a daemon. |

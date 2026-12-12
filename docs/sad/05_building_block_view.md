@@ -95,7 +95,6 @@ glossary. Markdown is the source; Git is the history.
 | Change TRD | `docs/trd/<date>-<change>.md` | Technical requirements for one feature or bug change. |
 | Algorithm Note | `docs/algorithms/<date>-<title>.md` | Formal problem, metric, protocol, results, verdict. |
 | Minutes | `docs/meetings/<date>-<slug>.md` | Durable record of one roundtable: topic, cast, conflicts, evidence-backed conclusions, unresolved, next action. |
-| Plan | `docs/plans/<date>-<title>.md` | Sequencing only; never a truth source. |
 | Glossary | `docs/CONTEXT.md` when present | Domain terms shared by documents and code. |
 
 **Interface:** YAML front-matter is the document contract; the docs index reads
@@ -211,7 +210,7 @@ layout and contracts are detailed in
 document type: `templates/adr/`, `templates/spec/` (spec + bug-spec +
 refactor-spec + experiment-spec + algorithm-note), `templates/trd/` (change-TRD
 index + 15 chapter files with quick/standard/full scale tiers),
-`templates/plan/`, `templates/context/`, and `templates/process/` (minutes);
+`templates/context/`, and `templates/process/` (minutes);
 the living-doc templates `templates/sad/` and `templates/prd/` scaffold the two
 living documents. Obsolete templates are git history, not assets.
 

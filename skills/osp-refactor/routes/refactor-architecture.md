@@ -14,7 +14,7 @@ and UX work.
 | 2 | framing + parent Spec | pm (worker lead) + architect | eight-section parent Refactor Spec; requirement commit | framing + requirement commit | goal confirmation |
 | 3 | full scan | `osp-architecture-scan` mode `full` | `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
 | 4 | behavior baseline | `osp-baseline` mode `refactor` record | `## Behavior baseline` | baseline | No |
-| 5 | target design | `osp-codebase-design` + `osp-architecture-design` | change TRD + ADR draft with plain-language summary + SAD view deltas | target design | No |
+| 5 | target design | `osp-codebase-design` + `osp-architecture-design` | ADR draft with plain-language summary + SAD view deltas; a change TRD only when the technical route changes | target design | No |
 | 6 | doc review | `osp-doc-review` | `## Document review` | design review | No |
 | 7 | target decision | client | target/one-way ticket; ADR accepted | decision | one-way ticket; reversible may batch |
 | 8 | ticket execution | `osp-implement-spec` refactor mode | expand -> migrate -> contract tickets on the parent branch | per ticket | No |
@@ -33,8 +33,9 @@ and UX work.
 - `osp-baseline` mode `refactor` records the behavior contract, full suite,
   characterization tests, and golden paths before the first structural change.
 - `osp-codebase-design` and `osp-architecture-design` define the target and the
-  change TRD/SAD deltas; a one-way target gets an ADR and a target ticket.
-- `osp-doc-review` checks the Spec, change TRD, ADR, and SAD before the target
+  SAD deltas; a one-way target gets an ADR and a target ticket, and a change TRD
+  appears only when the technical route changes.
+- `osp-doc-review` checks the Spec, ADR, and SAD before the target
   decision and after propagation.
 - The T-large refactor does not use `osp-decompose`; it uses one Spec and
   expand-contract tickets executed by `osp-implement-spec` in refactor mode.
@@ -53,13 +54,14 @@ and UX work.
 - [ ] The full scan artifact exists, cites `file:line`, and its receipt matches
       HEAD.
 - [ ] The behavior baseline is recorded and green.
-- [ ] The target design, change TRD, ADR summary, and SAD view deltas exist.
+- [ ] The target design, ADR summary, and SAD view deltas exist; the change TRD
+      exists when the technical route changed.
 - [ ] `osp-doc-review` has no open Blocker/High before the target decision.
 - [ ] The client decided the one-way target, or the reversible target is
       batched into acceptance.
 - [ ] The ticket plan covers expand/migrate/contract; every ticket keeps the
       baseline green.
-- [ ] Propagation updated the change TRD/SAD views/decision log/docs index.
+- [ ] Propagation updated the change TRD (when one exists)/SAD views/decision log/docs index.
 - [ ] Post-propagation doc review has no open Blocker/High.
 - [ ] Integrated acceptance recorded the baseline verify, structure goal, and
       one merge+accept ticket.

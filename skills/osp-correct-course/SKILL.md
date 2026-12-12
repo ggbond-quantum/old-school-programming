@@ -1,16 +1,18 @@
 ---
 name: osp-correct-course
-description: '[Process & team] Assess a major mid-execution change, record an ADR, amend Spec and Plan, and block the affected board row.'
+description: '[Process & team] Assess a major mid-execution change, record the ADR, amend the active Spec, and block the affected board row. Not for a small fix, a new feature, or an open diagnosis.'
 ---
 
 # Correct Course (OSP)
 
-Assess a major mid-execution change, record an ADR, amend Spec and Plan, and block the affected board row.
+Manage a significant change without losing the evidence trail.
 
 ## Trigger
 
-- Assess a major mid-execution change, record an ADR, amend Spec and Plan, and block the affected board row
-- See Boundaries in the full contract.
+- New evidence invalidates an approved Spec or decision: a failing test, a
+  discovered constraint, a stakeholder decision, or a requirement that turned
+  out wrong.
+- Not for a small fix, a brand-new feature, or a diagnosis that is still open.
 
 ## Modes
 
@@ -30,4 +32,5 @@ Assess a major mid-execution change, record an ADR, amend Spec and Plan, and blo
 ## References
 
 - Full contract: `references/osp-correct-course.md`
+- Document-system contract: `../osp-workflow/doc-system.md`
 - Shared stage and gate contract: `../osp-workflow/protocol.md`

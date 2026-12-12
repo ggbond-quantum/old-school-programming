@@ -60,7 +60,7 @@ Prefer a hook, lint rule, or CI check over prose: `.trae/hooks.json` enforces bo
 - Report hook blocks with their reason code; never bypass silently.
 
 ## Conventions
-- Durable docs: single files for Plan, ADR, and Spec; date-named directories for PRD and TRD; tiers in `docs/README.md`.
+- Durable docs: single files for ADR and Spec; the living PRD overview plus one file per phase; date-named directories for TRD; tiers in `docs/README.md`.
 - Roles: `roles/<id>/role.toml`, `SKILL.md`, and `worklog.jsonl`; there is no database index.
 - Skills: `skills/osp-*/SKILL.md` with `name: osp-*` frontmatter.
 

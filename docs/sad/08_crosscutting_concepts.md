@@ -18,7 +18,9 @@ index, the watchdog, and the SAD check.
 
 | Type | Required keys | Notes |
 |---|---|---|
-| Plan / ADR / Spec / PRD | `id`, `type`, `work_item`, `status`, `supersedes`, `owner`, `created` | Bug Spec adds `severity`, `size`, `size_history`; Experiment Spec adds `mode`, `frozen_at`, `protocol_source`. |
+| ADR / Spec | `id`, `type`, `work_item`, `status`, `supersedes`, `owner`, `created` | Bug Spec adds `severity`, `size`, `size_history`; Experiment Spec adds `mode`, `frozen_at`, `protocol_source`. |
+| PRD overview | `id`, `type: prd`, `version`, `applies_to` | Living; no `status` field; one revision-history row per update. |
+| PRD phase / Change TRD | `id`, `type`, `work_item`, `status`, `owner`, `created` | A phase freezes when the next opens; a TRD exists only when the technical route changes. |
 | Change TRD | `id`, `type: trd`, `work_item`, `status`, `supersedes`, `owner`, `created` | One file per change. |
 | Algorithm Note | `id`, `type: algorithm`, `work_item`, `status`, `supersedes`, `owner`, `created` | Protocol and verdict. |
 | SAD | `type: sad`, `version`, `applies_to` | Living document; no `id`, `status`, `owner`, `work_item`, or `supersedes`. |
