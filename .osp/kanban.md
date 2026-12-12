@@ -117,3 +117,5 @@
 | K108 | Remove relay/direct modes and keep the Orca adapter | feature | done | docs/specs/2026-12-12-orca-only-adapter.md | 2026-12-12T09:04:39 |  |  |
 | K109 | Rebuild the document-skill surface by document type | architecture | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T11:48:32 |  |  |
 | K110 | Rebuild the document-skill surface by type | architecture | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T11:59:05 |  |  |
+| K111 | Migrate the PRD to the phase model | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T14:49:59 |  |  |
+| K112 | Narrow the TRD trigger and retire the Plan type | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T14:50:00 |  |  |
