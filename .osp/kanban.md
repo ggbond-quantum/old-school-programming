@@ -115,3 +115,4 @@
 | K106 | Slim the role surface to eight roles | refactor | done | docs/specs/2026-12-11-role-surface-slimming.md | 2026-12-11T23:16:20 |  |  |
 | K107 | Re-register osp-attention and osp-watchdog as skills | feature | done | docs/specs/2026-12-12-reregister-attention-and-watchdog.md | 2026-12-12T08:35:54 |  |  |
 | K108 | Remove relay/direct modes and keep the Orca adapter | feature | done | docs/specs/2026-12-12-orca-only-adapter.md | 2026-12-12T09:04:39 |  |  |
+| K109 | Rebuild the document-skill surface by document type | architecture | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T11:48:32 |  |  |
