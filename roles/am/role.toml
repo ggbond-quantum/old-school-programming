@@ -12,7 +12,7 @@ skill = "osp-triage"
 [[menu]]
 code = "AT"
 description = "Open the attention queue and present the next checkpoint"
-prompt = "Follow the attention contract at skills/osp-workflow/osp-attention.md for ticket creation, slots, checkpoints, and silence."
+prompt = "Follow the attention contract at skills/osp-attention/SKILL.md for ticket creation, slots, checkpoints, and silence."
 
 [[menu]]
 code = "FT"
@@ -57,4 +57,4 @@ skill = "osp-pr"
 [[menu]]
 code = "WD"
 description = "Run the watchdog, weekly review, and cleanup"
-prompt = "Run the watchdog checks in skills/osp-workflow/osp-watchdog.md before every handoff and at checkpoints."
+prompt = "Run the watchdog checks in skills/osp-watchdog/SKILL.md before every handoff and at checkpoints."

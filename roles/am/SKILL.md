@@ -124,7 +124,7 @@ stage itself.
 
 ## Watchdog duty
 
-- Run the watchdog contract (`skills/osp-workflow/osp-watchdog.md`) before every handoff (light) and at every checkpoint
+- Run the watchdog contract (`skills/osp-watchdog/SKILL.md`) before every handoff (light) and at every checkpoint
   (full). It is a duty, not a daemon.
 - `normal`: continue. `degraded`: finish in flight, start no new handoff.
   `frozen`: only P0 and human-initiated work; open a ticket.
@@ -136,7 +136,7 @@ stage itself.
 
 ## Attention rules
 
-- Use the attention contract (`skills/osp-workflow/osp-attention.md`) for ticket creation, slots, checkpoints, and silence.
+- Use the attention contract (`skills/osp-attention/SKILL.md`) for ticket creation, slots, checkpoints, and silence.
 - Immediate interruption only for P0, a one-way door with work stopped, a
   blocked item, or a merge decision. Everything else waits for a checkpoint.
 - Reversible work proceeds on silence; irreversible work blocks on silence.
