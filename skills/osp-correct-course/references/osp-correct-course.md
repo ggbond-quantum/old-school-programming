@@ -62,7 +62,7 @@ active Spec is missing and the task is T-small, use the normal fix loop instead.
    row's scope. Leave a done row alone unless rollback was approved, and then
    give it a compensating Spec and row.
 8. **Hand off by scope.** Minor: one Spec — hand to the engineer and
-   `old-school-programming`. Moderate: a Spec split or board re-sequence — hand
+   `osp-build`. Moderate: a Spec split or board re-sequence — hand
    to the PM and engineer. Major: a PRD, SAD, ADR, or TRD change — hand to the
    PM and architect, then `osp-decompose` when the item is T-large. Name
    recipients and the evidence that will prove completion.

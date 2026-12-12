@@ -1,10 +1,14 @@
-# Old-School Programming (OSP)
+# OSP Execution Discipline
 
-Turn AI coding from "one big dump of code" into "small steps a human can follow". This skill is the full reference for behavior rules and criteria. The always-on condensed version lives in `.trae/rules/osp-core.md`; machine enforcement runs via `.trae/hooks.json`.
+Turn AI coding from "one big dump of code" into "small steps a human can
+follow". This is the full reference for behavior rules and criteria; machine
+enforcement runs via `.trae/hooks.json`.
 
 ## When
 
-Use for any coding task (new feature, bug fix, refactor, script). Invoke explicitly when the user says "old-school mode", "step by step", or "don't write it all at once".
+Use for any coding task (new feature, bug fix, refactor, script). The rules apply
+whenever `osp-build` runs; the user may also invoke them by saying "old-school
+mode", "step by step", or "don't write it all at once".
 
 ## How
 

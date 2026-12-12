@@ -235,7 +235,7 @@ leave the row unchanged. Board mutations reach git only through the commit gate.
 
 ## Skills and hooks
 
-`skills/old-school-programming` carries the execution discipline;
+`skills/osp-build/references/execution-discipline.md` carries the execution discipline;
 The seven type workflows (`osp-feature`, `osp-bug`, `osp-refactor`,
 `osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp`) are the route
 entry points: delivery starts with the router/PM, architecture and algorithm

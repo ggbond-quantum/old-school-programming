@@ -13,7 +13,7 @@ Every finding carries a source: a file and line, a commit hash, a command output
 ## When not to use
 
 - Work is unfinished and the user has not explicitly accepted an unfinished retro.
-- The task is T-small with no Spec: use the old-school-programming wrap-up and add an ADR only if a real decision was made.
+- The task is T-small with no Spec: use the `osp-build` wrap-up and add an ADR only if a real decision was made.
 - The cause of a failure is still unknown: fix the diagnosis first.
 - You intend to fix code immediately: this skill proposes, it does not implement.
 

@@ -52,7 +52,7 @@ SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBo
 """
 AGENTS = """# OSP — Old-School Programming
 
-- Read `skills/old-school-programming/SKILL.md` before coding.
+- Read `skills/osp-build/references/execution-discipline.md` before coding.
 - Read `skills/osp-workflow/protocol.md` for the shared stage and gate contracts.
 - Read role bundles from `roles/<id>/role.toml` + `SKILL.md`; worklogs live in `.osp/roles/<id>/worklog.jsonl`.
 - Wire hooks and the Git commit gate with `python scripts/osp_install.py --target <project>`.
@@ -61,7 +61,8 @@ README = """# Old-School Programming
 
 One portable package for Trae, Claude Code, and Codex.
 
-- `skills/` — the old-school coding skill, the workflow skill, role skills,
+- `skills/` — the build skill with its execution discipline, the workflow
+  skill, role skills,
   and the documented skills (init / status / why / arm / doc / board /
   bootstrap).
 - `roles/` (role definitions; worklogs live in `.osp/roles/`),

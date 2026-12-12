@@ -66,7 +66,7 @@ and after, and there is no new-behavior RED. RED must precede
 implementation and its output is evidence. For an Experiment, TDD targets the
 **instrument**, not the hypothesis: a rejected hypothesis is still a successful
 experiment; an untrustworthy instrument is the failure. The workflow requires
-the `old-school-programming` skill rather than defining a second TDD spec.
+the `osp-build` execution discipline rather than defining a second TDD spec.
 
 ## S6 — Role packages and self-contained briefs
 

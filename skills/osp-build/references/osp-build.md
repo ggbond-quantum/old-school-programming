@@ -3,8 +3,8 @@
 ## Purpose
 
 Turn one Spec into a hardened, reviewable result. The Spec is the sole source of
-truth for scope and acceptance; `skills/old-school-programming/SKILL.md` governs
-every code step. Nothing here overrides the old-school rules.
+truth for scope and acceptance; `references/execution-discipline.md` governs
+every code step. Nothing here overrides the execution rules.
 
 The implementation stage stops at **`built` / `review`**. Review, merge, and
 acceptance are separate gates; this skill never marks the work `done` and never

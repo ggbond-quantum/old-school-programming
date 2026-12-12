@@ -118,8 +118,8 @@ Three hard rules:
    that rejects the hypothesis is still a successful experiment; only an
    untrustworthy instrument (irreproducible results, wrong metrics) is a
    failure.
-3. **Do not write a second TDD spec.** Every delivery task loads the existing
-   `old-school-programming` skill; the workflow only requires it and checks its
+3. **Do not write a second TDD spec.** Every delivery task loads the `osp-build`
+   execution discipline; the workflow only requires it and checks its
    evidence. A Refactor uses the behavior baseline, not a new-behavior RED.
 
 ### Three gate groups
