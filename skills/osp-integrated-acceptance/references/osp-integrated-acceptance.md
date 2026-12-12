@@ -72,7 +72,7 @@ completion is the ticket set in the Refactor Spec. In this mode:
    blast radius), Spec/ADR links, commit list, review verdicts, and residual
    risks.
 7. The client accepts in one checkpoint. `osp-merge` performs the merge; the
-   router closes the parent (PM in relay).
+   router closes the parent.
 
 ## Output shape
 

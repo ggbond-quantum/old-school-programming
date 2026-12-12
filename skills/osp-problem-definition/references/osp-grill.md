@@ -113,14 +113,12 @@ Host card:
 - Every question has exactly one recommendation. If the agent cannot recommend,
   the question is not ready for the card; return to exploration.
 
-## Presentation mode
-
-Read `client_interaction` from `.osp/plan.md`; default `direct` when absent.
+## Presentation
 
 **Delivery routes** (`feature`, `bug`, `refactor`, `experiment`, `mvp`):
 
-- The PM worker lead presents the round in both modes: the Home **Needs you**
-  item when the host has one, otherwise its chat.
+- The PM worker lead presents the round: the Home **Needs you** item when the
+  host has one, otherwise its chat.
 - PM presents its own requirement round directly (`proxy: false`).
 - A specialist prepares its round and writes the ticket `opened`; PM presents
   it verbatim (`presented_by: pm`, `proxy: true`) and returns the raw answer to
@@ -131,12 +129,11 @@ Read `client_interaction` from `.osp/plan.md`; default `direct` when absent.
 **Decision routes** (`architecture`, `algorithm`):
 
 - The decision lead presents its own round in its own channel
-  (`proxy: false`) in both modes; no router or PM relays.
+  (`proxy: false`); no router or PM presents in its place.
 
 **Router-level rounds** (branch/workspace, merge, blocked item):
 
-- The AM presents in `direct`; the relay PM presents because it is also the
-  router.
+- The AM presents.
 
 **Fallback.** If the owner cannot present and the route lead must stand in, the
 route lead presents verbatim and the ticket records `presented_by: <lead id>`

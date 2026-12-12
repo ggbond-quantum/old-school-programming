@@ -122,7 +122,7 @@ cited location and enough surrounding code to answer yes or no.
 
 Verification-gap findings skip verification; trust them as filed.
 
-Reject `false` findings on their refutation. Reject `low` findings when everyday users or developers are unlikely to meet the defect and the fix is more than a direct correction or deletion. Reject any finding whose fix is to edit the Spec under review.
+Reject `false` findings on their refutation. Reject `low` findings when everyday users or developers are unlikely to meet the defect and the fix is more than a simple correction or deletion. Reject any finding whose fix is to edit the Spec under review.
 
 Group survivors only by shared root cause — never by shared location or shared fix. An
 entry carries all members' bad outcomes and the highest verdict; its source joins the

@@ -26,11 +26,11 @@ sequence, the artifacts, the gates, and the human decisions.
 | 15 | integrated acceptance | router + client | `osp-integrated-acceptance` + `osp-merge`: evidence table, SAD/change-TRD check, one merge+accept ticket | integrated acceptance + merge | Yes |
 | 16 | writeback + close | worker lead / reviewer; router closes | Parent done gate | done | No |
 
-The PM worker lead presents every delivery framing grill card in both modes;
-at least one round, repeat until the eight-category census closes;
-in `relay` it relays a subagent's round verbatim (`proxy: true`). A subagent
-without a channel or the host card returns the round instead of asking in
-chat. The requirement artifact is committed at stage 2; the architecture
+The PM worker lead presents every delivery framing grill card; at least one
+round, repeat until the eight-category census closes; a prepared specialist
+round is presented verbatim (`proxy: true`). A subagent without a channel or
+the host card returns the round instead of asking in chat. The requirement
+artifact is committed at stage 2; the architecture
 documents stay uncommitted in the item worktree and join the delivery
 post-review batch after the final code review, before merge. The client
 decision reads the ADR from the worktree.

@@ -22,11 +22,11 @@ Rules:
   T-medium at the next boundary.
 - pm runs `osp-problem-definition` in compressed mode: at least one grill round
   (1–2 questions), repeat until the eight-category census closes. It presents
-  each card itself in both modes as the worker lead. The grill is the framing
-  gate, so there is no separate framing ticket.
+  each card itself as the worker lead. The grill is the framing gate, so there
+  is no separate framing ticket.
 - Review is optional; the worker lead decides, and the client may request one.
-  When skipped, the route lead (the router in `direct`, the PM in `relay`) signs
-  the evidence gate only for reversible changes.
+  When skipped, the route lead signs the evidence gate only for reversible
+  changes.
 - The Spec is durable; `.osp/plan.md` mirrors its `- [ ]` criteria, and the Stop
   hook keeps reading `plan.md`.
 - The done gate reads the Spec, not `plan.md`.
@@ -51,11 +51,10 @@ Rules:
   format belongs to the separate document skill.
 - The grill inside `osp-problem-definition` is the framing gate; it sits before
   module design. At least one round; repeat until the eight-category census
-  closes. The owning role presents each card in `direct`; in `relay` PM
-  presents its own round and relays a subagent's round verbatim
-  (`proxy: true`). A subagent without a channel or the host card returns the
-  round instead of asking in chat. The client confirms the problem, boundaries,
-  and acceptance through the rounds.
+  closes. The owning role presents each card; a prepared specialist round is
+  presented verbatim (`proxy: true`). A subagent without a channel or the host
+  card returns the round instead of asking in chat. The client confirms the
+  problem, boundaries, and acceptance through the rounds.
 - **Roundtable proposal (framing)**: when the framing surfaces a real
   requirement or scope conflict — goals or stakeholders pulling in opposite
   directions that grill rounds cannot dissolve — the worker lead must propose a
@@ -119,8 +118,7 @@ per-child branch or merge is created. The parent returns to `review`.
       new decision or a client ticket.
 - [ ] Review decision follows `../../osp-workflow/protocol.md`; a skipped review records why and
       signs evidence only for reversible changes.
-- [ ] One merge+accept ticket; the client approved both; the router merged (PM
-      in relay).
+- [ ] One merge+accept ticket; the client approved both; the router merged.
 - [ ] Writeback, docs index, worklog, and the type-aware done gate passed.
 - [ ] No server, database, console, or terminal CLI is started.
 

@@ -15,9 +15,9 @@ and the five-signal size rubrics live in `osp-triage`. Route files own the
 type-specific stage tables; the numbered gates below are shared.
 
 0. **Load the route lead** — read the role package in order: `SOUL.md`,
-   `role.toml`, `SKILL.md`. `direct` delivery: the router (`am`) runs intake
-   and hands the item to the worker lead (`pm`); `relay`: the PM is both. A
-   decision route loads its decision lead.
+   `role.toml`, `SKILL.md`. For delivery, the router (`am`) runs intake and
+   hands the item to the worker lead (`pm`); a decision route loads its decision
+   lead. The Orca adapter (`orca-adapter.md`) is the only multi-agent transport.
 0a. **Watchdog** — `/osp-watchdog` before dispatch and at each checkpoint.
 0b. **Triggers** — drain `route=am|ticket` from `.osp/triggers.jsonl` with
     `osp_trigger.py list`; route each one before new work.
@@ -49,7 +49,7 @@ type-specific stage tables; the numbered gates below are shared.
     command and the `capability`/`tool`/`fallback`/`required|optional` fields are
     owned by `skills/osp-triage/SKILL.md` step 6; Serena is optional
     (`skills/serena/SKILL.md`, fallback: file reads + grep).
-7. **Dispatch** — direct-mode handoff with exactly two links (router -> PM,
+7. **Dispatch** — Orca handoff with exactly two links (router -> PM,
     PM -> specialist); one delivery work item = one branch = one worktree; a
     failed handoff stops the item; the sender must never start a worker.
 8. **Execute** — design specialist -> `engineer` (TDD, RED -> GREEN) ->
@@ -139,7 +139,7 @@ type-specific stage tables; the numbered gates below are shared.
 
 | Tier | Default | Mandatory review | If review is skipped |
 |---|---|---|---|
-| T-small | No review | Client request | Route lead signs the evidence gate (reversible only; in `direct` the router signs after the worker lead's evidence report) |
+| T-small | No review | Client request | Route lead signs the evidence gate (reversible only; the router signs after the worker lead's evidence report) |
 | T-medium | Worker-lead judgment | Code crosses >1 module or changes a public interface | Route lead signs (reversible only; same rule) |
 | T-large | Review | Every child delivery + every ADR/change TRD via `osp-doc-review`; SAD-vs-decision consistency before the decision and after propagation | Never skipped |
 
@@ -284,7 +284,7 @@ worker lead, not by each producing role:
    commit.
 5. **Hand-off to the router.** The worker lead records the done signal with the
    branch head, the commit list, the worklog paths, and the reviewer verdict;
-   in `direct` the router then runs the merge queue.
+   the router then runs the merge queue.
 
 Decision routes keep stage-boundary document commits; they have no code, no
 requirement/batch split, and no merge.
@@ -329,12 +329,11 @@ requirement/batch split, and no merge.
 ## Worker-lead state commits
 
 - The worker lead writes kanban, plan, and parent-Spec child-index changes as a
-  request with its own role id (`pm`), inside the post-review `.osp/` batch or
-  as a relay state commit.
+  request with its own role id (`pm`), inside the post-review `.osp/` batch.
 - A state commit contains no source or document content.
 - Content commits name their producing role. The worker lead writes and
   approves each request for the producing role and executes the commit; the
-  reviewer's verdict is the independent check. The relay PM's own requirement
+  reviewer's verdict is the independent check. The PM's own requirement
   document commit is checked by the client's framing gate.
 - One writer per file; the worker lead holds the kanban/inbox lock.
 
@@ -367,9 +366,10 @@ requirement/batch split, and no merge.
   with expand -> migrate -> contract tickets and one merge. No child Ks.
 - An MVP uses `mvp/K<n>-<slug>`; its foundation and vertical-slice Feature
   children commit sequentially on that branch; the parent merges once at close.
-- In `direct` the router creates the item branch and worktree before the PM
-  handoff; in `relay` the PM creates the branch. Relay defaults to no separate
-  worktree: sub-agents run serially in the work-item working tree.
+- The router creates the item branch and worktree before the PM handoff; when
+  Orca is available it records the `orca worktree create` receipt. If Orca is
+  unavailable, the host creates the branch and worktree itself. Every role
+  works serially in the one work-item working tree.
 - Decision routes produce documents only: no work-item branch, no worktree, no
   merge. They commit on the current working branch.
 - Every working branch is based on `main`/`master`, never on another working
@@ -379,7 +379,7 @@ requirement/batch split, and no merge.
 
 - The router is the single merge queue: one merge lands on an integration
   branch at a time, and the worker lead's done signal opens the queue; the
-  worker lead never merges in `direct`.
+  worker lead never merges.
 - Refresh is merge-forward onto the current integration head; never rebase,
   force-push, or rewrite a reviewed branch. A candidate records `base:<sha>`,
   and a moved head makes its ticket stale.
@@ -488,7 +488,7 @@ and its routes.
 
 ## Placement self-check (required)
 
-Every role that receives a stage — by direct-mode handoff or by an L0 brief —
+Every role that receives a stage — by Orca handoff or by a host fallback —
 runs the placement self-check first, before any stage work:
 
 1. Verify the session's workspace maps to the work item: the correct
@@ -503,26 +503,25 @@ runs the placement self-check first, before any stage work:
 
 The item's workspace is an Orca worktree whose placement follows Orca's own
 project settings; the `orca worktree create` receipt is the truth, and OSP
-never validates drives or roots. In `direct` delivery the router pre-creates
-the item workspace before the PM handoff as an optimization; every receiving
-role's self-check is the fallback. In `relay` the PM creates the
-branch and the self-check is the only gate.
+never validates drives or roots. The router pre-creates the item workspace
+before the PM handoff; every receiving role's self-check is the fallback. If
+Orca is unavailable, the host creates the workspace and the self-check is the
+only gate.
 
 ## Stage handoff
 
 - The handoff is the route lead's `@` message plus the primary-document path,
   the stage checklist, and the next role's task brief.
-- In `direct` delivery the handoff chain has exactly two links: **router ->
-  PM** and **PM -> specialist**. Each is a direct-mode handoff delivered to the
-  target bot with `orca orchestration send --to bot:<name> --type handoff
-  --item K<n> --chat new --subject ... --body-file <brief> --json`. The bot
-  takes over in its own chat; the sender must never start a worker for that
-  role. The router never sends to a delivery specialist.
-- In a decision route the decision lead hands off to its reviewer (or calls it
-  as a sub-agent in `relay`) and presents its own decisions.
+- The handoff chain has exactly two links: **router -> PM** and **PM ->
+  specialist**. Each is an Orca handoff delivered to the target bot with
+  `orca orchestration send --to bot:<name> --type handoff --item K<n> --chat
+  new --subject ... --body-file <brief> --json`. The bot takes over in its own
+  chat; the sender must never start a worker for that role. The router never
+  sends to a delivery specialist.
+- In a decision route the decision lead hands off to its reviewer and presents
+  its own decisions.
 - A failed handoff stops the item: mark it `blocked`, record the failure, and
-  report to the client. There is no worker, L0 sequential, or self-execution
-  fallback.
+  report to the client. There is no worker or self-execution fallback.
 - No separate handoff file; the primary document and worklog are the truth.
 - A fresh role session must be able to continue from the primary document, the
   worklog, and the handing lead's message without reading old chat.
@@ -555,20 +554,20 @@ branch and the self-check is the only gate.
 OSP has three lead roles. The **route lead** is whoever owns the current
 route's process; the protocol below names the specific lead.
 
-| Route family | `direct` (multi-agent) | `relay` (single agent) |
-|---|---|---|
-| Delivery: feature, bug, refactor, experiment, mvp | **router** = `am`; **worker lead** = `pm` | **router and worker lead** = `pm` |
-| Decision: architecture, algorithm | **decision lead** = `architect` / `algo-designer` (user-initiated) | **decision lead** = the same role |
+| Route family | Lead roles |
+|---|---|
+| Delivery: feature, bug, refactor, experiment, mvp | **router** = `am`; **worker lead** = `pm` |
+| Decision: architecture, algorithm | **decision lead** = `architect` / `algo-designer` (user-initiated) |
 
 - **Router** — delivery routes only. Runs intake/triage, creates the work item
   and the one item branch/worktree, hands the whole item to the worker lead,
   drains external triggers, owns the merge queue, and closes the item after the
   client's merge/accept gate. It routes no specialists, frames no requirement,
   and makes no product, architecture, or algorithm decision.
-- **Worker lead** — `pm` for every delivery route in both modes. Owns the item
-  from framing to the done signal: the single delivery-route client interface,
-  the requirement document, specialist dispatch, the review loop, the commit
-  batch, and the worklog. In `relay` it also carries the router duties.
+- **Worker lead** — `pm` for every delivery route. Owns the item from framing
+  to the done signal: the single delivery-route client interface, the
+  requirement document, specialist dispatch, the review loop, the commit
+  batch, and the worklog. It never carries router duties.
 - **Decision lead** — `architect` for architecture, `algo-designer` for
   algorithm. The user starts a decision item with this role directly; it runs
   intake through close, presents its own decision questions, commits its own
@@ -576,29 +575,26 @@ route's process; the protocol below names the specific lead.
   acceptance gate.
 - Mechanical checks stay in `osp_commit_gate`, `osp_merge_gate`, and the
   scripts; the reviewer and the client gates stay independent. No lead accepts
-  its own work except the relay PM, which still cannot sign the reviewer's
-  evidence.
+  its own work; the PM cannot sign the reviewer's evidence.
 
-## Client interaction modes
+## Presentation
 
-- `.osp/plan.md` carries `client_interaction: relay|direct`; the router (or the
-  relay PM) sets it at triage; the default is `direct` (the common multi-agent
-  host). A single-agent host sets `relay`.
+- There is no `client_interaction` field and no interaction mode. The owner
+  presents in its channel; the Orca adapter supplies the transport when it is
+  available.
 - **Delivery routes** (`feature`, `bug`, `refactor`, `experiment`, `mvp`): the
   **worker lead (PM)** is the single client interface. It presents requirement,
-  design-consequence, review-outcome, and scope questions, and it relays a
+  design-consequence, review-outcome, and scope questions, and it presents a
   specialist's prepared round verbatim when one is needed. A specialist never
   opens a client channel in a delivery item; its questions go to the PM.
 - **Decision routes** (`architecture`, `algorithm`): the **decision lead**
   presents its own questions directly to the user; no router or worker lead
-  relays.
+  presents in its place.
 - **Router-level tickets** (branch/workspace, merge approval, blocked item):
-  the router presents in `direct`; the relay PM presents because it is also the
-  router.
-- **Presentation fields.** The PM's own round is `proxy: false`; a round it
-  relays is `presented_by: pm`, `proxy: true`. The decision lead's own round is
-  `proxy: false`. The PM may not rewrite, reorder, or add options to a relayed
-  round.
+  the **router (`am`)** presents.
+- **Presentation fields.** The owner's own round is `proxy: false`; a prepared
+  specialist round presented by the PM is `presented_by: pm`, `proxy: true`.
+  The PM may not rewrite, reorder, or add options to the specialist's round.
 - **Fallback.** When the owner cannot present, the route lead presents verbatim
   and the ticket records `presented_by: <lead id>` and `proxy: true`; never
   silent.
@@ -649,9 +645,8 @@ stage-application table, and the validator commands:
 - Order: review gate -> commit batch -> worker-lead done signal -> merge+accept
   ticket -> merge -> writeback -> close.
 - One merge+accept ticket; the client approves both in one checkpoint; the
-  router merges the parent branch; writeback and close follow. In `relay` the
-  PM is also the router and performs the same steps. Preconditions and gate
-  commands: `skills/osp-pr/references/osp-merge.md`.
+  router merges the parent branch; writeback and close follow. Preconditions
+  and gate commands: `skills/osp-pr/references/osp-merge.md`.
 - T-small may batch framing into the same checkpoint. T-medium/T-large keep
   framing separate. A Bug and a refactor share merge and acceptance in one
   ticket at every tier; T-small Bugs may batch framing, merge, and acceptance
@@ -699,8 +694,8 @@ stage-application table, and the validator commands:
 - Parent done = all children done + parent Spec's integration criteria checked +
   living PRD/SAD/ADR updated (plus a change TRD when needed) + docs index
   rebuilt + client integrated acceptance + writeback. The router moves the row
-  to `done` only when the gates pass (`relay`: the PM; a decision lead closes
-  its own item). Never hand-edit the board.
+  to `done` only when the gates pass; a decision lead closes its own item.
+  Never hand-edit the board.
 
 ## Decision workflows (Architecture / Algorithm)
 

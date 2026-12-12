@@ -16,9 +16,10 @@ documents and the two remaining internal contracts, `osp-worklog.md` and
 
 | File | Owns | Read by |
 |---|---|---|
-| `protocol.md` | The shared stage pipeline, the document tiers, the per-type review matrices, severity, commit request/flow, commit messages, branch model, merge queue, lane gates, child handoffs, placement self-check, stage handoff, lead roles, client interaction modes, triggers/threads/channels, done gate, decision routes | The seven workflow SKILL.md files and every `routes/*.md` |
+| `protocol.md` | The shared stage pipeline, the document tiers, the per-type review matrices, severity, commit request/flow, commit messages, branch model, merge queue, lane gates, child handoffs, placement self-check, stage handoff, lead roles, presentation, triggers/threads/channels, done gate, decision routes | The seven workflow SKILL.md files and every `routes/*.md` |
 | `teaching.md` | Style rules for client-facing text, the re-pitch protocol, checkpoint explanations | `osp-why`, `osp-architecture`, `osp-algorithm`, decision routes |
 | `roundtable.md` | Roundtable trigger contract (when to propose a room), evidence discipline, write-back rules | `osp-party-mode`, `osp-architecture`, `osp-algorithm`, feature/bug routes |
+| `orca-adapter.md` | The only multi-agent adapter: placement, handoffs, events/triggers, presentation, prohibitions | The AM, PM, triage/dispatch, attention, and every route that hands off a stage |
 | `osp-worklog.md` | Worklog schema v2, three-way write discipline, consumers, never-rewrite rule | `scripts/osp_events.py`, role packages, `osp-status` |
 | `osp-extension.md` | Extension registry schema, activation, stage application, validation | `scripts/osp_extension.py`, architecture/algorithm routes |
 
@@ -46,6 +47,6 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 Rules with no owner outside this directory (protocol.md is canonical): the
 document tiers, the per-type review matrices, severity and response, the
 commit request and delivery commit flow, commit messages, the branch model,
-the lead-role table, client interaction modes, the triggers/threads/channels
+the lead-role table, presentation, the triggers/threads/channels
 contract, the placement self-check, the stage handoff, the handoff budget,
 the done gate, and P0 containment.

@@ -97,8 +97,7 @@ branch or merge is created. The parent returns to `review`.
 - [ ] The fix touches only the root-cause files, the regression test, and
       necessary writeback; adjacent defects are new items.
 - [ ] Reviewer evidence check is recorded; the worker lead did not sign it.
-- [ ] One merge+accept ticket; the client approved both; the router merged (PM
-      in relay).
+- [ ] One merge+accept ticket; the client approved both; the router merged.
 - [ ] Writeback, docs index, worklog, and the type-aware done gate passed.
 - [ ] No server, database, console, or terminal CLI is started.
 

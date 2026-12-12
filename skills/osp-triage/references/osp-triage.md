@@ -3,9 +3,8 @@
 The route lead runs triage before any specialist starts. It answers one
 question: **what kind of work item is this, who owns the next stage, and what
 does the client have to decide?** The route lead is the router (`am`) for
-delivery in `direct`, the PM for delivery in `relay`, and the decision lead
-(`architect` / `algo-designer`) for an architecture/algorithm item the user
-starts directly.
+delivery and the decision lead (`architect` / `algo-designer`) for an
+architecture/algorithm item the user starts directly.
 
 ## Inputs
 
@@ -99,20 +98,16 @@ merge and acceptance share one ticket.
    `python scripts/osp_board.py add "<task>" --spec <primary_doc> --type <type>
    [--parent K<n>]` then `python scripts/osp_board.py move K<n> doing`.
    An Experiment uses its parent `K<n>` when it has one and `protocol_source`
-   when the parent protocol covers it. Record `client_interaction:
-   relay|direct` in `.osp/plan.md` (default `direct`; a channel per role such as
-   an Orca bot Home → `direct`, one Q&A surface → `relay`), and update
-   `.osp/state.md`. A delivery item is then handed to the PM; a decision item
-   stays with the decision lead.
+   when the parent protocol covers it. Update `.osp/state.md`. A delivery item
+   is then handed to the PM; a decision item stays with the decision lead.
 8. **Route the framing conversation** to the specialist in the table. For a
    delivery item that is the PM worker lead (the PM runs the whole chain); for
    a decision item it is the decision lead. The client confirms at the framing
    gate; the route lead never skips it.
 9. **Record** the triage in the route lead's worklog:
-   `.osp/roles/am/worklog.jsonl` for a `direct` delivery router,
-   `.osp/roles/pm/worklog.jsonl` for `relay`, and the decision lead's worklog
-   for architecture/algorithm, with the item, type, mode (Experiment), severity
-   (Bug), size, budget, links, and next owner.
+   `.osp/roles/am/worklog.jsonl` for a delivery router, and the decision lead's
+   worklog for architecture/algorithm, with the item, type, mode (Experiment),
+   severity (Bug), size, budget, links, and next owner.
 
 ## Workflow routing
 

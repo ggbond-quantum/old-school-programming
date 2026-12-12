@@ -23,7 +23,7 @@ Use at a natural pause after a PRD section, Spec, Plan, ADR, or design decision,
 - Any stated preferences: depth, tone, what not to revisit.
 - Reachable grounding: the active Spec, PRD, ADR, or `README.md`. No market facts or user quotes that are not in a source.
 
-## Direct Socratic mode
+## Socratic mode
 
 When `osp-problem-definition` calls this skill with `mode: socratic`, skip the
 method menu. Run the Socratic method against the request, the project documents,
@@ -78,7 +78,7 @@ When `osp-party-mode` is active in the session, add one line under the heading t
 Method: pre-mortem
 Revealed: the Spec assumes the commit-gate hooks are installed; a cold start fails the demo.
 Proposed change: add a setup criterion — "server responds on 6677 before the demo".
-Accept / Reject / direct me otherwise
+Accept / Reject / tell me otherwise
 ```
 
 4. HALT: **Apply**, **Reject**, or give different direction. Never change the work unless the user accepts.

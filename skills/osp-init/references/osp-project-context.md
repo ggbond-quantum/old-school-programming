@@ -57,7 +57,7 @@ Prefer a hook, lint rule, or CI check over prose: `.trae/hooks.json` enforces bo
 ## Policy
 - Small runnable steps; each step states what it does, what the code does, and what success looks like.
 - Stop Ladder: unrequested, unnecessary, unsupported, or skippable work is reported, not built.
-- Relay hook blocks with their reason code; never bypass silently.
+- Report hook blocks with their reason code; never bypass silently.
 
 ## Conventions
 - Durable docs: single files for Plan, ADR, and Spec; date-named directories for PRD and TRD; tiers in `docs/README.md`.

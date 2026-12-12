@@ -47,7 +47,7 @@ Deliver only the current step, with the three essentials:
 
 ### 6. Cooperating with blocks
 
-Hook blocks (OSP_UNREQUESTED_HASH / OSP_DEPS_NEED_APPROVAL / OSP_OUT_OF_SCOPE / OSP_EVIDENCE_GATE) are not errors: relay the reason code's meaning and the resolution path to the user (see /osp-why). Never work around them silently.
+Hook blocks (OSP_UNREQUESTED_HASH / OSP_DEPS_NEED_APPROVAL / OSP_OUT_OF_SCOPE / OSP_EVIDENCE_GATE) are not errors: report the reason code's meaning and the resolution path to the user (see /osp-why). Never work around them silently.
 
 ## What
 

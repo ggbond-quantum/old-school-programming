@@ -26,8 +26,8 @@ authorizes the merge. The merge ticket is mandatory; silence blocks.
 - All three Git hooks call `osp_commit_gate` (gate online).
 
 The router reviews both the stage PR and the branch merge; this gate is the
-integration check, not a deep code review. In `relay` the PM is also the
-router, but the reviewer verdict stays independent.
+integration check, not a deep code review. The reviewer verdict stays
+independent.
 
 ## Merge queue
 
@@ -67,7 +67,7 @@ verification and this first pass, and update the evidence.
 ## 2. Open the mandatory merge ticket
 
 Append an `opened` event to `.osp/inbox.jsonl` (the router writes its own
-merge ticket; use `am`/`am_chat` in direct, `pm`/`pm_chat` in relay):
+merge ticket; use `am`/`am_chat`):
 
 ```json
 {"ts":"...","event":"opened","id":"D<n>","item":"K<n>","type":"merge",

@@ -70,6 +70,6 @@ A failing check refuses `mvp` and names the correct route.
 - No deployment, hosting, monitoring, or production launch inside the MVP.
 - No new document type, size rubric, server, database, console, or terminal
   CLI.
-- No direct execution; the route dispatches to the specialist roles.
+- No execution; the route dispatches to the specialist roles.
 - No Handoff section; external routing belongs to the role preflight and
   `.osp/capabilities.md`.

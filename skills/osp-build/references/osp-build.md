@@ -233,7 +233,7 @@ table.
 ## Hook blocks
 
 `OSP_OUT_OF_SCOPE`, `OSP_DEPS_NEED_APPROVAL`, `OSP_UNREQUESTED_HASH`, and
-`OSP_EVIDENCE_GATE` are not errors. Relay the reason code and the resolution path
+`OSP_EVIDENCE_GATE` are not errors. Report the reason code and the resolution path
 (`/osp-why`), and widen scope only through the user's decision (`/osp-arm`). Never
 bypass a block silently.
 

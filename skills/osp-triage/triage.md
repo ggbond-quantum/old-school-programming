@@ -148,7 +148,7 @@ size_history: T-small -> T-medium @ framing (reason)
 | Behavior risk | Isolated internal unit | Shared internal path | Public-contract-adjacent or core pipeline |
 | Blast radius | <=1 module | 2-3 modules | Crosses module boundaries or the core pipeline |
 | Seam/interface change | None | An internal seam with a few callers | A widely used internal seam or a contract-adjacent interface |
-| Reversibility | Direct revert | Batch revert | One-way structural deletion or a removed seam |
+| Reversibility | Simple revert | Batch revert | One-way structural deletion or a removed seam |
 | Test/characterization gap | Strong suite | Partial coverage or a few gaps | No reliable behavior signal; characterization needed |
 
 - Any single T-large signal makes the item T-large.

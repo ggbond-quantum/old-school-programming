@@ -45,7 +45,7 @@ If the trigger cannot be stated as "what changed and why now", halt. If the acti
    - Code and tests: touched files, failing tests, data or compatibility impact.
    - Boundaries: frozen paths, hooks, security constraints.
    - Risk: blast radius on other Specs and their order.
-4. **Develop at least two real options.** Direct adjustment (change criteria or order), rollback (revert completed work to simplify), and MVP review (reduce scope or goal) are the defaults. For each: what changes, risk, relative effort, which milestone slips, and whether it is reversible. Recommend one with reasons. Do not present hours or days as commitments.
+4. **Develop at least two real options.** Adjustment (change criteria or order), rollback (revert completed work to simplify), and MVP review (reduce scope or goal) are the defaults. For each: what changes, risk, relative effort, which milestone slips, and whether it is reversible. Recommend one with reasons. Do not present hours or days as commitments.
 5. **Draft before/after proposals.** For each artifact show old and new text plus the evidence that motivates it.
    - Spec criterion: exact lines, with the old evidence no longer holding.
    - PRD section: current text, proposed text, impact on scope.

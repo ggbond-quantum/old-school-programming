@@ -55,6 +55,6 @@ scope change follows the Feature's size/architecture path.
 - No standalone architecture decision; use `osp-architecture` for that type.
 - No bug repro workflow; use `osp-bug` when existing behavior is wrong.
 - No behavior-preserving refactor; use `osp-refactor`.
-- No direct execution; the route dispatches to the specialist roles.
+- No execution; the route dispatches to the specialist roles.
 - No Handoff section; external routing belongs to the role preflight and
   `.osp/capabilities.md`.

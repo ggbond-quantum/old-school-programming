@@ -56,17 +56,16 @@ previous, so at most one framing ticket is open at a time.
 
 ## Presentation
 
-- `client_interaction` from `.osp/plan.md` decides the channel; default
-  `direct`.
+- The owner presents in its channel; the Orca adapter supplies the transport
+  when it is available.
 - **Delivery** (`feature`, `bug`, `refactor`, `experiment`, `mvp`): the PM
-  worker lead is the single presenter, in both modes. It presents its own
-  round directly (`proxy: false`) and a specialist's prepared round verbatim
-  (`presented_by: pm`, `proxy: true`); the specialist records the answer and
-  writes `answered`.
+  worker lead is the single presenter. It presents its own round directly
+  (`proxy: false`) and a specialist's prepared round verbatim (`presented_by:
+  pm`, `proxy: true`); the specialist records the answer and writes `answered`.
 - **Decision** (`architecture`, `algorithm`): the decision lead presents in
-  its own channel (`proxy: false`) in both modes; no router or PM relays.
+  its own channel (`proxy: false`); no router or PM presents in its place.
 - **Router-level tickets** (branch/workspace, merge, blocked item): the AM
-  presents in `direct`; the relay PM presents because it is also the router.
+  presents.
 - A proxy presentation records `presented_by: <lead id>` and `proxy: true`;
   never silent, never rewritten.
 
@@ -129,7 +128,7 @@ recorded; the rest go to the human.
 | Anyone | Consultation ticket | Queue, 24-hour default |
 
 Delivery product questions are always presented by the PM; a decision item's
-questions by its decision lead; router-level questions by the AM (PM in relay).
+questions by its decision lead; router-level questions by the AM.
 
 ## Checkpoint digest
 

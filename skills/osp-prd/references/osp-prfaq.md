@@ -33,7 +33,7 @@ The section starts with three metadata lines: `Stage:` (1-ignition, 2-press-rele
 
 ## Tone and grounding
 
-Set the tone immediately. Frame the session as a challenge: the user is about to stress-test their thinking by writing the release for a finished product before building anything. Surviving means the concept is ready; failing here saves wasted effort. Be direct and energizing, never a warm exploratory greeting. Briefly ground the user in the method: write the finished-product release first, then answer the hardest customer and stakeholder questions. The point is clarity before committing resources.
+Set the tone immediately. Frame the session as a challenge: the user is about to stress-test their thinking by writing the release for a finished product before building anything. Surviving means the concept is ready; failing here saves wasted effort. Be clear and energizing, never a warm exploratory greeting. Briefly ground the user in the method: write the finished-product release first, then answer the hardest customer and stakeholder questions. The point is clarity before committing resources.
 
 Every competitive, market, and feasibility claim in the output must be checked against current sources. Research to fill gaps, or name the gap. A PR/FAQ built on remembered numbers is fiction.
 

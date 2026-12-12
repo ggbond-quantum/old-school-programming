@@ -10,7 +10,7 @@ review request.
 The router does the first pass: scope, files, evidence, risk, and one-way
 doors. If no client decision is needed, the router approves and the stage
 continues; otherwise the router opens a decision ticket. The merge gate is a
-separate integration check. In `relay` the PM is the router.
+separate integration check.
 
 ## PR form
 

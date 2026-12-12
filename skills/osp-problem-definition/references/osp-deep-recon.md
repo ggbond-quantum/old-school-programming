@@ -82,7 +82,7 @@ of creating a new working note.
    - **Run:** fan out 3-6 queries per dimension, digest each batch into the note, then follow only the gaps. Stop when a new query returns only material already logged.
    - **Refresh / deepen:** read the existing note, re-check the load-bearing claims, and append deltas with dates. Never silently rewrite an old finding.
 6. **Verify.** Apply the two-source rule per claim class, check freshness against the brief, prefer primary sources, look for contradictions, and run one disconfirming query per major claim.
-7. **Synthesize.** Write the findings table, a confidence level per finding, a direct answer to the decision, what would change that answer, and the open questions.
+7. **Synthesize.** Write the findings table, a confidence level per finding, a clear answer to the decision, what would change that answer, and the open questions.
 8. **Close.** Append the recommendation with its evidence IDs, then name the next step: the PRD `business.md`, a Spec acceptance criterion, or an ADR.
 
 ## Research types

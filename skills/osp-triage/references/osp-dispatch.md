@@ -1,17 +1,12 @@
----
-name: osp-dispatch
-description: 'Dispatch a delivery work item in direct mode: hand the item from the router to the PM worker lead, or a stage from the PM to a specialist. Build a bounded brief, use the one item worktree, and write every Orca event back to files. Use when the router or worker lead is ready to send an approved brief.'
----
-
-# OSP Dispatch (direct mode)
+# OSP Dispatch (Orca adapter)
 
 The route lead remains the scheduler; Orca is the transport, never the truth
 source. Every Orca event is written back to `.osp/` files by the sending lead.
 
-`direct` delivery has exactly two handoff links: **router -> PM** and **PM ->
-specialist**. The router never hands a delivery stage to a specialist. In
-`relay` (single agent) this skill is not used: the PM builds an L0 brief with
-`scripts/osp_brief.py` and calls a sub-agent directly.
+Delivery has exactly two handoff links: **router -> PM** and **PM ->
+specialist**. The router never hands a delivery stage to a specialist. Orca is
+the only multi-agent transport; when it is unavailable, the host runs the stage
+itself without a handoff.
 
 ## Preconditions
 
@@ -25,9 +20,9 @@ specialist**. The router never hands a delivery stage to a specialist. In
   worktree or ticket-level merge; use `osp-implement-spec` on the parent
   branch instead.
 - The item has exactly one branch (`feat/`, `fix/`, `refactor/`, `exp/`, or
-  `mvp/`) and one worktree. The router creates both in `direct` before the PM
-  handoff; the PM creates the branch in `relay`. Never base the work on `main`
-  directly and never open a per-role session branch.
+  `mvp/`) and one worktree. The router creates both before the PM handoff.
+  Never base the work on `main` directly and never open a per-role session
+  branch.
 - `Project dir:` (the project path) is recorded in `.osp/plan.md` as the repo
   ground truth; a dispatch without it is refused, and it is never inferred
   from the cwd or the repository root. Worktree placement follows Orca's own
@@ -37,9 +32,9 @@ specialist**. The router never hands a delivery stage to a specialist. In
 - The item's new triggers are drained (`osp_trigger.py list --item K<n> --status
   new`) and the latest thread events are in the brief; `route=am|ticket`
   triggers are handled before dispatch.
-- When `client_interaction: direct` and the target role has an Orca bot, use
-  the direct-mode handoff below. A worker is not a substitute for a bot
-  handoff. If the role has no Orca bot, record `ROUTING_GAP` and stop.
+- When the target role has an Orca bot, use the Orca handoff below. A worker is
+  not a substitute for a bot handoff. If the role has no Orca bot, record
+  `ROUTING_GAP` and stop.
 - One writer per worktree; never dispatch two stages that touch the same file.
 - Validate the installed Orca surface with `orca orchestration --help` before
   the first dispatch of a session; the command shapes below are pinned to
@@ -72,7 +67,7 @@ and an oversized context. Never hand-write a brief that skips these checks.
 
 ## 2. Hand off (preferred) or create the run and task
 
-Direct-mode handoff:
+Orca handoff:
 
 ```
 orca bot list
@@ -182,11 +177,10 @@ commits after review, so a worker-done carries the evidence, not a new commit.
   correct the recorded Orca session ids and slots from files.
 - If Orca is unavailable run
   `python scripts/osp_events.py recover --orca-unavailable --note "<reason>"`,
-  mark `L0` in `.osp/state.md`, run sequentially, and reconcile when Orca
-  returns. The attention protocol is unchanged.
-- L0 recovery is not a direct-mode fallback: when a bot handoff fails, stop the
-  item (`blocked`) and report; never run sequentially or start a worker in its
-  place.
+  record the fallback in `.osp/state.md`, run sequentially, and reconcile when
+  Orca returns. The attention protocol is unchanged.
+- A failed bot handoff stops the item (`blocked`) and reports; never start a
+  worker in its place.
 
 ## Prohibitions
 
@@ -194,8 +188,8 @@ commits after review, so a worker-done carries the evidence, not a new commit.
 - No router-to-specialist handoff; the router sends only to the PM.
 - No dispatch before `Project dir:` is recorded; worktree placement follows the
   `orca worktree create` receipt, never a second-guessed drive or root.
-- No `worker-start` as a substitute for a direct-mode bot handoff; a failed
-  handoff stops the item.
+- No `worker-start` as a substitute for an Orca bot handoff; a failed handoff
+  stops the item.
 - No per-role session branch, no branch reuse, and no `new-child` or
   `new-top-level` worktree selector; the item has one branch and one worktree.
 - No dispatch of an item with `parent: K<n>`; parent-branch mode owns it.

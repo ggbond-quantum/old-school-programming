@@ -5,7 +5,7 @@
 This skill is the principles and orchestration layer for the Feature
 problem-definition stage. It does not re-implement the five tools it uses:
 
-- `osp-advanced-elicitation` — the direct Socratic pass.
+- `osp-advanced-elicitation` — the Socratic pass.
 - `osp-brainstorming` — divergent problem framing when the framing is ambiguous.
 - `osp-deep-recon` — evidence for a codebase, technical, or domain gap.
 - `osp-grill` — bounded frontier questioning with the client.
@@ -41,7 +41,6 @@ pure fact lookup; route those to their own work types.
 - The tier and the Feature route.
 - The project-level living PRD, TRD, ADRs, and `.osp/context/` digests.
 - `.osp/capabilities.md`.
-- `client_interaction` from `.osp/plan.md` (default `direct`).
 - For a new project: explicit environment questions (language, libraries,
   target OS, deployment, performance/security/compliance). For an existing
   project: infer those from the repository and cite the evidence.
@@ -51,9 +50,9 @@ pure fact lookup; route those to their own work types.
 | Step | Owner | Action | Output |
 |---|---|---|---|
 | 0 | route lead / pm (worker lead) | Bind `K<n>`, create `docs/research/<date>-<theme>/note.md` and `problem-definition.md`, read the context | Note directory |
-| 1 | PM | Run `osp-advanced-elicitation` in direct `socratic` mode | Note + draft sections |
+| 1 | PM | Run `osp-advanced-elicitation` in `socratic` mode | Note + draft sections |
 | 2 | PM | Conditionally run `osp-brainstorming` (problem-framing preset) and `osp-deep-recon` (codebase / technical / domain) | Note, optional `recon.md` |
-| 3 | pm (worker lead, both modes) | `osp-grill`: at least one round, repeat until the eight-category census closes; PM presents its own round and relays a specialist's round verbatim; answers go to `note.md` / `grill.md`; pm updates the draft | Confirmed frontier + closed census |
+| 3 | pm (worker lead) | `osp-grill`: at least one round, repeat until the eight-category census closes; PM presents its own round and a specialist's round verbatim; answers go to `note.md` / `grill.md`; pm updates the draft | Confirmed frontier + closed census |
 | 4 | PM | Run `osp-product-brief` in `consume` mode; write the PRD `index.md`, `business.md`, and `features.md` entry | PRD commit |
 | 5 | pm | Write the Spec (`osp-doc spec`) and run the done checklist | Spec commit |
 | 6 | worker lead | Close the framing ticket, append the worklog, continue the route | State update |
@@ -64,11 +63,11 @@ pure fact lookup; route those to their own work types.
 - T-medium: the step-4 PRD and step-5 Spec are the framing baseline. The
   architecture stage's document-convergence pass finalizes them in one pass; a
   design consequence is recorded in the change TRD until then.
-- The client-facing card belongs to the PM worker lead in a delivery item (both
-  modes); the PM presents its own round and relays a specialist's round
-  verbatim (`proxy: true`). A decision item's card belongs to its decision
-  lead. A subagent without a channel or the host Q&A tool returns the round to
-  the route lead instead of asking in chat.
+- The client-facing card belongs to the PM worker lead in a delivery item; the
+  PM presents its own round and a specialist's round verbatim
+  (`proxy: true`). A decision item's card belongs to its decision lead. A
+  subagent without a channel or the host Q&A tool returns the round to the
+  route lead instead of asking in chat.
 - The grill is the framing gate; there is no separate framing confirmation after
   it.
 - `osp-product-brief` no longer runs its own Discovery; it consumes the
@@ -174,7 +173,7 @@ note is process memory, not a deliverable. `note.md` is append-only;
 
 ## References
 
-- `osp-advanced-elicitation` — direct Socratic mode.
+- `osp-advanced-elicitation` — Socratic mode.
 - `osp-brainstorming` — problem-framing preset and shared note.
 - `osp-deep-recon` — codebase / technical / domain evidence.
 - `osp-grill` — bounded frontier questioning.
