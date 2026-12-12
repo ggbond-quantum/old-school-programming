@@ -22,7 +22,7 @@
 | Method layer | The OSP-owned coding methods absorbed from external specifications (TDD, review, framing, architecture design); support skills merge into the owner of their software-engineering phase (K103), each rule has one owner, and nothing is delegated back to an external method spec. | external method, adapter |
 | Skill owner | A retained skill that runs one phase or work type; absorbed support skills move unchanged into its `references/` and load only for that mode. | wrapper skill, container skill |
 | Merged reference | The unchanged body of an absorbed skill at `skills/<owner>/references/<skill>.md`; the owner's merged-reference table points to it. | duplicate skill, deleted skill |
-| Internal contract | A mechanism document under `skills/osp-workflow/` (attention, watchdog, worklog, extension) loaded by path and not registered as a skill. | hidden skill, private skill |
+| Internal contract | A mechanism document under `skills/osp-workflow/` (worklog, extension) loaded by path and not registered as a skill. | hidden skill, private skill |
 | Capability layer | An installed MCP, a functionally non-overlapping plugin, or a functionally non-overlapping skill that executes something OSP does not implement; default preference is MCP, then plugin, then skill, then an OSP fallback. | tool, dependency |
 | Role menu | A `[[menu]]` entry in `role.toml` that surfaces a common work responsibility; it extends the role and never restricts which tools or capabilities the role may use. | whitelist, permission |
 | Capability routing | The mandatory check before planning that reads the per-agent capability inventory in `.osp/capabilities.md`, matches a task by name and description, and records capability, tool, fallback, and required/optional in `.osp/plan.md`. | tool discovery, optional check, domain matrix |
@@ -32,7 +32,9 @@
 > Governance layer, Method layer, Capability layer, Capability routing, Role
 > menu, and Overlapping skill spec were accepted in the K84 ADR (2026-12-07).
 > Skill owner, Merged reference, and Internal contract were accepted in the
-> K103 phase-consolidation ADR (2026-12-11).
+> K103 phase-consolidation ADR (2026-12-11); K107 narrowed Internal contract to
+> `worklog` and `extension` and re-registered `osp-attention` and
+> `osp-watchdog` as skills.
 
 ## Bounded contexts
 
