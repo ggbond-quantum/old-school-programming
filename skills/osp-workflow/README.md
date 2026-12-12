@@ -37,7 +37,7 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 | Stage-PR form, L0/L1, body fields, branch rules, first-pass checklist | `skills/osp-pr/SKILL.md` |
 | Merge gate and queue: ordering, preconditions, commands, refusals | `skills/osp-pr/references/osp-merge.md` |
 | Review lenses, depths (quick/thorough/refactor) | `skills/osp-code-review/SKILL.md` |
-| Review-response protocol | `skills/osp-code-review/references/osp-receive-review.md` |
+| Review-response protocol | `skills/osp-receive-review/SKILL.md` |
 | Extension registry schema and stage application | `skills/osp-workflow/osp-extension.md` |
 | Worklog schema v2, write discipline, consumers | `skills/osp-workflow/osp-worklog.md` |
 | Roundtable room mechanics and casting | `skills/osp-party-mode/SKILL.md` |

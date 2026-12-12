@@ -9,7 +9,8 @@ description: 'Receive code review findings and respond with technical rigor: ver
 
 Review feedback is a technical claim, not an order. Verify before implementing;
 ask before assuming; technical correctness over social comfort. The reviewer does
-not edit code; the producer owns the fix.
+not edit code; the producer owns the fix. In a delivery item the PM runs this
+protocol; the reviewer never runs it.
 
 ## Protocol
 

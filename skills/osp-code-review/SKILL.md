@@ -1,15 +1,17 @@
 ---
 name: osp-code-review
-description: '[Testing & quality] Review code with independent lenses, verify findings, and respond to review findings with evidence. Not for architecture review or security audits.'
+description: '[Testing & quality] Review code with independent lenses and verify findings before they reach the producer. Not for architecture review or security audits.'
 ---
 
 # OSP Code Review
 
-Review code with independent lenses, verify findings, and respond to review findings with evidence.
+Review code with independent lenses and verify findings before they reach the
+producer.
 
 ## Trigger
 
-- Review code with independent lenses, verify findings, and respond to review findings with evidence
+- Review code with independent lenses and verify findings before they reach the
+  producer.
 - Not for architecture review or security audits.
 
 ## Modes
@@ -17,7 +19,6 @@ Review code with independent lenses, verify findings, and respond to review find
 | Mode | Reference |
 |---|---|
 | full | `references/osp-code-review.md` |
-| receive-review | `references/osp-receive-review.md` |
 
 ## Gates
 
@@ -32,4 +33,3 @@ Review code with independent lenses, verify findings, and respond to review find
 
 - Full contract: `references/osp-code-review.md`
 - Shared stage and gate contract: `../osp-workflow/protocol.md`
-- receive-review: `references/osp-receive-review.md`

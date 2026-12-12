@@ -209,9 +209,3 @@ fixes them and asks for a re-check.
 - Read-only until the user approves a patch; no `git add`, commit, or push.
 - Do not fix findings by editing the Spec's criteria.
 - Do not invent a severity scale, rank by a layer's severity, or bypass the done gate.
-
-## Merged references (K103)
-
-| Mode | Reference | Absorbed from |
-|---|---|---|
-| receive-review | `references/osp-receive-review.md` | `osp-receive-review` |
