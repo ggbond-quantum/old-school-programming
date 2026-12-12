@@ -20,7 +20,7 @@ architecture/algorithm route. Specialists produce durable documents; execution
 roles work in small, evidence-bearing steps. The workflow must continue across
 sessions without relying on old chat history.
 
-The system supports seven work types in two families:
+The system supports six work types in two families:
 
 | Family | Type | Primary document | Human role |
 |---|---|---|---|
@@ -28,14 +28,13 @@ The system supports seven work types in two families:
 | Decision | Algorithm | Algorithm Note | owner + acceptor |
 | Delivery / evidence | Feature | Spec | requirement owner + acceptor |
 | Delivery / evidence | Bug | Bug Spec (or `.osp/plan.md` for T-small) | problem reporter + acceptor |
-| Delivery / evidence | Refactor | Refactor Spec | goal owner + acceptor |
 | Delivery / evidence | Experiment | Spec with pre-registration | metric definer + verdict acceptor |
 | Delivery / evidence | MVP | Parent Spec (+ PRD / SAD / TRD / ADR) | product owner + acceptor |
 
-Seven user-facing workflows route these types: `osp-feature`, `osp-bug`,
-`osp-refactor`, `osp-experiment`, `osp-architecture`, `osp-algorithm`, and
-`osp-mvp`; the shared contracts live in `skills/osp-workflow/protocol.md`
-(a document directory, not a skill).
+Six user-facing workflows route these types: `osp-feature`, `osp-bug`,
+`osp-experiment`, `osp-architecture`, `osp-algorithm`, and `osp-mvp`; the
+shared contracts live in `skills/osp-workflow/protocol.md` (a document
+directory, not a skill).
 
 ## Quality goals
 
@@ -67,7 +66,7 @@ Seven user-facing workflows route these types: `osp-feature`, `osp-bug`,
 ## Success criteria
 
 - A fresh route-lead session can continue without reading old chat history.
-- One work item of each of the seven types completes within its touch budget.
+- One work item of each of the six types completes within its touch budget.
 - Zero irreversible actions happen without a human decision.
 - Zero commits or merges happen without evidence.
 - Queue depth is at most 6; the oldest ticket is at most 48 hours old.

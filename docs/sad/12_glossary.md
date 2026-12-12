@@ -33,8 +33,9 @@ terms.
 | **Merge gate** | The router's branch first pass, a mandatory human ticket, and a local no-ff merge. |
 | **Evidence** | A commit hash plus a command output or other proof recorded in the worklog, Spec checkboxes, or commit request. |
 | **Done gate** | The type-aware rule that a work item may move to `done`: Spec criteria checked, ADR/Algorithm Note accepted, and children done. |
-| **Feature / Bug / Refactor / Experiment / Architecture / Algorithm / MVP** | The seven work types. Feature, Bug, Refactor, Experiment, and MVP are delivery/evidence; Architecture and Algorithm are decision types. |
-| **Family** | `decision` (Architecture, Algorithm) or `delivery` (Feature, Bug, Refactor, Experiment, MVP); derived from type. |
+| **Feature / Bug / Experiment / Architecture / Algorithm / MVP** | The six work types. Feature, Bug, Experiment, and MVP are delivery/evidence; Architecture and Algorithm are decision types. |
+| **Family** | `decision` (Architecture, Algorithm) or `delivery` (Feature, Bug, Experiment, MVP); derived from type. |
+| **Refactor method** | The behavior-baseline method used inside T-large Feature/Bug lanes; it is not a work type and has no standalone branch. |
 | **T-small / T-medium / T-large** | Size tiers that scale ceremony, not gates. |
 | **P0 / P1 / P2** | Bug severity: urgency and interruption, independent of size. |
 | **RED / GREEN** | TDD states: a failing test first, then the same test passing. For an Experiment, RED/GREEN apply to the instrument. |

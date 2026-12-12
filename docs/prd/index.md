@@ -29,19 +29,20 @@ need a product-level statement (open question below).
 
 ## Functional framework
 
-- **Entry points** — `osp-triage` and the seven routed workflows: feature, bug,
-  refactor, experiment, architecture, algorithm, and mvp.
+- **Entry points** — `osp-triage` and the six routed workflows: feature, bug,
+  experiment, architecture, algorithm, and mvp. A T-large Feature/Bug uses the
+  refactor method internally.
 - **Documents a user reads and writes** — the PRD overview and its phase
   documents, the SAD, ADRs, change TRDs, and Specs.
 - **State a user can inspect** — `.osp/` board, tickets, triggers, and worklogs.
-- **Feature IDs** — F1 one-bundle installation; F2 the seven routed work types
+- **Feature IDs** — F1 one-bundle installation; F2 the six routed work types
   with durable documents and gates.
 
 ## Phase table
 
 | Phase | Date | Scope in one line | Status |
 |---|---|---|---|
-| p1 | 2026-12-12 | First baseline: seven routed work types and one-bundle installation | current |
+| p1 | 2026-12-12 | First baseline: six routed work types and one-bundle installation | current |
 
 ## Change comparison
 

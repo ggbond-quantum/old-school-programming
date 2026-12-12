@@ -94,7 +94,7 @@ flowchart TB
 
 ## Scope
 
-**Inside:** the seven work types and their lifecycles; the attention protocol;
+**Inside:** the six work types and their lifecycles; the attention protocol;
 the execution protocol and Orca mapping; file contracts and state layout;
 failure handling and the watchdog; document types and the SAD; metrics and
 rollout; capability routing; installation, packaging, and versioning.

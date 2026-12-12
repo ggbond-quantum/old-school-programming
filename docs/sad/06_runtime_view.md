@@ -26,13 +26,12 @@ intake → framing → specify → dispatch → execute → review → accept �
 
 Types do not change the spine; they insert or replace stages.
 
-### Seven lifecycles
+### Six lifecycles
 
 | Type | Lifecycle | Type-specific gate |
 |---|---|---|
 | Feature | intake → framing → specify → dispatch → **RED** → implement → **GREEN** → review → accept → writeback → close | Spec readiness; merge gate |
 | Bug | intake → framing → **RED (reproduce)** → fix → **GREEN (regression)** → review → accept → writeback → close | Reproduction evidence; no unrelated changes |
-| Refactor | intake → framing + Refactor Spec → inventory/scan → **behavior baseline** → target design → batches → review → accept → writeback → close | Behavior baseline; refactor lens |
 | Experiment | intake → framing → protocol → **instrument RED→GREEN** → run → measure → analyze → verdict → writeback → close | Pre-registration; reproducible results |
 | Architecture | intake → framing → design (ADR + SAD views) → decide → propagate → close | One-way-door decision; downstream consistency |
 | Algorithm | intake → framing → protocol → experiments (child `K`) → analyze → verdict → propagate → close | Human-defined metric; protocol approved before running |
@@ -48,7 +47,7 @@ is its own RED/GREEN.
 Bug rating is two-dimensional: **severity** (P0/P1/P2) drives urgency and
 interruption; **size** (T-small/T-medium/T-large) drives ceremony. Re-grade at
 intake, after framing, after the RED root cause (and after impact analysis for
-T-large), and at child decomposition. The Bug rubric lives in
+T-large), and at MVP child decomposition. The Bug rubric lives in
 `skills/osp-triage/triage.md`.
 
 ### Stages, owners, outputs
@@ -57,7 +56,7 @@ T-large), and at child decomposition. The Bug rubric lives in
 |---|---|---|---|---|
 | intake | router (delivery) / decision lead | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
 | framing | pm (delivery worker lead) / decision lead | Confirmed framing record | framing gate | **Yes (mandatory)** |
-| specify | Same | Primary document: Spec / Refactor Spec / ADR + SAD views / Algorithm Note / MVP parent Spec + PRD/SAD/TRD/ADR; delivery requirement commit | readiness gate | One-way doors only |
+| specify | Same | Primary document: Spec / ADR + SAD views / Algorithm Note / MVP parent Spec + PRD/SAD/TRD/ADR; delivery requirement commit | readiness gate | One-way doors only |
 | dispatch | router -> PM, then PM -> specialist | Tasks + self-contained briefs | readiness gate | No |
 | execute | engineer (PM-dispatched) | Worktree changes + evidence | review baseline | No |
 | commit batch | pm | Requirement commit first; architecture docs, implementation docs, code, `.osp/` after review | commit gate | No |
@@ -66,37 +65,36 @@ T-large), and at child decomposition. The Bug rubric lives in
 | writeback | worker lead / reviewer | Updated docs + docs index + worklog | writeback gate | No |
 | close | router (decision lead for decision items) | Kanban done + closing log | done gate | No |
 
-### T-large architecture lane
+### T-large refactor lane
 
-Feature, Bug, Refactor, and MVP T-large share the same evidence chain, with
-product / UX / `osp-decompose` replaced by the refactor target and tickets for
-a refactor, and with the greenfield recon replacing the full scan for an MVP:
+Feature and Bug T-large share the refactor lane; MVP T-large keeps its own
+greenfield decomposition path:
 
 ```text
-intake -> problem definition / Bug framing / refactor framing -> scan
-     -> baseline record (Bug mainline or refactor behavior) -> architecture or
-     target design (change TRD + ADR + SAD view deltas) -> design review
-     -> client decision -> decomposition (Feature/Bug/MVP) or tickets (Refactor)
-     -> child or ticket delivery on the parent branch -> propagation
+intake -> problem definition / Bug framing -> behavior baseline -> scan
+     -> target design (change TRD + ADR + SAD view deltas) -> design review
+     -> client decision -> structural batches (expand/migrate/contract)
+     -> behavior/fix batch -> verify + review -> propagation
      -> post-propagation review -> integrated acceptance -> merge
      -> writeback -> close
 ```
 
 - `osp-architecture-scan` writes per-K scan artifacts with `file:line` and a
-  receipt; `osp-baseline` records and verifies the Bug mainline baseline.
+  receipt.
+- `osp-baseline` mode `refactor` records the behavior baseline; a Bug lane
+  marks the known defect path.
 - `osp-architecture-design` is the sole change-TRD/SAD writer; ADRs carry the
   mandatory plain-language summary.
 - `osp-doc-review` checks the SAD against the latest accepted decision before
-  the decision and after propagation.
-- `osp-decompose` enforces T-small/T-medium children, `parent`,
-  `covers`/`verify`, and one parent branch; `osp-build`/`osp-implement-spec`
-  run in parent-branch mode. A refactor does not use `osp-decompose`; it uses
-  one Refactor Spec with expand-contract tickets.
+  the target decision and after propagation.
+- A T-large Feature/Bug is one parent branch with a structural ticket set and a
+  final behavior/fix batch; there are no child Ks. `osp-build` /
+  `osp-implement-spec` run in refactor mode.
 - `osp-propagate` updates the change TRD, SAD views/decision log, and docs
   index; `osp-integrated-acceptance` prepares the merge+accept ticket, and
   `osp-merge` merges.
 - An MVP uses `osp-architecture-scan` mode `greenfield` instead of `full`, has
-  no baseline record, and decomposes into one foundation child plus vertical
+  no behavior baseline, and decomposes into one foundation child plus vertical
   slices; it produces the living PRD, the living SAD at `0.1.0`, a change TRD,
   and ADR(s) with the plain-language summary.
 
@@ -106,7 +104,7 @@ intake -> problem definition / Bug framing / refactor framing -> scan
 |---|---|---|
 | Feature | The smallest failing test expressing the acceptance criterion | The same test passes; the full suite does not regress |
 | Bug | A failing test that reproduces the defect | The same test passes; the regression test stays |
-| Refactor | None; the behavior baseline is recorded first | The same baseline passes; the structure goal is met |
+| T-large structural batches | None; the behavior baseline is recorded first | The same baseline passes; the structure goal is met |
 | MVP (children) | The child Feature's RED | The child Feature's GREEN; the foundation's smoke test is its own RED/GREEN |
 | Experiment | A failing test for the evaluation tool/data pipeline (**instrument correctness**) | The instrument test passes; the hypothesis is judged by the verdict, not by GREEN |
 
@@ -120,7 +118,8 @@ Three hard rules:
    failure.
 3. **Do not write a second TDD spec.** Every delivery task loads the `osp-build`
    execution discipline; the workflow only requires it and checks its
-   evidence. A Refactor uses the behavior baseline, not a new-behavior RED.
+   evidence. A T-large Feature/Bug uses the behavior baseline for its structural
+   batches and RED/GREEN for the final behavior/fix batch.
 
 ### Three gate groups
 
@@ -163,8 +162,8 @@ Three hard rules:
 | Type | Agent-side evidence gate (reviewer) | Human acceptance gate | Done criterion |
 |---|---|---|---|
 | Feature | All Spec acceptance criteria green, tests pass, writeback complete; review is risk-based and mandatory for cross-module or public-interface changes; if skipped for a reversible change, the route lead signs the evidence gate | Does the result solve the stated need? | Both gates pass |
-| Bug | RED reproduction + GREEN regression + root cause + no unrelated changes (T-large: mainline baseline green) | Is the observed behavior fixed? (T-small may be batch-confirmed) | Both gates pass |
-| Refactor | Behavior baseline green before/after, public assertions unchanged, structure goal met, refactor lens, no behavior change | Does the structure meet the goal? | Both gates pass |
+| Bug | RED reproduction + GREEN regression + root cause + no unrelated changes (T-large: behavior baseline, refactor lane, fix batch) | Is the observed behavior fixed? (T-small may be batch-confirmed) | Both gates pass |
+| T-large Feature/Bug (refactor lane) | Behavior baseline green before/after, public assertions unchanged, structure goal met, refactor lens, final behavior/fix evidence | Do the structure and the final behavior/fix meet the goal? | Both gates pass |
 | Experiment | Instrument TDD evidence + pre-registration + reproducible result; a diagnostic finding is reviewer-signed | Does the verdict hold? (a validation Experiment; a diagnostic finding is confirmed at the parent's acceptance) | Both gates pass |
 | Architecture | ADR written, invariants falsifiable, SAD views updated, downstream Specs updated or marked unaffected | The decision itself (human chooses) | ADR accepted + downstream closed |
 | Algorithm | Problem formalized, human-defined metric, baseline, candidates, protocol, reproducible results | Protocol approved + verdict (human chooses) | Protocol and verdict recorded |
@@ -196,7 +195,6 @@ doors and T-large never skip review
 | Feature | 1–3 / 1–5 / 1–10 (by tier) | 0–2 | 1 | 1 | T-small 3–5; T-medium 3–9; T-large 3–14 |
 | Bug (T-small/T-medium) | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
 | Bug (T-large) | 1 | 1 | 1 (+ P0 containment) | 1 | 3–4 |
-| Refactor (T-small / T-medium / T-large) | 0 / 1 / 1 | 0 / 0 / 0–1 | 1 / 1 / 1 | 0 | 1 / 2 / 2–3 |
 | Experiment | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
 | Architecture | 1 | 1 (decision is acceptance) | 0 | 0 | 2 |
 | Algorithm | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
@@ -213,7 +211,7 @@ Feature framing is tiered: T-small 1–3, T-medium 1–5, T-large 1–10 rounds.
 caps are ceilings, not targets; the grill stops on the done checklist. One
 framing round is one touch. MVP framing is one ticket containing up to six
 grill rounds; the rounds are dialogue inside that ticket, not separate gates.
-Refactor merge and acceptance share one ticket.
+A T-large Feature/Bug merge and acceptance share one ticket.
 Experiment re-grades at intake, after protocol,
 after instrument GREEN, and at child decomposition.
 

@@ -37,7 +37,7 @@ flowchart TB
         Execution[engineer, reviewer]
     end
     subgraph Skills[skills/]
-        Seven[seven type workflows]
+        Six[six type workflows]
         Core["osp-workflow contracts"]
         Support[doc, research, review, role skills]
     end
@@ -139,12 +139,12 @@ preferred context channel; documents fill only what the log cannot answer.
 
 | Group | Skills | Responsibility |
 |---|---|---|
-| Type workflows | `osp-feature`, `osp-bug`, `osp-refactor`, `osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp` | User-facing entry points for the seven work types. |
-| Requirements & product | `osp-problem-definition`, `osp-prd`, `osp-trd`, `osp-decompose` | Problem framing, the phased PRD, the change TRD, and work breakdown; the absorbed methods live in each owner's `references/`. |
+| Type workflows | `osp-feature`, `osp-bug`, `osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp` | User-facing entry points for the six work types. |
+| Requirements & product | `osp-problem-definition`, `osp-prd`, `osp-trd` | Problem framing, the phased PRD, and the change TRD; the absorbed methods live in each owner's `references/`. |
 | Process & team | `osp-triage`, `osp-attention`, `osp-watchdog`, `osp-board`, `osp-pr`, `osp-propagate`, `osp-init`, `osp-status`, `osp-why`, `osp-arm`, `osp-correct-course`, `osp-retrospective`, `osp-party-mode`, `osp-wizard` | Intake/dispatch, board/sprint, PR/merge, document write-back, setup/context/customization, status/help, explanations, enforcement, change control, learning, roundtable, manual-step wizard. |
-| Design & refactoring | `osp-architecture`, `osp-codebase-design`, `osp-build`, `osp-refactor`, `osp-algorithm`, `osp-sad`, `osp-adr`, `osp-spec` | Architecture spine/scan, deep modules/domain/prototype, the SAD, ADRs, implementation specs, behavior-preserving restructure, algorithm decisions, and the code-step execution discipline in `osp-build`. |
-| Testing & quality | `osp-bug`, `osp-experiment`, `osp-code-review`, `osp-receive-review`, `osp-doc-review`, `osp-integrated-acceptance`, `osp-tdd` | Defect framing/fix, evidence experiments, review/response, document consistency review, baseline/acceptance, TDD and test generation. |
-| Shared contracts | `skills/osp-workflow/` (not a skill) | Stage/gate protocol, teaching rules, roundtable triggers, the Orca adapter, the doc-system contract, and the worklog and extension contracts; `osp-attention` and `osp-watchdog` are registered skills; loaded by path from the phase entries and the seven workflows. |
+| Design & refactoring | `osp-architecture`, `osp-architecture-design`, `osp-architecture-scan`, `osp-codebase-design`, `osp-build`, `osp-refactor`, `osp-algorithm`, `osp-sad`, `osp-adr`, `osp-spec` | Standalone architecture decisions, the architecture spine and scan methods, deep modules/domain/prototype, the SAD, ADRs, implementation specs, the refactor method used by T-large Feature/Bug lanes, algorithm decisions, and the code-step execution discipline in `osp-build`. |
+| Testing & quality | `osp-bug`, `osp-bug-framing`, `osp-experiment`, `osp-code-review`, `osp-receive-review`, `osp-doc-review`, `osp-integrated-acceptance`, `osp-tdd` | Defect framing/fix, evidence experiments, review/response, document consistency review, baseline/acceptance, TDD and test generation. |
+| Shared contracts | `skills/osp-workflow/` (not a skill) | Stage/gate protocol, teaching rules, roundtable triggers, the Orca adapter, the doc-system contract, and the worklog and extension contracts; `osp-attention` and `osp-watchdog` are registered skills; loaded by path from the phase entries and the six workflows. |
 | Code intelligence | `serena` | Optional read-only symbol navigation, references, and diagnostics when the Serena MCP is installed; edits stay in the normal editor; fallback is file reads + grep. |
 
 **Interface:** every skill has `name` and `description` front-matter and a
@@ -155,7 +155,7 @@ References) of at most 120 lines; the authoritative full body starts in
 catalog and the per-language setup guides).
 
 The `help` mode of `osp-status` is a static, user-invoked beginner guide to the
-seven workflows; it reads no project state and lists no roles or skills. The
+six workflows; it reads no project state and lists no roles or skills. The
 `osp-why` entry remains the explanation and teaching channel.
 
 ### BB4 — Deterministic scripts (`scripts/`)
@@ -262,7 +262,7 @@ K<n>
 
 Roles are executors, not work state; they do not appear in the object model.
 
-### Two families and seven types
+### Two families and six types
 
 | Family | Type | Primary document | Human role |
 |---|---|---|---|
@@ -270,7 +270,6 @@ Roles are executors, not work state; they do not appear in the object model.
 | Decision | Algorithm | Algorithm Note (protocol + conclusion) | owner + acceptor |
 | Delivery / evidence | Feature | Spec | requirement owner + acceptor |
 | Delivery / evidence | Bug | Bug Spec (`.osp/plan.md` for T-small) | problem reporter + acceptor |
-| Delivery / evidence | Refactor | Refactor Spec | goal owner + acceptor |
 | Delivery / evidence | Experiment | Spec (pre-registration + results) | metric definer + verdict acceptor |
 | Delivery / evidence | MVP | Parent Spec (+ PRD / SAD / TRD / ADR) | product owner + acceptor |
 

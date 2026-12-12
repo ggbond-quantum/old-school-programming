@@ -109,10 +109,11 @@ tiers below summarize them.
 - **T-large** (a Feature or Bug that changes module boundaries, data flow, or
   public contracts): update the living PRD and SAD; add a change-level TRD
   (full tier),
-  ADR(s), a parent Spec, and child Specs. The architecture lane runs a per-K
-  full-repository scan (`osp-architecture-scan`) before design; a T-large Bug
-  adds a targeted impact analysis and a minimal mainline baseline
-  (`osp-baseline`). An **MVP** uses this tier and the full document set; its
+  ADR(s) and a parent Spec; no child Specs. The T-large refactor lane runs a
+  per-K full-repository scan (`osp-architecture-scan`) before target design; a
+  T-large Bug adds a targeted impact analysis and a behavior baseline
+  (`osp-baseline` mode `refactor`). An **MVP** uses this tier and the full
+  document set; its
   SAD is created in bootstrap mode from `templates/sad/` at the product version.
   An MVP never re-grades below T-large.
 
@@ -124,7 +125,7 @@ drives ceremony. The Bug lanes live in `skills/osp-bug/routes/`.
 Experiment sizing uses its own five signals (verdict impact, instrument
 complexity, run cost/duration, data sensitivity/volume, reproducibility) with
 the lanes in `skills/osp-experiment/routes/`. A Bug diagnostic child is capped
-at T-medium; a T-large diagnosis re-grades the Bug to its architecture lane. A
+at T-medium; a T-large diagnosis re-grades the Bug to its refactor lane. A
 standalone validation uses 2–3 human touches (T-small may batch framing and
 protocol); a child Experiment is covered by the parent's gates and adds 0
 unless it changes the parent's metric/decision rule/budget/scope.
@@ -236,10 +237,10 @@ leave the row unchanged. Board mutations reach git only through the commit gate.
 ## Skills and hooks
 
 `skills/osp-build/references/execution-discipline.md` carries the execution discipline;
-The seven type workflows (`osp-feature`, `osp-bug`, `osp-refactor`,
-`osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp`) are the route
-entry points: delivery starts with the router/PM, architecture and algorithm
-start with their decision lead;
+The six type workflows (`osp-feature`, `osp-bug`, `osp-experiment`,
+`osp-architecture`, `osp-algorithm`, `osp-mvp`) are the route entry points:
+delivery starts with the router/PM, architecture and algorithm start with their
+decision lead;
 The shared contracts live in `skills/osp-workflow/protocol.md` — a document
 directory, not a skill ([ADR 2026-12-11](adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
 `/osp-triage` classifies a request and `/osp-attention` owns
@@ -268,19 +269,17 @@ checkpoints. A thread groups events for one work item or external PR/IM topic;
 the route lead includes
 the latest thread events in the bounded brief.
 
-`/osp-status` in help mode is a static, user-invoked beginner guide to the seven workflows; use
+`/osp-status` in help mode is a static, user-invoked beginner guide to the six workflows; use
 `/osp-status` for state and `/osp-why` for explanations; `/osp-why` also
 answers term or concept questions from `docs/CONTEXT.md` and proposes a
 glossary delta when a term is missing.
 
-The seven user-facing workflows are `osp-feature`, `osp-bug`, `osp-refactor`,
-`osp-experiment`, `osp-architecture`, `osp-algorithm`, and `osp-mvp`;
+The six user-facing workflows are `osp-feature`, `osp-bug`, `osp-experiment`,
+`osp-architecture`, `osp-algorithm`, and `osp-mvp`;
 the shared contracts live in `skills/osp-workflow/` (not a skill). The Feature routes live in
-`skills/osp-feature/routes/feature-agile.md` and `feature-architecture.md`; the
+`skills/osp-feature/routes/feature-agile.md` and `feature-refactor.md`; the
 Bug routes live in `skills/osp-bug/routes/bug-agile.md` and
-`bug-architecture.md`; the Refactor routes live in
-`skills/osp-refactor/routes/refactor-agile.md` and
-`refactor-architecture.md`; the Experiment routes live in
+`bug-refactor.md`; the Experiment routes live in
 `skills/osp-experiment/routes/experiment-diagnostic.md` and
 `experiment-validation.md`; the Architecture route lives in
 `skills/osp-architecture/routes/architecture-decision.md`; the Algorithm route
@@ -288,11 +287,9 @@ lives in `skills/osp-algorithm/routes/algorithm-decision.md`; the MVP route
 lives in `skills/osp-mvp/routes/mvp-greenfield.md`; shared gates live in
 `osp-workflow/protocol.md`, teaching rules (brief style, re-pitch, checkpoint
 explanations) in `osp-workflow/teaching.md`, and
-the size rubrics in `osp-triage/triage.md`. The architecture lane runs a
-full-repository scan before design; the MVP lane runs a greenfield recon
-instead. The Refactor workflow is
-behavior-preserving delivery; its behavior baseline and refactor lens replace
-the RED/GREEN loop. The Architecture and Algorithm workflows are
+the size rubrics in `osp-triage/triage.md`. The T-large Feature/Bug refactor
+lane runs a full-repository scan before target design; the MVP lane runs a
+greenfield recon instead. The Architecture and Algorithm workflows are
 decision work items; their routes own the stage tables and have no code merge.
 Every client gate (one-way door; metric / protocol /
 verdict) opens its ticket only after a plain-language decision brief is written
@@ -323,23 +320,20 @@ The architecture design stage splits the old `osp-architecture` into
 SAD/change-TRD writer and merges each skill's delta; `docs/CONTEXT.md` holds the
 domain glossary.
 
-The T-large architecture lane adds `osp-architecture-scan` (full/impact),
-`osp-baseline`, `osp-doc-review`, `osp-bug-framing`, `osp-decompose`,
+The T-large refactor lane adds `osp-architecture-scan` (full/impact),
+`osp-baseline` mode `refactor`, `osp-doc-review`, `osp-bug-framing`,
 `osp-propagate`, and `osp-integrated-acceptance`. The lane writes per-K scan
 artifacts under `.osp/context/scans/`, a change-level TRD, ADR(s) with the
-plain-language summary, and SAD view deltas; child delivery uses the parent
-branch; propagation updates the SAD views/decision log and rebuilds the docs
-index.
+plain-language summary, and SAD view deltas; structural batches execute on the
+parent branch, the Feature/Bug behavior or fix lands as the final batch, and
+propagation updates the SAD views/decision log and rebuilds the docs index.
 
-The Refactor workflow is behavior-preserving delivery: type `refactor`, entry
-`osp-refactor`, menu `RF`, and two lanes (`refactor-agile` for T-small/T-medium,
-`refactor-architecture` for T-large). It uses a Refactor Spec with eight fixed
-sections, `osp-baseline` mode `refactor`, expand-contract tickets executed by
-`osp-implement-spec` in refactor mode, and the `osp-code-review` refactor lens.
-A refactor is always a separate work item; Feature/Bug link it but never absorb
-it.
+The refactor method is not a work type: there is no `refactor` type, no `RF`
+menu, and no standalone refactor item. `osp-refactor` provides the behavior
+baseline, target design, expand/migrate/contract batches, and the refactor lens
+used inside the T-large Feature and Bug lanes.
 
-The MVP workflow is the seventh delivery type for a first product from an empty
+The MVP workflow is the delivery type for a first product from an empty
 repository: type `mvp`, entry `osp-mvp`, menu `MV`, one route
 (`mvp-greenfield` for T-large only), and four client gates (framing, MVP scope,
 architecture one-way doors, integrated acceptance plus merge). It produces a
@@ -348,10 +342,10 @@ plain-language summary, and a parent Spec; the parent branch is
 `mvp/K<n>-<slug>`; `osp-architecture-scan` runs in
 `greenfield` mode, `osp-codebase-design` in blank-slate mode,
 `osp-architecture-design` in bootstrap mode, and `osp-integrated-acceptance` in
-`mvp` mode. `osp-decompose` produces one foundation child plus two to five
-vertical slices (six at most). Entry requires `.osp/`, no runnable product
-code, and no accepted product SAD; boundary cases route to Feature, Bug, or
-Architecture.
+`mvp` mode. Its route produces one foundation child plus two to five vertical
+slices (six at most) with the foundation acceptance criteria inline. Entry
+requires `.osp/`, no runnable product code, and no accepted product SAD;
+boundary cases route to Feature, Bug, or Architecture.
 
 The implementation stage keeps `osp-build` for one Spec/change and adds
 `osp-implement-spec` for a ticket frontier, `osp-tdd` for the test contract, and
