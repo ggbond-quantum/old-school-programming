@@ -109,9 +109,9 @@ tiers below summarize them.
 - **T-large** (a Feature or Bug that changes module boundaries, data flow, or
   public contracts): update the living PRD and SAD; add a change-level TRD
   (full tier),
-  ADR(s) and a parent Spec; no child Specs. The T-large refactor lane runs a
-  per-K full-repository scan (`osp-architecture-scan`) before target design; a
-  T-large Bug adds a targeted impact analysis and a behavior baseline
+  ADR(s) and a parent Spec; no child Specs. The T-large refactor lane runs
+  `osp-refactor` Step 1 discovery before target design; a T-large Bug adds the
+  impact analysis to that discovery and records a behavior baseline
   (`osp-baseline` mode `refactor`). An **MVP** uses this tier and the full
   document set; its
   SAD is created in bootstrap mode from `templates/sad/` at the product version.
@@ -320,7 +320,7 @@ The architecture design stage splits the old `osp-architecture` into
 SAD/change-TRD writer and merges each skill's delta; `docs/CONTEXT.md` holds the
 domain glossary.
 
-The T-large refactor lane adds `osp-architecture-scan` (full/impact),
+The T-large refactor lane adds `osp-refactor` discovery and execution,
 `osp-baseline` mode `refactor`, `osp-doc-review`, `osp-bug-framing`,
 `osp-propagate`, and `osp-integrated-acceptance`. The lane writes per-K scan
 artifacts under `.osp/context/scans/`, a change-level TRD, ADR(s) with the
@@ -339,8 +339,8 @@ repository: type `mvp`, entry `osp-mvp`, menu `MV`, one route
 architecture one-way doors, integrated acceptance plus merge). It produces a
 living PRD, a living SAD at `0.1.0`, a full change TRD, ADR(s) with the
 plain-language summary, and a parent Spec; the parent branch is
-`mvp/K<n>-<slug>`; `osp-architecture-scan` runs in
-`greenfield` mode, `osp-codebase-design` in blank-slate mode,
+`mvp/K<n>-<slug>`; the route runs a greenfield recon inline,
+`osp-codebase-design` in blank-slate mode,
 `osp-architecture-design` in bootstrap mode, and `osp-integrated-acceptance` in
 `mvp` mode. Its route produces one foundation child plus two to five vertical
 slices (six at most) with the foundation acceptance criteria inline. Entry

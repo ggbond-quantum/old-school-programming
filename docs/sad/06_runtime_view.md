@@ -79,8 +79,8 @@ intake -> problem definition / Bug framing -> behavior baseline -> scan
      -> writeback -> close
 ```
 
-- `osp-architecture-scan` writes per-K scan artifacts with `file:line` and a
-  receipt.
+- `osp-refactor` Step 1 maps the target area with `file:line`, records the
+  Serena path or file-read fallback, and writes `## Refactor brief`.
 - `osp-baseline` mode `refactor` records the behavior baseline; a Bug lane
   marks the known defect path.
 - `osp-architecture-design` is the sole change-TRD/SAD writer; ADRs carry the
@@ -93,10 +93,10 @@ intake -> problem definition / Bug framing -> behavior baseline -> scan
 - `osp-propagate` updates the change TRD, SAD views/decision log, and docs
   index; `osp-integrated-acceptance` prepares the merge+accept ticket, and
   `osp-merge` merges.
-- An MVP uses `osp-architecture-scan` mode `greenfield` instead of `full`, has
-  no behavior baseline, and decomposes into one foundation child plus vertical
-  slices; it produces the living PRD, the living SAD at `0.1.0`, a change TRD,
-  and ADR(s) with the plain-language summary.
+- An MVP runs an inline greenfield recon, has no behavior baseline, and
+  decomposes into one foundation child plus vertical slices; it produces the
+  living PRD, the living SAD at `0.1.0`, a change TRD, and ADR(s) with the
+  plain-language summary.
 
 ### TDD is the execution discipline for delivery/evidence types
 

@@ -54,7 +54,7 @@ When the same fact conflicts, the higher layer wins. Examples:
    ├─ capabilities.md             # generated: capability inventory
    ├─ context/                    # route-lead-curated: digests, scans, injection manifests
    │  ├─ manifests/<role>.json    # per-role worklog record selectors (cap 20; committed)
-   │  └─ scans/K<n>-*.md          # impact and architecture scans (Bug T-large)
+   │  └─ scans/K<n>-*.md          # refactor discovery notes (T-large)
    ├─ experiments/K<n>/runs/      # experiment raw data (ignored; hashes in the manifest)
    ├─ commit-request.json         # gate input
    └─ commit-history/             # gate archive
@@ -221,7 +221,7 @@ Principle: **one writer per file**. `.osp/` state belongs to the route lead,
 | File | Rebuildable? | How |
 |---|---|---|
 | Docs index | Yes | Scan front-matter + git log |
-| `.osp/context/scans/` | Yes | Re-run the impact analysis or full-repo scan |
+| `.osp/context/scans/` | Yes | Re-run the refactor discovery |
 | `state.md` | Yes | Kanban + recent worklog + inbox |
 | Attention ledger | Yes | Fold events; if lost, rebuild from work items in human-facing stages across projects |
 | Inbox | No | Losing it only loses open tickets; re-open from `blocked` work items; no wrong decisions result |
