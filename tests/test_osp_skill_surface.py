@@ -1,4 +1,4 @@
-"""K103 skill surface: 29 registered skills, phase labels, merged references, contracts."""
+"""K103/K107 skill surface: 31 registered skills, phase labels, merged references, contracts."""
 
 from pathlib import Path
 
@@ -15,6 +15,8 @@ PHASES = {
     ),
     "Process & team": (
         "osp-triage",
+        "osp-attention",
+        "osp-watchdog",
         "osp-board",
         "osp-pr",
         "osp-doc",
@@ -69,13 +71,14 @@ MERGED = {
     "osp-tdd": ("qa-generate-e2e-tests",),
 }
 
-CONTRACTS = ("attention", "watchdog", "worklog", "extension")
+CONTRACTS = ("worklog", "extension")
 
 TRIGGERS = {
     "old-school-programming": ("writing", "modifying code"),
     "osp-algorithm": ("algorithm", "metric", "baseline"),
     "osp-architecture": ("architecture", "scan", "spine"),
     "osp-arm": ("enforcement mode", "armed"),
+    "osp-attention": ("attention", "ticket", "checkpoint"),
     "osp-board": ("board", "sprint"),
     "osp-bug": ("bug", "defect", "frame"),
     "osp-build": ("spec", "code", "multi-ticket"),
@@ -98,6 +101,7 @@ TRIGGERS = {
     "osp-status": ("status", "usage guide"),
     "osp-tdd": ("test-driven", "end-to-end"),
     "osp-triage": ("triage", "dispatch"),
+    "osp-watchdog": ("watchdog", "gate health", "circuit"),
     "osp-why": ("explain", "block"),
     "osp-wizard": ("wizard", "human"),
     "serena": ("code intelligence", "read-only"),
@@ -112,7 +116,7 @@ def description(name):
     raise AssertionError(f"{name}: no description")
 
 
-def test_exactly_the_29_expected_skills_are_registered():
+def test_exactly_the_31_expected_skills_are_registered():
     names = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
     expected = {name for names in PHASES.values() for name in names}
     assert names == expected, names ^ expected
@@ -144,6 +148,11 @@ def test_internal_contracts_live_in_the_shared_directory():
     for name in CONTRACTS:
         assert (SKILLS / "osp-workflow" / f"osp-{name}.md").is_file(), name
         assert not (SKILLS / f"osp-{name}" / "SKILL.md").exists(), name
+
+
+def test_attention_and_watchdog_have_full_references():
+    for name in ("osp-attention", "osp-watchdog"):
+        assert (SKILLS / name / "references" / f"{name}.md").is_file(), name
 
 
 def test_removed_skills_are_gone():

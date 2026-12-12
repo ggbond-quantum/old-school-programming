@@ -146,7 +146,7 @@ def test_protocol_dispatch_and_watchdog_name_the_seams():
     assert "osp_trigger.py list --item" in dispatch
     assert "kind instruction" in dispatch
 
-    watchdog = (REPO / "skills/osp-workflow/osp-watchdog.md").read_text(encoding="utf-8")
+    watchdog = (REPO / "skills/osp-watchdog/references/osp-watchdog.md").read_text(encoding="utf-8")
     assert "## External runner contract" in watchdog
     assert "check --json --strict" in watchdog
 
