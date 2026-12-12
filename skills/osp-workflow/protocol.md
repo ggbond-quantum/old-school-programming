@@ -1,16 +1,15 @@
 # OSP Workflow Protocol
 
 Shared contracts for every OSP route. This directory is a shared-contract
-document directory, not a registered skill; the seven workflow skills load it
+document directory, not a registered skill; the six workflow skills load it
 by path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
 Route files define the stages; this file defines the gates and the artifacts
 they touch.
 
 ## Shared stage pipeline
 
-The seven type workflows (`osp-feature`, `osp-bug`, `osp-refactor`,
-`osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp`) run this
-pipeline. Every workflow starts with `/osp-triage`; the type -> workflow table
+The six type workflows (`osp-feature`, `osp-bug`, `osp-experiment`,
+`osp-architecture`, `osp-algorithm`, `osp-mvp`) run this pipeline. Every workflow starts with `/osp-triage`; the type -> workflow table
 and the five-signal size rubrics live in `osp-triage`. Route files own the
 type-specific stage tables; the numbered gates below are shared.
 
@@ -53,8 +52,9 @@ type-specific stage tables; the numbered gates below are shared.
     PM -> specialist); one delivery work item = one branch = one worktree; a
     failed handoff stops the item; the sender must never start a worker.
 8. **Execute** — design specialist -> `engineer` (TDD, RED -> GREEN) ->
-    independent `reviewer`; a refactor uses the behavior baseline instead of
-    RED/GREEN. Workers produce files and evidence; they never commit.
+    independent `reviewer`; a T-large Feature/Bug uses the behavior baseline for
+    its structural batches, and the final behavior/fix batch uses RED/GREEN.
+    Workers produce files and evidence; they never commit.
 9. **Review** — the reviewer verifies the worktree against the requirement
     commit, the Spec criteria, and the evidence; the worker lead does no
     self-review.
@@ -79,7 +79,7 @@ type-specific stage tables; the numbered gates below are shared.
 |---|---|---|---|
 | T-small | `docs/specs/<date>-<slug>.md` (canonical Spec template, aim <= 400 words) | Change only when a real decision is made -> ADR | `.osp/plan.md` mirrors the `- [ ]` criteria |
 | T-medium | `docs/specs/<date>-<slug>.md` | Update the PRD overview and the current phase document; update the affected SAD views and decision log; add a change TRD only when a major technical route changes | Mirror |
-| T-large | Parent Spec + child Specs + ADR(s) | Update the PRD overview and phase document and the SAD; add ADRs; add a change TRD only when a major technical route changes | Mirror |
+| T-large | Parent Spec + ADR(s) | Update the PRD overview and phase document and the SAD; add ADRs; add a change TRD only when a major technical route changes | Mirror |
 
 - The PRD and SAD are **project-level living documents**; a TRD is per change.
   Never create per-feature copies of the PRD or SAD.
@@ -99,24 +99,10 @@ type-specific stage tables; the numbered gates below are shared.
 |---|---|---|---|
 | T-small | `.osp/plan.md` (primary document; RED evidence and one-line root cause) | Change only when the defect exposes a real decision -> ADR | `.osp/plan.md` |
 | T-medium | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md` | Update the PRD/SAD only when the expectation is undocumented or the root cause changes a convention; add a change TRD only when a major technical route changes | Mirror |
-| T-large | Parent Bug Spec + child Bug Specs + ADR(s) | Update the PRD overview and phase document and the SAD; add ADRs; add a change TRD only when a major technical route changes | Mirror |
+| T-large | Parent Bug Spec + ADR(s) | Update the PRD overview and phase document and the SAD; add ADRs; add a change TRD only when a major technical route changes | Mirror |
 
 - A Bug Spec is a Spec variant (`type: spec`); it is not a new artifact type.
 - Root cause is written before GREEN; the regression test stays.
-
-## Document tiers (Refactor)
-
-| Tier | Durable artifact | Living project docs | Session mirror |
-|---|---|---|---|
-| T-small | Refactor Spec from `templates/spec/refactor-spec.md` (eight sections) | Change the SAD only when the structure changes -> ADR; a change TRD only when a major technical route changes | `.osp/plan.md` |
-| T-medium | Refactor Spec + targeted inventory | Update the SAD only when the structure changes; a change TRD only when a major technical route changes | Mirror |
-| T-large | Parent Refactor Spec + ADR(s) | Update the affected SAD views and decision log at write-back; a change TRD only when a major technical route changes | Mirror |
-
-- A Refactor Spec is a Spec variant (`type: spec`); it is not a new artifact type.
-- The eight sections are fixed: goal/non-goals, behavior contract, current
-  inventory, target structure, batch plan, baseline evidence, acceptance, and
-  review/write-back.
-- A refactor is behavior-preserving; a behavior change is a Feature.
 
 ## Document tiers (Experiment)
 
@@ -141,7 +127,7 @@ type-specific stage tables; the numbered gates below are shared.
 |---|---|---|---|
 | T-small | No review | Client request | Route lead signs the evidence gate (reversible only; the router signs after the worker lead's evidence report) |
 | T-medium | Worker-lead judgment | Code crosses >1 module or changes a public interface | Route lead signs (reversible only; same rule) |
-| T-large | Review | Every child delivery + every ADR/change TRD via `osp-doc-review`; SAD-vs-decision consistency before the decision and after propagation | Never skipped |
+| T-large | Review | Every structural batch + the final behavior batch + every ADR/change TRD via `osp-doc-review`; SAD-vs-decision consistency before the target decision and after propagation | Never skipped |
 
 - The client may request a review at any time; the route lead dispatches the
   reviewer and records the verdict.
@@ -160,29 +146,12 @@ type-specific stage tables; the numbered gates below are shared.
 |---|---|---|---|
 | T-small | Reviewer evidence check | Always | Never skipped |
 | T-medium | Reviewer evidence check | Always; deep code review when cross-module, public interface, security, or data loss | Never skipped |
-| T-large | Reviewer evidence check + design review | Always; every child delivery and every ADR/change TRD via `osp-doc-review`; SAD-vs-decision consistency before the decision and after propagation | Never skipped |
+| T-large | Reviewer evidence check + design review | Always; every structural batch, the fix batch, and every ADR/change TRD via `osp-doc-review`; SAD-vs-decision consistency before the target decision and after propagation | Never skipped |
 
 - The evidence check verifies RED failed before, GREEN passes, the regression
   test exercises the root cause, and the diff contains only root-cause files,
   the test, and necessary writeback.
 - The worker lead never signs the Bug evidence gate.
-
-## Review matrix (Refactor)
-
-| Tier | Default | Mandatory review | If review is skipped |
-|---|---|---|---|
-| T-small | Refactor lens | Always | Never skipped |
-| T-medium | Refactor lens | Always | Never skipped |
-| T-large | Refactor lens + design review + integrated acceptance | Always; every batch, the ADR and the change TRD when one exists, and the parent result | Never skipped |
-
-- The refactor lens checks behavior preservation (the baseline is green before
-  and after; public assertions did not change), the structure goal (deletion
-  test, coupling/locality), scope discipline (no behavior change or drive-by
-  fix), and rollback.
-- A behavior change is a Blocker; re-triage to `osp-feature`.
-- `osp-doc-review` checks the Refactor Spec, ADR, and SAD before the
-  target decision and after propagation at T-large.
-- The worker lead never signs the refactor evidence gate.
 
 ## Review matrix (Experiment)
 
@@ -206,11 +175,11 @@ lens set of each depth and the cross-module, public-interface, security,
 data-loss, and T-large mandates are owned by
 `skills/osp-code-review/SKILL.md` ("Depth and timing").
 
-- `osp-doc-review` runs before the architecture decision and again after
-  propagation; it checks the SAD against the latest accepted decision and the
-  ADR plain-language summary.
+- `osp-doc-review` runs before the target decision and again after propagation;
+  it checks the SAD against the latest accepted decision and the ADR
+  plain-language summary.
 - Never use a red tree for the gate review.
-- T-large child and integrated review details live in the architecture lane
+- T-large structural and behavior/fix review details live in the refactor lane
   routes.
 
 ## Severity and response
@@ -341,29 +310,29 @@ requirement/batch split, and no merge.
 
 - **Rule: one delivery work item = one branch = one worktree.** The router
   creates the item branch (`feat/K<n>-<slug>`, `fix/K<n>-<slug>`,
-  `refactor/K<n>-<slug>`, `exp/K<n>-<slug>`, or `mvp/K<n>-<slug>` as the type
-  dictates) and one worktree; every delivery worker (PM, architect,
+  `exp/K<n>-<slug>`, or `mvp/K<n>-<slug>` as the type dictates) and one worktree; every delivery worker (PM, architect,
   algo-designer, engineer, reviewer) works in that same worktree, serially;
   per-role session child branches are retired for delivery work.
-- One parent Feature has one branch; child Feature Ks commit sequentially on
-  that branch; the parent merges once at close. Do not open a branch per child.
+- An MVP parent Feature has one branch; its child Feature Ks commit
+  sequentially on that branch; the parent merges once at close. Do not open a
+  branch per child.
 - Two writers must not touch the same file on the branch at the same time; the
   worker lead serializes the worker chain.
-- One Bug has one branch; a T-large parent keeps one branch with sequential
-  child commits and one merge. Up to three T-small Bugs in the same subsystem
-  may share one merge+accept checkpoint; each keeps its own commits and
-  regression test.
+- One Bug has one branch; a T-large Bug keeps one branch with sequential
+  structural batches and one merge. Up to three T-small Bugs in the same
+  subsystem may share one merge+accept checkpoint; each keeps its own commits
+  and regression test.
 - One Algorithm parent uses `algo/K<n>-<slug>`; its child Experiments commit
   sequentially on that branch and the parent merges once at close.
 - A standalone Experiment uses `exp/K<n>-<slug>` and merges once at close,
   folded into the verdict/writeback; the verdict ticket authorizes the merge.
   A child Experiment never opens its own branch.
-- Parent-branch mode: a child Spec/plan carries `parent: K<n>`; delivery
+- Parent-branch mode: an MVP child Spec/plan carries `parent: K<n>`; delivery
   commits land on the parent branch, the parent verification runs after the
-  child (Bug baseline `verify` or the Feature project suite), and no child
-  branch or per-child merge is created.
-- A refactor uses `refactor/K<n>-<slug>`; a T-large refactor keeps one branch
-  with expand -> migrate -> contract tickets and one merge. No child Ks.
+  child, and no child branch or per-child merge is created.
+- A T-large Feature uses `feat/K<n>-<slug>` and a T-large Bug uses
+  `fix/K<n>-<slug>`; each keeps one branch with expand -> migrate -> contract
+  tickets and one merge. No child Ks.
 - An MVP uses `mvp/K<n>-<slug>`; its foundation and vertical-slice Feature
   children commit sequentially on that branch; the parent merges once at close.
 - The router creates the item branch and worktree before the PM handoff; when
@@ -389,62 +358,42 @@ requirement/batch split, and no merge.
   preconditions, gate commands, and the refusal table:
   `skills/osp-pr/references/osp-merge.md`.
 
-## T-large architecture lane gates
+## T-large refactor lane gates
 
 Feature and Bug T-large use the same evidence chain:
 
 ```text
-scan -> design review -> client decision -> decomposition -> child delivery
-     -> propagation -> post-propagation design review -> integrated acceptance
-     -> merge -> writeback -> close
+framing -> behavior baseline -> scan -> target design -> design review
+     -> target decision -> structural batches (expand/migrate/contract)
+     -> behavior/fix batch -> verify + review -> propagation
+     -> post-propagation review -> integrated acceptance -> merge -> writeback -> close
 ```
 
+- **Baseline**: `osp-baseline` mode `refactor` records the behavior contract
+  before the first structural change; a Bug lane marks the known defect path.
 - **Scan**: `osp-architecture-scan` (`full`; Bug also `impact`) writes
   `.osp/context/scans/K<n>-*.md` with `file:line` and a receipt; no scan, no
-  design.
+  target design.
+- **Target design**: `osp-codebase-design` + `osp-architecture-design`; a
+  one-way target gets an ADR and the client decision.
 - **Design review**: `osp-doc-review` checks all durable documents,
   SAD-vs-latest-decision consistency, and the ADR plain-language summary; no
   open Blocker/High.
-- **Decision**: the client decides the one-way doors; the ticket references the
-  ADR summary and does not duplicate it.
-- **Decomposition**: `osp-decompose` enforces vertical slices,
-  T-small/T-medium children, `parent`, `covers`/`verify`, one parent branch, and
-  no pure refactor child.
-- **Child delivery**: `osp-build`/`osp-implement-spec` parent-branch mode; the
-  Bug baseline `verify` or the Feature project suite stays green after every
-  child.
+- **Structural batches**: `osp-implement-spec` refactor mode; expand -> migrate
+  -> contract on one parent branch; no child Ks; the baseline stays green after
+  every batch.
+- **Behavior/fix batch**: the final batch uses `osp-tdd` RED/GREEN; a Bug
+  regression stays; no structural batch hides a behavior change.
 - **Propagation**: `osp-propagate` updates the change TRD, SAD
   views/decision log, ADR links, docs index, and module map; run
   `python scripts/osp_sad_check.py` only when the SAD version pair moves.
 - **Post-propagation review**: `osp-doc-review` again; no open Blocker/High.
-- **Integrated acceptance**: `osp-integrated-acceptance` builds the evidence
-  table, runs the full suite, checks the SAD/change-TRD updates, and prepares
-  the merge+accept ticket; `osp-merge` merges.
-
-## Refactor lane gates
-
-A refactor is delivery work with a behavior-preservation contract:
-
-```text
-intake -> framing + Refactor Spec -> inventory/scan -> behavior baseline
-     -> target design -> target decision (T-large/one-way) -> batches
-     -> verify + refactor review -> propagation/post review (T-large)
-     -> integrated acceptance -> merge -> writeback -> close
-```
-
-- T-small/T-medium use `refactor-agile.md`: a targeted inventory, a target, and
-  expand/migrate/contract batches; T-small batches the target into acceptance.
-- T-large uses `refactor-architecture.md`: full scan, behavior baseline,
-  `osp-codebase-design` + `osp-architecture-design`, `osp-doc-review`, a target
-  ticket when one-way, expand-contract tickets on one branch,
-  `osp-propagate`, post-propagation review, and `osp-integrated-acceptance`.
-- `osp-baseline` mode `refactor` records and verifies the behavior contract; a
-  red baseline blocks the refactor.
-- `osp-decompose` is not used; a refactor is one Spec with tickets, never child
-  Ks. Feature/Bug can link a standalone refactor only through
-  `blocked_by`/`informed_by`.
-- A behavior change or a public API/schema/data change exits the refactor
-  workflow: Feature or Architecture plus delivery.
+- **Integrated acceptance**: `osp-integrated-acceptance` refactor mode checks
+  the ticket set, baseline verify, structure goal, and the final behavior/fix
+  evidence, then prepares the merge+accept ticket; `osp-merge` merges.
+- A standalone behavior-preserving refactor is not a work type; it is absorbed
+  by the T-large Feature/Bug refactor lane. A public API/schema/data change is
+  Architecture plus delivery.
 
 ## Handoffs (Bug children)
 
@@ -462,12 +411,17 @@ conditions are owned by `skills/osp-bug/SKILL.md` and
   threshold, stopping rule, budget), it adds no human protocol touch. A change
   opens a new protocol ticket.
 - A Feature spike child records `parent=K<feature>`; its result returns to the
-  Feature's decision; a scope change follows the Feature's size/architecture
-  path.
+  Feature's decision; a scope change follows the Feature's size/refactor path.
 - A Bug diagnostic child is capped at T-medium; a T-large diagnosis re-grades
-  the parent Bug to T-large and enters the Bug architecture lane. The diagnostic
+  the parent Bug to T-large and enters the Bug refactor lane. The diagnostic
   finding is reviewer-signed; the Bug acceptance is the human gate.
 - A standalone Experiment is its own parent and carries its own 2–3 touches.
+
+## Experiment checks
+
+The reviewer evidence check verifies the frozen pre-registration commit,
+instrument RED/GREEN, candidate sanity, a reproducible run record, analysis
+adherence, no cherry-picked runs, and no product code.
 
 ## Experiment freeze and evidence
 
@@ -556,7 +510,7 @@ route's process; the protocol below names the specific lead.
 
 | Route family | Lead roles |
 |---|---|
-| Delivery: feature, bug, refactor, experiment, mvp | **router** = `am`; **worker lead** = `pm` |
+| Delivery: feature, bug, experiment, mvp | **router** = `am`; **worker lead** = `pm` |
 | Decision: architecture, algorithm | **decision lead** = `architect` / `algo-designer` (user-initiated) |
 
 - **Router** — delivery routes only. Runs intake/triage, creates the work item
@@ -582,7 +536,7 @@ route's process; the protocol below names the specific lead.
 - There is no `client_interaction` field and no interaction mode. The owner
   presents in its channel; the Orca adapter supplies the transport when it is
   available.
-- **Delivery routes** (`feature`, `bug`, `refactor`, `experiment`, `mvp`): the
+- **Delivery routes** (`feature`, `bug`, `experiment`, `mvp`): the
   **worker lead (PM)** is the single client interface. It presents requirement,
   design-consequence, review-outcome, and scope questions, and it presents a
   specialist's prepared round verbatim when one is needed. A specialist never
@@ -648,9 +602,8 @@ stage-application table, and the validator commands:
   router merges the parent branch; writeback and close follow. Preconditions
   and gate commands: `skills/osp-pr/references/osp-merge.md`.
 - T-small may batch framing into the same checkpoint. T-medium/T-large keep
-  framing separate. A Bug and a refactor share merge and acceptance in one
-  ticket at every tier; T-small Bugs may batch framing, merge, and acceptance
-  in one checkpoint.
+  framing separate. A Bug shares merge and acceptance in one ticket at every
+  tier; T-small Bugs may batch framing, merge, and acceptance in one checkpoint.
 - Never auto-merge; silence blocks.
 
 ## Writeback and close
@@ -664,33 +617,33 @@ stage-application table, and the validator commands:
 
 ## Size history and route switching
 
-- Re-grade only at: intake, after product definition, after architecture design,
-  at child decomposition.
+- Re-grade only at: intake, after product definition, after target design, at
+  MVP child decomposition.
 - Any role may raise a size signal; the worker lead re-grades with
   `../osp-triage/triage.md` (the decision lead for a decision item) and
   records `size_history` in the primary document front-matter and the worklog.
 - Upgrade preserves committed artifacts and switches at the next stage boundary.
   T-small -> T-medium adds the missing living-doc/Spec work; T-medium -> T-large
-  stops before implementation and enters the architecture lane on the same work
+  stops before implementation and enters the refactor lane on the same work
   item.
-- Downgrade is allowed only before architecture design starts.
-- A child Feature cannot be T-large; re-decompose the parent instead.
+- Downgrade is allowed only before target design starts.
+- An MVP child Feature cannot be T-large; re-decompose the parent instead.
 - Bug re-grade boundaries: intake, after framing, after the RED root cause (and
-  after impact analysis for T-large), at child decomposition; see
+  after impact analysis for T-large), at MVP child decomposition; see
   `../osp-triage/triage.md`.
-- A child Bug cannot be T-large; re-decompose the parent.
+- An MVP child Bug cannot be T-large; re-decompose the parent.
 
 ## Done gate and parent
 
-- Type-aware: a Feature checks its Spec criteria; a Bug checks RED reproduction,
-  GREEN regression, root cause, and no unrelated changes (a T-large Bug also
-  checks the mainline baseline and integrated acceptance); a refactor checks the
-  behavior baseline, the structure goal, and the refactor lens (a T-large
-  refactor also checks the tickets and integrated acceptance); an
-  Experiment checks the frozen pre-registration, instrument evidence, a
-  reproducible result, and the recorded verdict/finding (a child also updates
-  its parent document); an Architecture/Algorithm row checks its accepted
-  document; legacy keeps the old rule.
+- Type-aware: a Feature checks its Spec criteria (a T-large Feature also checks
+  the behavior baseline, the structure goal, the ticket set, and integrated
+  acceptance); a Bug checks RED reproduction, GREEN regression, root cause, and
+  no unrelated changes (a T-large Bug also checks the behavior baseline, the
+  ticket set, the refactor lens, and integrated acceptance); an Experiment
+  checks the frozen pre-registration, instrument evidence, a reproducible
+  result, and the recorded verdict/finding (a child also updates its parent
+  document); an Architecture/Algorithm row checks its accepted document; legacy
+  keeps the old rule.
 - Parent done = all children done + parent Spec's integration criteria checked +
   living PRD/SAD/ADR updated (plus a change TRD when a major technical route
   changed) + docs index rebuilt + client integrated acceptance + writeback. The
@@ -699,7 +652,7 @@ stage-application table, and the validator commands:
 
 ## Decision workflows (Architecture / Algorithm)
 
-All seven types have a route file. Architecture and Algorithm are decision
+All six types have a route file. Architecture and Algorithm are decision
 workflows: their routes are
 `skills/osp-architecture/routes/architecture-decision.md` and
 `skills/osp-algorithm/routes/algorithm-decision.md`. The user starts them

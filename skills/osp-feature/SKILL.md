@@ -18,7 +18,7 @@ Run a Feature work item: add, build, change, or improve product behavior.
 |---|---|
 | full | `references/osp-feature.md` |
 | route: feature-agile | `routes/feature-agile.md` |
-| route: feature-architecture | `routes/feature-architecture.md` |
+| route: feature-refactor | `routes/feature-refactor.md` |
 
 ## Gates
 
@@ -34,4 +34,4 @@ Run a Feature work item: add, build, change, or improve product behavior.
 - Full contract: `references/osp-feature.md`
 - Shared stage and gate contract: `../osp-workflow/protocol.md`
 - route: feature-agile: `routes/feature-agile.md`
-- route: feature-architecture: `routes/feature-architecture.md`
+- route: feature-refactor: `routes/feature-refactor.md`

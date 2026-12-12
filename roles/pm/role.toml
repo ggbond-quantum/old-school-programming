@@ -15,11 +15,6 @@ description = "Create, update, or validate a PRD — state your intent or the sk
 skill = "osp-prd"
 
 [[menu]]
-code = "CE"
-description = "Create the Epics and Stories Listing that will drive development"
-skill = "osp-decompose"
-
-[[menu]]
 code = "IR"
 description = "Check implementation readiness — verify the planning artifacts are complete and aligned"
 skill = "osp-board"

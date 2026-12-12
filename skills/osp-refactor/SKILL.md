@@ -1,24 +1,22 @@
 ---
 name: osp-refactor
-description: '[Design & refactoring] Run a Refactor work item: behavior-preserving restructure with a baseline and expand-contract batches. Not for new behavior or bugs.'
+description: '[Design & refactoring] Apply the refactor method inside a T-large Feature or Bug: behavior baseline, target design, expand/migrate/contract batches, and the refactor lens. Not a work type or standalone item.'
 ---
 
 # OSP Refactor
 
-Run a Refactor work item: behavior-preserving restructure with a baseline and expand-contract batches.
+Apply the refactor method inside a T-large Feature or Bug.
 
 ## Trigger
 
-- Run a Refactor work item: behavior-preserving restructure with a baseline and expand-contract batches
-- Not for new behavior or bugs.
+- Apply the refactor method inside a T-large Feature or Bug lane.
+- Not a work type or standalone work item.
 
 ## Modes
 
 | Mode | Reference |
 |---|---|
 | full | `references/osp-refactor.md` |
-| route: refactor-agile | `routes/refactor-agile.md` |
-| route: refactor-architecture | `routes/refactor-architecture.md` |
 
 ## Gates
 
@@ -33,5 +31,3 @@ Run a Refactor work item: behavior-preserving restructure with a baseline and ex
 
 - Full contract: `references/osp-refactor.md`
 - Shared stage and gate contract: `../osp-workflow/protocol.md`
-- route: refactor-agile: `routes/refactor-agile.md`
-- route: refactor-architecture: `routes/refactor-architecture.md`

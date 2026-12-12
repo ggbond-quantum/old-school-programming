@@ -17,8 +17,6 @@ Run an Architecture work item: scan decisions, produce the spine, invariants, NF
 | Mode | Reference |
 |---|---|
 | full | `references/osp-architecture.md` |
-| architecture-design | `references/osp-architecture-design.md` |
-| architecture-scan | `references/osp-architecture-scan.md` |
 | route: architecture-decision | `routes/architecture-decision.md` |
 
 ## Gates
@@ -35,6 +33,6 @@ Run an Architecture work item: scan decisions, produce the spine, invariants, NF
 - Full contract: `references/osp-architecture.md`
 - Shared stage and gate contract: `../osp-workflow/protocol.md`
 - Teaching and explanation rules: `../osp-workflow/teaching.md`
-- architecture-design: `references/osp-architecture-design.md`
-- architecture-scan: `references/osp-architecture-scan.md`
+- Architecture design method: `../osp-architecture-design/SKILL.md`
+- Architecture scan method: `../osp-architecture-scan/SKILL.md`
 - route: architecture-decision: `routes/architecture-decision.md`

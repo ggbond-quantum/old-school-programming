@@ -2,16 +2,16 @@
 
 ## Overview
 
-MVP is the delivery workflow for a first product. It is the seventh type
+MVP is the delivery workflow for a first product. It is the sixth type
 workflow; the shared contracts live in `../osp-workflow/protocol.md`, and
 `osp-triage` owns the type/size/router record.
 
 The workflow owns one route:
 
-- `routes/mvp-greenfield.md` — the sixteen-stage greenfield design and
-  delivery path. The size is always T-large; there is no MVP size rubric.
+- `routes/mvp-greenfield.md` — the sixteen-stage greenfield design and delivery
+  path. The size is always T-large; there is no MVP size rubric.
 
-## First step
+## Entry
 
 Run `/osp-triage` to record type `mvp`, family `delivery`, size T-large, the
 four-touch budget, links, and capabilities, and to create `K<n>`. Triage must
@@ -38,21 +38,20 @@ A failing check refuses `mvp` and names the correct route.
 
 ## Size and gates
 
-- Always T-large. The existing Feature five-signal rubric already grades a new
-  product as T-large; no MVP rubric is added.
+- Always T-large. The Feature five-signal rubric already grades a new product as
+  T-large; no MVP rubric is added.
 - Four client touches: G1 framing, G2 MVP scope and success metric, G3
   architecture one-way doors plus the SAD `0.1.0` summary, G4 integrated
-  acceptance and merge. Grill rounds are dialogue inside the G1 ticket.
+  acceptance and merge.
 - The full stage table, artifacts, and gates live in
   `routes/mvp-greenfield.md`.
 
-## Documents
+## Artifacts
 
-- Living PRD overview `docs/prd/index.md` plus the current phase document.
-- Living SAD `docs/sad/` (twelve sections + `index.md` +
-  `views/data-and-state.md`) at `0.1.0`.
-- Full change TRD `docs/trd/<date>-<slug>/`.
-- ADR(s) with the mandatory plain-language summary.
+- Living PRD `docs/prd/index.md` plus the current phase document.
+- Living SAD `docs/sad/` at `0.1.0`.
+- change TRD `docs/trd/<date>-<slug>/`.
+- ADR(s) with the plain-language summary.
 - Parent and child Specs under `docs/specs/`.
 - `docs/CONTEXT.md` and a root `VERSION` file at `0.1.0`.
 
@@ -73,3 +72,12 @@ A failing check refuses `mvp` and names the correct route.
 - No execution; the route dispatches to the specialist roles.
 - No Handoff section; external routing belongs to the role preflight and
   `.osp/capabilities.md`.
+
+## References
+
+- Route: `routes/mvp-greenfield.md`
+- Shared gates: `../osp-workflow/protocol.md`
+- Entry checklist: `../osp-triage/triage.md`
+- Document system: `../osp-workflow/doc-system.md`
+- Architecture design method: `../osp-architecture-design/SKILL.md`
+- Architecture scan method: `../osp-architecture-scan/SKILL.md`

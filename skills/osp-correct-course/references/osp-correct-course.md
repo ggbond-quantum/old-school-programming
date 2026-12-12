@@ -64,8 +64,8 @@ active Spec is missing and the task is T-small, use the normal fix loop instead.
 8. **Hand off by scope.** Minor: one Spec — hand to the engineer and
    `osp-build`. Moderate: a Spec split or board re-sequence — hand
    to the PM and engineer. Major: a PRD, SAD, ADR, or TRD change — hand to the
-   PM and architect, then `osp-decompose` when the item is T-large. Name
-   recipients and the evidence that will prove completion.
+   PM and architect; a T-large item enters the refactor lane. Name recipients
+   and the evidence that will prove completion.
 9. **Report.** Trigger, scope, options considered, decision, changed paths,
    blocked rows, the first recovery step, and where approval was recorded.
 

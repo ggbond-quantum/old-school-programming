@@ -41,7 +41,7 @@ Architecture. An MVP never re-grades below T-large.
 |---|---|
 | T-small | `../osp-feature/routes/feature-agile.md` (compressed) |
 | T-medium | `../osp-feature/routes/feature-agile.md` |
-| T-large | `../osp-feature/routes/feature-architecture.md` |
+| T-large | `../osp-feature/routes/feature-refactor.md` |
 
 ### Re-grade boundaries
 
@@ -59,7 +59,7 @@ Any role may raise a size signal; the worker lead re-grades with this rubric and
 
 - Upgrade preserves committed artifacts and switches at the next stage boundary.
   T-small -> T-medium adds the missing PRD/TRD work; T-medium -> T-large stops
-  before implementation and enters the architecture lane on the same work item.
+  before implementation and enters the refactor lane on the same work item.
 - Downgrade is allowed only before architecture design starts.
 - A child Feature cannot be T-large; re-decompose the parent.
 
@@ -107,7 +107,7 @@ size_history: T-small -> T-medium @ product-definition (reason)
 |---|---|
 | T-small | `../osp-bug/routes/bug-agile.md` (compressed) |
 | T-medium | `../osp-bug/routes/bug-agile.md` |
-| T-large | `../osp-bug/routes/bug-architecture.md` |
+| T-large | `../osp-bug/routes/bug-refactor.md` |
 
 ### Re-grade boundaries
 
@@ -127,7 +127,7 @@ primary document front-matter and the worklog.
 
 - Upgrade preserves committed artifacts and switches at the next stage boundary.
   T-small -> T-medium adds the framing/Spec work; T-medium -> T-large stops
-  before the fix and enters the architecture lane on the same work item.
+  before the fix and enters the refactor lane on the same work item.
 - Downgrade is allowed only before architecture design starts.
 - A child Bug cannot be T-large; re-decompose the parent.
 
@@ -137,63 +137,6 @@ Append one line to the worklog and the primary document front-matter:
 
 ```
 size_history: T-small -> T-medium @ framing (reason)
-```
-
-## Refactor rubric
-
-### Five signals (take the highest)
-
-| Signal | T-small | T-medium | T-large |
-|---|---|---|---|
-| Behavior risk | Isolated internal unit | Shared internal path | Public-contract-adjacent or core pipeline |
-| Blast radius | <=1 module | 2-3 modules | Crosses module boundaries or the core pipeline |
-| Seam/interface change | None | An internal seam with a few callers | A widely used internal seam or a contract-adjacent interface |
-| Reversibility | Simple revert | Batch revert | One-way structural deletion or a removed seam |
-| Test/characterization gap | Strong suite | Partial coverage or a few gaps | No reliable behavior signal; characterization needed |
-
-- Any single T-large signal makes the item T-large.
-- Otherwise, any T-medium signal makes it T-medium.
-- Otherwise it is T-small.
-- When in doubt, grade up. The acceptance contract is behavior preservation, so
-  a missing signal is more expensive than extra evidence.
-
-### Lane
-
-| Size | Lane |
-|---|---|
-| T-small | `../osp-refactor/routes/refactor-agile.md` (compressed) |
-| T-medium | `../osp-refactor/routes/refactor-agile.md` |
-| T-large | `../osp-refactor/routes/refactor-architecture.md` |
-
-### Re-grade boundaries
-
-Re-grade only at:
-
-1. intake;
-2. after the inventory/scan;
-3. after target design;
-4. after the first batch.
-
-A batch that reveals a behavior change or a public contract change re-grades the
-item out of `refactor` (Feature or Architecture) rather than growing the
-refactor.
-
-### Upgrade and downgrade
-
-- Upgrade preserves committed artifacts and switches at the next stage
-  boundary. T-small -> T-medium adds the targeted scan and target checkpoint;
-  T-medium -> T-large adds the full scan, behavior baseline, target design, doc
-  review, and integrated acceptance.
-- Downgrade is allowed only before target design starts.
-- A refactor never splits into child Ks; a T-large refactor uses one Spec and
-  expand-contract tickets.
-
-### Record
-
-Append one line to the worklog and the primary document front-matter:
-
-```
-size_history: T-small -> T-medium @ target-design (reason)
 ```
 
 ## Experiment rubric
@@ -221,7 +164,7 @@ size_history: T-small -> T-medium @ target-design (reason)
 | Is the hypothesis true / which candidate is better / is the algorithm valid? | `../osp-experiment/routes/experiment-validation.md` |
 
 - A Bug diagnostic child cannot be T-large; a T-large diagnosis re-grades the
-  parent Bug to T-large and enters its architecture lane.
+  parent Bug to T-large and enters its refactor lane.
 - Algorithm, Feature, and standalone experiments may be T-large.
 - A T-large validation adds a reviewer protocol design review before the run
   (agent-side, not a human touch).

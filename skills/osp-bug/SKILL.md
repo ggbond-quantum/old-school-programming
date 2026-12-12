@@ -17,9 +17,8 @@ Run a Bug work item: frame the defect, reproduce it, fix it smallest-change-firs
 | Mode | Reference |
 |---|---|
 | full | `references/osp-bug.md` |
-| bug-framing | `references/osp-bug-framing.md` |
 | route: bug-agile | `routes/bug-agile.md` |
-| route: bug-architecture | `routes/bug-architecture.md` |
+| route: bug-refactor | `routes/bug-refactor.md` |
 
 ## Gates
 
@@ -34,6 +33,6 @@ Run a Bug work item: frame the defect, reproduce it, fix it smallest-change-firs
 
 - Full contract: `references/osp-bug.md`
 - Shared stage and gate contract: `../osp-workflow/protocol.md`
-- bug-framing: `references/osp-bug-framing.md`
+- Bug framing method: `../osp-bug-framing/SKILL.md`
 - route: bug-agile: `routes/bug-agile.md`
-- route: bug-architecture: `routes/bug-architecture.md`
+- route: bug-refactor: `routes/bug-refactor.md`

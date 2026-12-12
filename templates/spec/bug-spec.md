@@ -52,16 +52,17 @@ before GREEN.>
 ## Fix scope
 
 <The exact files/modules in scope. Adjacent defects are new Bug items linked
-`informed_by`; refactors are separate Feature or Architecture items.>
+`informed_by`; structural changes stay inside the T-large refactor lane.>
 
 ## Regression (GREEN)
 
 <Test path and passing output; the full-suite result.>
 
-## Mainline baseline (T-large only)
+## Behavior baseline (T-large only)
 
-<Build command, critical entry-point smoke, core data-pipeline golden path, and
-expected results. Remove this section for T-medium.>
+<The public behavior contract, the full suite, and the structure goal; mark the
+known defect path. The structural batches must keep the rest green. Remove this
+section for T-medium.>
 
 ## Acceptance criteria
 
@@ -73,7 +74,8 @@ expected results. Remove this section for T-medium.>
 
 <Reviewer verdict: RED failed before, GREEN passes, the test exercises the root
 cause, and the diff has no unrelated files. Add deep-review findings when the
-change crosses modules, a public interface, security, or data loss.>
+change crosses modules, a public interface, security, or data loss. T-large adds
+the refactor-lens verdict for the structural batches.>
 
 ## Write-back check
 

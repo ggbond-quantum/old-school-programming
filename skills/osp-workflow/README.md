@@ -1,8 +1,8 @@
 # OSP shared-contract directory (not a skill)
 
-This directory is the shared-contract home for the seven type workflows
-(`osp-feature`, `osp-bug`, `osp-refactor`, `osp-experiment`,
-`osp-architecture`, `osp-algorithm`, `osp-mvp`). It is **not a registered
+This directory is the shared-contract home for the six type workflows
+(`osp-feature`, `osp-bug`, `osp-experiment`, `osp-architecture`,
+`osp-algorithm`, `osp-mvp`). It is **not a registered
 skill and has no user trigger**; the workflow skills and routes load these
 files by path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
 
@@ -16,7 +16,7 @@ documents and the two remaining internal contracts, `osp-worklog.md` and
 
 | File | Owns | Read by |
 |---|---|---|
-| `protocol.md` | The shared stage pipeline, the document tiers, the per-type review matrices, severity, commit request/flow, commit messages, branch model, merge queue, lane gates, child handoffs, placement self-check, stage handoff, lead roles, presentation, triggers/threads/channels, done gate, decision routes | The seven workflow SKILL.md files and every `routes/*.md` |
+| `protocol.md` | The shared stage pipeline, the document tiers, the per-type review matrices, severity, commit request/flow, commit messages, branch model, merge queue, lane gates, child handoffs, placement self-check, stage handoff, lead roles, presentation, triggers/threads/channels, done gate, decision routes | The six workflow SKILL.md files and every `routes/*.md` |
 | `teaching.md` | Style rules for client-facing text, the re-pitch protocol, checkpoint explanations | `osp-why`, `osp-architecture`, `osp-algorithm`, decision routes |
 | `roundtable.md` | Roundtable trigger contract (when to propose a room), evidence discipline, write-back rules | `osp-party-mode`, `osp-architecture`, `osp-algorithm`, feature/bug routes |
 | `orca-adapter.md` | The only multi-agent adapter: placement, handoffs, events/triggers, presentation, prohibitions | The AM, PM, triage/dispatch, attention, and every route that hands off a stage |
@@ -41,10 +41,13 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 | Extension registry schema and stage application | `skills/osp-workflow/osp-extension.md` |
 | Worklog schema v2, write discipline, consumers | `skills/osp-workflow/osp-worklog.md` |
 | Roundtable room mechanics and casting | `skills/osp-party-mode/SKILL.md` |
-| Bug child rules (diagnostic/scope-change/duplicate) | `skills/osp-bug/SKILL.md` contract |
+| Bug child rules (diagnostic/scope-change/duplicate) | `skills/osp-bug/references/osp-bug.md` |
+| Bug framing method | `skills/osp-bug-framing/SKILL.md` |
+| Architecture spine method | `skills/osp-architecture-design/SKILL.md` |
+| Architecture scan method | `skills/osp-architecture-scan/SKILL.md` |
 | Experiment freeze detail and verdict enums | `skills/osp-experiment/SKILL.md` + `routes/experiment-validation.md` |
-| Refactor lane execution detail | `skills/osp-refactor/routes/refactor-architecture.md` |
-| T-large lane child execution | `osp-decompose`, `osp-build` (implement-spec mode), `osp-integrated-acceptance` |
+| Refactor method | `skills/osp-refactor/SKILL.md` |
+| T-large lane execution | `skills/osp-feature/routes/feature-refactor.md`, `skills/osp-bug/routes/bug-refactor.md`, `osp-build` (implement-spec mode), `osp-integrated-acceptance` |
 
 Rules with no owner outside this directory (protocol.md is canonical): the
 document tiers, the per-type review matrices, severity and response, the

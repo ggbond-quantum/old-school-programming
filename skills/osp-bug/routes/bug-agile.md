@@ -17,38 +17,12 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 6 | commit + framing confirmation + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined ticket | commit + merge+accept | Yes, once |
 | 7 | writeback + close | worker lead / reviewer; router closes | Criteria checked, worklog, board `done` | done | No |
 
-Rules:
-
-- Internal framing happens before RED: observed behavior, expected behavior,
-  expectation source, affected modules, acceptance, severity. The client
-  confirmation is batched into the single checkpoint.
-- `osp-problem-definition` is used only when the expectation is contested or the
-  scope is ambiguous; otherwise at most one clarification round (≤4 questions).
-- RED is `osp-tdd`: a failing test where a test surface exists, otherwise a
-  deterministic reproduction script. An intermittent failure stops this lane and
-  creates a diagnostic Experiment child (`parent=K<bug>`), capped at T-medium; a
-  T-large diagnosis re-grades the Bug to its architecture lane.
-- The fix is the smallest change that removes the root cause; no drive-by
-  refactors, no adjacent defects in the same commit.
-- Each Bug uses its own `fix/K<n>-<slug>` branch; a T-small batch shares only the
-  checkpoint, never the commits or the regression tests.
-- Review is an evidence check, not a deep code review. The worker lead never
-  signs it; the PM commits the batch only after the reviewer's verdict.
-- Up to three T-small Bugs in the same subsystem may share one merge+accept
-  checkpoint; each Bug keeps its own commits and regression test.
-- Batch merge order is dependency order, then regression risk (highest first),
-  then item id. Merge one branch at a time; after each merge, refresh the next
-  branch onto the updated integration head and re-run its regression and the
-  suite. A refresh conflict or a shared file/test surface splits the batch: the
-  later Bug waits for the next checkpoint. The batch ticket lists the order and
-  the `base:<sha>` for each branch.
-
 ## T-medium
 
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | `K<n>`, severity, size T-medium | intake | No |
-| 2 | framing + Spec | pm (worker lead) + client | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; six framing items; at most one clarification round; requirement commit | framing + readiness | Yes, once |
+| 2 | framing + Spec | pm (worker lead) + client | `osp-bug-framing`; `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; requirement commit | framing + readiness | Yes, once |
 | 3 | RED reproduce | engineer (`osp-tdd`) | Failing test or deterministic script with output | review baseline | No |
 | 4 | fix | engineer | Code; root cause written before GREEN | review baseline | No |
 | 5 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | review baseline | No |
@@ -56,40 +30,51 @@ Rules:
 | 7 | commit + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined ticket | commit + merge+accept | Yes, once |
 | 8 | writeback + close | worker lead / reviewer; router closes | Docs index, worklog, board `done` | done | No |
 
-Rules:
+## Gates
 
-- The six framing items are recorded in the Spec: observed behavior, expected
-  behavior, expectation source (PRD/TRD/Spec/contract/client confirmation),
-  affected modules, acceptance (observed behavior gone and regression retained),
-  and severity.
-- `osp-problem-definition` is invoked only when the expectation is contested or
-  the scope is ambiguous; the grill is not a default Bug ceremony.
-- Root cause is written before GREEN; a root cause that points at an invariant or
+- Framing: T-small records the framing internally in `.osp/plan.md` and batches
+  the client confirmation; T-medium runs `osp-bug-framing` and confirms once.
+  `osp-problem-definition` runs only when the expectation is contested or the
+  scope is ambiguous.
+- RED/GREEN: `osp-tdd` is the instrument. An intermittent failure stops this
+  lane and creates a diagnostic Experiment child (`parent=K<bug>`), capped at
+  T-medium; a T-large diagnosis re-grades the Bug to its refactor lane.
+- Root cause: written before GREEN. A root cause that points at an invariant or
   a module boundary re-grades the item to T-large at the next boundary.
-- The fix scope is strict; an adjacent defect becomes a new Bug linked
-  `informed_by`, and a refactor becomes a separate Feature or Architecture item.
-- A duplicate links `informed_by` the canonical Bug and closes with
+- Fix scope: only the root-cause files, the regression test, and necessary
+  writeback. An adjacent defect becomes a new Bug linked `informed_by`; a
+  refactor becomes a separate Feature or Architecture item.
+- Review: evidence check always; the worker lead never signs it; the PM commits
+  the batch only after the reviewer's verdict.
+- Branches: each Bug uses its own `fix/K<n>-<slug>` branch. Up to three T-small
+  Bugs in the same subsystem may share one merge+accept checkpoint; each Bug
+  keeps its own commits and regression test.
+- Batch merge order: dependency order, then regression risk (highest first),
+  then item id. Merge one branch at a time; after each merge, refresh the next
+  branch onto the updated integration head and re-run its regression and the
+  suite. A refresh conflict or a shared file/test surface splits the batch: the
+  later Bug waits for the next checkpoint. The batch ticket lists the order and
+  the `base:<sha>` for each branch.
+- Scope change: creates a Feature child (`parent=K<bug>`, `blocked_by` the
+  scope-change framing decision); the Bug type does not change.
+- Duplicate: links `informed_by` the canonical Bug and closes with
   `duplicate-of K<n>`; an invalid report closes with a reason and creates a
   Feature child if a change is wanted.
-- A scope change creates a Feature child (`parent=K<bug>`, `blocked_by` the
-  scope-change framing decision); the Bug type does not change.
-- `osp-tdd` is the RED/GREEN instrument; `osp-build` is not used for an ordinary
-  Bug. Only a multi-step T-large child may use it.
-- Review is an evidence check plus a risk-based deep review; the worker lead
-  never signs the Bug evidence gate.
+- Merge+accept: one combined ticket; the client approves both; the router
+  merges.
 
 ## Child delivery (parent: K<n>)
 
 A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
-`osp-implement-spec` in parent-branch mode: commits land on the parent branch
-in sequence, the Bug baseline `verify` runs after the child, and no per-child
+`osp-implement-spec` in parent-branch mode: commits land on the parent branch in
+sequence, the Bug baseline `verify` runs after the child, and no per-child
 branch or merge is created. The parent returns to `review`.
 
 ## Route checklist (both tiers)
 
 - [ ] Triage recorded type, severity, size, lane, budget, links, and
       capabilities.
-- [ ] `K<n>` row is `doing`; `.osp/plan.md` mirrors the criteria.
+- [ ] `K<n>` is `doing`; `.osp/plan.md` mirrors the criteria.
 - [ ] Framing records the expectation source, not just the symptom.
 - [ ] RED evidence exists before the fix; the failing output is in the worklog
       and the post-review batch evidence.
@@ -107,5 +92,6 @@ branch or merge is created. The parent returns to `review`.
 - Protocol: `../../osp-workflow/protocol.md`
 - Size rubric: `../../osp-triage/triage.md`
 - Bug Spec template: `templates/spec/bug-spec.md`
-- T-large lane: `bug-architecture.md`
+- T-large lane: `bug-refactor.md`
+- Framing method: `../../osp-bug-framing/SKILL.md`
 - Attention tickets: `/osp-attention`

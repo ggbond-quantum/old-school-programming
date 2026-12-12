@@ -19,37 +19,32 @@ deterministic failure signature to the parent Bug. Shared gates live in
 | 7 | finding | reviewer | `cause-found` / `signature-found` / `not-reproduced` | review (evidence) | 0 |
 | 8 | writeback/close | worker lead / reviewer; router closes | parent Bug Spec RED/root cause/signature, docs index, worklog | done | 0 |
 
-## Rules
+## Gates
 
-- **No extra human touch.** The parent Bug already confirmed the question and
-  owns acceptance; the diagnostic adds 0 touches. The worker lead records the
-  protocol approval instead of opening a client ticket.
-- **N-run protocol.** Default N=10, minimum 3 runs, early stop after 3 failures.
-  The protocol may override the N, the stop rule, and the environment, but it
-  must record them before the first run.
-- **Signature before cause.** It is enough to return a deterministic signature
-  (`signature-found`) when the cause is not yet known; the Bug can resume RED
-  with the signature. `cause-found` requires a causal chain with `file:line`
+- Human budget: 0 touches. The parent Bug already confirmed the question and
+  owns acceptance; the worker lead records the protocol approval instead of
+  opening a client ticket.
+- Protocol: recorded and worker-lead-approved before the first run. It names N,
+  seed/environment, instrumentation, stop rule, and budget; the method belongs
+  to the protocol and `osp-tdd`.
+- Finding: `signature-found` is enough to return a deterministic signature when
+  the cause is unknown; `cause-found` requires a causal chain with `file:line`
   evidence.
-- **No cherry-picked runs.** Every attempt is in the Run record. A failure that
-  cannot be reproduced is reported as `not-reproduced`, never hidden or padded.
-- **Instrument evidence.** The signature detector or capture harness gets a
-  known-answer test (a seeded failure must be detected) and a determinism check.
-  The detector is the TDD target, not the hypothesis.
-- **Scope change.** A finding that implies a behavior change follows the Bug's
-  scope-change → Feature child rule; the diagnostic does not fix the defect.
-- **T-large re-grade.** A diagnosis that needs T-large (cross-module
-  instrumentation, a long-running or expensive environment, a possible
-  invariant change) re-grades the parent Bug to T-large and enters
-  `../../osp-bug/routes/bug-architecture.md`. The diagnostic may remain a child,
-  but the Bug lane owns impact analysis, baseline, and scan.
-- **Failure classification.** Environment failure (OOM, disk, network,
-  preemption) → retry from the checkpoint and record; code/instrument failure →
-  stop and fix the instrument; budget/timeout → stop, report incomplete, no
-  finding.
-- **No product code.** The detector and scripts live in
-  `experiments/K<n>-<slug>/`; the product dependency manifest is unchanged. A
-  reusable test is promoted by a Feature child.
+- Evidence: every attempt is in the Run record; no cherry-picked runs. A
+  failure that cannot be reproduced is reported as `not-reproduced`, never
+  hidden or padded.
+- Instrument: the signature detector or capture harness gets a known-answer
+  test (a seeded failure must be detected) and a determinism check.
+- Failure classification: environment failure -> retry from the checkpoint and
+  record; code/instrument failure -> stop and fix the instrument; budget/timeout
+  -> stop, report incomplete, no finding.
+- Scope change: a finding that implies a behavior change follows the parent
+  Bug's scope-change -> Feature child rule; the diagnostic does not fix the
+  defect.
+- T-large re-grade: a diagnosis that needs T-large re-grades the parent Bug to
+  T-large and enters its architecture lane; the diagnostic may remain a child.
+- No product code: the detector and scripts live in
+  `experiments/K<n>-<slug>/`; the product dependency manifest is unchanged.
 
 ## Route checklist
 

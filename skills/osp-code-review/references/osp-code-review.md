@@ -36,8 +36,9 @@ implementing a fix.
 - ADR/TRD review runs before the architecture decision.
 - The gate review happens after tests are green; never review a red tree as the
   merge gate.
-- T-large child and integrated review details are owned by the architecture lane
-  routes; a refactor uses the `refactor` depth and the Refactor lens.
+- T-large structural-batch and behavior/fix review details are owned by the
+  refactor lane routes; the structural batches use the `refactor` depth and the
+  Refactor lens.
 
 ## Step 1: Gather context
 

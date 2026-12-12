@@ -1,6 +1,6 @@
 ---
 name: osp-baseline
-description: 'Record and verify a mainline baseline for a T-large Bug or a behavior baseline for a refactor: build, entry smoke, golden path, full suite, and characterization tests. Not for Feature acceptance, broad test redesign, or code changes.'
+description: 'Record and verify a mainline baseline for a T-large Bug or a behavior baseline for a T-large structural change: build, entry smoke, golden path, full suite, and characterization tests. Not for Feature acceptance, broad test redesign, or code changes.'
 ---
 
 # OSP Baseline
@@ -11,26 +11,26 @@ Define and verify the evidence that a change must not break:
 
 - **Bug mode** — the minimal trunk contract for a T-large Bug: build, critical
   entry-point smoke checks, and the core data-pipeline golden path.
-- **Refactor mode** — the behavior baseline for a refactor: the public behavior
-  contract, the full suite, characterization tests, and the golden paths.
+- **Refactor mode** — the behavior baseline for a T-large structural change:
+  the public behavior contract, the full suite, characterization tests, and the
+  golden paths.
 
 ## When / When not
 
 Use for:
 
-- Bug T-large `record`, after the impact analysis and before the full scan;
-- Bug T-large `verify`, after every child delivery and at integrated
+- T-large Feature/Bug `record`, before the first structural change;
+- T-large Feature/Bug `verify`, after every structural batch and at integrated
   acceptance;
-- Refactor `record`, before the first structural change;
-- Refactor `verify`, after every batch and at integrated acceptance.
+- T-large Bug lanes mark the known defect path in the baseline.
 
-Do not use for a Feature, a T-small/T-medium Bug, a broad test-suite redesign,
+Do not use for a T-small/T-medium Feature or Bug, a broad test-suite redesign,
 or a product behavior change.
 
 ## Inputs
 
-- The parent Bug Spec and impact scan, or the Refactor Spec and its behavior
-  contract.
+- The parent Bug Spec and impact scan, or the T-large parent Spec and its
+  behavior contract.
 - README, manifests, CI config, and the board row.
 - The project's documented verification commands.
 
@@ -48,11 +48,12 @@ or a product behavior change.
    result, commit, and timestamp into `## Mainline baseline` (Bug) or
    `## Behavior baseline` (refactor).
 5. Run the baseline once. If it is already red, record the failure. For a Bug,
-   the P0 containment option applies; for a refactor, a red baseline blocks the
-   work and the red is fixed through a Bug first. Never record a false green.
+   the P0 containment option applies; for a T-large structural change, a red
+   baseline blocks the structural batches and is fixed through a Bug first.
+   Never record a false green.
 6. `verify`: run the exact recorded commands, compare the results, and append
-   the result with commit and timestamp. A child or batch that breaks the
-   baseline is not done.
+   the result with commit and timestamp. A batch that breaks the baseline is not
+   done.
 7. Tests may move to a new seam, but assertions about public behavior must not
    change. If an assertion must change, the behavior changed: stop and
    re-triage.
@@ -76,17 +77,17 @@ or a product behavior change.
 ## Outputs
 
 - `## Mainline baseline` in the parent Bug Spec, or `## Behavior baseline` in
-  the Refactor Spec.
+  the T-large parent Spec.
 - Verify results in the parent Spec and the worklog.
 
 ## Gates
 
 - The baseline gate: commands and expected results exist and pass before
-  architecture/target design.
-- The verify gate: the baseline stays green after every child/batch and at
+  target design.
+- The verify gate: the baseline stays green after every structural batch and at
   integrated acceptance.
 - P0 containment is the only Bug exception; it is recorded and counted in the
-  budget. A refactor has no red-baseline exception.
+  budget. A T-large structural lane has no red-baseline exception.
 
 ## Failure and stop rules
 
@@ -94,9 +95,10 @@ or a product behavior change.
   not a guess.
 - A Bug baseline that cannot pass blocks design unless the P0 containment
   exception applies.
-- A red refactor baseline blocks until a Bug fix restores green.
+- A red structural baseline blocks the structural batches until a Bug fix
+  restores green.
 - No reliable behavior signal and no feasible characterization test blocks the
-  refactor.
+  structural batches.
 - A flaky check is recorded as flaky with its observed run count; it is not
   silently dropped.
 
