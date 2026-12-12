@@ -1,8 +1,3 @@
----
-name: osp-attention
-description: 'The attention protocol: create decision tickets, apply mandatory vs consultation rules, schedule the three attention slots, present checkpoint digests, and enforce the silence defaults. Use when a route lead opens, answers, expires, or presents attention tickets.'
----
-
 # OSP Attention
 
 Human attention is the scarce resource. This skill owns the only queue allowed

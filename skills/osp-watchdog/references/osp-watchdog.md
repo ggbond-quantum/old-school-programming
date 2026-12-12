@@ -1,8 +1,3 @@
----
-name: osp-watchdog
-description: 'The route-lead watchdog duty: check gate health, docs index, front-matter, board health, attention queue, gate-bypass heuristic, and the worktree; derive the normal/degraded/frozen circuit; record failure classes; run the weekly review; clean generated legacy paths and reinstall the plugin. Use at dispatch, checkpoints, and session start.'
----
-
 # OSP Watchdog
 
 The watchdog is a **route-lead duty, not a daemon**. It runs before every

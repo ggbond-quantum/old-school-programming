@@ -6,6 +6,12 @@ This directory is the shared-contract home for the seven type workflows
 skill and has no user trigger**; the workflow skills and routes load these
 files by path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
 
+`osp-attention` and `osp-watchdog` are registered skills (K107); their complete
+contracts live in `skills/osp-attention/references/` and
+`skills/osp-watchdog/references/`. This directory owns the shared protocol
+documents and the two remaining internal contracts, `osp-worklog.md` and
+`osp-extension.md`.
+
 ## Files
 
 | File | Owns | Read by |
@@ -13,8 +19,6 @@ files by path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to
 | `protocol.md` | The shared stage pipeline, the document tiers, the per-type review matrices, severity, commit request/flow, commit messages, branch model, merge queue, lane gates, child handoffs, placement self-check, stage handoff, lead roles, client interaction modes, triggers/threads/channels, done gate, decision routes | The seven workflow SKILL.md files and every `routes/*.md` |
 | `teaching.md` | Style rules for client-facing text, the re-pitch protocol, checkpoint explanations | `osp-why`, `osp-architecture`, `osp-algorithm`, decision routes |
 | `roundtable.md` | Roundtable trigger contract (when to propose a room), evidence discipline, write-back rules | `osp-party-mode`, `osp-architecture`, `osp-algorithm`, feature/bug routes |
-| `osp-attention.md` | Decision tickets, mandatory vs consultation rules, slots, digests, silence defaults | `osp-triage`, `osp-board`, `osp-status`, the router role |
-| `osp-watchdog.md` | Gate health, docs/board/attention checks, circuit states, weekly review | The router role and every checkpoint |
 | `osp-worklog.md` | Worklog schema v2, three-way write discipline, consumers, never-rewrite rule | `scripts/osp_events.py`, role packages, `osp-status` |
 | `osp-extension.md` | Extension registry schema, activation, stage application, validation | `scripts/osp_extension.py`, architecture/algorithm routes |
 
