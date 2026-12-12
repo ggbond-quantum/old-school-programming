@@ -14,18 +14,18 @@ terms.
 
 | Term | Definition |
 |---|---|
-| **AM (Account Manager)** | The **router** for delivery work in `direct` mode: intake/triage, the work item, one branch/worktree, the PM handoff, the merge queue, and close. It routes no specialists and makes no content decision. |
-| **Router** | The delivery-route process owner: AM in `direct`, PM in `relay`. It hands the whole item to the PM worker lead and never dispatches a specialist. |
-| **Worker lead** | The PM for every delivery route in both modes: the single delivery client interface, requirement document, specialist chain, review loop, post-review commit batch, and done signal. In `relay` it is also the router. |
+| **AM (Account Manager)** | The **router** for delivery work: intake/triage, the work item, one branch/worktree, the PM handoff, the merge queue, and close. It routes no specialists and makes no content decision. |
+| **Router** | The delivery-route process owner: the AM. It hands the whole item to the PM worker lead and never dispatches a specialist. |
+| **Worker lead** | The PM for every delivery route: the single delivery client interface, requirement document, specialist chain, review loop, post-review commit batch, and done signal. It never carries router duties. |
 | **Decision lead** | The `architect` (architecture) or `algo-designer` (algorithm). The user starts the route with it directly; it owns intake through close, presents its own decisions, commits its documents, and has no router, worker lead, code merge, or separate acceptance gate. |
 | **Route lead** | Umbrella for the role that owns the current route's process: the router/worker lead for delivery, the decision lead for a decision item. |
-| **PM (Product Manager)** | The delivery worker lead in both modes: requirements, PRD/Spec, worker chain, commits, and the relay router duties. |
+| **PM (Product Manager)** | The delivery worker lead: requirements, PRD/Spec, worker chain, and commits. Never the router. |
 | **Work item (`K<n>`)** | The unit of continuity and scheduling. A logical object assembled from a board row, a primary document, tickets, tasks, and links. |
 | **Primary document** | The durable document that carries a work item's acceptance or decision: Spec, ADR (for architecture), or Algorithm Note. The SAD is never a primary document. |
 | **Decision ticket (`D<n>`)** | The only object allowed to consume human attention. Append-only in `.osp/inbox.jsonl`. |
 | **Slot** | An attention seat held by a work item in a human-facing stage. The default limit is 3 per human, shared across projects. |
 | **Checkpoint** | A scheduled moment when open tickets are presented in a batch digest by the route lead; every ticket names its presenter. |
-| **Client interaction mode** | `client_interaction: relay\|direct` in `.osp/plan.md`: `direct` = the owning role presents in its own channel; `relay` = PM presents its own round and relays a subagent's round verbatim; default `direct`. |
+| **Orca adapter** | The only multi-agent adapter (`skills/osp-workflow/orca-adapter.md`): placement, AM -> PM and PM -> specialist handoffs, events/triggers, and presentation. There is no interaction-mode field. |
 | **Framing** | The mandatory human–agent conversation before a work item enters execution. One grill round is one framing ticket and one touch; the MVP route records up to six rounds inside its single framing ticket. |
 | **Two-gate model** | Reviewer evidence gate + human acceptance gate. The route lead may sign neither (Feature reversible exception aside). |
 | **Definition / execution / completion gates** | Intake, framing, readiness; commit, merge; acceptance, write-back, done. |

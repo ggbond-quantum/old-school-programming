@@ -248,29 +248,27 @@ not answer.
 
 1. **One route lead, multiple channels:** the route lead is the account owner,
    default entry, and scheduler, not a switchboard. A delivery item has a
-   router (AM in `direct`, PM in `relay`) and a worker lead (PM); a decision
-   item has its decision lead. Specialists do not open a delivery client
-   channel; the PM presents their rounds.
-2. **Direct dialogue, centralized state:** the decision lead talks to the human
-   directly; in a delivery item the PM is the single user interface and relays
-   specialist rounds verbatim; when done, each role hands only the structured
-   conclusion to the route lead for recording.
+   router (AM) and a worker lead (PM); a decision item has its decision lead.
+   Specialists do not open a delivery client channel; the PM presents their
+   rounds.
+2. **Dialogue with centralized state:** the decision lead talks to the human in
+   its own channel; in a delivery item the PM is the single user interface and
+   presents specialist rounds verbatim; when done, each role hands only the
+   structured conclusion to the route lead for recording.
 3. **The route lead owns "when", specialists own "what", the human owns "what
    is decided".**
 
 ### Lead roles and worktrees
 
-- The router (`am` in `direct` delivery; `pm` in `relay`) runs triage, the
-  board/plan/state, attention scheduling, branch creation, the PM handoff, the
-  merge first pass, the merge, and close. The worker lead (PM) owns the item's
-  content and the commit batch. The decision lead owns its architecture or
-  algorithm route end to end.
-- A delivery item has **one branch and one worktree**, created by the router
-  (`direct`) or the PM (`relay`). Placement follows the `orca worktree create`
-  receipt, and a missing worktree or branch is created only with the user's
-  consent (the placement self-check). All delivery workers use that worktree
-  serially; per-role session child branches are retired. Relay defaults to no
-  separate worktree: sub-agents run serially in the item working tree.
+- The router (`am`) runs triage, the board/plan/state, attention scheduling,
+  branch creation, the PM handoff, the merge first pass, the merge, and close.
+  The worker lead (PM) owns the item's content and the commit batch. The
+  decision lead owns its architecture or algorithm route end to end.
+- A delivery item has **one branch and one worktree**, created by the router.
+  Placement follows the `orca worktree create` receipt, and a missing worktree
+  or branch is created only with the user's consent (the placement
+  self-check). All delivery workers use that worktree serially; per-role
+  session child branches are retired.
 - A decision item has no work-item branch, worktree, or merge; it commits its
   documents on the current working branch.
 
@@ -462,7 +460,7 @@ only `ask` the dispatching lead; it must not guess.
 Delivery:
 Human → Router        propose a delivery requirement
 Router                intake triage → work item K<n> → one branch/worktree
-Router → PM bot       direct-mode handoff (the only router handoff)
+Router → PM bot       Orca handoff (the only router handoff)
 PM                    framing conversation → requirement commit
 PM → Specialist bots  design → engineer (TDD) → reviewer (pre-commit)
 PM                    review loop → post-review commit batch
@@ -575,8 +573,8 @@ where the "zero-dependency, works out of the box" constraint lands.
   decisions; no approving one-way doors, acceptance, or scope; no bypassing
   commit/merge gates; no treating Orca state as truth.
 - **Worker lead (PM):** no self-review; no commit before the review verdict; no
-  accepting its own work; relay only under the documented process duties.
-- **Worker:** no direct client contact in a delivery item; no commit; no
+  accepting its own work; no router duties.
+- **Worker:** no unmediated client contact in a delivery item; no commit; no
   `--no-verify`; no files outside the brief; no self-acceptance; no merging.
 - **Decision lead:** presents its own decisions and commits its documents; no
   code merge and no self-acceptance beyond the client decision gate.

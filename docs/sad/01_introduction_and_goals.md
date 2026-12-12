@@ -54,10 +54,10 @@ Seven user-facing workflows route these types: `osp-feature`, `osp-bug`,
 |---|---|---|
 | Human client / account owner | The single human account | Decisions, acceptance, and a low-attention workflow; no gate surprises. |
 | Account Manager (`am`) | Resident bot chat + `.osp/` state | A complete, current state; a bounded queue; no unanswered irreversible work. |
-| Product Manager (`pm`) | Direct channel | Product scope and priorities reflected in the PRD; precise acceptance criteria and a durable Spec. |
-| Architect (`architect`) | Direct channel | Current SAD, accepted ADRs, falsifiable invariants. |
-| Algorithm Designer (`algo-designer`) | Direct channel | Formal problem, metric, protocol, and verdict. |
-| UX Designer / Business Analyst / Builder | Direct channel, on demand | Flows, feasibility, and role packages that match the workflow. |
+| Product Manager (`pm`) | Own channel | Product scope and priorities reflected in the PRD; precise acceptance criteria and a durable Spec. |
+| Architect (`architect`) | Own channel | Current SAD, accepted ADRs, falsifiable invariants. |
+| Algorithm Designer (`algo-designer`) | Own channel | Formal problem, metric, protocol, and verdict. |
+| UX Designer / Business Analyst / Builder | Own channel, on demand | Flows, feasibility, and role packages that match the workflow. |
 | Engineer (`engineer`) | Worker channel, no human contact | A self-contained brief, a clear editable scope, and a working test loop. |
 | Reviewer (`reviewer`) | Worker channel, no human contact | Independence, evidence, and a clean write-back. |
 | Maintainer | Repository | One current architecture entry; stable contracts; no link rot. |

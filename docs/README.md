@@ -368,7 +368,7 @@ Commits in English; message lint is reserved in `osp_commit_gate`.
 
 ## Execution transport — L1 and L0
 
-**L1** dispatches the direct-mode handoff chain: the router hands the item to
+**L1** dispatches the Orca handoff chain: the router hands the item to
 the PM bot, and the PM hands stages to specialist bots (or Orca workers). A
 delivery item has **one branch and one worktree** created with
 `orca worktree create`; every delivery worker uses that worktree serially. The

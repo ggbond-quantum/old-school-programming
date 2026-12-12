@@ -130,6 +130,7 @@ work item's primary document remains its Spec, ADR, or Algorithm Note.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
+| 0.4.2 | 2026-12-12 | Relay/direct interaction modes removed; Orca is the only multi-agent adapter | ADR 2026-12-12-orca-only-adapter |
 | 0.4.1 | 2026-12-10 | Grill one-round floor, frontier census, and the no-skip framing gate | Spec 2026-12-10-grill-minimum |
 | 0.3.9 | 2026-12-10 | Super-Agent worker layer: router / worker lead / decision lead; one worktree; requirement-first + post-review commit batch | ADR 2026-12-10-super-agent-worker-layer |
 | 0.3.8 | 2026-12-09 | PM foreground in relay; front-role and worktree contract | ADR 2026-12-09-pm-front-relay |

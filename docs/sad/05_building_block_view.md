@@ -111,7 +111,7 @@ decoupled from any particular agent id.
 | Layer | Roles | Human-visible | Responsibility |
 |---|---|---|---|
 | Router | `am` | Yes (home) | Delivery intake, work item, one branch/worktree, PM handoff, merge queue, close. No specialist routing or content decisions. |
-| Worker lead | `pm` | Yes | Owns every delivery item in both modes: delivery client interface, PRD/Spec, specialist chain, review loop, commit batch, done signal; relay router. |
+| Worker lead | `pm` | Yes | Owns every delivery item: delivery client interface, PRD/Spec, specialist chain, review loop, commit batch, done signal. Never carries router duties. |
 | Decision lead | `architect` | Yes | User-initiated architecture decisions, SAD, invariants, ADRs; PM-dispatched design worker inside delivery items. |
 | Decision lead | `algo-designer` | Yes | User-initiated algorithm decisions, problem formalization, metrics, baselines, protocol, Algorithm Note; PM-dispatched design worker inside delivery items. |
 | Counsel | `ui-designer` | On demand (implementation) | UI design, game-engine operation, game-asset management, 3D modeling. |
@@ -297,7 +297,7 @@ metadata block of `.osp/plan.md`; a Feature T-small always has a small Spec.
 | `size` | T-small / T-medium / T-large |
 | `severity` | Bug only: P0 / P1 / P2; drives urgency and interruption, not ceremony |
 | `stage` | intake / framing / specify / dispatch / execute / review / accept / writeback / close |
-| `account_owner` | The route lead: router for delivery (AM in `direct`, PM in `relay`), decision lead for architecture/algorithm |
+| `account_owner` | The route lead: router for delivery (AM), decision lead for architecture/algorithm |
 | `stage_owner` | The role responsible for the current stage; at most one |
 | `links` | `blocked_by` / `informed_by` |
 | `parent` | Parent `K<n>` for a child work item; empty for a top-level item |
