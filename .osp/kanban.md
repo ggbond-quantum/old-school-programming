@@ -123,3 +123,4 @@
 | K114 | Rebuild problem definition as brainstorm, grill, repeat | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T16:10:38 |  |  |
 | K115 | Number the grill questions and rename the need-you marker | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T16:15:40 |  |  |
 | K116 | Trigger PRD and TRD on confirmed problem definition | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T16:21:40 |  |  |
+| K117 | Require a major technical-route change for a TRD | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T16:30:44 |  |  |
