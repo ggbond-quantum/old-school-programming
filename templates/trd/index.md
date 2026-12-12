@@ -26,14 +26,14 @@ Copy the front-matter block above into every TRD (the quick single file, or the
 
 ## Scale table
 
-| Scale | Size tier | Chapters | Form | Word budget |
+| Scale | Technical span | Chapters | Form | Word budget |
 |---|---|---|---|---|
-| quick | T-small | 01, 02, 10, 11 | ONE single file `docs/trd/<yyyy-mm-dd>-<slug>.md` | ≤ 300 |
-| standard | T-medium | 01–05 + 10, 11, 13, 14 (+ optional 06, 07, 08, 09, 12) | directory `docs/trd/<yyyy-mm-dd>-<slug>/` | ≤ 600 |
-| full | T-large | all 15 | directory `docs/trd/<yyyy-mm-dd>-<slug>/` | ≤ 1200 |
+| quick | one interface, algorithm, or store | 01, 02, 10, 11 | ONE single file `docs/trd/<yyyy-mm-dd>-<slug>.md` | ≤ 300 |
+| standard | several chapters in one subsystem | 01–05 + 10, 11, 13, 14 (+ optional 06, 07, 08, 09, 12) | directory `docs/trd/<yyyy-mm-dd>-<slug>/` | ≤ 600 |
+| full | a cross-system or route-replacing change | all 15 | directory `docs/trd/<yyyy-mm-dd>-<slug>/` | ≤ 1200 |
 
-- The scale maps to the work-item size tier: upward adjustment is allowed,
-  downward is not.
+- The scale follows the technical span of the change, not the work-item tier;
+  upward adjustment is allowed, downward is not.
 - **Create only the chapters your scale includes**; leave the rest uncreated.
 - The quick tier stays a single file named `docs/trd/<yyyy-mm-dd>-<slug>.md`
   with sections 01/02/10/11 inline; standard and full are directories with one

@@ -36,7 +36,7 @@ Rules:
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | Work item `K<n>`, size T-medium, route agile | intake | No |
-| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: brainstorming (six dimensions) + grill (up to 5 rounds, ≤4 questions each, every question with a recommendation) + repeat; PM writes the living PRD, starts the TRD when the route changes, and writes the Spec (framing baseline); requirement commit | requirement commit + framing tickets | 1–5 rounds |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: brainstorming (six dimensions) + grill (up to 5 rounds, ≤4 questions each, every question with a recommendation) + repeat; PM writes the living PRD, starts the TRD when a major route change appears, and writes the Spec (framing baseline); requirement commit | requirement commit + framing tickets | 1–5 rounds |
 | 3 | architecture design deltas | pm (PRD phase via osp-prd), then architect (PM-dispatched) | Ordered: `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design`; the architect merges SAD/change-TRD deltas. No PRD/Spec edits here; downstream consequences go to the change TRD `## Downstream deltas`. | design deltas recorded | One-way doors only |
 | 4 | document convergence | PM; architect finalizes | One pass per document: PM syncs the Spec once; PM and UX sync the PRD once on disjoint files; architect finalizes the change TRD/SAD. One review covers all. | convergence | No |
 | 5 | implement | engineer (PM-dispatched) | `osp-build` (full plan if over the threshold) + `osp-tdd`; files and evidence reported to the PM | review baseline | No |

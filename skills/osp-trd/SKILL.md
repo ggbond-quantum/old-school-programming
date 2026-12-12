@@ -10,8 +10,9 @@ route changes.
 
 ## Trigger
 
-- Problem definition is complete and the six dimensions show a change to the
-  technical route: start the TRD in the requirements stage.
+- Problem definition is complete and the six dimensions show a **major**
+  technical-route change: a new algorithm, a new interface or protocol, a new
+  store or transport, or a change that invalidates an architecture assumption.
 - Not for a routine change the Spec can constrain.
 
 ## Modes

@@ -14,7 +14,7 @@ and UX work.
 | 2 | framing + parent Spec | pm (worker lead) + architect | eight-section parent Refactor Spec; requirement commit | framing + requirement commit | goal confirmation |
 | 3 | full scan | `osp-architecture-scan` mode `full` | `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
 | 4 | behavior baseline | `osp-baseline` mode `refactor` record | `## Behavior baseline` | baseline | No |
-| 5 | target design | `osp-codebase-design` + `osp-architecture-design` | ADR draft with plain-language summary + SAD view deltas; finalizes the TRD opened at framing when the route changes | target design | No |
+| 5 | target design | `osp-codebase-design` + `osp-architecture-design` | ADR draft with plain-language summary + SAD view deltas; finalizes the TRD opened at framing when a major route change appears | target design | No |
 | 6 | doc review | `osp-doc-review` | `## Document review` | design review | No |
 | 7 | target decision | client | target/one-way ticket; ADR accepted | decision | one-way ticket; reversible may batch |
 | 8 | ticket execution | `osp-implement-spec` refactor mode | expand -> migrate -> contract tickets on the parent branch | per ticket | No |
@@ -34,7 +34,7 @@ and UX work.
   characterization tests, and golden paths before the first structural change.
 - `osp-codebase-design` and `osp-architecture-design` define the target and the
   SAD deltas; a one-way target gets an ADR and a target ticket, and a change TRD
-  appears only when the technical route changes.
+  appears only when a major technical route changes.
 - `osp-doc-review` checks the Spec, ADR, and SAD before the target
   decision and after propagation.
 - The T-large refactor does not use `osp-decompose`; it uses one Spec and
@@ -55,7 +55,7 @@ and UX work.
       HEAD.
 - [ ] The behavior baseline is recorded and green.
 - [ ] The target design, ADR summary, and SAD view deltas exist; the change TRD
-      exists when the technical route changed.
+      exists when a major technical route changed.
 - [ ] `osp-doc-review` has no open Blocker/High before the target decision.
 - [ ] The client decided the one-way target, or the reversible target is
       batched into acceptance.

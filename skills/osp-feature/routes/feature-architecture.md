@@ -10,12 +10,12 @@ sequence, the artifacts, the gates, and the human decisions.
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | Parent work item `K<n>`, size T-large, route architecture | intake | No |
-| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: brainstorming (six dimensions) + grill (up to 10 rounds, ≤4 questions each) + repeat; parent Spec + PRD; TRD started when the route changes; requirement commit | requirement commit + framing tickets | 1–10 rounds |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: brainstorming (six dimensions) + grill (up to 10 rounds, ≤4 questions each) + repeat; parent Spec + PRD; TRD started when a major route change appears; requirement commit | requirement commit + framing tickets | 1–10 rounds |
 | 3 | full-repo scan | architect | `osp-architecture-scan` mode `full`: `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
 | 4 | UX contract | pm | `osp-prd`: phase behavior and flows; SAD/change-TRD delta proposals | delta | No |
 | 5 | domain model | architect | `osp-domain-modeling`: `docs/CONTEXT.md` + SAD/change-TRD delta | delta | No |
 | 6 | codebase design | architect | `osp-codebase-design`: change-TRD module/seam delta + SAD view proposal | delta | No |
-| 7 | architecture design | architect | `osp-architecture-design`: ADR(s) with plain-language summary + SAD view deltas; finalizes the TRD opened at framing when the route changes | delta | No |
+| 7 | architecture design | architect | `osp-architecture-design`: ADR(s) with plain-language summary + SAD view deltas; finalizes the TRD opened at framing when a major route change appears | delta | No |
 | 8 | prototype (conditional) | engineer / architect | `osp-prototype`: throwaway branch + validated decision in the change TRD/ADR | decision captured | No |
 | 9 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD consistency) | design review | No |
 | 10 | decision | client | One-way-door ticket; ADR accepted; plain-language summary referenced | decision | Yes |
@@ -59,7 +59,7 @@ design**.
   `osp-codebase-design` produces the module/seam delta;
   `osp-architecture-design` is the sole SAD writer and produces the ADR(s) with
   the mandatory plain-language summary, the SAD view deltas, and a change-level
-  TRD only when the technical route changes.
+  TRD only when a major technical route changes.
 - `osp-prototype` runs only when a design question cannot be settled on paper;
   the validated decision goes to the change TRD/ADR and the prototype stays on
   `prototype/<K>-<slug>`.

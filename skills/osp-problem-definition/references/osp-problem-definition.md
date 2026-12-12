@@ -14,7 +14,7 @@ open frontier, repeat the confirmed picture back to the user.
 | 1 | PM | `osp-brainstorming`: fill the six dimensions from the request and the repository, then confirm the gaps with the user | Six-dimension draft |
 | 2 | PM | `osp-grill`: ask the remaining frontier, at most four questions per round, each with a recommendation | Answers in `note.md` / `grill.md` |
 | 3 | PM | `osp-repeat`: restate the complete picture with one real usage scenario and ask the user to confirm | Confirmed problem statement |
-| 4 | PM | `osp-prd`; start `osp-trd` when the six dimensions change the technical route; then `osp-spec`; open questions keep their owners | PRD + TRD + Spec commit |
+| 4 | PM | `osp-prd`; start `osp-trd` when the six dimensions show a major technical-route change; then `osp-spec`; open questions keep their owners | PRD + TRD + Spec commit |
 
 - T-small uses a compressed brainstorm (the four user-facing dimensions) and the
   grill; the PRD step is skipped, the small Spec is the requirement artifact.

@@ -78,8 +78,8 @@ type-specific stage tables; the numbered gates below are shared.
 | Tier | Durable artifact | Living project docs | Session mirror |
 |---|---|---|---|
 | T-small | `docs/specs/<date>-<slug>.md` (canonical Spec template, aim <= 400 words) | Change only when a real decision is made -> ADR | `.osp/plan.md` mirrors the `- [ ]` criteria |
-| T-medium | `docs/specs/<date>-<slug>.md` | Update the PRD overview and the current phase document; update the affected SAD views and decision log; add a change TRD only when the technical route changes | Mirror |
-| T-large | Parent Spec + child Specs + ADR(s) | Update the PRD overview and phase document and the SAD; add ADRs; add a change TRD only when the technical route changes | Mirror |
+| T-medium | `docs/specs/<date>-<slug>.md` | Update the PRD overview and the current phase document; update the affected SAD views and decision log; add a change TRD only when a major technical route changes | Mirror |
+| T-large | Parent Spec + child Specs + ADR(s) | Update the PRD overview and phase document and the SAD; add ADRs; add a change TRD only when a major technical route changes | Mirror |
 
 - The PRD and SAD are **project-level living documents**; a TRD is per change.
   Never create per-feature copies of the PRD or SAD.
@@ -98,8 +98,8 @@ type-specific stage tables; the numbered gates below are shared.
 | Tier | Durable artifact | Living project docs | Session mirror |
 |---|---|---|---|
 | T-small | `.osp/plan.md` (primary document; RED evidence and one-line root cause) | Change only when the defect exposes a real decision -> ADR | `.osp/plan.md` |
-| T-medium | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md` | Update the PRD/SAD only when the expectation is undocumented or the root cause changes a convention; add a change TRD only when the technical route changes | Mirror |
-| T-large | Parent Bug Spec + child Bug Specs + ADR(s) | Update the PRD overview and phase document and the SAD; add ADRs; add a change TRD only when the technical route changes | Mirror |
+| T-medium | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md` | Update the PRD/SAD only when the expectation is undocumented or the root cause changes a convention; add a change TRD only when a major technical route changes | Mirror |
+| T-large | Parent Bug Spec + child Bug Specs + ADR(s) | Update the PRD overview and phase document and the SAD; add ADRs; add a change TRD only when a major technical route changes | Mirror |
 
 - A Bug Spec is a Spec variant (`type: spec`); it is not a new artifact type.
 - Root cause is written before GREEN; the regression test stays.
@@ -108,9 +108,9 @@ type-specific stage tables; the numbered gates below are shared.
 
 | Tier | Durable artifact | Living project docs | Session mirror |
 |---|---|---|---|
-| T-small | Refactor Spec from `templates/spec/refactor-spec.md` (eight sections) | Change the SAD only when the structure changes -> ADR; a change TRD only when the technical route changes | `.osp/plan.md` |
-| T-medium | Refactor Spec + targeted inventory | Update the SAD only when the structure changes; a change TRD only when the technical route changes | Mirror |
-| T-large | Parent Refactor Spec + ADR(s) | Update the affected SAD views and decision log at write-back; a change TRD only when the technical route changes | Mirror |
+| T-small | Refactor Spec from `templates/spec/refactor-spec.md` (eight sections) | Change the SAD only when the structure changes -> ADR; a change TRD only when a major technical route changes | `.osp/plan.md` |
+| T-medium | Refactor Spec + targeted inventory | Update the SAD only when the structure changes; a change TRD only when a major technical route changes | Mirror |
+| T-large | Parent Refactor Spec + ADR(s) | Update the affected SAD views and decision log at write-back; a change TRD only when a major technical route changes | Mirror |
 
 - A Refactor Spec is a Spec variant (`type: spec`); it is not a new artifact type.
 - The eight sections are fixed: goal/non-goals, behavior contract, current
@@ -692,7 +692,7 @@ stage-application table, and the validator commands:
   its parent document); an Architecture/Algorithm row checks its accepted
   document; legacy keeps the old rule.
 - Parent done = all children done + parent Spec's integration criteria checked +
-  living PRD/SAD/ADR updated (plus a change TRD when the technical route
+  living PRD/SAD/ADR updated (plus a change TRD when a major technical route
   changed) + docs index rebuilt + client integrated acceptance + writeback. The
   router moves the row to `done` only when the gates pass; a decision lead closes its own item.
   Never hand-edit the board.

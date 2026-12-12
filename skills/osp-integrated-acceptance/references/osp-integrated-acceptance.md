@@ -61,7 +61,7 @@ completion is the ticket set in the Refactor Spec. In this mode:
    `osp-baseline` mode `verify`; for a refactor parent, call `osp-baseline` mode
    `refactor` verify. For an MVP parent, also run the clean-environment
    quickstart and the SAD/PRD checks. Record the exact output.
-4. When the technical route changed, check that the change-level TRD exists and
+4. When a major technical route changed, check that the change-level TRD exists and
    links the SAD/ADR/Spec; always check that the
    affected SAD views and decision log are current, that living documents and
    the docs index are current, and that the post-propagation `osp-doc-review`
@@ -109,7 +109,7 @@ merge gate remains separate.
 - A missing child, ticket, or criterion blocks acceptance.
 - A red Bug or refactor baseline blocks acceptance; a Bug allows the P0
   containment exception, a refactor does not.
-- A missing SAD update, or a missing change TRD when the technical route
+- A missing SAD update, or a missing change TRD when a major technical route
   changed, blocks acceptance for an architecture-relevant change.
 - A behavior change in a refactor blocks acceptance; re-triage to Feature.
 - An MVP whose quickstart fails from a clean environment is not done; fix the

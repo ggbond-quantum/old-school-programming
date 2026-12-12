@@ -14,7 +14,7 @@ regenerable `.osp/context/` digests. Personal research and design inputs live in
 | ADR | `docs/adr/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | Spec | `docs/specs/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | PRD | `docs/prd/` | living overview `index.md` + one `<yyyy-mm-dd>-p<n>.md` per phase + `archive/` | living overview with the functional framework, phase table, change comparison, and business flow; each phase freezes when the next opens; front-matter `type: prd` with `version`/`applies_to` on the overview and `status`/`work_item` on a phase |
-| TRD | `docs/trd/` | `<yyyy-mm-dd>-p<n>-<slug>/` (standard/full) or a quick single file | change-level technical requirements, written only when the technical route changes; only the chapters the scale tier includes; see `templates/trd/index.md` |
+| TRD | `docs/trd/` | `<yyyy-mm-dd>-p<n>-<slug>/` (standard/full) or a quick single file | change-level technical requirements, written only when a major technical route changes; only the chapters the scale tier includes; see `templates/trd/index.md` |
 | Algorithm Note | `docs/algorithms/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | Minutes | `docs/meetings/` | `<yyyy-mm-dd>-<title>.md` | single file: roundtable record; front-matter `type: minutes`, `date`, optional `work_item` |
 

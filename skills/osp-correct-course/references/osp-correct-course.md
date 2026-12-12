@@ -36,7 +36,7 @@ active Spec is missing and the task is T-small, use the normal fix loop instead.
    - Spec: which criteria stay, change, or are removed; is each still checkable?
    - PRD: the affected phase features, behavior, states, and phase table.
    - Architecture: the affected SAD views, and whether an ADR is superseded.
-   - Change TRD: only when the technical route changes.
+   - Change TRD: only when a major technical route changes.
    - Board: affected rows, their status, and whether completed work must roll
      back.
    - Code and tests: touched files, failing tests, data or compatibility impact.

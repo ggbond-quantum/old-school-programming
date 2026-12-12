@@ -2,23 +2,27 @@
 
 ## Purpose
 
-The technical requirements for one change. A TRD exists only when the
+The technical requirements for one change. A TRD exists only when a major
 technical route changes; a routine change carries its constraints in the Spec.
 
 ## When / When not
 
-Use when problem definition is complete and the change introduces or replaces a
-technical route: a new algorithm, a new interface or protocol, a new store or
-transport, a new runtime dependency, or a new failure model. A T-large change
-that moves the route uses one; a T-medium change that moves it uses one too.
+Use when problem definition is complete and the change is a **major**
+technical-route change: a new algorithm, a new interface or protocol, a new
+store or transport, or a change that invalidates an existing architecture
+assumption. A T-medium change that makes such a change uses one too; T-large
+does not automatically need one.
+
+Not a TRD: a dependency version upgrade, a refactor behind the same interface,
+performance tuning inside the current route, an error-handling adjustment, or a
+new field. The Spec constrains those.
 
 Start it in the requirements stage, right after the repeat is confirmed; the
 architecture design stage fills the route chapters and freezes it before
 acceptance. A TRD opened at framing and never finalized blocks the done gate.
 
-Do not use it for a routine feature or bug the Spec can constrain, to describe
-the current architecture (SAD), to state acceptance (Spec), or to record why a
-decision was made (ADR).
+Do not use it to describe the current architecture (SAD), to state acceptance
+(Spec), or to record why a decision was made (ADR).
 
 ## Inputs
 
@@ -30,9 +34,9 @@ decision was made (ADR).
 ## Scale
 
 `templates/trd/index.md` owns the chapter map and the word budgets; this
-contract never repeats them. quick, standard, and full map to the size tier,
-only the chapters the scale includes are created, and the scale may move up,
-never down.
+contract never repeats them. quick, standard, and full follow the technical
+span of the change, not the work-item tier: only the chapters the scale includes
+are created, and the scale may move up, never down.
 
 ## Procedure
 
