@@ -158,7 +158,7 @@ def test_serena_skill_maps_the_osp_stages():
         "refactor impact inventory",
         "implementation",
         "review",
-        "architecture scan",
+        "refactor discovery",
         "skip serena",
     ):
         assert token in body, token
@@ -234,6 +234,7 @@ def test_routing_and_worker_skills_point_to_serena():
         assert "Serena is optional" in text
     for path in (
         "skills/osp-build/references/osp-build.md",
+        "skills/osp-refactor/references/osp-refactor.md",
         "roles/engineer/SKILL.md",
     ):
         text = " ".join((REPO / path).read_text(encoding="utf-8").split()).lower()

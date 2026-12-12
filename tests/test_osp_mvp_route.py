@@ -92,8 +92,7 @@ def test_mvp_route_documents_and_version():
 
 
 def test_mvp_route_modes_are_documented():
-    assert "greenfield" in flat("skills/osp-architecture-scan/references/osp-architecture-scan.md")
-    assert "product_code: none" in flat("skills/osp-architecture-scan/references/osp-architecture-scan.md")
+    assert "greenfield recon" in flat("skills/osp-mvp/routes/mvp-greenfield.md")
     assert "Blank-slate mode (MVP)" in flat("skills/osp-codebase-design/references/osp-codebase-design.md")
     assert "Bootstrap mode (MVP)" in flat("skills/osp-architecture-design/references/osp-architecture-design.md")
     acceptance = flat("skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md")

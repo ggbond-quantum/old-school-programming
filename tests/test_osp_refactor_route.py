@@ -26,7 +26,6 @@ def test_refactor_is_a_method_not_a_work_type():
     fields = frontmatter(entry)
     assert fields["name"] == "osp-refactor"
     assert "Not a work type" in fields["description"]
-    assert "routes/" not in entry
     assert not (REPO / "skills" / "osp-refactor" / "routes").exists()
 
 

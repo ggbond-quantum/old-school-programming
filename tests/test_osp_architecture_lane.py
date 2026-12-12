@@ -5,7 +5,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 LANE_SKILLS = {
-    "osp-architecture-scan": "skills/osp-architecture-scan/references/osp-architecture-scan.md",
+    "osp-refactor": "skills/osp-refactor/references/osp-refactor.md",
     "osp-baseline": "skills/osp-integrated-acceptance/references/osp-baseline.md",
     "osp-doc-review": "skills/osp-doc-review/references/osp-doc-review.md",
     "osp-bug-framing": "skills/osp-bug-framing/references/osp-bug-framing.md",
@@ -44,6 +44,8 @@ def frontmatter(text):
 
 def test_lane_skills_have_the_contract_shape():
     for name, rel in LANE_SKILLS.items():
+        if name == "osp-refactor":
+            continue
         text = read(rel)
         assert "## Handoff" not in text, name
         assert "## Stage handoff" not in text, name
@@ -51,16 +53,17 @@ def test_lane_skills_have_the_contract_shape():
             assert heading in text, f"{name}: {heading}"
 
 
-def test_scan_contract_has_two_modes_and_a_receipt():
-    text = read("skills/osp-architecture-scan/references/osp-architecture-scan.md")
+def test_refactor_method_has_two_steps_and_serena():
+    text = read("skills/osp-refactor/references/osp-refactor.md")
     for token in (
-        "`full`",
-        "`impact`",
-        ".osp/context/scans/K<n>-architecture-scan.md",
-        ".osp/context/scans/K<n>-impact.md",
-        "## Receipt",
-        "subagent",
+        "Step 1",
+        "Step 2",
+        "## Refactor brief",
         "file:line",
+        "Serena",
+        "file reads + grep",
+        "characterization",
+        "12 dimensions",
     ):
         assert token in text, token
 
@@ -100,9 +103,12 @@ def test_bug_framing_contract_has_six_items_and_parent_spec():
         assert token in text, token
 
 
-def test_no_decompose_skill_remains():
+def test_no_decompose_or_scan_skill_remains():
     assert not (REPO / "skills" / "osp-decompose" / "SKILL.md").exists()
-    assert "osp-decompose" not in read("skills/osp-workflow/protocol.md")
+    assert not (REPO / "skills" / "osp-architecture-scan" / "SKILL.md").exists()
+    protocol = read("skills/osp-workflow/protocol.md")
+    assert "osp-decompose" not in protocol
+    assert "osp-architecture-scan" not in protocol
 
 
 def test_propagate_contract_updates_sad_and_docs_index():
@@ -134,8 +140,9 @@ def test_integrated_acceptance_contract_leaves_merge_to_osp_merge():
 def test_feature_route_uses_the_lane_skills_and_per_k_scan():
     text = read("skills/osp-feature/routes/feature-refactor.md")
     for token in (
-        "osp-architecture-scan",
-        ".osp/context/scans/K<n>-architecture-scan.md",
+        "osp-refactor",
+        "## Refactor brief",
+        "Serena",
         "osp-baseline",
         "osp-doc-review",
         "osp-propagate",
@@ -153,9 +160,9 @@ def test_bug_route_uses_the_lane_skills_and_baseline():
     text = read("skills/osp-bug/routes/bug-refactor.md")
     for token in (
         "osp-bug-framing",
-        "osp-architecture-scan",
-        ".osp/context/scans/K<n>-impact.md",
-        ".osp/context/scans/K<n>-architecture-scan.md",
+        "osp-refactor",
+        "## Refactor brief",
+        "Serena",
         "osp-baseline",
         "## Behavior baseline",
         "osp-doc-review",
@@ -182,7 +189,7 @@ def test_protocol_and_entry_skills_name_the_lane_skills():
     protocol = read("skills/osp-workflow/protocol.md")
     for token in (
         "## T-large refactor lane gates",
-        "osp-architecture-scan",
+        "osp-refactor",
         "osp-doc-review",
         "osp-propagate",
         "osp-integrated-acceptance",

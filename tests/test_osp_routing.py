@@ -23,7 +23,6 @@ DOMAIN_SKILLS = {
     "osp-experiment": "skills/osp-experiment/SKILL.md",
     "osp-architecture": "skills/osp-architecture/SKILL.md",
     "osp-algorithm": "skills/osp-algorithm/SKILL.md",
-    "osp-architecture-scan": "skills/osp-architecture-scan/SKILL.md",
     "osp-baseline": "skills/osp-integrated-acceptance/references/osp-baseline.md",
     "osp-doc-review": "skills/osp-doc-review/references/osp-doc-review.md",
     "osp-trd": "skills/osp-trd/references/osp-trd.md",

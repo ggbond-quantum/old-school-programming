@@ -61,8 +61,7 @@ def test_bug_refactor_lane_has_the_tlarge_gates():
     text = read("skills/osp-bug/routes/bug-refactor.md")
     for token in (
         "T-large",
-        "impact.md",
-        "architecture-scan.md",
+        "## Refactor brief",
         "## Behavior baseline",
         "P0 containment",
         "osp-architecture-design",
@@ -78,7 +77,7 @@ def test_bug_refactor_lane_uses_the_lane_skills():
     text = read("skills/osp-bug/routes/bug-refactor.md")
     for token in (
         "osp-bug-framing",
-        "osp-architecture-scan",
+        "osp-refactor",
         "osp-baseline",
         "osp-doc-review",
         "osp-propagate",
