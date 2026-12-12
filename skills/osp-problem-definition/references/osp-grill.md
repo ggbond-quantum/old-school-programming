@@ -26,9 +26,12 @@ Never ask a question the repository, the documents, or the code can answer.
 - At most **four questions per round**; one topic per question.
 - Every question carries at least one recommended answer and one sentence of
   why. "If you are unsure, take the recommendation" is a valid answer.
+- List every question in the session as numbered text, with its recommendation
+  marked `Recommended: …` and one line of why; the client replies by typing
+  under each number.
 - Plain language; gloss any technical term the first time it appears.
 - A question without a recommendation is not ready for the round.
-- The PM presents the round in its channel and marks the ticket `需要你` in the
+- The PM lists the round in the session and marks the ticket `need you` in the
   Orca Home. The client types the answers; the PM records them verbatim.
 
 ## Tier caps
@@ -45,7 +48,8 @@ a blocking question keeps the stage `blocked`; never fake done.
 ## Procedure
 
 1. Build the round from the frontier, ranked by impact on scope and acceptance.
-2. Present the questions with their recommendations and the `需要你` marker.
+2. Present the numbered questions with their recommendations and the `need you`
+   marker.
 3. Collect the typed answers; record them in `note.md` (or `grill.md` when the
    tables outgrow it) and update `problem-definition.md`.
 4. Re-check the frontier: an answered item leaves it; a partial answer stays
