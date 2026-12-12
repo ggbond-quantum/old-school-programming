@@ -8,7 +8,6 @@ from scripts import osp_capabilities, osp_init
 REPO = Path(__file__).resolve().parents[1]
 
 DOMAIN_SKILLS = {
-    "osp-deep-recon": "skills/osp-problem-definition/references/osp-deep-recon.md",
     "osp-code-review": "skills/osp-code-review/SKILL.md",
     "osp-qa-generate-e2e-tests": "skills/osp-tdd/references/osp-qa-generate-e2e-tests.md",
     "osp-architecture-design": "skills/osp-architecture/references/osp-architecture-design.md",

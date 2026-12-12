@@ -137,7 +137,7 @@ def test_triage_has_the_mvp_type_and_entry_checks():
         "one of seven",
         "| mvp | delivery |",
         "| mvp | `osp-mvp` |",
-        "grill ≤6 rounds",
+        "grill ≤10 rounds",
         "accepted product SAD",
     ):
         assert token in body, token

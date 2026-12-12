@@ -56,8 +56,7 @@ MERGED = {
     "osp-problem-definition": (
         "grill",
         "brainstorming",
-        "deep-recon",
-        "advanced-elicitation",
+        "repeat",
     ),
     "osp-decompose": ("create-epics-and-stories",),
     "osp-triage": ("dispatch",),
@@ -104,7 +103,7 @@ TRIGGERS = {
     "osp-sad": ("sad", "arc42", "decision log"),
     "osp-spec": ("spec", "implementation", "acceptance"),
     "osp-trd": ("trd", "technical route", "phase"),
-    "osp-problem-definition": ("problem", "brainstorm", "deep recon", "pre-mortem"),
+    "osp-problem-definition": ("problem", "brainstorm", "grill"),
     "osp-refactor": ("refactor", "behavior-preserving"),
     "osp-retrospective": ("retrospective",),
     "osp-status": ("status", "usage guide"),

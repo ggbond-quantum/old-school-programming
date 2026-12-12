@@ -10,6 +10,7 @@ REPO = Path(__file__).resolve().parents[1]
 SKILLS = REPO / "skills"
 
 ATOM = {"osp-arm", "osp-board", "osp-status", "osp-why"}
+STEPS_ENTRY = {"osp-problem-definition"}
 HEADINGS = ("## Trigger", "## Modes", "## Gates", "## Stop", "## References")
 # Structural pointers are one shared skeleton, not duplicated rules.
 ALLOW = (
@@ -48,7 +49,10 @@ def normalized(sentence: str) -> str:
 
 def test_every_entry_has_the_five_sections_in_order():
     for name, text in entries().items():
-        positions = [text.find(heading) for heading in HEADINGS]
+        headings = list(HEADINGS)
+        if name in STEPS_ENTRY:
+            headings[1] = "## Steps"
+        positions = [text.find(heading) for heading in headings]
         assert all(pos >= 0 for pos in positions), (name, positions)
         assert positions == sorted(positions), name
 
