@@ -125,3 +125,4 @@
 | K116 | Trigger PRD and TRD on confirmed problem definition | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T16:21:40 |  |  |
 | K117 | Require a major technical-route change for a TRD | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T16:30:44 |  |  |
 | K118 | Register osp-receive-review as its own skill | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T16:37:49 |  |  |
+| K119 | Merge old-school-programming into osp-build and delete the skill | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T16:54:48 |  |  |
