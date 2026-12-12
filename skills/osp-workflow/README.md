@@ -20,6 +20,7 @@ documents and the two remaining internal contracts, `osp-worklog.md` and
 | `teaching.md` | Style rules for client-facing text, the re-pitch protocol, checkpoint explanations | `osp-why`, `osp-architecture`, `osp-algorithm`, decision routes |
 | `roundtable.md` | Roundtable trigger contract (when to propose a room), evidence discipline, write-back rules | `osp-party-mode`, `osp-architecture`, `osp-algorithm`, feature/bug routes |
 | `orca-adapter.md` | The only multi-agent adapter: placement, handoffs, events/triggers, presentation, prohibitions | The AM, PM, triage/dispatch, attention, and every route that hands off a stage |
+| `doc-system.md` | The document-system contract: type table, location, naming, front-matter, living vs frozen, revision history, archive, docs index, one writer, and the ownership map. Target contract for K109; `osp-doc` remains the active entry until K110 | The document-type skills (`osp-prd`, `osp-trd`, `osp-sad`, `osp-adr`, `osp-spec`), `osp-doc-review`, `osp-propagate`, design skills, and the roles |
 | `osp-worklog.md` | Worklog schema v2, three-way write discipline, consumers, never-rewrite rule | `scripts/osp_events.py`, role packages, `osp-status` |
 | `osp-extension.md` | Extension registry schema, activation, stage application, validation | `scripts/osp_extension.py`, architecture/algorithm routes |
 
@@ -30,6 +31,7 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 
 | Rule | Owner |
 |---|---|
+| Document container rules (type list, location, naming, front-matter, living vs frozen) | `skills/osp-workflow/doc-system.md` |
 | Capability routing detail (inventory, `--find`, fields) | `skills/osp-triage/SKILL.md` step 6 |
 | Five-signal size rubrics and re-grade boundaries | `skills/osp-triage/triage.md` |
 | Stage-PR form, L0/L1, body fields, branch rules, first-pass checklist | `skills/osp-pr/SKILL.md` |
