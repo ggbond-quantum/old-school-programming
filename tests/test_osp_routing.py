@@ -34,7 +34,7 @@ DOMAIN_SKILLS = {
     "osp-decompose": "skills/osp-decompose/SKILL.md",
     "osp-propagate": "skills/osp-propagate/references/osp-propagate.md",
     "osp-integrated-acceptance": "skills/osp-integrated-acceptance/SKILL.md",
-    "osp-receive-review": "skills/osp-code-review/references/osp-receive-review.md",
+    "osp-receive-review": "skills/osp-receive-review/references/osp-receive-review.md",
     "osp-pr": "skills/osp-pr/SKILL.md",
     "osp-prd": "skills/osp-prd/SKILL.md",
     "osp-brainstorming": "skills/osp-problem-definition/references/osp-brainstorming.md",

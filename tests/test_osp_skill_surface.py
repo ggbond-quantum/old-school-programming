@@ -46,6 +46,7 @@ PHASES = {
         "osp-bug",
         "osp-experiment",
         "osp-code-review",
+        "osp-receive-review",
         "osp-doc-review",
         "osp-integrated-acceptance",
         "osp-tdd",
@@ -68,7 +69,6 @@ MERGED = {
     "osp-codebase-design": ("domain-modeling", "prototype"),
     "osp-build": ("implement-spec",),
     "osp-bug": ("bug-framing",),
-    "osp-code-review": ("receive-review",),
     "osp-integrated-acceptance": ("baseline",),
     "osp-tdd": ("qa-generate-e2e-tests",),
 }
@@ -85,7 +85,7 @@ TRIGGERS = {
     "osp-board": ("board", "sprint"),
     "osp-bug": ("bug", "defect", "frame"),
     "osp-build": ("spec", "code", "multi-ticket"),
-    "osp-code-review": ("review", "respond"),
+    "osp-code-review": ("review", "findings"),
     "osp-codebase-design": ("deep modules", "domain model", "prototype"),
     "osp-correct-course": ("mid-execution change",),
     "osp-decompose": ("epics",),
@@ -105,6 +105,7 @@ TRIGGERS = {
     "osp-trd": ("trd", "technical route", "phase"),
     "osp-problem-definition": ("problem", "brainstorm", "grill"),
     "osp-refactor": ("refactor", "behavior-preserving"),
+    "osp-receive-review": ("review", "respond"),
     "osp-retrospective": ("retrospective",),
     "osp-status": ("status", "usage guide"),
     "osp-tdd": ("test-driven", "end-to-end"),
@@ -124,7 +125,7 @@ def description(name):
     raise AssertionError(f"{name}: no description")
 
 
-def test_exactly_the_36_expected_skills_are_registered():
+def test_exactly_the_37_expected_skills_are_registered():
     names = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
     expected = {name for names in PHASES.values() for name in names}
     assert names == expected, names ^ expected
