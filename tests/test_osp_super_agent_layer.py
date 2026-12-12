@@ -123,7 +123,7 @@ def test_shared_skills_name_the_route_leads():
     merge = read("skills/osp-pr/references/osp-merge.md")
     assert "router" in triage and "decision lead" in triage
     assert "PM worker lead is the single presenter" in attention
-    assert "direct-mode handoff" in attention or "decision lead" in attention
+    assert "decision lead" in attention
     assert "router is the only merger" in merge
     assert "worker lead signaled done" in merge.lower()
 
