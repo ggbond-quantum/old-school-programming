@@ -5,10 +5,12 @@
 Every Markdown file under ``docs/sad/`` must carry ``type: sad`` and one
 ``version`` / ``applies_to`` pair, and that pair must match the target
 repository's version. The version is read from a root ``VERSION`` file first,
-then ``scripts/version.py``, then the shipped OSP version. PRD files directly
-under ``docs/prd/`` must carry ``type: prd`` and a ``version``. Both living
-indexes carry a ``## Revision history`` section, and no archived document may
-still claim ``status: active``. This is a release check, not a per-commit gate.
+then ``scripts/version.py``, then the shipped OSP version. ``docs/prd/index.md``
+must carry ``type: prd`` and a ``version``; a phase file named
+``<yyyy-mm-dd>-p<n>.md`` carries ``type: prd`` and a ``status`` instead. Both
+living indexes carry a ``## Revision history`` section, and no archived
+document may still claim ``status: active``. This is a release check, not a
+per-commit gate.
 
 Usage:
   python scripts/osp_sad_check.py [--root <repo>]
@@ -33,6 +35,7 @@ PRD_INDEX_REL = "docs/prd/index.md"
 ARCHIVE_RELS = ("docs/trd/archive", "docs/prd/archive")
 REVISION_HEADING = "## Revision history"
 ACTIVE_STATUS_RE = re.compile(r"status\s*:\s*active\b", re.IGNORECASE)
+PRD_PHASE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-p\d+\.md$")
 
 
 def read_version(root):
@@ -141,7 +144,7 @@ def check_revision_history(root):
 
 
 def check_prd(root):
-    """Living PRD files under docs/prd/ need ``id``, ``type: prd`` and a version."""
+    """The PRD overview needs ``id``/``type``/``version``; a phase file needs a status."""
     prd_dir = root / PRD_REL
     if not prd_dir.is_dir():
         return []
@@ -163,8 +166,15 @@ def check_prd(root):
             problems.append(
                 "%s: type must be 'prd' (got %r)"
                 % (relative, fields.get("type")))
-        if not fields.get("version"):
-            problems.append("%s: missing version" % relative)
+        if path.name == "index.md":
+            if not fields.get("version"):
+                problems.append("%s: missing version" % relative)
+        elif PRD_PHASE_RE.match(path.name):
+            if not fields.get("status"):
+                problems.append("%s: missing status" % relative)
+        elif not (fields.get("version") or fields.get("status")):
+            problems.append(
+                "%s: missing version or status" % relative)
     return problems
 
 

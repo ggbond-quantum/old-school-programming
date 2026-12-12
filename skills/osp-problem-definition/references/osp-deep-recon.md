@@ -83,17 +83,17 @@ of creating a new working note.
    - **Refresh / deepen:** read the existing note, re-check the load-bearing claims, and append deltas with dates. Never silently rewrite an old finding.
 6. **Verify.** Apply the two-source rule per claim class, check freshness against the brief, prefer primary sources, look for contradictions, and run one disconfirming query per major claim.
 7. **Synthesize.** Write the findings table, a confidence level per finding, a clear answer to the decision, what would change that answer, and the open questions.
-8. **Close.** Append the recommendation with its evidence IDs, then name the next step: the PRD `business.md`, a Spec acceptance criterion, or an ADR.
+8. **Close.** Append the recommendation with its evidence IDs, then name the next step: the PRD overview, a Spec acceptance criterion, or an ADR.
 
 ## Research types
 
 | Type | Dimensions to prioritize | Source craft | Freshness | Feeds |
 |---|---|---|---|---|
-| market | Size, growth, segments, willingness to pay, channels | Industry reports, filings, pricing pages, analyst summaries | 18 months | PRD `business.md` |
-| domain | Value chain, regulation, terminology, workflows, standards | Standards bodies, regulators, trade associations | Current edition | PRD `business.md`, glossary |
+| market | Size, growth, segments, willingness to pay, channels | Industry reports, filings, pricing pages, analyst summaries | 18 months | PRD overview |
+| domain | Value chain, regulation, terminology, workflows, standards | Standards bodies, regulators, trade associations | Current edition | PRD overview, glossary |
 | technical | Options, maturity, performance, ecosystem, lock-in | Official docs, benchmarks, issue trackers, release notes | 12 months | SAD `05_building_block_view.md`, ADR |
-| competitive | Offers, pricing, positioning, traction, roadmap | Product pages, pricing, changelogs, filings, job posts | 6 months | PRD `business.md`, `features.md` |
-| user-voice | Jobs, pains, triggers, alternatives, language | Reviews, forums, support threads, app stores | 12 months | PRD `user-flows.md` |
+| competitive | Offers, pricing, positioning, traction, roadmap | Product pages, pricing, changelogs, filings, job posts | 6 months | PRD overview, phase feature list |
+| user-voice | Jobs, pains, triggers, alternatives, language | Reviews, forums, support threads, app stores | 12 months | PRD overview (business flow), phase flow |
 | academic-lit | State of evidence, methods, effect sizes, limits | Papers, systematic reviews, preprints | 3 years | Spec, ADR |
 
 When the shape is **select** (choose between candidates), layer this method over the type:

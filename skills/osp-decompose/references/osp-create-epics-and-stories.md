@@ -19,23 +19,20 @@ There is no separate stories directory and no sprint status file. The Spec is th
 
 - One small change: write a single Spec and use `.osp/plan.md`.
 - The PRD is still being discovered: run `osp-prd` first.
-- Requirements are missing IDs or priorities: fix `features.md` before decomposing.
+- Requirements are missing IDs or priorities: fix the phase feature list before decomposing.
 - The user wants implementation: hand off to the build workflow after the plan exists.
 
 ## Inputs
 
 | Input | Where | Required |
 |---|---|---|
-| PRD navigation and features | `docs/prd/<yyyy-mm-dd>-<slug>/index.md`, `features.md` | yes |
-| Business rules and success metrics | `docs/prd/<yyyy-mm-dd>-<slug>/business.md` | yes |
-| Personas and flows | `docs/prd/<yyyy-mm-dd>-<slug>/user-flows.md` | if present |
-| Milestones | `docs/prd/<yyyy-mm-dd>-<slug>/roadmap.md` | yes |
-| Structure and dependencies | `docs/prd/<yyyy-mm-dd>-<slug>/structure.md` | if present |
+| PRD overview, functional framework, and phase table | `docs/prd/index.md` | yes |
+| Current phase features, behavior, and flow | `docs/prd/<yyyy-mm-dd>-p<n>.md` | yes |
 | Architecture and conventions | `docs/sad/` affected views; a change TRD when present | if present |
 | Decisions | `docs/adr/` | optional |
 | Existing queue | `.osp/kanban.md` | yes, read before adding |
 
-If the PRD index or features file is missing, stop and scaffold it with `osp-prd`.
+If the PRD overview or the current phase document is missing, stop and scaffold it with `osp-prd`.
 
 ## Procedure
 
@@ -46,7 +43,7 @@ If the PRD index or features file is missing, stop and scaffold it with `osp-prd
 5. **Write the Specs.** For each executable item, run `osp-spec` with a lowercase hyphenated title. Fill Background in two to four sentences with the group and traced requirement IDs, set `traces_to` to the PRD path, cite the SAD `08_crosscutting_concepts.md` or the change TRD under Tech refs, and write acceptance criteria as `- [ ]` lines, each with the evidence that proves it. Keep each Spec within its 400-word budget and scoped to one outcome. Never create one giant Spec for the whole group.
 6. **Handle T-small items honestly.** If an item does not deserve a durable Spec, add its row with no `--spec` and record its one-line done test in `.osp/plan.md` when execution starts. Do not pretend the done gate covers it.
 7. **Populate the board.** Append one row per executable item in order to `.osp/kanban.md`; each row names its Spec path and starts in `backlog`. Read the file first and skip duplicates. Do not set anything to `doing` while planning.
-8. **Sequence the session entry.** The board order is authoritative. If the user wants to start now, bootstrap `.osp/plan.md` in the documented format from the first ready Spec — Task, Spec, Stage, mirrored `- [ ]` criteria, write-back items — then set the row status to `doing`. Otherwise state that `/osp-triage` routes the first row into its workflow. Update milestones in `roadmap.md` only when the user approves and real dates exist; invent none.
+8. **Sequence the session entry.** The board order is authoritative. If the user wants to start now, bootstrap `.osp/plan.md` in the documented format from the first ready Spec — Task, Spec, Stage, mirrored `- [ ]` criteria, write-back items — then set the row status to `doing`. Otherwise state that `/osp-triage` routes the first row into its workflow. Update milestones in the PRD phase table only when the user approves and real dates exist; invent none.
 9. **Pass the review gate.** Present the coverage matrix, the gaps, and the proposed order. Name the first item and why it comes first. Let the user approve, edit, or drop items. If they want to review before writing, present the matrix first; otherwise write the rows after one explicit confirmation.
 10. **Hand off and report.** List Spec paths, board ids with counts, the sequence, the first item, and any gaps with owners. Next step: `osp-prd` when flows are under-specified, `osp-sprint-planning` for a readiness check, `osp-build` when the queue is accepted, or `osp-correct-course` when the scope itself must change.
 

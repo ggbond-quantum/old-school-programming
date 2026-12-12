@@ -10,8 +10,8 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | `K<n>`, type `mvp`, T-large, entry checks, four-gate budget | intake | No |
-| 2 | problem definition | pm (worker lead) | `osp-problem-definition` (Socratic + conditional brainstorming/deep-recon); grill <=6 rounds, <=4 questions each; living PRD six files; parent Spec skeleton; requirement commit | requirement commit + G1 | Yes (G1) |
-| 3 | MVP scope | pm (worker lead) | In/out list, success metric, demo path -> PRD `features.md`/`roadmap.md` + parent Spec acceptance themes | delta + G2 | Yes (G2) |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition` (Socratic + conditional brainstorming/deep-recon); grill <=6 rounds, <=4 questions each; living PRD overview + phase document; parent Spec skeleton; requirement commit | requirement commit + G1 | Yes (G1) |
+| 3 | MVP scope | pm (worker lead) | In/out list, success metric, demo path -> PRD phase feature list + phase table + parent Spec acceptance themes | delta + G2 | Yes (G2) |
 | 4 | greenfield recon | architect | `osp-architecture-scan` mode `greenfield`: repository, documents, toolchain, external dependencies, reference implementations, constraints, unknowns; receipt; no invented import graph | scan | No |
 | 5 | UX contract (conditional) | pm | `osp-prd` only when the MVP has a user-visible interface -> phase behavior and flows in the PRD | delta | No |
 | 6 | domain model | architect | `osp-domain-modeling` -> `docs/CONTEXT.md` + SAD delta proposal | delta | No |
@@ -35,8 +35,8 @@ reads the ADR from the worktree. Child delivery follows the same flow.
 
 | Gate | Moment | Client decision | Artifact |
 |---|---|---|---|
-| G1 | After problem definition | Confirm the problem, boundaries, and MVP intent | Parent Spec framing section + PRD `business.md` |
-| G2 | After MVP scope | Approve the in/out list, success metric, and demo path | PRD `features.md`/`roadmap.md` + parent Spec acceptance themes |
+| G1 | After problem definition | Confirm the problem, boundaries, and MVP intent | Parent Spec framing section + PRD overview (users and problem) |
+| G2 | After MVP scope | Approve the in/out list, success metric, and demo path | PRD phase feature list + phase table + parent Spec acceptance themes |
 | G3 | After design review | Decide the one-way doors (stack, storage, deployment, public contracts) and approve SAD `0.1.0` | ADR(s) with plain-language summary + SAD summary |
 | G4 | After integrated acceptance | Accept the MVP and approve the single merge | Evidence table + merge+accept ticket |
 
@@ -46,7 +46,7 @@ G1 ticket, not separate gates; this accounting is scoped to the MVP route.
 
 ## Documents and versioning
 
-- Living PRD: `docs/prd/` (six files).
+- Living PRD: `docs/prd/index.md` plus the current phase document.
 - Living SAD: `docs/sad/` (twelve sections + `index.md` +
   `views/data-and-state.md`).
 - Change TRD: `docs/trd/<date>-<slug>/`.
@@ -147,7 +147,7 @@ The parent row moves to `done` only when all of the following hold:
 - [ ] Triage recorded type `mvp`, T-large, the four-gate budget, links, and
       capabilities; all three entry checks passed.
 - [ ] `K<n>` is `doing`; `.osp/plan.md` mirrors the parent Spec criteria.
-- [ ] The PRD six files and the parent Spec framing section exist before G1.
+- [ ] The PRD overview and the phase 1 document exist before G1.
 - [ ] The MVP in/out list, success metric, and demo path are recorded before G2.
 - [ ] The greenfield recon artifact exists with a receipt and no invented
       import graph.

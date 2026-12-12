@@ -48,7 +48,7 @@ A failing check refuses `mvp` and names the correct route.
 
 ## Documents
 
-- Living PRD `docs/prd/` (six files).
+- Living PRD overview `docs/prd/index.md` plus the current phase document.
 - Living SAD `docs/sad/` (twelve sections + `index.md` +
   `views/data-and-state.md`) at `0.1.0`.
 - Full change TRD `docs/trd/<date>-<slug>/`.

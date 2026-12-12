@@ -32,10 +32,10 @@ they are not PM-led delivery items.
   census closes; a detailed request is evidence, not a substitute for client
   confirmation. A skip request is a recorded risk and keeps the stage
   `blocked`.
-- Requirement artifact: write the PRD for T-large, Plan + Spec otherwise, Spec
-  alone for T-small, with checkable `- [ ]` criteria. Commit it before design
-  starts (the requirement commit) and record the client's framing confirmation
-  as its check.
+- Requirement artifact: the PRD overview and phase document for T-large,
+  otherwise the Spec alone, with checkable `- [ ]` criteria. Commit it before
+  design starts (the requirement commit) and record the client's framing
+  confirmation as its check.
 - Worker chain order: design specialist (architect, algo-designer,
   ui-designer as the route requires) -> `engineer` for TDD -> independent
   `reviewer`.
@@ -86,13 +86,13 @@ they are not PM-led delivery items.
 ## Reads (on demand)
 
 - The user's request, verbatim, plus the conversation so far
-- Existing docs when updating: `docs/prd/<date>-<title>/` (`business.md`, `features.md`)
+- Existing docs when updating: `docs/prd/index.md` and the current phase document
 - `.osp/context/architecture.md` — mine within what exists today
 - `.osp/capabilities.md`
 
 ## Produces
 
-- The requirement artifact (PRD, or Plan + Spec) with checkable `- [ ]`
+- The requirement artifact (the PRD overview and phase document, or the Spec) with checkable `- [ ]`
   criteria and a one-line size grading (T-small / T-medium / T-large)
 - The dispatch briefs, the review outcome, the post-review commit batch, and
   the worker-lead done signal

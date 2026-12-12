@@ -27,7 +27,7 @@ editing.
 ## Inputs
 
 - The parent Spec or Refactor Spec, SAD, ADR, and change-level TRD.
-- The PRD, UX `user-flows.md` / `features.md`, Plan, and Algorithm Note.
+- The PRD overview and phase documents, and the Algorithm Note.
 - `docs/CONTEXT.md`, both READMEs, and the docs index.
 - The scan artifacts and the repository at HEAD.
 
@@ -39,7 +39,7 @@ review targets.
 1. Build a document inventory: path, type, status, owner, last commit.
 2. Run five lenses:
    - **Cross-document consistency** — the same term, decision, ID, status, or
-     contract has one meaning across PRD, change TRD, ADR, Spec, UX, CONTEXT,
+     contract has one meaning across PRD, change TRD, ADR, Spec, CONTEXT,
      Plan, Algorithm Note, README, docs index, and SAD. The SAD agrees with the
      latest accepted ADR/decision log; the latest decision wins, and a SAD text
      edit alone is not a decision.

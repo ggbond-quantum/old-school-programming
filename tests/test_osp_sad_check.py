@@ -11,6 +11,8 @@ def write(path, text):
 SAD_FRONT = "---\ntype: sad\nversion: %s\napplies_to: %s\n---\n"
 PRD_FRONT = ("---\nid: prd-test\ntype: prd\nversion: 0.1.0\n"
              "applies_to: %s\n---\n")
+PHASE_FRONT = ("---\nid: prd-2026-12-12-p1\ntype: prd\nwork_item: K1\n"
+               "status: draft\nowner: pm\ncreated: 2026-12-12\n---\n")
 
 
 def make_root(tmp_path, version="0.3.1", files=None):
@@ -120,7 +122,7 @@ def test_valid_prd_passes(tmp_path):
     root = make_root(tmp_path)
     add_prd(root, {
         "index.md": PRD_FRONT % "0.3.1" + "\n# PRD\n\n## Revision history\n",
-        "business.md": PRD_FRONT % "0.3.1",
+        "2026-12-12-p1.md": PHASE_FRONT,
     })
     assert osp_sad_check.check(root) == []
     assert osp_sad_check.main(["--root", str(root)]) == 0
@@ -128,41 +130,51 @@ def test_valid_prd_passes(tmp_path):
 
 def test_prd_file_missing_type_is_reported(tmp_path):
     root = add_prd(make_root(tmp_path), {
-        "business.md": "---\nversion: 0.1.0\n---\n",
+        "2026-12-12-p1.md": "---\nid: prd-2026-12-12-p1\nstatus: draft\n---\n",
     })
     problems = osp_sad_check.check(root)
     assert any(
-        "docs/prd/business.md: type must be 'prd'" in problem
+        "docs/prd/2026-12-12-p1.md: type must be 'prd'" in problem
         for problem in problems)
     assert osp_sad_check.main(["--root", str(root)]) == 1
 
 
 def test_prd_file_missing_id_is_reported(tmp_path):
     root = add_prd(make_root(tmp_path), {
-        "business.md": "---\ntype: prd\nversion: 0.1.0\n---\n",
+        "2026-12-12-p1.md": "---\ntype: prd\nstatus: draft\n---\n",
     })
     problems = osp_sad_check.check(root)
-    assert "docs/prd/business.md: missing id" in problems
+    assert "docs/prd/2026-12-12-p1.md: missing id" in problems
     assert osp_sad_check.main(["--root", str(root)]) == 1
 
 
-def test_prd_file_missing_version_is_reported(tmp_path):
+def test_prd_index_missing_version_is_reported(tmp_path):
     root = add_prd(make_root(tmp_path), {
-        "business.md": "---\ntype: prd\n---\n",
+        "index.md": "---\nid: prd-test\ntype: prd\n---\n",
     })
     problems = osp_sad_check.check(root)
     assert any(
-        problem == "docs/prd/business.md: missing version"
+        problem == "docs/prd/index.md: missing version"
+        for problem in problems)
+
+
+def test_prd_phase_missing_status_is_reported(tmp_path):
+    root = add_prd(make_root(tmp_path), {
+        "2026-12-12-p1.md": "---\nid: prd-2026-12-12-p1\ntype: prd\n---\n",
+    })
+    problems = osp_sad_check.check(root)
+    assert any(
+        problem == "docs/prd/2026-12-12-p1.md: missing status"
         for problem in problems)
 
 
 def test_prd_file_without_front_matter_is_reported(tmp_path):
     root = add_prd(make_root(tmp_path), {
-        "business.md": "# Business\n",
+        "2026-12-12-p1.md": "# Phase 1\n",
     })
     problems = osp_sad_check.check(root)
     assert any(
-        problem == "docs/prd/business.md: missing front-matter"
+        problem == "docs/prd/2026-12-12-p1.md: missing front-matter"
         for problem in problems)
 
 

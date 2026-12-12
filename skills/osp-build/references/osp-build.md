@@ -33,7 +33,7 @@ that only record existing work.
   requirements.
 - `docs/CONTEXT.md` if it exists — domain vocabulary for test and interface
   names.
-- `docs/prd/<...>/features.md` when the Spec traces to a PRD.
+- `docs/prd/<yyyy-mm-dd>-p<n>.md` when the Spec traces to a PRD.
 - `.osp/plan.md` and the board row in `.osp/kanban.md`.
 - `.osp/capabilities.md` for subagent capability.
 - `skills/serena/SKILL.md` when symbol-level location or change planning helps;

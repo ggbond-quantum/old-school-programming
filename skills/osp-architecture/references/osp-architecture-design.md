@@ -48,7 +48,7 @@ After this first version, the normal delta and update rules resume.
 - The UX contract and its SAD/change-TRD delta proposals.
 - `docs/CONTEXT.md` and the domain delta.
 - The codebase-design module/seam delta.
-- The living PRD `features.md` / `business.md` if a PRD exists.
+- The living PRD overview and current phase document, if a PRD exists.
 - An existing change TRD and the affected SAD views to extend.
 - Active Specs and, for brownfield work, the real code.
 
@@ -211,7 +211,7 @@ Read the reviewer package (`roles/reviewer/`), then check:
 
 - Every `AD-n` has Binds, Prevents, Rule, and a reachable ADR path.
 - No placeholders, template comments, or unresolved `[ASSUMPTION]` tags.
-- Every cross-checked requirement in `features.md` lands somewhere or is
+- Every cross-checked requirement in the current phase document lands somewhere or is
   deferred.
 - No inherited invariant is contradicted; a new AD that weakens one is a
   conflict to surface, not a local override.
