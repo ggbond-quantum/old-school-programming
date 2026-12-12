@@ -96,7 +96,7 @@ a checkpoint, attach a plain-language what / why / next note per
 - No product feature; use `osp-feature`.
 - No code-changing refactor; use `osp-refactor`.
 - No module interface design; use `osp-codebase-design`.
-- No UX flows; use `osp-ux` when user-visible.
+- No UX flows; record user-visible behavior in the PRD phase document.
 - No code changes.
 - No Handoff section; external routing belongs to the role preflight and
   `.osp/capabilities.md`.

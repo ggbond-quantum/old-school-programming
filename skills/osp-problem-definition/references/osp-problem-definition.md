@@ -9,7 +9,7 @@ problem-definition stage. It does not re-implement the five tools it uses:
 - `osp-brainstorming` — divergent problem framing when the framing is ambiguous.
 - `osp-deep-recon` — evidence for a codebase, technical, or domain gap.
 - `osp-grill` — bounded frontier questioning with the client.
-- `osp-product-brief` — consume the confirmed definition and write the PRD.
+- `osp-prd` — consume the confirmed definition and write the PRD.
 
 The PM owns the product problem and the living PRD. The PM also owns
 requirement precision, the grill, and the Spec. The T-small mode is a compressed
@@ -53,8 +53,8 @@ pure fact lookup; route those to their own work types.
 | 1 | PM | Run `osp-advanced-elicitation` in `socratic` mode | Note + draft sections |
 | 2 | PM | Conditionally run `osp-brainstorming` (problem-framing preset) and `osp-deep-recon` (codebase / technical / domain) | Note, optional `recon.md` |
 | 3 | pm (worker lead) | `osp-grill`: at least one round, repeat until the eight-category census closes; PM presents its own round and a specialist's round verbatim; answers go to `note.md` / `grill.md`; pm updates the draft | Confirmed frontier + closed census |
-| 4 | PM | Run `osp-product-brief` in `consume` mode; write the PRD `index.md`, `business.md`, and `features.md` entry | PRD commit |
-| 5 | pm | Write the Spec (`osp-doc spec`) and run the done checklist | Spec commit |
+| 4 | PM | Run `osp-prd` from the confirmed definition; write the PRD overview and the phase entry | PRD commit |
+| 5 | pm | Write the Spec (`osp-spec`) and run the done checklist | Spec commit |
 | 6 | worker lead | Close the framing ticket, append the worklog, continue the route | State update |
 
 - T-small: pm runs a compressed Socratic pass and at least one grill round (up
@@ -70,7 +70,7 @@ pure fact lookup; route those to their own work types.
   route lead instead of asking in chat.
 - The grill is the framing gate; there is no separate framing confirmation after
   it.
-- `osp-product-brief` no longer runs its own Discovery; it consumes the
+- `osp-prd` does not run a second Discovery pass; it consumes the
   confirmed problem definition and records gaps as open questions.
 
 ## Socratic ladder
@@ -177,8 +177,8 @@ note is process memory, not a deliverable. `note.md` is append-only;
 - `osp-brainstorming` — problem-framing preset and shared note.
 - `osp-deep-recon` — codebase / technical / domain evidence.
 - `osp-grill` — bounded frontier questioning.
-- `osp-product-brief` — consume the confirmed definition and write the PRD.
-- `osp-doc` — write the Spec.
+- `osp-prd` — consume the confirmed definition and write the PRD.
+- `osp-spec` — write the Spec.
 
 ## Merged references (K103)
 

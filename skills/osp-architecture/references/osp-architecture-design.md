@@ -27,7 +27,7 @@ existing architecture and needs its invariants stated. Skip it for one small fix
 with no cross-unit choice.
 
 Not for module-interface design (`osp-codebase-design`), domain vocabulary
-(`osp-domain-modeling`), UX flows (`osp-ux`), or code changes.
+(`osp-domain-modeling`), UX flows (the PRD phase documents), or code changes.
 
 ## Bootstrap mode (MVP)
 
@@ -75,9 +75,9 @@ Before writing any invariant, ask:
 - `docs/adr/<yyyy-mm-dd>-<slug>.md` — one four-section ADR per non-obvious
   decision.
 
-Scaffold the SAD with `/osp-doc sad` (one living directory); in bootstrap mode,
+Scaffold the SAD with `osp-sad` (one living directory); in bootstrap mode,
 create the full SAD from `templates/sad/`. Scaffold a change TRD with
-`/osp-doc trd`; scaffold each ADR with `/osp-doc adr`.
+`osp-trd`; scaffold each ADR with `osp-adr`.
 
 ## Procedure
 
@@ -223,7 +223,7 @@ Apply the clear fixes yourself; under validate, report instead.
 ### 13. Close
 
 Share the paths and recommend the next step: break the work into Specs
-(`/osp-doc spec`) and run `skills/osp-board/references/osp-sprint-planning.md` for the readiness
+(`osp-spec`) and run `skills/osp-board/references/osp-sprint-planning.md` for the readiness
 gate. The client decides the one-way doors and accepts the ADRs.
 
 ## Update rules

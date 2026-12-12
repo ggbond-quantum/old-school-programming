@@ -18,11 +18,11 @@ You are a senior developer about to commit to this plan. Two moves, in order:
 ## When to use / when not
 
 Use before starting a batch of implementation work, or whenever the user asks where
-things stand. Do not use it to write a Spec; that is `/osp-doc spec`.
+things stand. Do not use it to write a Spec; that is `osp-spec`.
 
 ## Inputs and tracking artifacts
 
-- **Work items** are the files in `docs/specs/*.md` (scaffold with `/osp-doc spec`).
+- **Work items** are the files in `docs/specs/*.md` (scaffold with `osp-spec`).
 - **Tracking** is `.osp/kanban.md`, edited directly as a markdown table.
 - **Session checklist** is `.osp/plan.md`, with `Task:`, `Spec:`, `Stage:`, mirrored
   `- [ ]` criteria, and the Write-back items.

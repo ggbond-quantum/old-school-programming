@@ -111,7 +111,7 @@ Work through these in order; stop at the first that identifies the target:
 4. Active Specs with `Status: draft` or `active`; list them and ask which to
    resume or whether to start new work.
 
-If no Spec exists, scaffold one with `/osp-doc spec` and fill its criteria before
+If no Spec exists, scaffold one with `osp-spec` and fill its criteria before
 writing code. Freeform intent is not permission to skip the Spec.
 
 ### 2. Check scope and baseline

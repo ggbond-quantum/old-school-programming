@@ -1,25 +1,24 @@
 ---
 name: osp-prd
-description: '[Requirements & product] Create, update, or validate the product brief, PRFAQ, PRD, and UX flows. Not for document rendering or office-file editing.'
+description: '[Requirements & product] Maintain the PRD: a living overview with the phase table, plus one frozen document per phase, opened only for a new feature or a major change. Not for technical requirements, architecture, or implementation specs.'
 ---
 
 # PRD (OSP)
 
-Create, update, or validate the product brief, PRFAQ, PRD, and UX flows.
+The product requirements baseline: one living overview and one document per
+phase.
 
 ## Trigger
 
-- Create, update, or validate the product brief, PRFAQ, PRD, and UX flows
-- Not for document rendering or office-file editing.
+- In the requirements stage: open a new phase, update the current one, or
+  validate the baseline.
+- Not for technical requirements, architecture, or implementation specs.
 
 ## Modes
 
 | Mode | Reference |
 |---|---|
 | full | `references/osp-prd.md` |
-| prfaq | `references/osp-prfaq.md` |
-| product-brief | `references/osp-product-brief.md` |
-| ux | `references/osp-ux.md` |
 
 ## Gates
 
@@ -33,7 +32,5 @@ Create, update, or validate the product brief, PRFAQ, PRD, and UX flows.
 ## References
 
 - Full contract: `references/osp-prd.md`
+- Document-system contract: `../osp-workflow/doc-system.md`
 - Shared stage and gate contract: `../osp-workflow/protocol.md`
-- prfaq: `references/osp-prfaq.md`
-- product-brief: `references/osp-product-brief.md`
-- ux: `references/osp-ux.md`

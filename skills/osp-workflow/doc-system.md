@@ -1,9 +1,8 @@
 # OSP document system (shared contract)
 
 > Shared contract, not a skill. Document skills, design skills, and roles load it
-> by path. Target contract accepted in [ADR 2026-12-12](../../docs/adr/2026-12-12-document-system-type-skills.md);
-> until K110 replaces `osp-doc`, that skill remains the active entry and this file
-> is the authority for the container rules below.
+> by path, effective from K110 when the type skills replace `osp-doc`. The
+> decision is [ADR 2026-12-12](../../docs/adr/2026-12-12-document-system-type-skills.md).
 >
 > One rule, one owner: container rules live here, type rules live in the type
 > skill, field lists and word budgets live in `templates/<type>/`.

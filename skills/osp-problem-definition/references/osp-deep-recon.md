@@ -30,7 +30,7 @@ These two rules are inherited by every subagent you spawn.
 
 Use for market, domain, technical, competitive, user-voice, or academic research; choosing between candidates; validating one PRD assumption with outside evidence.
 
-Do not use for writing the brief or PRD (`osp-product-brief`), generating options (`osp-brainstorming`), or stress-testing a chosen concept (`osp-prfaq`).
+Do not use for writing the brief or PRD (`osp-prd`), generating options (`osp-brainstorming`), or stress-testing a chosen concept (the `osp-prd` questioning step).
 
 ## Working rules
 
@@ -132,7 +132,7 @@ Evidence to show the user: the note path, claims by status (verified, single-sou
 - No project document as evidence.
 - No invented figures, URLs, or publication dates.
 - No Run without web access; degrade to Draft or Process.
-- Do not write PRD sections here; hand the evidence to `osp-product-brief`.
+- Do not write PRD sections here; hand the evidence to `osp-prd`.
 - If a source is paywalled or unreachable, record that; do not guess its contents.
 
 If the PM is active, read `roles/pm/` before greeting.

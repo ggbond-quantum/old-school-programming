@@ -13,7 +13,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition` (Socratic + conditional brainstorming/deep-recon); grill <=6 rounds, <=4 questions each; living PRD six files; parent Spec skeleton; requirement commit | requirement commit + G1 | Yes (G1) |
 | 3 | MVP scope | pm (worker lead) | In/out list, success metric, demo path -> PRD `features.md`/`roadmap.md` + parent Spec acceptance themes | delta + G2 | Yes (G2) |
 | 4 | greenfield recon | architect | `osp-architecture-scan` mode `greenfield`: repository, documents, toolchain, external dependencies, reference implementations, constraints, unknowns; receipt; no invented import graph | scan | No |
-| 5 | UX contract (conditional) | pm | `osp-ux` only when the MVP has a user-visible interface -> PRD `user-flows.md`/`features.md` | delta | No |
+| 5 | UX contract (conditional) | pm | `osp-prd` only when the MVP has a user-visible interface -> phase behavior and flows in the PRD | delta | No |
 | 6 | domain model | architect | `osp-domain-modeling` -> `docs/CONTEXT.md` + SAD delta proposal | delta | No |
 | 7 | initial codebase design | architect | `osp-codebase-design` blank-slate mode -> module map and seams -> SAD 05/08 + TRD module chapter | delta | No |
 | 8 | architecture bootstrap | architect | `osp-architecture-design` bootstrap mode -> SAD twelve sections + `index.md` + `views/data-and-state.md` at `0.1.0`; full change TRD; ADR(s) with plain-language summary; decision-log seed | delta | No |
@@ -84,7 +84,7 @@ G1 ticket, not separate gates; this accounting is scoped to the MVP route.
   and ADRs.
 - `osp-integrated-acceptance` mvp mode adds the SAD/PRD consistency check, the
   clean-environment quickstart, and the client demo to the evidence table.
-- `osp-problem-definition`, `osp-domain-modeling`, `osp-ux` (conditional),
+- `osp-problem-definition`, `osp-domain-modeling`, `osp-prd` (conditional phase behavior),
   `osp-doc-review`, `osp-decompose`, `osp-build`, `osp-implement-spec`,
   `osp-tdd`, `osp-propagate`, and `osp-merge` are reused unchanged.
 
@@ -179,6 +179,6 @@ The parent row moves to `done` only when all of the following hold:
 - Size rubric: `../../osp-triage/triage.md`
 - Agile child lane: `../../osp-feature/routes/feature-agile.md`
 - Lane skills: `osp-architecture-scan`, `osp-codebase-design`,
-  `osp-architecture-design`, `osp-domain-modeling`, `osp-ux`, `osp-doc-review`,
+  `osp-architecture-design`, `osp-domain-modeling`, `osp-prd`, `osp-doc-review`,
   `osp-decompose`, `osp-propagate`, `osp-integrated-acceptance`
 - Attention tickets: `/osp-attention`

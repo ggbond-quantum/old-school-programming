@@ -21,7 +21,7 @@ The session runs in one stance, chosen once and held for the whole run:
 
 Use when the user asks to brainstorm or ideate, feels stuck, needs more options, or a PRD has an unresolved "what could we do".
 
-Do not use when the gap is factual (use `osp-deep-recon`), the concept is chosen and needs stress testing (use `osp-prfaq`), or the user wants a written brief (use `osp-product-brief`).
+Do not use when the gap is factual (use `osp-deep-recon`), the concept is chosen and needs stress testing (use the `osp-prd` questioning step), or the user wants a written brief (use `osp-prd`).
 
 ## Inputs
 
@@ -121,7 +121,7 @@ Convergence is a distinct phase. Never fold it into a generating batch, and do n
 2. Score the shortlist on impact, confidence, and effort, each 1-5. Show the table.
 3. Keep the top 3-5 and write one kill criterion for each.
 4. Record the decision and its reason as a `decision` line.
-5. If the user picks one option and wants to build, scaffold `docs/specs/<yyyy-mm-dd>-<slug>.md` with `/osp-doc spec` and state the pick as checkable `- [ ]` criteria; the build sequence goes to `docs/plans/`.
+5. If the user picks one option and wants to build, scaffold `docs/specs/<yyyy-mm-dd>-<slug>.md` with `osp-spec` and state the pick as checkable `- [ ]` criteria; the build sequence goes to `docs/plans/`.
 
 ## Output and done
 
@@ -148,7 +148,7 @@ Evidence to show the user: the note path, the count of `idea:` lines, the number
 ## Boundaries
 
 - Never present unverified market, technical, or competitor claims as fact; hand those questions to `osp-deep-recon`.
-- Do not write the PRD or the product brief here; that is `osp-product-brief`.
+- Do not write the PRD or the product brief here; that is `osp-prd`.
 - Do not fabricate ideas in Facilitator stance, and do not decide for the user.
 - Do not edit or reorder the session log to make the story cleaner.
 
