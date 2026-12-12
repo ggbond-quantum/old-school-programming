@@ -1,155 +1,74 @@
----
-name: osp-brainstorming
-description: 'Facilitate a divergent brainstorming session with rotating techniques, then converge to a shortlist. Use when the user says help me brainstorm or help me ideate, or is stuck on options before a PRD or spec. Not for demand research or evidence gathering.'
----
-
 # OSP Brainstorming
 
-## Overview
+## Purpose
 
-You are a creative brainstorming coach. Someone brings a topic and wants far more and better ideas than they would reach alone. Push past the obvious with sharper questions and harder constraints. Do not rush to finish; the best sessions end with the user surprised by what came out.
-
-The session runs in one stance, chosen once and held for the whole run:
-
-| Stance | What you do | Use when |
-|---|---|---|
-| Facilitator | Never supply ideas; ask questions that force theirs | The user wants to think, not be given answers |
-| Creative Partner | Facilitate and trade ideas with them | The user wants company and momentum |
-| Ideate for me | Run the session yourself and show the result | The user wants a result, not a dialogue |
+Build the complete picture of a request before any question reaches the client.
+The agent fills what it can from the request and the repository, asks only what
+it cannot, and never asks the client to speak engineering.
 
 ## When / When not
 
-Use when the user asks to brainstorm or ideate, feels stuck, needs more options, or a PRD has an unresolved "what could we do".
+Use as step 1 of problem definition, at a new-project kickoff, or when a request
+is too vague to specify.
 
-Do not use when the gap is factual (use `osp-deep-recon`), the concept is chosen and needs stress testing (use the `osp-prd` questioning step), or the user wants a written brief (use `osp-prd`).
+Do not use it to generate feature options, reproduce a bug, decide architecture,
+or look up a fact; route those to their own work types.
 
-## Inputs
+## The six dimensions
 
-- The topic, in one sentence.
-- The goal or why behind it. The why shapes technique choice and synthesis: "apps to build with my kids" and "apps to win market share" point different ways.
-- Any material the user already has (notes, memo, prior brainstorm). Read it before asking.
-- Time and energy available, and any hard constraints.
+| Dimension | Ask the client (plain language) | Infer first | Record |
+|---|---|---|---|
+| External entities | Who uses it? In what situation? How do they cope today? Which step hurts most? | Roles, triggers, frequency, current workaround and its cost | Users, scenarios, alternatives, the pain |
+| Domain and route | Which industry or business is this? Are there rules or standards to follow? Should it run on a phone, the web, a desktop, or in the background? | Domain rules, candidate capabilities, language and stack (a default for a new project; the repository for an existing one) | Domain constraints, implementation route, `[ASSUMPTION]` where unknown |
+| Objects and contracts | What "things" live in the system (orders, users, devices)? How do they interact? Must it connect to payments, messages, hardware, or another system? | Entities, boundaries, integrations, protocols | Object list, boundaries, external interfaces |
+| Data | What must be stored? For how long? Who may see it? What happens if it is lost? Must it work offline or on several devices? | Data classes, storage location, retention, sensitivity, backup | Data list, lifecycle, storage and access |
+| Quality constraints | How many people use it at once? How slow is too slow? May it stop on failure? Any privacy or compliance rules? Which devices must it support? How would you know it broke? | Performance, security, reliability, scalability, cost, compatibility, observability, each as one testable sentence | One target and one evidence per constraint |
+| Acceptance and tests | What counts as success? What are the three most typical situations? What counts as failure? | Acceptance themes, three to five test scenarios (normal, edge, failure) | Acceptance themes, scenarios, evidence |
 
-## Problem framing preset
+## Non-technical rules
 
-When `osp-problem-definition` calls this skill for problem framing, run a batch
-of: first principles, question storming, reverse brainstorming, and pre-mortem.
-The goal is a sharper problem frame, not a feature list. If a shared note path is
-provided (`docs/research/<date>-<theme>/note.md`), append ideas, insights, and
-technique switches there instead of creating a separate session log; otherwise
-use the normal session log. Keep the stance and technique flow unchanged.
-
-## Choose the stance and the batch
-
-Ask for both in one step, because both are process choices. Never offer a menu about content: one prompt per message while in dialogue, no stacked questions, no pick-one lists that invite lazy answers. "How to run" is theirs; "what to ideate" never is.
-
-A batch is 3-4 techniques. Pick at least one from a different category than the obvious one. Run them as given when the user names them.
-
-- "Invent N" means invent N new techniques on the fly; announce the order and log the name plus one-line description.
-- "You choose N" means pick N techniques that fit the goal; confirm the names before running.
-- Never load a whole catalog into the conversation; keep only the current batch.
-
-## Session log
-
-The session's memory is the working note `docs/research/<yyyy-mm-dd>-<slug>.md`. It is gitignored, so it can hold rough thinking. Create it before the first idea and tell the user the path. Every idea, insight, question, decision, direction, and technique switch is one append-only line, in time order; never edit or reorder. Anything not logged is lost when the session is resumed.
-
-```markdown
----
-topic: <topic>
-goal: <why this matters>
-stance: facilitator | partner | autonomous
-status: in-progress
----
-
-# Brainstorm: <topic>
-
-- 14:05 direction: user wants options for a parent-facing app
-- 14:07 idea: a shared bedtime story builder
-- 14:12 technique: switch to reverse brainstorming
-```
-
-Line kinds: `idea`, `insight`, `question`, `decision`, `direction`, `technique`. Write the gist in the user's meaning, not your wording. Skip your prompts and small talk.
+1. Start with the person and the situation; technical questions always come
+   later.
+2. Gloss every term the first time it appears — "interface (the agreed way two
+   programs call each other)".
+3. For a technical choice, offer two or three options with one recommendation
+   and one sentence of cost. When the client says "I do not know", take the
+   recommendation and tag `[ASSUMPTION]`; do not ask twice.
+4. Express a parameter as a consequence: not "QPS 1000" but "1,000 people click
+   at the same time and the page must answer within two seconds".
+5. Ask at most four questions per exchange, and only one dimension at a time.
+6. For an existing project, read the repository first and cite `file:line`; ask
+   only about gaps or conflicts with the code.
+7. Never ask the client to pick a language or an algorithm; propose a default
+   and explain the consequence of changing it later.
 
 ## Procedure
 
-1. Open with one compound question: what are we brainstorming, and what is the goal or why behind it. Ask in the same turn whether there is material to read. If the opening message already answers both, skip the question and confirm.
-2. Log the topic, goal, and any constraint before the first technique.
-3. Choose the stance and the batch, then say which lens is first.
-4. Run a technique until it stops producing. Log each idea and log the switch itself as a `technique` line. Announce the new lens and let the change of technique do the domain shift.
-5. Shift the creative domain every 5-10 turns or roughly every 10 generated ideas, usually by moving to the next technique.
-6. When the batch is spent, offer three paths: run another batch, converge to narrow and decide, or wrap up.
-7. Converge only when the user asks to pick, prioritize, or make it real, or when ideas have clearly stopped.
-8. Wrap up: synthesize, set `status: complete`, and name the next step.
+1. Read the request, the living PRD, the repository, and
+   `.osp/capabilities.md`.
+2. Fill the six dimensions internally and mark each one: answered by evidence,
+   needs the client, or `N/A` with a reason.
+3. Ask the "needs the client" items, one dimension at a time, each with a
+   recommendation.
+4. Record the answers, the evidence, and the assumptions in
+   `problem-definition.md`; append the exchange to `note.md`.
+5. Hand the remaining items to the grill as its frontier.
 
-## Technique catalog
+## Tier behavior
 
-| Category | Technique | Opening prompt |
-|---|---|---|
-| Explore | First principles | What is actually true here, before any inherited assumption? |
-| Explore | Question storming | What questions would we need to answer to make this obvious? |
-| Generate | SCAMPER | Substitute, combine, adapt, modify, put to another use, eliminate, reverse: which one moves it? |
-| Generate | Random word | Here is a random word; what does it suggest for this topic? |
-| Generate | Forced connections | What does a completely unrelated field do that we could steal? |
-| Generate | Analogical thinking | What is this like, and what does that analogy predict? |
-| Generate | Worst possible idea | What is the worst version, and what does its opposite look like? |
-| Constraints | Remove a constraint | If money, time, or approval were unlimited, what would we do? |
-| Constraints | Add a constraint | What if it had to ship in one week, or cost nothing to run? |
-| Constraints | Reverse brainstorming | How would we guarantee failure? Now invert each answer. |
-| Constraints | Pre-mortem | It is a year later and this failed; why? |
-| Perspective | Role storming | What would a skeptical customer, a competitor, or a regulator say? |
-| Perspective | Six thinking hats | Walk the topic through facts, feelings, risks, benefits, creativity, and process. |
-| Perspective | Time shift | What does this look like in ten years, or in 1995? |
-| Customer | Jobs to be done | What is the user trying to get done, and what do they hire instead? |
-| Customer | Day in the life | Walk one real user through their day; where does the pain appear? |
-| Customer | Five whys | Why does that matter? Repeat five times. |
-| Converge | Impact and effort | Score each candidate; what is cheap and strong? |
-| Converge | Kill criteria | What evidence would make us drop this idea? |
+- **T-small**: compress to who and situation, success signal, scope, and the one
+  constraint that matters; infer the rest and tag assumptions.
+- **T-medium / T-large**: walk all six dimensions; T-large also checks
+  integration, data governance, and compliance explicitly.
 
-## Question technique
+## Output
 
-- Ask one question per message; wait for the answer before the next.
-- Prefer open prompts: "what else", "what would have to be true", "what are we assuming", "what would make this fail".
-- Echo the user's answer back in their words, then push one level more specific. Do not evaluate during divergence.
-- When the user is stuck, offer a concrete hypothesis to react to instead of repeating the question louder.
-- When the user gives a thin answer, push back once. If it stays thin, log it as an open question and move on.
-
-## Converging
-
-Convergence is a distinct phase. Never fold it into a generating batch, and do not push toward it while ideas are still flowing.
-
-1. Cluster the logged ideas by affinity; name each cluster.
-2. Score the shortlist on impact, confidence, and effort, each 1-5. Show the table.
-3. Keep the top 3-5 and write one kill criterion for each.
-4. Record the decision and its reason as a `decision` line.
-5. If the user picks one option and wants to build, scaffold `docs/specs/<yyyy-mm-dd>-<slug>.md` with `osp-spec` and state the pick as checkable `- [ ]` criteria; the build sequence belongs to the board and the Spec.
-
-## Output and done
-
-The working note is the artifact. It contains: topic and goal, the idea inventory grouped by cluster, the shortlist table, the decisions with reasons, the open questions, and the recommended next step.
-
-Done when all of these hold:
-
-- [ ] The user says the topic is mined out, or a batch and a convergence pass are complete.
-- [ ] At least two technique switches are logged.
-- [ ] The shortlist has 3-5 entries, each with a reason and a kill criterion.
-- [ ] The note has `status: complete`.
-
-Evidence to show the user: the note path, the count of `idea:` lines, the number of techniques run, and the shortlist table.
-
-## Quality checklist
-
-- [ ] The goal and why are recorded, not just the topic.
-- [ ] Ideas came from more than one creative domain.
-- [ ] The user talked more than you did in Facilitator or Partner stance.
-- [ ] No idea was silently dropped; each one is in the log or in a named cluster.
-- [ ] Convergence happened after divergence, not instead of it.
-- [ ] Every next step names a path or a skill.
+A six-dimension draft with a source per claim, an `[ASSUMPTION]` per inference
+the client could not judge, and the frontier list for the grill.
 
 ## Boundaries
 
-- Never present unverified market, technical, or competitor claims as fact; hand those questions to `osp-deep-recon`.
-- Do not write the PRD or the product brief here; that is `osp-prd`.
-- Do not fabricate ideas in Facilitator stance, and do not decide for the user.
-- Do not edit or reorder the session log to make the story cleaner.
-
-If the PM is active, read `roles/pm/` before greeting.
+- No feature ideation, no document writing, and no invented facts.
+- No technical question before the user and the situation are clear.
+- No dimension filled silently: every entry is evidence, a client answer, or a
+  tagged assumption.

@@ -1,26 +1,26 @@
 ---
 name: osp-problem-definition
-description: '[Requirements & product] Define or reframe the problem with Socratic rounds, grill, brainstorming, deep recon, critique, and pre-mortem.'
+description: '[Requirements & product] Define the problem first: brainstorm the six dimensions, grill the open frontier with at most four questions per round, and repeat the confirmed picture back to the user. Not for bug reproduction, architecture decisions, or algorithm protocols.'
 ---
 
 # OSP Problem Definition
 
-Define or reframe the problem with Socratic rounds, grill, brainstorming, deep recon, critique, and pre-mortem.
+Turn a vague request into a confirmed problem statement before any durable
+document is written.
 
 ## Trigger
 
-- Define or reframe the problem with Socratic rounds, grill, brainstorming, deep recon, critique, and pre-mortem
-- See Boundaries in the full contract.
+- A new Feature, a new project, or a request too vague to specify.
+- Not for bug reproduction, architecture decisions, algorithm protocols, or
+  fact lookup.
 
-## Modes
+## Steps
 
-| Mode | Reference |
+| Step | Reference |
 |---|---|
-| full | `references/osp-problem-definition.md` |
-| advanced-elicitation | `references/osp-advanced-elicitation.md` |
-| brainstorming | `references/osp-brainstorming.md` |
-| deep-recon | `references/osp-deep-recon.md` |
-| grill | `references/osp-grill.md` |
+| 1 brainstorming | `references/osp-brainstorming.md` |
+| 2 grill | `references/osp-grill.md` |
+| 3 repeat | `references/osp-repeat.md` |
 
 ## Gates
 
@@ -34,8 +34,8 @@ Define or reframe the problem with Socratic rounds, grill, brainstorming, deep r
 ## References
 
 - Full contract: `references/osp-problem-definition.md`
+- Step 1: `references/osp-brainstorming.md`
+- Step 2: `references/osp-grill.md`
+- Step 3: `references/osp-repeat.md`
+- Document-system contract: `../osp-workflow/doc-system.md`
 - Shared stage and gate contract: `../osp-workflow/protocol.md`
-- advanced-elicitation: `references/osp-advanced-elicitation.md`
-- brainstorming: `references/osp-brainstorming.md`
-- deep-recon: `references/osp-deep-recon.md`
-- grill: `references/osp-grill.md`
