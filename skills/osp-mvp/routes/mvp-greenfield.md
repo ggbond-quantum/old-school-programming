@@ -10,7 +10,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | `K<n>`, type `mvp`, T-large, entry checks, four-gate budget | intake | No |
-| 2 | problem definition | pm (worker lead) | `osp-problem-definition` (Socratic + conditional brainstorming/deep-recon); grill <=6 rounds, <=4 questions each; living PRD overview + phase document; parent Spec skeleton; requirement commit | requirement commit + G1 | Yes (G1) |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: brainstorming (six dimensions) + grill ≤10 rounds, ≤4 questions each + repeat; living PRD overview + phase document; parent Spec skeleton; requirement commit | requirement commit + G1 | Yes (G1) |
 | 3 | MVP scope | pm (worker lead) | In/out list, success metric, demo path -> PRD phase feature list + phase table + parent Spec acceptance themes | delta + G2 | Yes (G2) |
 | 4 | greenfield recon | architect | `osp-architecture-scan` mode `greenfield`: repository, documents, toolchain, external dependencies, reference implementations, constraints, unknowns; receipt; no invented import graph | scan | No |
 | 5 | UX contract (conditional) | pm | `osp-prd` only when the MVP has a user-visible interface -> phase behavior and flows in the PRD | delta | No |

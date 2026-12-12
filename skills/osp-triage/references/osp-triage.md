@@ -58,7 +58,7 @@ has no router or worker lead above it.
 | experiment (standalone) | 1 | 1 | 0 | 1 | 2–3 |
 | architecture | 1 | 1 | 0 | 0 | 2 |
 | algorithm | 1 | 1 | 0 | 1 | 3 |
-| mvp | 1 (grill ≤6 rounds) | 2 (scope + architecture) | 0 (folded) | 1 (with merge) | 4 |
+| mvp | 1 (grill ≤10 rounds) | 2 (scope + architecture) | 0 (folded) | 1 (with merge) | 4 |
 
 Feature framing is tiered: T-small 1–3, T-medium 1–5, T-large 1–10 rounds. One
 framing round is one touch; the caps are ceilings, not targets, and over-budget

@@ -10,7 +10,7 @@ sequence, the artifacts, the gates, and the human decisions.
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | Parent work item `K<n>`, size T-large, route architecture | intake | No |
-| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: PM Socratic + brainstorming/deep-recon; grill at least one round (up to 10); parent Spec + PRD; requirement commit | requirement commit + framing tickets | 1–10 rounds (<=4 questions each) |
+| 2 | problem definition | pm (worker lead) | `osp-problem-definition`: brainstorming (six dimensions) + grill (up to 10 rounds, ≤4 questions each) + repeat; parent Spec + PRD; requirement commit | requirement commit + framing tickets | 1–10 rounds |
 | 3 | full-repo scan | architect | `osp-architecture-scan` mode `full`: `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
 | 4 | UX contract | pm | `osp-prd`: phase behavior and flows; SAD/change-TRD delta proposals | delta | No |
 | 5 | domain model | architect | `osp-domain-modeling`: `docs/CONTEXT.md` + SAD/change-TRD delta | delta | No |

@@ -301,8 +301,9 @@ into the ADR or Algorithm Note
 and `osp-why` carries the re-pitch protocol.
 
 The problem-definition stage runs before the Feature PRD/Spec:
-`osp-problem-definition` orchestrates `osp-advanced-elicitation` (Socratic),
-`osp-brainstorming`, `osp-deep-recon`, and `osp-grill`; the PM uses
+`osp-problem-definition` runs three steps: `osp-brainstorming` (the six
+dimensions), `osp-grill` (bounded rounds with recommendations), and
+`osp-repeat` (restate the picture with a real usage scenario and confirm it); the PM uses
 the shared `docs/research/<date>-<theme>/` note. The grill is the framing gate:
 one round is one framing ticket and one touch, with at most four questions.
 
