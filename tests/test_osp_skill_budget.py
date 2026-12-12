@@ -22,6 +22,7 @@ ALLOW = (
     "- full contract:",
     "- see boundaries in the full contract.",
     "- teaching and explanation rules:",
+    "- document-system contract:",
 )
 
 

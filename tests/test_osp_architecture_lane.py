@@ -7,10 +7,10 @@ REPO = Path(__file__).resolve().parents[1]
 LANE_SKILLS = {
     "osp-architecture-scan": "skills/osp-architecture/references/osp-architecture-scan.md",
     "osp-baseline": "skills/osp-integrated-acceptance/references/osp-baseline.md",
-    "osp-doc-review": "skills/osp-doc/references/osp-doc-review.md",
+    "osp-doc-review": "skills/osp-doc-review/references/osp-doc-review.md",
     "osp-bug-framing": "skills/osp-bug/references/osp-bug-framing.md",
     "osp-decompose": "skills/osp-decompose/references/osp-decompose.md",
-    "osp-propagate": "skills/osp-doc/references/osp-propagate.md",
+    "osp-propagate": "skills/osp-propagate/references/osp-propagate.md",
     "osp-integrated-acceptance": "skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md",
 }
 
@@ -78,7 +78,7 @@ def test_baseline_contract_has_record_verify_and_p0():
 
 
 def test_doc_review_contract_checks_sad_and_plain_language():
-    text = read("skills/osp-doc/references/osp-doc-review.md")
+    text = read("skills/osp-doc-review/references/osp-doc-review.md")
     for token in (
         "SAD",
         "change-level TRD",
@@ -116,7 +116,7 @@ def test_decompose_contract_enforces_child_cap_and_traces():
 
 
 def test_propagate_contract_updates_sad_and_docs_index():
-    text = read("skills/osp-doc/references/osp-propagate.md")
+    text = read("skills/osp-propagate/references/osp-propagate.md")
     for token in (
         "change-level TRD",
         "SAD views",

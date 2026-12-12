@@ -1,4 +1,4 @@
-"""K103/K107 skill surface: 31 registered skills, phase labels, merged references, contracts."""
+"""K103/K109 skill surface: 36 registered skills, phase labels, merged references, contracts."""
 
 from pathlib import Path
 
@@ -9,6 +9,7 @@ PHASES = {
     "Requirements & product": (
         "osp-problem-definition",
         "osp-prd",
+        "osp-trd",
         "osp-decompose",
         "osp-feature",
         "osp-mvp",
@@ -19,7 +20,7 @@ PHASES = {
         "osp-watchdog",
         "osp-board",
         "osp-pr",
-        "osp-doc",
+        "osp-propagate",
         "osp-init",
         "osp-status",
         "osp-why",
@@ -35,6 +36,9 @@ PHASES = {
         "osp-build",
         "osp-refactor",
         "osp-algorithm",
+        "osp-sad",
+        "osp-adr",
+        "osp-spec",
         "old-school-programming",
         "serena",
     ),
@@ -42,6 +46,7 @@ PHASES = {
         "osp-bug",
         "osp-experiment",
         "osp-code-review",
+        "osp-doc-review",
         "osp-integrated-acceptance",
         "osp-tdd",
     ),
@@ -54,12 +59,10 @@ MERGED = {
         "deep-recon",
         "advanced-elicitation",
     ),
-    "osp-prd": ("product-brief", "prfaq", "ux"),
     "osp-decompose": ("create-epics-and-stories",),
     "osp-triage": ("dispatch",),
     "osp-board": ("sprint-planning",),
     "osp-pr": ("merge",),
-    "osp-doc": ("propagate", "doc-review"),
     "osp-init": ("bootstrap", "project-context", "customize"),
     "osp-status": ("help",),
     "osp-architecture": ("architecture-design", "architecture-scan"),
@@ -72,6 +75,7 @@ MERGED = {
 }
 
 CONTRACTS = ("worklog", "extension")
+REMOVED = ("osp-doc", "osp-product-brief", "osp-prfaq", "osp-ux")
 
 TRIGGERS = {
     "old-school-programming": ("writing", "modifying code"),
@@ -86,7 +90,9 @@ TRIGGERS = {
     "osp-codebase-design": ("deep modules", "domain model", "prototype"),
     "osp-correct-course": ("mid-execution change",),
     "osp-decompose": ("epics",),
-    "osp-doc": ("documents", "propagate", "review"),
+    "osp-adr": ("adr", "decision", "plain-language"),
+    "osp-doc-review": ("review", "consistency"),
+    "osp-propagate": ("propagate", "write-back"),
     "osp-experiment": ("experiment", "evidence"),
     "osp-feature": ("feature", "product behavior"),
     "osp-init": ("initialize", "bootstrap", "customization"),
@@ -94,7 +100,10 @@ TRIGGERS = {
     "osp-mvp": ("mvp", "empty repository"),
     "osp-party-mode": ("party mode", "roundtable"),
     "osp-pr": ("pr", "merge"),
-    "osp-prd": ("prd", "product brief", "prfaq", "ux"),
+    "osp-prd": ("prd", "phase", "requirements"),
+    "osp-sad": ("sad", "arc42", "decision log"),
+    "osp-spec": ("spec", "implementation", "acceptance"),
+    "osp-trd": ("trd", "technical route", "phase"),
     "osp-problem-definition": ("problem", "brainstorm", "deep recon", "pre-mortem"),
     "osp-refactor": ("refactor", "behavior-preserving"),
     "osp-retrospective": ("retrospective",),
@@ -116,7 +125,7 @@ def description(name):
     raise AssertionError(f"{name}: no description")
 
 
-def test_exactly_the_31_expected_skills_are_registered():
+def test_exactly_the_36_expected_skills_are_registered():
     names = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
     expected = {name for names in PHASES.values() for name in names}
     assert names == expected, names ^ expected
@@ -158,4 +167,6 @@ def test_attention_and_watchdog_have_full_references():
 def test_removed_skills_are_gone():
     removed = {f"osp-{mode}" for modes in MERGED.values() for mode in modes}
     for name in removed:
+        assert not (SKILLS / name).exists(), name
+    for name in REMOVED:
         assert not (SKILLS / name).exists(), name
