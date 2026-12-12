@@ -14,7 +14,7 @@ and UX work.
 | 2 | framing + parent Spec | pm (worker lead) + architect | eight-section parent Refactor Spec; requirement commit | framing + requirement commit | goal confirmation |
 | 3 | full scan | `osp-architecture-scan` mode `full` | `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
 | 4 | behavior baseline | `osp-baseline` mode `refactor` record | `## Behavior baseline` | baseline | No |
-| 5 | target design | `osp-codebase-design` + `osp-architecture-design` | ADR draft with plain-language summary + SAD view deltas; a change TRD only when the technical route changes | target design | No |
+| 5 | target design | `osp-codebase-design` + `osp-architecture-design` | ADR draft with plain-language summary + SAD view deltas; finalizes the TRD opened at framing when the route changes | target design | No |
 | 6 | doc review | `osp-doc-review` | `## Document review` | design review | No |
 | 7 | target decision | client | target/one-way ticket; ADR accepted | decision | one-way ticket; reversible may batch |
 | 8 | ticket execution | `osp-implement-spec` refactor mode | expand -> migrate -> contract tickets on the parent branch | per ticket | No |

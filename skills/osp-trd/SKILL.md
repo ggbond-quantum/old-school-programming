@@ -10,8 +10,8 @@ route changes.
 
 ## Trigger
 
-- A change introduces or replaces a technical route: a new algorithm, a new
-  interface or protocol, a new store or transport, or a new runtime dependency.
+- Problem definition is complete and the six dimensions show a change to the
+  technical route: start the TRD in the requirements stage.
 - Not for a routine change the Spec can constrain.
 
 ## Modes

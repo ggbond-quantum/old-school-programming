@@ -8,11 +8,14 @@ an ad-hoc edit.
 
 ## When / When not
 
-Use in the requirements stage:
+Use as soon as problem definition is complete and the repeat is confirmed:
 
 - open a new phase for a new feature or a major change;
 - update the current phase while it is open;
 - validate the baseline without editing it.
+
+A T-small fix keeps its small Spec as the requirement artifact and skips this
+step; it touches the PRD only when the work changes product scope.
 
 Do not use it for a technical route (TRD), the current architecture (SAD), an
 implementation spec (Spec), UX methodology, or a second "current" copy.

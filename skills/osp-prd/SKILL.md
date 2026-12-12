@@ -10,8 +10,8 @@ phase.
 
 ## Trigger
 
-- In the requirements stage: open a new phase, update the current one, or
-  validate the baseline.
+- Problem definition is complete (the repeat is confirmed): write or update the
+  PRD overview and the phase document.
 - Not for technical requirements, architecture, or implementation specs.
 
 ## Modes

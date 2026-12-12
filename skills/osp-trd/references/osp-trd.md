@@ -7,10 +7,14 @@ technical route changes; a routine change carries its constraints in the Spec.
 
 ## When / When not
 
-Use when the change introduces or replaces a technical route: a new algorithm,
-a new interface or protocol, a new store or transport, a new runtime
-dependency, or a new failure model. A T-large change that moves the route uses
-one; a T-medium change that moves it uses one too.
+Use when problem definition is complete and the change introduces or replaces a
+technical route: a new algorithm, a new interface or protocol, a new store or
+transport, a new runtime dependency, or a new failure model. A T-large change
+that moves the route uses one; a T-medium change that moves it uses one too.
+
+Start it in the requirements stage, right after the repeat is confirmed; the
+architecture design stage fills the route chapters and freezes it before
+acceptance. A TRD opened at framing and never finalized blocks the done gate.
 
 Do not use it for a routine feature or bug the Spec can constrain, to describe
 the current architecture (SAD), to state acceptance (Spec), or to record why a
