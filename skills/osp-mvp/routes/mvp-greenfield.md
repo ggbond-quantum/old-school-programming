@@ -12,7 +12,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 1 | intake | router | `K<n>`, type `mvp`, T-large, entry checks, four-gate budget | intake | No |
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition`; living PRD overview + phase document; TRD when a major route change appears; parent Spec skeleton; requirement commit | requirement commit + G1 | Yes (G1) |
 | 3 | MVP scope | pm (worker lead) | In/out list, success metric, demo path -> PRD phase feature list + phase table + parent Spec acceptance themes | delta + G2 | Yes (G2) |
-| 4 | greenfield recon | architect | `osp-architecture-scan` mode `greenfield`: repository, documents, toolchain, external dependencies, reference implementations, constraints, unknowns; receipt; no invented import graph | scan | No |
+| 4 | greenfield recon | architect | Repository, documents, toolchain, external dependencies, reference implementations, constraints, and unknowns; every claim cites a reachable source; no invented import graph | recon | No |
 | 5 | UX contract (conditional) | pm | `osp-prd` only when the MVP has a user-visible interface -> phase behavior and flows in the PRD | delta | No |
 | 6 | domain model | architect | `osp-domain-modeling` -> `docs/CONTEXT.md` + SAD delta proposal | delta | No |
 | 7 | initial codebase design | architect | `osp-codebase-design` blank-slate mode -> module map and seams -> SAD 05/08 + TRD module chapter | delta | No |
@@ -62,9 +62,8 @@ separate gates; this accounting is scoped to the MVP route.
 
 ## Lane skills
 
-`osp-architecture-scan` mode `greenfield`, `osp-codebase-design` blank-slate
-mode, `osp-architecture-design` bootstrap mode, and
-`osp-integrated-acceptance` mvp mode. `osp-problem-definition`,
+`osp-codebase-design` blank-slate mode, `osp-architecture-design` bootstrap
+mode, and `osp-integrated-acceptance` mvp mode. `osp-problem-definition`,
 `osp-domain-modeling`, `osp-prd`, `osp-doc-review`, `osp-build`,
 `osp-implement-spec`, `osp-tdd`, `osp-propagate`, and `osp-merge` are reused
 unchanged.
@@ -123,8 +122,8 @@ The parent row moves to `done` only when all of the following hold:
 - [ ] `K<n>` is `doing`; `.osp/plan.md` mirrors the parent Spec criteria.
 - [ ] The PRD overview and the phase 1 document exist before G1.
 - [ ] The MVP in/out list, success metric, and demo path are recorded before G2.
-- [ ] The greenfield recon artifact exists with a receipt and no invented
-      import graph.
+- [ ] The greenfield recon records reachable sources, explicit unknowns, and no
+      invented import graph.
 - [ ] The SAD, change TRD, ADR(s) with the plain-language summary, and the
       decision log seed exist before the design review.
 - [ ] `osp-doc-review` ran before G3; no open Blocker/High.
@@ -151,7 +150,7 @@ The parent row moves to `done` only when all of the following hold:
 - Teaching rules: `../../osp-workflow/teaching.md`
 - Size rubric: `../../osp-triage/triage.md`
 - Agile child lane: `../../osp-feature/routes/feature-agile.md`
-- Lane skills: `osp-architecture-scan`, `osp-codebase-design`,
-  `osp-architecture-design`, `osp-domain-modeling`, `osp-prd`, `osp-doc-review`,
-  `osp-propagate`, `osp-integrated-acceptance`
+- Lane skills: `osp-codebase-design`, `osp-architecture-design`,
+  `osp-domain-modeling`, `osp-prd`, `osp-doc-review`, `osp-propagate`,
+  `osp-integrated-acceptance`
 - Attention tickets: `/osp-attention`

@@ -1,9 +1,9 @@
 # Bug Refactor Lane — T-large
 
 This route is loaded by `osp-bug` after triage. A T-large Bug uses the refactor
-method: record the behavior contract and the failing signature, reach a
-structural target in batches, then land the defect fix as the final batch.
-Shared gates live in `../../osp-workflow/protocol.md`.
+method: clarify the refactor content, record the behavior contract and the
+failing signature, reach a structural target in batches, then land the defect
+fix as the final batch. Shared gates live in `../../osp-workflow/protocol.md`.
 
 ## Stage table
 
@@ -11,19 +11,18 @@ Shared gates live in `../../osp-workflow/protocol.md`.
 |---|---|---|---|---|---|
 | 1 | intake | router | Parent Bug `K<n>`, size T-large, severity | intake | P0 notification |
 | 2 | framing + parent Spec | pm (worker lead) + client | `osp-bug-framing`; parent Bug Spec from `templates/spec/bug-spec.md`; requirement commit | framing + requirement commit | Yes, once |
-| 3 | impact analysis | architect | `osp-architecture-scan` mode `impact`: `.osp/context/scans/K<n>-impact.md` + receipt | impact | No |
+| 3 | refactor discovery | architect | `osp-refactor` Step 1: impact analysis, target-area map, callers, data flow, tests, `file:line` evidence, `## Refactor brief`; Serena when available, else file reads + grep | discovery | No |
 | 4 | behavior baseline | engineer + architect | `osp-baseline` mode `refactor`: `## Behavior baseline`; the defect path is marked as the known failing signature | baseline | No |
-| 5 | full-repo scan | architect | `osp-architecture-scan` mode `full`: `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
-| 6 | target design | architect | `osp-codebase-design` + `osp-architecture-design`: ADR(s) with plain-language summary + SAD/change-TRD deltas; `osp-prototype` only when a question cannot be settled on paper | delta | No |
-| 7 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD consistency) | design review | No |
-| 8 | target decision | client | One-way target ticket; ADR accepted; plain-language summary referenced | decision | Yes |
-| 9 | structural batches | engineer | `osp-implement-spec` refactor mode: expand -> migrate -> contract tickets on the parent branch; the baseline stays green except the known defect path | per batch | No |
-| 10 | fix batch | engineer | `osp-tdd` RED -> root cause -> fix -> GREEN regression; the regression stays; the fix is the final batch | fix review | No |
-| 11 | verify + review | engineer + reviewer | Baseline verify + regression evidence + `osp-code-review` refactor lens for structural batches; full review for the fix batch | verify + review | No |
-| 12 | propagation | architect | `osp-propagate`: change TRD / SAD views + decision log / ADR links / docs index / module map updated | propagation | No |
-| 13 | post-propagation review | reviewer | `osp-doc-review`: second `## Document review` verdict | design review | No |
-| 14 | integrated acceptance | router + client | `osp-integrated-acceptance` refactor mode + `osp-merge`: tickets done, baseline verify, structure goal, observed behavior gone, regression retained, one merge+accept ticket | integrated acceptance + merge | Yes |
-| 15 | writeback + close | worker lead / reviewer; router closes | Parent done gate | done | No |
+| 5 | target design | architect | `osp-codebase-design` + `osp-architecture-design`: ADR(s) with plain-language summary + SAD/change-TRD deltas; `osp-prototype` only when a question cannot be settled on paper | delta | No |
+| 6 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD consistency) | design review | No |
+| 7 | target decision | client | One-way target ticket; ADR accepted; plain-language summary referenced | decision | Yes |
+| 8 | structural batches | engineer | `osp-implement-spec` refactor mode: expand -> migrate -> contract tickets on the parent branch; the baseline stays green except the known defect path | per batch | No |
+| 9 | fix batch | engineer | `osp-tdd` RED -> root cause -> fix -> GREEN regression; the regression stays; the fix is the final batch | fix review | No |
+| 10 | verify + review | engineer + reviewer | Baseline verify + regression evidence + `osp-code-review` refactor lens for structural batches; full review for the fix batch | verify + review | No |
+| 11 | propagation | architect | `osp-propagate`: change TRD / SAD views + decision log / ADR links / docs index / module map updated | propagation | No |
+| 12 | post-propagation review | reviewer | `osp-doc-review`: second `## Document review` verdict | design review | No |
+| 13 | integrated acceptance | router + client | `osp-integrated-acceptance` refactor mode + `osp-merge`: tickets done, baseline verify, structure goal, observed behavior gone, regression retained, one merge+accept ticket | integrated acceptance + merge | Yes |
+| 14 | writeback + close | worker lead / reviewer; router closes | Parent done gate | done | No |
 
 The parent Bug Spec is the requirement commit at stage 2. The architecture
 documents stay uncommitted in the item worktree and join the delivery
@@ -33,9 +32,8 @@ post-review batch after the final code review, before merge.
 
 | Gate | Artifact | Owner | Rule |
 |---|---|---|---|
-| impact | `.osp/context/scans/K<n>-impact.md` + receipt | architect | Runs after framing and before the baseline and the full scan |
+| discovery | `## Refactor brief` | architect | Impact analysis and the 12 dimensions answered; `file:line` evidence; no load-bearing unknown; Serena used when available |
 | baseline | `## Behavior baseline` | engineer + architect | `osp-baseline` records the behavior contract and the known defect path before the first structural change |
-| scan | `.osp/context/scans/K<n>-architecture-scan.md` + receipt | architect | `full` mode after impact and before target design |
 | target design | ADR + SAD/change-TRD deltas | architect | `osp-codebase-design` + `osp-architecture-design`; one-way target gets an ADR and the client decision |
 | design review | `## Document review` | reviewer | `osp-doc-review` before the target decision and after propagation |
 | target decision | one-way target ticket | client | A rejected target returns to design |
@@ -69,10 +67,10 @@ GREEN, and review/acceptance are never skipped. The full rule lives in
       the acceptance criteria.
 - [ ] `osp-bug-framing` recorded the expectation source; contested
       expectations went through `osp-problem-definition`.
-- [ ] Impact analysis exists with `file:line` evidence.
+- [ ] `## Refactor brief` records the impact analysis and 12-dimension
+      discovery with `file:line` evidence and no load-bearing unknown; the
+      Serena path or fallback is recorded.
 - [ ] `## Behavior baseline` exists with the known defect path recorded.
-- [ ] The full-repo scan artifact exists, cites `file:line`, and has a receipt
-      matching HEAD.
 - [ ] The target design, ADR summary, and SAD/change-TRD deltas exist; one
       writer.
 - [ ] `osp-doc-review` has no open Blocker/High before the target decision.
@@ -95,7 +93,6 @@ GREEN, and review/acceptance are never skipped. The full rule lives in
 - Protocol: `../../osp-workflow/protocol.md`
 - Size rubric: `../../osp-triage/triage.md`
 - Refactor method: `../../osp-refactor/SKILL.md`
-- Scan: `../../osp-architecture-scan/SKILL.md`
 - Baseline: `../../osp-integrated-acceptance/references/osp-baseline.md`
 - Integrated acceptance: `../../osp-integrated-acceptance/SKILL.md`
 - Attention tickets: `/osp-attention`

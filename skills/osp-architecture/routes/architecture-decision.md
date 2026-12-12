@@ -12,7 +12,7 @@ and the decision-support ADR.
 |---|---|---|---|---|---|---|
 | 1 | Intake | architect (user-initiated decision lead) | client question | `K<n>`, scope, decision question, decision class | triage recorded; class = one-way / two-way | — |
 | 2 | Framing | architect + client | the question, scope, constraints | confirmed problem, boundaries, acceptance, decision question | framing gate; client confirms | — |
-| 3 | Full-repo scan | architect | repo at HEAD | `.osp/context/architecture-scan.md` + receipt | every assertion carries `file:line` evidence | checkpoint explanation |
+| 3 | Full-repo scan | architect | repo at HEAD | `.osp/context/architecture-scan.md` | repository tree, module boundaries, imports/coupling, data pipelines, schemas, entry points, and tests; every assertion carries `file:line` evidence and no edge is invented | checkpoint explanation |
 | 4 | Domain model | architect | scan, client vocabulary | `docs/CONTEXT.md` + glossary delta | delta uses the glossary | checkpoint explanation |
 | 5 | Codebase design | architect | scan, glossary | TRD module/seam map + conventions delta | deep-module boundaries justified | checkpoint explanation |
 | 6 | Architecture design | architect | stages 3–5 outputs | TRD spine + NFR sweep + component map + **ADR draft with brief** | design methods followed; brief written | checkpoint explanation |
@@ -65,8 +65,8 @@ the enabled `checks`, document requirements, and the attached skill;
       class, budget, links, and capabilities.
 - [ ] Framing recorded the decision question, scope, constraints, and
       acceptance; the client confirmed.
-- [ ] Full-repo scan exists with `file:line` evidence and a receipt matching
-      HEAD.
+- [ ] Full-repo scan exists with `file:line` evidence and no load-bearing
+      unknown.
 - [ ] Domain/glossary, codebase design, and architecture design outputs exist;
       one ADR/TRD writer.
 - [ ] The ADR carries the plain-language summary; the reviewer checked it.

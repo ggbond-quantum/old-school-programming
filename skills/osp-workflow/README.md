@@ -44,7 +44,7 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 | Bug child rules (diagnostic/scope-change/duplicate) | `skills/osp-bug/references/osp-bug.md` |
 | Bug framing method | `skills/osp-bug-framing/SKILL.md` |
 | Architecture spine method | `skills/osp-architecture-design/SKILL.md` |
-| Architecture scan method | `skills/osp-architecture-scan/SKILL.md` |
+| Refactor discovery and execution | `skills/osp-refactor/SKILL.md` |
 | Experiment freeze detail and verdict enums | `skills/osp-experiment/SKILL.md` + `routes/experiment-validation.md` |
 | Refactor method | `skills/osp-refactor/SKILL.md` |
 | T-large lane execution | `skills/osp-feature/routes/feature-refactor.md`, `skills/osp-bug/routes/bug-refactor.md`, `osp-build` (implement-spec mode), `osp-integrated-acceptance` |

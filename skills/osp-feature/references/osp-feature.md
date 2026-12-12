@@ -79,6 +79,6 @@ the Feature's decision; a scope change follows the Feature's size path.
 - Design methods: `../osp-codebase-design/SKILL.md`,
   `../osp-architecture-design/SKILL.md`
 - Refactor method: `../osp-refactor/SKILL.md`
-- Lane skills: `osp-architecture-scan`, `osp-baseline`, `osp-doc-review`,
-  `osp-propagate`, `osp-integrated-acceptance`
+- Lane skills: `osp-baseline`, `osp-doc-review`, `osp-propagate`,
+  `osp-integrated-acceptance`
 - Experiment: `../osp-experiment/SKILL.md`

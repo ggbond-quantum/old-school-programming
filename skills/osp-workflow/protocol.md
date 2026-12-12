@@ -371,9 +371,10 @@ framing -> behavior baseline -> scan -> target design -> design review
 
 - **Baseline**: `osp-baseline` mode `refactor` records the behavior contract
   before the first structural change; a Bug lane marks the known defect path.
-- **Scan**: `osp-architecture-scan` (`full`; Bug also `impact`) writes
-  `.osp/context/scans/K<n>-*.md` with `file:line` and a receipt; no scan, no
-  target design.
+- **Discovery**: `osp-refactor` Step 1 maps the target area, callers, data
+  pipelines, tests, and impact radius with `file:line`; it writes
+  `## Refactor brief` and records the Serena path or the file-read fallback.
+  No discovery, no target design.
 - **Target design**: `osp-codebase-design` + `osp-architecture-design`; a
   one-way target gets an ADR and the client decision.
 - **Design review**: `osp-doc-review` checks all durable documents,

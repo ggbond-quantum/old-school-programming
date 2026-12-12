@@ -1,16 +1,16 @@
 ---
 name: osp-refactor
-description: '[Design & refactoring] Apply the refactor method inside a T-large Feature or Bug: behavior baseline, target design, expand/migrate/contract batches, and the refactor lens. Not a work type or standalone item.'
+description: '[Design & refactoring] Clarify and execute a behavior-preserving refactor inside a T-large Feature or Bug: a 12-dimension Refactor brief, characterization tests, and small test-driven batches. Not a work type or standalone item.'
 ---
 
 # OSP Refactor
 
-Apply the refactor method inside a T-large Feature or Bug.
+Clarify and execute a behavior-preserving refactor inside a T-large Feature or Bug.
 
 ## Trigger
 
-- Apply the refactor method inside a T-large Feature or Bug lane.
-- Not a work type or standalone work item.
+- Clarify and execute refactor content inside a T-large Feature or Bug.
+- Not a work type or standalone item.
 
 ## Modes
 
@@ -25,9 +25,14 @@ Apply the refactor method inside a T-large Feature or Bug.
 
 ## Stop
 
-- Stop at the boundary defined in `references/osp-refactor.md`; never self-accept.
+- Stop at a behavior change; hand it to the Feature/Bug final behavior batch.
 
 ## References
 
 - Full contract: `references/osp-refactor.md`
 - Shared stage and gate contract: `../osp-workflow/protocol.md`
+- Feature lane: `../osp-feature/routes/feature-refactor.md`
+- Bug lane: `../osp-bug/routes/bug-refactor.md`
+- Baseline: `../osp-integrated-acceptance/references/osp-baseline.md`
+- Code intelligence: `../serena/SKILL.md` (optional; fallback file reads + grep)
+- Code review: `../osp-code-review/SKILL.md`

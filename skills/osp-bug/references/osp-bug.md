@@ -21,7 +21,7 @@ in `../osp-triage/triage.md` and choose the lane.
 |---|---|---|
 | T-small | `routes/bug-agile.md` | `.osp/plan.md` is the primary document; client confirmation is batched |
 | T-medium | `routes/bug-agile.md` | Bug Spec from `templates/spec/bug-spec.md`; one framing confirmation |
-| T-large | `routes/bug-refactor.md` | impact scan, behavior baseline, full scan, target design, decision, structural batches, fix batch, propagation, integrated acceptance |
+| T-large | `routes/bug-refactor.md` | refactor discovery, behavior baseline, target design, decision, structural batches, fix batch, propagation, integrated acceptance |
 
 A T-large Bug uses the refactor method; it does not switch to
 `osp-architecture`. It is one parent Spec, one parent branch
@@ -89,5 +89,5 @@ behavior-preserving; the defect fix is the final batch.
 - RED/GREEN method: `../osp-tdd/SKILL.md`
 - Refactor method: `../osp-refactor/SKILL.md`
 - Bug Spec template: `templates/spec/bug-spec.md`
-- Lane skills: `osp-architecture-scan`, `osp-baseline`, `osp-doc-review`,
-  `osp-propagate`, `osp-integrated-acceptance`
+- Lane skills: `osp-baseline`, `osp-doc-review`, `osp-propagate`,
+  `osp-integrated-acceptance`

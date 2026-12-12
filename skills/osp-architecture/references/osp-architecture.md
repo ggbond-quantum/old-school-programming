@@ -90,6 +90,5 @@ the client decision is the acceptance.
 - Roundtable: `../osp-workflow/roundtable.md`
 - Size rubric: `../osp-triage/triage.md`
 - Architecture design method: `../osp-architecture-design/SKILL.md`
-- Architecture scan method: `../osp-architecture-scan/SKILL.md`
 - Domain model: `../osp-codebase-design/references/osp-domain-modeling.md`
 - Codebase design: `../osp-codebase-design/SKILL.md`

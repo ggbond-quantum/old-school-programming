@@ -1,9 +1,10 @@
 # Feature Refactor Lane — T-large
 
 This route is loaded by `osp-feature` after triage. A T-large Feature delivers
-its behavior through the refactor method: record the existing behavior, reach a
-structural target in batches, then land the Feature's behavior as the final
-batch. Shared gates live in `../../osp-workflow/protocol.md`.
+its behavior through the refactor method: clarify the refactor content, record
+the existing behavior, reach a structural target in batches, then land the
+Feature's behavior as the final batch. Shared gates live in
+`../../osp-workflow/protocol.md`.
 
 ## Stage table
 
@@ -12,7 +13,7 @@ batch. Shared gates live in `../../osp-workflow/protocol.md`.
 | 1 | intake | router | Parent work item `K<n>`, size T-large, route refactor | intake | No |
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition`; parent Spec + PRD; TRD when a major route change appears; requirement commit | requirement commit + framing tickets | Yes |
 | 3 | behavior baseline | engineer + architect | `osp-baseline` mode `refactor`: `## Behavior baseline` in the Spec | baseline | No |
-| 4 | full-repo scan | architect | `osp-architecture-scan` mode `full`: `.osp/context/scans/K<n>-architecture-scan.md` + receipt | scan | No |
+| 4 | refactor discovery | architect | `osp-refactor` Step 1: target-area map, callers, data flow, tests, `file:line` evidence, impact radius, and `## Refactor brief`; Serena when available, else file reads + grep | discovery | No |
 | 5 | target design | architect | `osp-codebase-design` + `osp-architecture-design`: ADR(s) with plain-language summary + SAD/change-level TRD deltas; `osp-prototype` only when a question cannot be settled on paper | delta | No |
 | 6 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD consistency) | design review | No |
 | 7 | target decision | client | One-way target ticket; ADR accepted; plain-language summary referenced | decision | Yes |
@@ -33,7 +34,7 @@ after the final code review, before merge.
 | Gate | Artifact | Owner | Rule |
 |---|---|---|---|
 | baseline | `## Behavior baseline` | engineer + architect | `osp-baseline` records before the first structural change and stays green per batch and at acceptance |
-| scan | `.osp/context/scans/K<n>-architecture-scan.md` + receipt | architect | `full` mode after framing and before target design |
+| discovery | `## Refactor brief` | architect | All 12 dimensions answered; `file:line` evidence; no load-bearing unknown; Serena used when available |
 | target design | ADR + SAD/change-TRD deltas | architect | `osp-codebase-design` + `osp-architecture-design`; one-way target gets an ADR and the client decision |
 | design review | `## Document review` | reviewer | `osp-doc-review` before the target decision and after propagation |
 | target decision | one-way target ticket | client | A rejected target returns to design |
@@ -58,8 +59,9 @@ after the final code review, before merge.
       acceptance criteria.
 - [ ] `## Behavior baseline` is recorded and green before the first structural
       change.
-- [ ] The full-repo scan artifact exists, cites `file:line`, and has a receipt
-      matching HEAD.
+- [ ] `## Refactor brief` records the 12-dimension discovery with `file:line`
+      evidence, the impact radius, and no load-bearing unknown; the Serena path
+      or fallback is recorded.
 - [ ] The target design, ADR summary, and SAD/change-TRD deltas exist; one
       writer.
 - [ ] `osp-doc-review` has no open Blocker/High before the target decision.
@@ -89,7 +91,6 @@ and it is never a gate.
 - Protocol: `../../osp-workflow/protocol.md`
 - Size rubric: `../../osp-triage/triage.md`
 - Refactor method: `../../osp-refactor/SKILL.md`
-- Scan: `../../osp-architecture-scan/SKILL.md`
 - Baseline: `../../osp-integrated-acceptance/references/osp-baseline.md`
 - Integrated acceptance: `../../osp-integrated-acceptance/SKILL.md`
 - Attention tickets: `/osp-attention`

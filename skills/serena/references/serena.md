@@ -68,7 +68,7 @@ work item; read existing memories only, and never write memories that duplicate
 | Refactor impact inventory | Record callers and implementations before the baseline and after each batch | `find_referencing_symbols`, `find_implementations`, `get_symbols_overview` |
 | Implementation | Locate the seam; edit with the normal file editor | `get_symbols_overview`, `find_symbol` |
 | Review | Read-only diagnostics and blast-radius checks; the diff and tests stay the evidence | `get_diagnostics_for_file`, `find_referencing_symbols` |
-| Architecture scan | Build a `file:line` evidence map of modules, symbols, and references | `find_symbol`, `find_referencing_symbols` |
+| Refactor discovery | Build a `file:line` evidence map of modules, symbols, and references for a refactor | `find_symbol`, `find_referencing_symbols` |
 
 Skip Serena when the file is small, the target is documentation or
 configuration, the language setup is absent or broken, or one file read is

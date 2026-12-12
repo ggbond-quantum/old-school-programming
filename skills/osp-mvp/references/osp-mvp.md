@@ -80,4 +80,3 @@ A failing check refuses `mvp` and names the correct route.
 - Entry checklist: `../osp-triage/triage.md`
 - Document system: `../osp-workflow/doc-system.md`
 - Architecture design method: `../osp-architecture-design/SKILL.md`
-- Architecture scan method: `../osp-architecture-scan/SKILL.md`

@@ -2,57 +2,103 @@
 
 ## Purpose
 
-Provide the behavior-preserving method used inside a T-large Feature or Bug
-lane. It is a method, not a work type: there is no standalone refactor item and
-no `refactor` board type.
+Provide a behavior-preserving refactor method for a T-large Feature or Bug. It
+is a method, not a work type: there is no standalone refactor item and no
+`refactor` board type.
 
 ## When / When not
 
-Use inside `feature-refactor.md` and `bug-refactor.md` for the structural
-batches of a T-large change.
+Use inside `feature-refactor.md` and `bug-refactor.md` when the structural work
+needs its content clarified before implementation.
 
 Do not use for a T-small/T-medium Feature or Bug, a standalone refactor request,
 or a behavior change that is not part of a T-large lane.
 
-## Inputs
+## Step 1 — Clarify the refactor content
 
-- The parent Spec and its behavior contract.
-- The scan artifact and the target design (ADR, SAD/change-TRD deltas).
-- The current branch and the project verification commands.
+Inputs: the parent Spec and its behavior contract, the target area, and the
+repository at HEAD.
 
-## Method
+1. Map the target area: modules, callers, data flow, tests, and the impact
+   radius. Every load-bearing claim carries `file:line` evidence; record
+   unknowns and never invent an import edge.
+2. If the Serena MCP is installed, load `skills/serena/SKILL.md` and query
+   symbols, definitions, and references before broad file reads. The fallback
+   is file reads + grep. Record the path used: `tool: serena` or
+   `fallback: file reads + grep`.
+3. Judge the 12 dimensions below as **keep**, **change**, or **N/A + reason**.
+4. Write `## Refactor brief` in the parent Spec.
 
-1. Record the Behavior baseline with `osp-baseline` mode `refactor` before the
-   first structural change. A red baseline blocks the structural batches; a Bug
-   lane marks the known defect path.
-2. Design the target and the batch plan: the target module/seam, the deletion
-   test, and the expand -> migrate -> contract order. A one-way target gets an
-   ADR and the client decision.
-3. Execute one structural batch at a time on the parent branch. Keep public
-   behavior and public assertions unchanged; tests may move to a new seam.
-4. Keep the Feature behavior change or the Bug fix out of the structural
-   batches. It is the final batch and uses the normal RED/GREEN review.
-5. Verify the baseline after every batch and at acceptance. A behavior change
-   found inside a structural batch is a scope failure, not a refactor.
+| # | Dimension | Question | Brief entry |
+|---|---|---|---|
+| 1 | External behavior and contract | Which behavior, interfaces, data formats, or side effects must not change? | Invariants + characterization tests |
+| 2 | Code structure | Where does the current structure obstruct understanding or change? | Structure problem and target shape |
+| 3 | Responsibility allocation | Which unit does too much, too little, or sits in the wrong place? | Responsibility moves |
+| 4 | Dependency relations | Which dependencies are hidden, cyclic, or pointing the wrong way? | Dependency changes |
+| 5 | Abstraction and interfaces | Which abstraction leaks, is too wide, or too narrow? | Interface changes |
+| 6 | Duplication and variation points | What should be merged, and what should vary separately? | Consolidation and seam strategy |
+| 7 | Readability and cognitive load | What requires jumping across modules to understand one concept? | Readability actions |
+| 8 | Module boundaries and architecture | Are boundaries drawn in the wrong place? | Boundary changes |
+| 9 | Test maintainability | Are tests brittle, duplicated, or slow? | Test refactor strategy |
+| 10 | Internal API and data representation | Are internal APIs or data shapes awkward? | API and data changes |
+| 11 | Change cost and impact radius | How many callers, modules, and batches are affected? | Scope and order |
+| 12 | Risk and validation strategy | What is most likely to go wrong, and how is it verified or rolled back? | Risk table and validation plan |
+
+### `## Refactor brief`
+
+```markdown
+## Refactor brief
+
+- Goal / non-goals:
+- External behavior and contract:
+- Scope and target structure:
+- Dimension findings:
+- Batch plan:
+- Test and verification strategy:
+- Risks, rollback, and impact radius:
+```
+
+Content gate: all 12 dimensions have a conclusion; the behavior contract is
+explicit; every batch can be verified independently; no load-bearing unknown
+remains.
+
+## Step 2 — Refactor the code
+
+1. Record the Behavior baseline and add characterization or regression tests
+   first, fixing the current behavior; the baseline must be green.
+2. Execute one structural intent per batch. A seam with multiple callers uses
+   expand -> migrate -> contract; a single-caller local change may replace in
+   place.
+3. After every batch, run the focused tests and the full suite. Public behavior
+   and public assertions stay unchanged; tests may move to a new seam.
+4. Run `osp-code-review` with the refactor lens on every structural batch.
+5. If a batch requires a behavior change, stop. The behavior change belongs to
+   the Feature/Bug final batch, not to a structural batch.
 
 ## Gates
 
-- Baseline gate: the behavior baseline is recorded and green before the first
+- Content gate: the Refactor brief exists, all 12 dimensions are answered, and
+  the behavior contract is explicit.
+- Characterization gate: tests pin the current behavior before the first
   structural change.
-- Target gate: the target and batch plan exist before execution; a one-way
-  target has its ADR and client decision.
-- Batch gate: every batch is behavior-preserving and keeps the baseline green.
-- Review gate: `osp-code-review` refactor lens for the structural batches; the
-  final behavior/fix batch gets the normal full review.
-- Acceptance gate: baseline verify plus the structure goal; the final behavior
-  or fix evidence is separate.
+- Batch gate: every batch keeps the baseline green and changes no observable
+  behavior.
+- Review gate: the refactor lens has no open Blocker/High.
+- Acceptance gate: baseline verify plus the structure goal.
+
+## Outputs
+
+- `## Refactor brief` in the parent Spec.
+- Per-batch test and review evidence.
+- The structure-goal evidence at acceptance.
 
 ## Boundaries
 
+- No behavior change, defect fix, new dependency, or drive-by cleanup.
 - No standalone refactor type, branch, or merge.
-- No behavior change inside a structural batch.
 - No child Ks; one parent Spec and one parent branch.
-- No new dependency or drive-by fix inside a structural batch.
+- No design decision substituted for an ADR; a one-way target still goes
+  through `osp-architecture-design`.
 - No Handoff section; routing belongs to the role preflight and
   `.osp/capabilities.md`.
 
@@ -60,5 +106,7 @@ or a behavior change that is not part of a T-large lane.
 
 - Feature lane: `../osp-feature/routes/feature-refactor.md`
 - Bug lane: `../osp-bug/routes/bug-refactor.md`
+- Serena (optional): `../serena/SKILL.md`
 - Baseline: `../osp-integrated-acceptance/references/osp-baseline.md`
 - Code review: `../osp-code-review/SKILL.md`
+- Architecture design: `../osp-architecture-design/SKILL.md`
