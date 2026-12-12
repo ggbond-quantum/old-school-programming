@@ -177,16 +177,16 @@ def test_add_supports_mvp_type(tmp_path):
     assert row["type"] == "mvp"
 
 
-def test_add_supports_refactor_type(tmp_path):
+def test_add_refuses_retired_refactor_type(tmp_path):
     row, error = osp_board.add(
         tmp_path, "Refactor", "docs/specs/refactor.md", "refactor")
-    assert error is None
-    assert row["type"] == "refactor"
+    assert row is None
+    assert error and "unknown type 'refactor'" in error
 
 
 def test_unknown_type_refusal_lists_every_workflow_type(tmp_path):
     _, error = osp_board.add(tmp_path, "Nope", "", "nope")
-    expected = ("feature | bug | refactor | experiment | architecture | "
+    expected = ("feature | bug | experiment | architecture | "
                 "algorithm | mvp")
     assert error and expected in error
 

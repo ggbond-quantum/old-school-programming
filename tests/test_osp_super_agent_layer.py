@@ -22,7 +22,7 @@ def test_protocol_defines_the_three_lead_roles():
         "**Router**",
         "**Worker lead**",
         "**Decision lead**",
-        "Delivery: feature, bug, refactor, experiment, mvp",
+        "Delivery: feature, bug, experiment, mvp",
         "Decision: architecture, algorithm",
         "user-initiated",
     ):
@@ -131,11 +131,9 @@ def test_shared_skills_name_the_route_leads():
 def test_delivery_routes_have_no_am_checklist():
     routes = [
         "skills/osp-feature/routes/feature-agile.md",
-        "skills/osp-feature/routes/feature-architecture.md",
+        "skills/osp-feature/routes/feature-refactor.md",
         "skills/osp-bug/routes/bug-agile.md",
-        "skills/osp-bug/routes/bug-architecture.md",
-        "skills/osp-refactor/routes/refactor-agile.md",
-        "skills/osp-refactor/routes/refactor-architecture.md",
+        "skills/osp-bug/routes/bug-refactor.md",
         "skills/osp-experiment/routes/experiment-diagnostic.md",
         "skills/osp-experiment/routes/experiment-validation.md",
         "skills/osp-mvp/routes/mvp-greenfield.md",

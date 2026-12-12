@@ -1,4 +1,4 @@
-"""MVP workflow: seventh type, one greenfield route, four gates, and modes."""
+"""MVP workflow: sixth type, one greenfield route, four gates, and modes."""
 
 import re
 from pathlib import Path
@@ -87,26 +87,23 @@ def test_mvp_route_documents_and_version():
         "docs/CONTEXT.md",
         "root `VERSION`",
         "0.1.0",
-        "known / assumed / unknown",
-        "views/data-and-state.md",
     ):
         assert token in body, token
 
 
 def test_mvp_route_modes_are_documented():
-    assert "greenfield" in flat("skills/osp-architecture/references/osp-architecture-scan.md")
-    assert "product_code: none" in flat("skills/osp-architecture/references/osp-architecture-scan.md")
+    assert "greenfield" in flat("skills/osp-architecture-scan/references/osp-architecture-scan.md")
+    assert "product_code: none" in flat("skills/osp-architecture-scan/references/osp-architecture-scan.md")
     assert "Blank-slate mode (MVP)" in flat("skills/osp-codebase-design/references/osp-codebase-design.md")
-    assert "Bootstrap mode (MVP)" in flat("skills/osp-architecture/references/osp-architecture-design.md")
+    assert "Bootstrap mode (MVP)" in flat("skills/osp-architecture-design/references/osp-architecture-design.md")
     acceptance = flat("skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md")
     assert "MVP mode" in acceptance
     assert "clean environment" in acceptance
 
 
 def test_mvp_decomposition_limits_and_foundation():
-    body = flat("skills/osp-decompose/references/osp-decompose.md")
+    body = flat("skills/osp-mvp/routes/mvp-greenfield.md")
     for token in (
-        "MVP parent (greenfield)",
         "Exactly one foundation child",
         "Two to five vertical-slice children",
         "six children in total",
@@ -134,7 +131,7 @@ def test_mvp_done_definition():
 def test_triage_has_the_mvp_type_and_entry_checks():
     body = flat("skills/osp-triage/references/osp-triage.md")
     for token in (
-        "one of seven",
+        "one of six",
         "| mvp | delivery |",
         "| mvp | `osp-mvp` |",
         "grill ≤10 rounds",
@@ -157,18 +154,18 @@ def test_mvp_is_in_the_am_menu():
     assert 'skill = "osp-mvp"' in role
 
 
-def test_help_and_sad_record_seven_workflows():
+def test_help_and_sad_record_six_workflows():
     help_text = flat("skills/osp-status/references/osp-help.md")
-    assert "seven user-facing workflows" in help_text
+    assert "six user-facing workflows" in help_text
     assert "[MV]" in help_text
     assert "skills/osp-mvp/SKILL.md" in help_text
     assert "Never invent a workflow or a menu code outside this list." in help_text
 
     sad_01 = flat("docs/sad/01_introduction_and_goals.md")
-    assert "seven work types" in sad_01
+    assert "six work types" in sad_01
     assert "| MVP |" in sad_01
     sad_06 = flat("docs/sad/06_runtime_view.md")
-    assert "Seven lifecycles" in sad_06
+    assert "Six lifecycles" in sad_06
     assert "| MVP |" in sad_06
     sad_09 = flat("docs/sad/09_architecture_decisions.md")
     assert "2026-12-06-mvp-as-seventh-workflow" in sad_09

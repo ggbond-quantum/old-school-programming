@@ -41,7 +41,7 @@ def test_active_routes_do_not_cast_removed_roles():
     files = (
         "roles/pm/SKILL.md",
         "skills/osp-feature/routes/feature-agile.md",
-        "skills/osp-feature/routes/feature-architecture.md",
+        "skills/osp-feature/routes/feature-refactor.md",
         "skills/osp-mvp/routes/mvp-greenfield.md",
         "skills/osp-architecture/references/osp-architecture.md",
         "skills/osp-architecture/routes/architecture-decision.md",

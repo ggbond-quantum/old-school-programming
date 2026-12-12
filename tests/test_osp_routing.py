@@ -10,7 +10,7 @@ REPO = Path(__file__).resolve().parents[1]
 DOMAIN_SKILLS = {
     "osp-code-review": "skills/osp-code-review/SKILL.md",
     "osp-qa-generate-e2e-tests": "skills/osp-tdd/references/osp-qa-generate-e2e-tests.md",
-    "osp-architecture-design": "skills/osp-architecture/references/osp-architecture-design.md",
+    "osp-architecture-design": "skills/osp-architecture-design/SKILL.md",
     "osp-codebase-design": "skills/osp-codebase-design/SKILL.md",
     "osp-domain-modeling": "skills/osp-codebase-design/references/osp-domain-modeling.md",
     "osp-prototype": "skills/osp-codebase-design/references/osp-prototype.md",
@@ -23,15 +23,14 @@ DOMAIN_SKILLS = {
     "osp-experiment": "skills/osp-experiment/SKILL.md",
     "osp-architecture": "skills/osp-architecture/SKILL.md",
     "osp-algorithm": "skills/osp-algorithm/SKILL.md",
-    "osp-architecture-scan": "skills/osp-architecture/references/osp-architecture-scan.md",
+    "osp-architecture-scan": "skills/osp-architecture-scan/SKILL.md",
     "osp-baseline": "skills/osp-integrated-acceptance/references/osp-baseline.md",
     "osp-doc-review": "skills/osp-doc-review/references/osp-doc-review.md",
     "osp-trd": "skills/osp-trd/references/osp-trd.md",
     "osp-sad": "skills/osp-sad/references/osp-sad.md",
     "osp-adr": "skills/osp-adr/references/osp-adr.md",
     "osp-spec": "skills/osp-spec/references/osp-spec.md",
-    "osp-bug-framing": "skills/osp-bug/references/osp-bug-framing.md",
-    "osp-decompose": "skills/osp-decompose/SKILL.md",
+    "osp-bug-framing": "skills/osp-bug-framing/SKILL.md",
     "osp-propagate": "skills/osp-propagate/references/osp-propagate.md",
     "osp-integrated-acceptance": "skills/osp-integrated-acceptance/SKILL.md",
     "osp-receive-review": "skills/osp-receive-review/references/osp-receive-review.md",
@@ -250,14 +249,14 @@ def test_domain_skills_have_no_handoff_sections():
         assert "## Stage handoff" not in text, name
 
 
-def test_workflow_type_count_is_seven():
+def test_workflow_type_count_is_six():
     for path in sorted((REPO / "skills").glob("osp-*/SKILL.md")):
         text = path.read_text(encoding="utf-8")
         assert "five type workflows" not in text, path
-        assert "six type workflows" not in text, path
+        assert "seven type workflows" not in text, path
     for name in ("osp-feature", "osp-bug"):
         text = (REPO / "skills" / name / "references" / f"{name}.md").read_text(encoding="utf-8")
-        assert "seven type workflows" in text, name
+        assert "six type workflows" in text, name
 
 
 def test_workflow_routes_capabilities_before_dispatch():

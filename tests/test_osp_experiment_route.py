@@ -32,7 +32,7 @@ def test_diagnostic_lane_contract():
     for needle in (
         "## Stage table", "intake", "instrument RED→GREEN", "finding",
         "cause-found", "signature-found", "not-reproduced", "T-medium",
-        "N=10", "0 touches", "writeback/close", "## Route checklist",
+        "N-run", "0 touches", "writeback/close", "## Route checklist",
     ):
         assert needle in text
     assert "no cherry-picked" in text.lower()

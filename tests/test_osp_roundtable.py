@@ -113,7 +113,7 @@ def test_docs_index_and_watchdog_accept_minutes_under_docs_meetings():
 
 def test_routes_reference_the_roundtable_contract_at_trigger_points():
     feature_agile = _read("skills", "osp-feature", "routes", "feature-agile.md")
-    feature_arch = _read("skills", "osp-feature", "routes", "feature-architecture.md")
+    feature_arch = _read("skills", "osp-feature", "routes", "feature-refactor.md")
     for text in (feature_agile, feature_arch):
         assert "../osp-workflow/roundtable.md" in text
         assert "roundtable" in text.lower()

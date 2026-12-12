@@ -26,7 +26,7 @@ def test_bug_entry_is_the_full_workflow():
     text = entry + "\n" + read("skills/osp-bug/references/osp-bug.md")
     assert "Interface only" not in text
     assert "routes/bug-agile.md" in text
-    assert "routes/bug-architecture.md" in text
+    assert "routes/bug-refactor.md" in text
     assert "severity" in text.lower()
     assert "Experiment child" in text
     assert "Feature child" in text
@@ -57,36 +57,35 @@ def test_bug_agile_lane_has_both_tiers_and_gates():
     assert "../../osp-triage/triage.md" in text
 
 
-def test_bug_architecture_lane_has_the_tlarge_gates():
-    text = read("skills/osp-bug/routes/bug-architecture.md")
+def test_bug_refactor_lane_has_the_tlarge_gates():
+    text = read("skills/osp-bug/routes/bug-refactor.md")
     for token in (
         "T-large",
         "impact.md",
         "architecture-scan.md",
-        "Mainline baseline",
+        "## Behavior baseline",
         "P0 containment",
-        "child Bug",
         "osp-architecture-design",
         "integrated acceptance",
         "Route checklist",
     ):
         assert token in text, token
     assert "Feature child" in text
-    assert "3 without P0 containment" in text
+    assert "No child Ks" in text
 
 
-def test_bug_architecture_lane_uses_the_new_lane_skills():
-    text = read("skills/osp-bug/routes/bug-architecture.md")
+def test_bug_refactor_lane_uses_the_lane_skills():
+    text = read("skills/osp-bug/routes/bug-refactor.md")
     for token in (
         "osp-bug-framing",
         "osp-architecture-scan",
         "osp-baseline",
         "osp-doc-review",
-        "osp-decompose",
         "osp-propagate",
         "osp-integrated-acceptance",
     ):
         assert token in text, token
+    assert "osp-decompose" not in text
     assert "TopoCodology" not in text
 
 
@@ -101,7 +100,7 @@ def test_triage_has_the_bug_rubric_and_budget():
         "Reproducibility",
         "Classification",
         "bug-agile.md",
-        "bug-architecture.md",
+        "bug-refactor.md",
     ):
         assert token in rubric, token
     skill = read("skills/osp-triage/references/osp-triage.md")
@@ -181,7 +180,7 @@ def test_bug_spec_template_has_required_sections_and_frontmatter():
         "## Root cause",
         "## Fix scope",
         "## Regression (GREEN)",
-        "## Mainline baseline (T-large only)",
+        "## Behavior baseline (T-large only)",
         "## Acceptance criteria",
         "## Review",
         "## Write-back check",

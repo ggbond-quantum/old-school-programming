@@ -234,7 +234,6 @@ def test_routing_and_worker_skills_point_to_serena():
         assert "Serena is optional" in text
     for path in (
         "skills/osp-build/references/osp-build.md",
-        "skills/osp-refactor/references/osp-refactor.md",
         "roles/engineer/SKILL.md",
     ):
         text = " ".join((REPO / path).read_text(encoding="utf-8").split()).lower()

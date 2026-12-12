@@ -92,9 +92,6 @@ def test_osp_algorithm_route_has_stage_table_and_three_brief_gates():
     for gate in ("Metric gate", "Protocol gate", "verdict"):
         assert gate in text
     assert "brief gate" in text
-    for piece in ("Plain-language restatement", "Candidate trade-off table",
-                  "Self-check questions"):
-        assert piece in text
     # Child-experiment, instrument-TDD, and freeze rules are preserved.
     assert "--parent K<algorithm>" in text
     assert "protocol_source: K<algorithm>" in text

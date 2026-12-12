@@ -1,15 +1,14 @@
-"""T-large architecture lane: seven skill contracts, routes, and parent-branch mode."""
+"""T-large refactor lane: lane skills, routes, and parent-branch mode."""
 
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 
 LANE_SKILLS = {
-    "osp-architecture-scan": "skills/osp-architecture/references/osp-architecture-scan.md",
+    "osp-architecture-scan": "skills/osp-architecture-scan/references/osp-architecture-scan.md",
     "osp-baseline": "skills/osp-integrated-acceptance/references/osp-baseline.md",
     "osp-doc-review": "skills/osp-doc-review/references/osp-doc-review.md",
-    "osp-bug-framing": "skills/osp-bug/references/osp-bug-framing.md",
-    "osp-decompose": "skills/osp-decompose/references/osp-decompose.md",
+    "osp-bug-framing": "skills/osp-bug-framing/references/osp-bug-framing.md",
     "osp-propagate": "skills/osp-propagate/references/osp-propagate.md",
     "osp-integrated-acceptance": "skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md",
 }
@@ -53,7 +52,7 @@ def test_lane_skills_have_the_contract_shape():
 
 
 def test_scan_contract_has_two_modes_and_a_receipt():
-    text = read("skills/osp-architecture/references/osp-architecture-scan.md")
+    text = read("skills/osp-architecture-scan/references/osp-architecture-scan.md")
     for token in (
         "`full`",
         "`impact`",
@@ -91,7 +90,7 @@ def test_doc_review_contract_checks_sad_and_plain_language():
 
 
 def test_bug_framing_contract_has_six_items_and_parent_spec():
-    text = read("skills/osp-bug/references/osp-bug-framing.md")
+    text = read("skills/osp-bug-framing/references/osp-bug-framing.md")
     for token in (
         "six framing items",
         "expectation source",
@@ -101,18 +100,9 @@ def test_bug_framing_contract_has_six_items_and_parent_spec():
         assert token in text, token
 
 
-def test_decompose_contract_enforces_child_cap_and_traces():
-    text = read("skills/osp-decompose/references/osp-decompose.md")
-    for token in (
-        "T-small",
-        "T-medium",
-        "parent: K<n>",
-        "`covers`",
-        "`verify`",
-        "pure refactor",
-        "one parent branch",
-    ):
-        assert token in text, token
+def test_no_decompose_skill_remains():
+    assert not (REPO / "skills" / "osp-decompose" / "SKILL.md").exists()
+    assert "osp-decompose" not in read("skills/osp-workflow/protocol.md")
 
 
 def test_propagate_contract_updates_sad_and_docs_index():
@@ -142,37 +132,39 @@ def test_integrated_acceptance_contract_leaves_merge_to_osp_merge():
 
 
 def test_feature_route_uses_the_lane_skills_and_per_k_scan():
-    text = read("skills/osp-feature/routes/feature-architecture.md")
+    text = read("skills/osp-feature/routes/feature-refactor.md")
     for token in (
         "osp-architecture-scan",
         ".osp/context/scans/K<n>-architecture-scan.md",
+        "osp-baseline",
         "osp-doc-review",
-        "osp-decompose",
         "osp-propagate",
         "osp-integrated-acceptance",
         "plain-language summary",
         "change-level TRD",
+        "refactor",
     ):
         assert token in text, token
+    assert "osp-decompose" not in text
     assert "TopoCodology" not in text
 
 
 def test_bug_route_uses_the_lane_skills_and_baseline():
-    text = read("skills/osp-bug/routes/bug-architecture.md")
+    text = read("skills/osp-bug/routes/bug-refactor.md")
     for token in (
         "osp-bug-framing",
         "osp-architecture-scan",
         ".osp/context/scans/K<n>-impact.md",
         ".osp/context/scans/K<n>-architecture-scan.md",
         "osp-baseline",
-        "## Mainline baseline",
+        "## Behavior baseline",
         "osp-doc-review",
-        "osp-decompose",
         "osp-propagate",
         "osp-integrated-acceptance",
         "P0 containment",
     ):
         assert token in text, token
+    assert "osp-decompose" not in text
     assert "TopoCodology" not in text
 
 
@@ -189,10 +181,9 @@ def test_parent_branch_mode_is_in_both_delivery_skills():
 def test_protocol_and_entry_skills_name_the_lane_skills():
     protocol = read("skills/osp-workflow/protocol.md")
     for token in (
-        "## T-large architecture lane gates",
+        "## T-large refactor lane gates",
         "osp-architecture-scan",
         "osp-doc-review",
-        "osp-decompose",
         "osp-propagate",
         "osp-integrated-acceptance",
         "Parent-branch mode",
@@ -205,7 +196,6 @@ def test_protocol_and_entry_skills_name_the_lane_skills():
         for name in LANE_SKILLS:
             if "osp-feature" in rel and name in (
                 "osp-bug-framing",
-                "osp-baseline",
             ):
                 continue
             assert name in text, f"{rel}: {name}"
