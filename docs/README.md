@@ -19,8 +19,8 @@ regenerable `.osp/context/` digests. Personal research and design inputs live in
 | Algorithm Note | `docs/algorithms/` | `<yyyy-mm-dd>-<title>.md` | single file |
 | Minutes | `docs/meetings/` | `<yyyy-mm-dd>-<title>.md` | single file: roundtable record; front-matter `type: minutes`, `date`, optional `work_item` |
 
-Titles: lowercase ASCII slugs, hyphenated. Scaffold any type with the `/osp-doc`
-skill; canonical templates live in one directory per document type under
+Titles: lowercase ASCII slugs, hyphenated. Scaffold any type with its type skill
+(`osp-prd`, `osp-trd`, `osp-sad`, `osp-adr`, `osp-spec`); canonical templates live in one directory per document type under
 [`templates/`](../templates/) (`templates/adr/`, `templates/spec/`,
 `templates/trd/`, `templates/plan/`, `templates/context/`, `templates/process/`,
 `templates/sad/`, `templates/prd/`; each carries a word budget). Superseded
@@ -91,8 +91,8 @@ document for an algorithm item and is accepted by the client.
 
 ## Size tiers — right-size the process
 
-The `/osp-doc` skill owns the authoritative when-to-write decision tree; the
-tiers below summarize it.
+The document-type skills own the authoritative when-to-write rules; the
+tiers below summarize them.
 
 - **T-small** (tiny Feature or bug fix): a Feature gets a small durable Spec in
   `docs/specs/<date>-<slug>.md` (canonical template, aim <=400 words); a Bug may
@@ -319,7 +319,7 @@ conclusions reach an ADR only through the route-lead handoff to the owning write
 
 The architecture design stage splits the old `osp-architecture` into
 `osp-codebase-design`, `osp-domain-modeling`, and `osp-architecture-design`;
-`osp-ux` and `osp-prototype` complete the stage. The architect is the sole
+`osp-prd` phase behavior and `osp-prototype` complete the stage. The architect is the sole
 SAD/change-TRD writer and merges each skill's delta; `docs/CONTEXT.md` holds the
 domain glossary.
 

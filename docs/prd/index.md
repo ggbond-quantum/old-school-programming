@@ -9,7 +9,7 @@ applies_to: 0.4.2
 
 - Status: living (current product intent, not a dated snapshot; update in place)
 - Applies to: OSP 0.4.2
-- Owner: `pm`; updates run through the `osp-doc` skill and add one revision-history row.
+- Owner: `pm`; updates run through the `osp-prd` skill and add one revision-history row.
 
 ## In one sentence
 

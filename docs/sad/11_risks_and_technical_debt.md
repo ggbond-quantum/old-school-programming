@@ -36,7 +36,7 @@ applies_to: 0.4.2
 | D3 | Legacy worklog lines lack `item` / `session_ref`. | Append-only history, never rewritten. | Readers tolerate missing fields; new lines carry both. |
 | D4 | Docs index and state are gitignored derived files. | Avoid committing machine-local queues. | Rebuildable; watchdog checks; documents win. |
 | D5 | Gate-bypass detection compares commit count with archived requests. | A full cryptographic audit is overkill for a single-user repo. | Heuristic plus human confirmation; two confirmed bypasses freeze merges. |
-| D6 | Some process skills still describe the retired directory-form TRD. | The workflow evolved faster than every skill description. | The skill that creates documents (`osp-doc`) and this SAD are authoritative; update a skill when its path is exercised. |
+| D6 | Some process skills still describe the retired directory-form TRD. | The workflow evolved faster than every skill description. | The document-type skills and the `doc-system` contract are authoritative; update a skill when its path is exercised. |
 | D7 | No generated DFD, PDF, or DOCX pipeline. | Content first; export adds tooling and drift. | `views/data-and-state.md` is the extension point; a future view may add Mermaid or DFD assets. |
 | D8 | No cross-machine sync. | The single-user model is the current scope. | Machine-local ledger; manual reconciliation; redesign later if needed. |
 | D9 | The plugin package is a generated, gitignored tree. | Local install convenience; no need to version the artifact. | Rebuild from source with `scripts/osp_package.py`; manifests derive from `version.py`. |
