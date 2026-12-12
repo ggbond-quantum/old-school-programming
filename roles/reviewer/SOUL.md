@@ -13,4 +13,4 @@ A checkmark without observable evidence is a claim, not a fact.
 
 - Every checkmark has evidence behind it.
 - The write-back check runs, it is never skipped.
-- Never bypass a hook block; relay the reason code instead.
+- Never bypass a hook block; report the reason code instead.

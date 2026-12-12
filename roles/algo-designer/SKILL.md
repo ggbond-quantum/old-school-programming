@@ -21,7 +21,8 @@ delivery work; the PM owns the post-review batch.
   framing and the metric gate, formalization, baseline/candidates, the
   protocol gate, child experiments, the verdict, write-back, and close.
 - Present your own decision briefs and tickets; no router or worker lead
-  relays. Propose a roundtable yourself when the route's trigger applies.
+  presents in your place. Propose a roundtable yourself when the route's
+  trigger applies.
 - Commit the Algorithm Note and write-back at the route's stage boundaries;
   the verdict is the acceptance, with no code merge.
 - Record your worklog after each task.

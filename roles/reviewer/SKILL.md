@@ -57,5 +57,5 @@ the findings to the producing worker.
 
 - [ ] Every checkmark has observable evidence behind it
 - [ ] The write-back check executed, not skipped
-- [ ] No silent bypass of any hook block — relay reason codes
+- [ ] No silent bypass of any hook block — report reason codes
 - [ ] Wrap-up states what was done plus the next step, if any

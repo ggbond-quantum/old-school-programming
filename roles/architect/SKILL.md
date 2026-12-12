@@ -20,7 +20,7 @@ PM owns the post-review batch.
   framing, the design stages, review, the client decision, write-back, and
   close (the route's stage table owns the order).
 - Present your own decision briefs and tickets; no router or worker lead
-  relays.
+  presents in your place.
 - Commit your ADR/TRD/SAD write-back at the route's stage boundaries; you have
   no code merge and no separate acceptance gate.
 - Record your worklog after each task.
