@@ -1,13 +1,13 @@
 ---
 type: sad
-version: 0.4.2
-applies_to: 0.4.2
+version: 0.5.0
+applies_to: 0.5.0
 ---
 
 # Software Architecture Document — Old-School Programming (OSP)
 
 - Status: living (current architecture, not a dated snapshot)
-- Applies to: OSP 0.4.2
+- Applies to: OSP 0.5.0
 - Owner: `architect` (sole writer); the route lead schedules updates; the
   reviewer checks consistency with the decision log.
 - Entry point: this file. Every section is a view of the same system at the same
@@ -130,6 +130,7 @@ manual decision document.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
+| 0.5.0 | 2026-12-13 | Role packages are `SOUL.md` + `SKILL.md` with role skills in SOUL; architecture scan folded into refactor discovery, `osp-architecture-design` and `osp-bug-framing` registered, TDD merged into `osp-build`; only `SKILL.md` entries carry YAML | ADR 2026-12-13-role-package-two-files |
 | 0.4.2 | 2026-12-12 | Document skills rebuilt by type; `osp-doc` deleted, PRD phased, Spec replaces Plan | ADR 2026-12-12-document-system-type-skills |
 | 0.4.2 | 2026-12-12 | Relay/direct interaction modes removed; Orca is the only multi-agent adapter | ADR 2026-12-12-orca-only-adapter |
 | 0.4.1 | 2026-12-10 | Grill one-round floor, frontier census, and the no-skip framing gate | Spec 2026-12-10-grill-minimum |
