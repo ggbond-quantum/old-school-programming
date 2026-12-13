@@ -69,8 +69,6 @@ component → UI) and state the assumption at the top of the prototype.
 - No architecture decision by itself; the architect records the decision.
 - No persistence unless the question explicitly involves it.
 - No prototype on `main`; no merge into the Feature branch.
-- No Handoff section; external routing belongs to the role preflight and
-  `.osp/capabilities.md`.
 
 ## Done and evidence
 

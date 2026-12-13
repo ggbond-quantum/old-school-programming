@@ -17,15 +17,10 @@ Do not use it to run an experiment (`osp-experiment`), to write production code
 
 ## Input gate
 
-A review needs two things:
-
-- the algorithm as text pseudocode (a code block is fine), and
-- one line stating the problem it solves.
-
-If either is missing, stop and ask for it. An image of pseudocode is not
-accepted; ask for the text. Real source code is accepted as pseudocode when the
-client supplies it, but the review stays at the pseudocode level and says so:
-runtime details, libraries, and I/O are out of scope.
+A review needs the algorithm as text pseudocode (a code block is fine) and one line stating the problem it solves. If either is missing, stop and ask for it.
+An image of pseudocode is not accepted; ask for the text. Real source code is
+accepted when supplied, but the review stays at the pseudocode level: runtime
+details, libraries, and I/O are out of scope.
 
 When the input passes, restate what was received in one sentence: the
 algorithm's name or signature and the problem statement. Do not start reviewing
@@ -35,9 +30,9 @@ before that restatement.
 
 ### 1. Read the pseudocode
 
-Identify the signature, input and output, data structures, control flow, and
-the assumptions the pseudocode makes. Number the steps or lines so findings can
-cite them.
+Identify the signature, input and output, data structures, control flow, and the
+assumptions the pseudocode makes. Number the steps or lines so findings can cite
+them.
 
 ### 2. Calibrate the context
 
@@ -54,15 +49,13 @@ Use `references/rubric.md`. For each dimension record:
 
 Status values are defined in `references/rubric.md`.
 
-Rules:
-
 - Evidence cites a step or line, not a general impression.
 - A judgment only follows from the evidence; mark assumptions explicitly.
 - A suggestion names the concrete edit: add a guard, change a data structure,
   tighten the invariant, split the step, or add the missing measurement.
 - The rubric's "experiment evaluation rigor" dimension checks the client's
-  claims about evidence, not the pseudocode's style; do not score the
-  pseudocode on it.
+  claims about evidence, not the pseudocode's style; do not score the pseudocode
+  on it.
 
 ### 4. Check correctness
 
@@ -74,8 +67,8 @@ path. A missing termination or edge case is a high-priority issue.
 
 Derive time and space complexity from the pseudocode, naming the dominant
 operation and the input parameter that drives it. Give the worst case and, when
-the pseudocode makes it clear, the average or best case. If the derivation
-depends on an assumption, state it.
+clear, the average or best case. If the derivation depends on an assumption,
+state it.
 
 ### 6. Report
 
@@ -112,7 +105,7 @@ One or two sentences: what can be judged, and the largest risk.
 ## Evidence and teaching
 
 - Cite pseudocode steps or lines; a finding without evidence is an opinion.
-- For each top issue, add one or two sentences on why it matters. Keep it short.
+- For each top issue, add one or two sentences on why it matters; keep it short.
 - Explain a term the first time it appears. Follow the style rules in
   `../osp-workflow/teaching.md`.
 - If the client asks for corrected pseudocode, give it in the chat as a short
@@ -127,8 +120,6 @@ One or two sentences: what can be judged, and the largest risk.
 - No metric or protocol invention; if measurement is needed, point to
   `osp-experiment` as a suggestion only.
 - No file writes.
-- No Handoff section; external routing belongs to the role preflight and
-  `.osp/capabilities.md`.
 
 ## Done and evidence
 

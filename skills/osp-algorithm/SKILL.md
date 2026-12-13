@@ -37,5 +37,4 @@ improvements. Teaching review only.
 
 ## References
 
-- Review contract: `references/osp-algorithm.md`
 - 10-dimension rubric: `references/rubric.md`

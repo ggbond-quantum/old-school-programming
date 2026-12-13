@@ -36,6 +36,5 @@ improvements. Teaching review only.
 
 ## References
 
-- Review contract: `references/osp-architecture.md`
 - Diagram types: `references/diagram-types.md`
 - 12-dimension rubric: `references/rubric.md`

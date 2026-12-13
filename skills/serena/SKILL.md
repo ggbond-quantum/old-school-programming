@@ -29,7 +29,6 @@ Optional read-only code intelligence: query symbols and references before readin
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/serena.md` plus its topic references) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -37,7 +36,4 @@ Optional read-only code intelligence: query symbols and references before readin
 
 ## References
 
-- Full contract: `references/serena.md`
-- Tool and API catalog: `references/tools-and-api.md`
 - Language setup guides: the `special-guides/` rows in the Modes table
-- Shared stage and gate contract: `../osp-workflow/protocol.md`

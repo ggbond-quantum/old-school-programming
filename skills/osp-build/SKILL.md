@@ -23,7 +23,6 @@ Turn a Spec into verified code in small steps, test-first, with review; handle m
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-build.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -31,9 +30,5 @@ Turn a Spec into verified code in small steps, test-first, with review; handle m
 
 ## References
 
-- Full contract: `references/osp-build.md`
 - TDD test contract: `references/osp-tdd.md`
 - Execution discipline: `references/execution-discipline.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
-- implement-spec: `references/osp-implement-spec.md`
-- qa-generate-e2e-tests: `references/osp-qa-generate-e2e-tests.md`

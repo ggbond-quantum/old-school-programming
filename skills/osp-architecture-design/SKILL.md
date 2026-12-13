@@ -21,7 +21,6 @@ Produce the architecture spine.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-architecture-design.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -29,5 +28,4 @@ Produce the architecture spine.
 
 ## References
 
-- Full contract: `references/osp-architecture-design.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
+- See Boundaries in the full contract.

@@ -78,8 +78,6 @@ writer per SAD file.
   `osp-codebase-design` and `osp-architecture-design`.
 - No code changes.
 - No invented terms or definitions; ask the client.
-- No Handoff section; external routing belongs to the role preflight and
-  `.osp/capabilities.md`.
 
 ## Done and evidence
 

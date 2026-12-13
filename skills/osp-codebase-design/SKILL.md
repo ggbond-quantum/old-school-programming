@@ -23,7 +23,6 @@ Design deep modules, domain models, and throwaway prototypes at clean seams.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-codebase-design.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -31,7 +30,4 @@ Design deep modules, domain models, and throwaway prototypes at clean seams.
 
 ## References
 
-- Full contract: `references/osp-codebase-design.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
-- domain-modeling: `references/osp-domain-modeling.md`
-- prototype: `references/osp-prototype.md`
+- See Boundaries in the full contract.

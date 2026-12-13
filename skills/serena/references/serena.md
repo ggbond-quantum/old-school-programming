@@ -5,22 +5,19 @@
 Serena is an optional MCP server that puts language servers (LSP, JetBrains, or
 the Oraios IDE) behind a project-based interface. It answers "where is this
 defined, who references it, and what breaks if I change it" from symbol data
-instead of whole-file reads. Both interfaces expose the same operations for the
-most part: one MCP tool per operation (classic) and a Python REPL
-(`serena_repl`) that composes operations in one call. The full inventory is in
-[`tools-and-api.md`](tools-and-api.md).
+instead of whole-file reads. One MCP tool per operation (classic) and a Python
+REPL (`serena_repl`) that composes operations in one call share most operations;
+the full inventory is in [`tools-and-api.md`](tools-and-api.md).
 
 OSP posture:
 
 - **Optional** (K85): the fallback is file reads + grep; a missing Serena means
   `none`, never `BLOCKED`.
-- **Read-only**: Serena answers questions; edits always use the normal file
-  editor.
-- **Agent-invoked**: no user trigger; roles and other skills load this page when
-  code intelligence helps.
+- **Read-only**: Serena answers questions; edits always use the normal editor.
+- **Agent-invoked**: no user trigger; roles and skills load this page when code
+  intelligence helps.
 - **Strong default, non-gate**: when the MCP is present and the target is a
-  symbol, query first; when it is absent or unreliable, fall back without
-  ceremony.
+  symbol, query first; when absent or unreliable, fall back without ceremony.
 
 This skill owns no gate, board row, Spec, commit, merge, or acceptance step.
 
@@ -29,21 +26,18 @@ This skill owns no gate, board row, Spec, commit, merge, or acceptance step.
 1. Detect it without reading the full inventory:
    `python scripts/osp_capabilities.py --find serena --kind mcps`.
 2. Call `initial_instructions` once, then `activate_project` with the repository
-   root. Single-project hosts (`ide`, `claude-code`) may disable
-   `activate_project` and take `--project` at startup instead.
-3. Call `get_current_config` to learn which tools and modes are actually
-   enabled. Only a subset is available, optional tools are off by default, and
-   hosts usually prefix names (for example `mcp__serena__find_symbol`).
-4. A project is a directory with settings in `.serena/project.yml` and local
-   overrides in `.serena/project.local.yml`. `serena project index` pre-caches
-   symbols once; later edits update the index automatically. Index shards live
-   under `.serena/.cache`.
+   root; single-project hosts (`ide`, `claude-code`) may disable
+   `activate_project` and take `--project` at startup.
+3. Call `get_current_config` to learn which tools and modes are enabled. Only a
+   subset is available, optional tools are off by default, and hosts usually
+   prefix names (e.g. `mcp__serena__find_symbol`).
+4. A project is a directory with `.serena/project.yml` and local overrides in
+   `.serena/project.local.yml`. `serena project index` pre-caches symbols once;
+   later edits update automatically; shards live under `.serena/.cache`.
 5. Project creation, indexing, onboarding, and `.serena/` configuration are
-   environment setup. Do not perform them inside a work item.
-
-Onboarding may write memories on first use, so never run `onboarding` during a
-work item; read existing memories only, and never write memories that duplicate
-`docs/` — the repository documents are the truth.
+   environment setup; do not perform them inside a work item. Onboarding may
+   write memories, so never run it during work; read existing memories only and
+   never duplicate `docs/` — the repository documents are the truth.
 
 ## Query patterns
 
@@ -52,13 +46,13 @@ work item; read existing memories only, and never write memories that duplicate
 - Prefer name paths over regex; `search_for_pattern` is for text that is not a
   symbol.
 - Pass `relative_path` when the backend lacks a workspace symbol index; an
-  unscoped search can visit every file or every translation unit.
+  unscoped search can visit every file or translation unit.
 - Batch related questions in one `serena_repl` call; keep large intermediate
   results in the runtime.
-- After an edit made with the normal editor, run diagnostics and the route's
-  tests. A clean symbol query is not proof of behavior.
-- A suspicious or empty result is a reason to check the language guide below and
-  fall back, not to force the tool.
+- After an edit with the normal editor, run diagnostics and the route's tests; a
+  clean symbol query is not proof of behavior.
+- A suspicious or empty result is a reason to check the language guide and fall
+  back, not to force the tool.
 
 ## OSP stages
 
@@ -66,9 +60,9 @@ work item; read existing memories only, and never write memories that duplicate
 |---|---|---|
 | Investigation / Bug root cause | Map the file, locate the failing symbol, trace callers and implementations, read diagnostics | `get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `get_diagnostics_for_file` |
 | Refactor impact inventory | Record callers and implementations before the baseline and after each batch | `find_referencing_symbols`, `find_implementations`, `get_symbols_overview` |
-| Implementation | Locate the seam; edit with the normal file editor | `get_symbols_overview`, `find_symbol` |
+| Implementation | Locate the seam; edit with the normal editor | `get_symbols_overview`, `find_symbol` |
 | Review | Read-only diagnostics and blast-radius checks; the diff and tests stay the evidence | `get_diagnostics_for_file`, `find_referencing_symbols` |
-| Refactor discovery | Build a `file:line` evidence map of modules, symbols, and references for a refactor | `find_symbol`, `find_referencing_symbols` |
+| Refactor discovery | Build a `file:line` evidence map of modules, symbols, and references | `find_symbol`, `find_referencing_symbols` |
 
 Skip Serena when the file is small, the target is documentation or
 configuration, the language setup is absent or broken, or one file read is
@@ -77,9 +71,8 @@ review.
 
 ## Language setup
 
-Each official special guide maps to one reference document. They are
-environment knowledge; applying them does not change the read-only rule, and
-none of the setup is work-item work.
+Each official special guide maps to one reference document; they are environment
+knowledge and do not change the read-only rule.
 
 | Language / topic | Reference | Load it when |
 |---|---|---|
@@ -95,8 +88,8 @@ none of the setup is work-item work.
 
 - Missing MCP: record `none` and use file reads + grep; never install or
   configure Serena inside a work item.
-- Read-only: never call the mutation tools, the write file tools, the shell
-  tool, or the memory writes. Use the normal file editor.
+- Read-only: never call the mutation tools, write-file tools, the shell tool, or
+  memory writes. Use the normal file editor.
 - Edits keep the route's discipline: TDD RED/GREEN for a Feature or Bug, the
   behavior baseline for a Refactor, no behavior change in a Refactor.
 - The reviewer stays read-only: diagnostics and reference checks, findings
@@ -109,8 +102,8 @@ none of the setup is work-item work.
 ## Boundaries
 
 - No workflow, user trigger, triage, board, Spec, commit, merge, or acceptance
-  duty.
-- No new dependency and no install step; no requirement that every role has it.
+  duty; no new dependency or install step, and no requirement that every role
+  has it.
 - No Serena writes and no project/environment setup inside a work item.
 - No substitution for `osp-triage`, `osp-build`, `osp-code-review`, or the
   durable documents.
@@ -118,8 +111,8 @@ none of the setup is work-item work.
 ## Done and evidence
 
 - The queries that answered the question, or the recorded fallback.
-- Every code edit was made with the normal file editor and is followed by
-  diagnostics and the route's verification.
+- Every code edit was made with the normal editor and followed by diagnostics
+  and the route's verification.
 - The worklog names the tool only when it actually ran.
 
 ## Source

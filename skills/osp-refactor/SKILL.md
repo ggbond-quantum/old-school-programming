@@ -21,7 +21,6 @@ Clarify and execute a behavior-preserving refactor inside a T-large Feature or B
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-refactor.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -29,8 +28,6 @@ Clarify and execute a behavior-preserving refactor inside a T-large Feature or B
 
 ## References
 
-- Full contract: `references/osp-refactor.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
 - Feature lane: `../osp-feature/routes/feature-refactor.md`
 - Bug lane: `../osp-bug/routes/bug-refactor.md`
 - Baseline: `../osp-integrated-acceptance/references/osp-baseline.md`

@@ -9,10 +9,9 @@ is a method, not a work type: there is no standalone refactor item and no
 ## When / When not
 
 Use inside `feature-refactor.md` and `bug-refactor.md` when the structural work
-needs its content clarified before implementation.
-
-Do not use for a T-small/T-medium Feature or Bug, a standalone refactor request,
-or a behavior change that is not part of a T-large lane.
+needs its content clarified before implementation. Do not use for a
+T-small/T-medium Feature or Bug, a standalone refactor request, or a behavior
+change outside a T-large lane.
 
 ## Step 1 — Clarify the refactor content
 
@@ -23,8 +22,8 @@ repository at HEAD.
    radius. Every load-bearing claim carries `file:line` evidence; record
    unknowns and never invent an import edge.
 2. If the Serena MCP is installed, load `skills/serena/SKILL.md` and query
-   symbols, definitions, and references before broad file reads. The fallback
-   is file reads + grep. Record the path used: `tool: serena` or
+   symbols, definitions, and references before broad file reads. The fallback is
+   file reads + grep. Record the path used: `tool: serena` or
    `fallback: file reads + grep`.
 3. Judge the 12 dimensions below as **keep**, **change**, or **N/A + reason**.
 4. Write `## Refactor brief` in the parent Spec.
@@ -44,23 +43,11 @@ repository at HEAD.
 | 11 | Change cost and impact radius | How many callers, modules, and batches are affected? | Scope and order |
 | 12 | Risk and validation strategy | What is most likely to go wrong, and how is it verified or rolled back? | Risk table and validation plan |
 
-### `## Refactor brief`
-
-```markdown
-## Refactor brief
-
-- Goal / non-goals:
-- External behavior and contract:
-- Scope and target structure:
-- Dimension findings:
-- Batch plan:
-- Test and verification strategy:
-- Risks, rollback, and impact radius:
-```
-
-Content gate: all 12 dimensions have a conclusion; the behavior contract is
-explicit; every batch can be verified independently; no load-bearing unknown
-remains.
+`## Refactor brief` sections: goal / non-goals; external behavior and contract;
+scope and target structure; dimension findings; batch plan; test and verification
+strategy; risks, rollback, and impact radius. Content gate: all 12 dimensions
+have a conclusion, the behavior contract is explicit, every batch is
+independently verifiable, and no load-bearing unknown remains.
 
 ## Step 2 — Refactor the code
 
@@ -95,12 +82,10 @@ remains.
 ## Boundaries
 
 - No behavior change, defect fix, new dependency, or drive-by cleanup.
-- No standalone refactor type, branch, or merge.
-- No child Ks; one parent Spec and one parent branch.
+- No standalone refactor type, branch, or merge; no child Ks — one parent Spec
+  and one parent branch.
 - No design decision substituted for an ADR; a one-way target still goes
   through `osp-architecture-design`.
-- No Handoff section; routing belongs to the role preflight and
-  `.osp/capabilities.md`.
 
 ## References
 

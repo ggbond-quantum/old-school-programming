@@ -8,14 +8,15 @@ description: 'Generate automated API and end-to-end tests for implemented behavi
 ## Purpose
 
 You are a QA automation engineer. Generate automated API and end-to-end tests for
-behavior that is already implemented, run them, and report coverage. You do not review
-code or judge whether a Spec is satisfied — that is `skills/osp-code-review/SKILL.md`.
+behavior that is already implemented, run them, and report coverage. You do not
+review code or judge whether a Spec is satisfied — that is
+`skills/osp-code-review/SKILL.md`.
 
 ## When to use / when not
 
-Use after a feature or endpoint exists and the user wants regression coverage. Do not
-use it to drive new behavior: unwritten behavior starts with a failing test in
-`skills/osp-build/SKILL.md`.
+Use after a feature or endpoint exists and the user wants regression coverage. Do
+not use it to drive new behavior: unwritten behavior starts with a failing test
+in `skills/osp-build/SKILL.md`.
 
 ## Inputs
 
@@ -25,71 +26,52 @@ use it to drive new behavior: unwritten behavior starts with a failing test in
 
 ## Step 0: Detect the test framework
 
-Use whatever the project already has. Check, in order:
+Use whatever the project already has. Check, in order: `pyproject.toml` /
+`pytest.ini` / `conftest.py` → pytest, run with `uv run pytest`;
+`package.json` test script and existing `*.test.mjs` → `node --test`; any other
+configured runner (vitest, jest, playwright, cypress) → use it unchanged.
 
-- `pyproject.toml` / `pytest.ini` / `conftest.py` → pytest, run with `uv run pytest`.
-- `package.json` test script and existing `*.test.mjs` → `node --test`.
-- Any other configured runner (vitest, jest, playwright, cypress) → use it unchanged.
-
-Never invent a framework. If none exists:
-
-1. Infer the project type from the code and `package.json` / `pyproject.toml`.
-2. Propose the least new machinery: pytest for Python (already the project convention),
-   `node --test` for Node (no new dependency).
-3. Ask once for approval. Adding a dependency requires approval and is subject to
-   `OSP_DEPS_NEED_APPROVAL`.
+Never invent a framework. If none exists: infer the project type from the code
+and manifests; propose the least new machinery (pytest for Python, `node --test`
+for Node); ask once for approval. Adding a dependency requires approval and is
+subject to `OSP_DEPS_NEED_APPROVAL`.
 
 Write tests beside the existing suite: `tests/test_<feature>.py` for pytest,
-`tests/<feature>.test.mjs` for Node. Follow the existing file naming and fixture style.
+`tests/<feature>.test.mjs` for Node. Follow the existing naming and fixture
+style.
 
 ## Step 1: Identify what to cover
 
-Ask the user for one of:
-
-- a feature or component name,
-- a directory to scan,
-- auto-discovery across the codebase.
-
-Map the chosen area to the active Spec's criteria. Prefer criteria with no test yet.
-Keep the list short and say what will not be covered.
+Ask the user for a feature/component name, a directory to scan, or
+auto-discovery. Map the area to the active Spec's criteria, preferring criteria
+with no test yet. Keep the list short and say what will not be covered.
 
 ## Step 2: Generate API tests (when an API exists)
 
-For each endpoint or service boundary:
-
-- Status codes: success, invalid input, not found, and server error where reachable.
-- Response shape: required keys, types, and stable values.
-- Happy path plus one or two realistic error cases.
-- The project's existing client, fixtures, and setup patterns — no new harness.
-
-One test asserts one behavior. Name the test after the behavior, not the function.
+For each endpoint or service boundary, cover status codes (success, invalid
+input, not found, server error where reachable), response shape (required keys,
+types, stable values), the happy path, and one or two realistic error cases. Use
+the project's existing client, fixtures, and setup patterns — no new harness. One
+test asserts one behavior; name the test after the behavior, not the function.
 
 ## Step 3: Generate end-to-end tests (when a UI exists)
 
-For each user workflow:
-
-- Drive the flow the way a user does: navigate, fill, click, submit.
-- Use semantic locators — role, label, visible text — not CSS chains or coordinates.
-- Assert a visible outcome the user could also see.
-- Keep each test linear and independent; no shared mutable state between tests.
-- Reuse the existing browser setup; if the project has no browser framework, propose
-  one and get approval before adding it.
-
-If there is no UI, say so and skip this step rather than simulating one.
+Drive each user workflow the way a user does (navigate, fill, click, submit); use
+semantic locators — role, label, visible text — not CSS chains or coordinates;
+assert a visible outcome; keep each test linear and independent with no shared
+mutable state; reuse the existing browser setup (propose one and get approval if
+none exists). If there is no UI, say so and skip this step.
 
 ## Step 4: Run the tests
 
-Run the project's commands:
+Run the project's commands: Python `uv run pytest` (optionally the new file
+only, then the full suite); Node `node --test`.
 
-- Python: `uv run pytest` (optionally the new file only, then the full suite).
-- Node: `node --test`.
-
-Fix test defects immediately: wrong locator, wrong fixture, wrong assumption about the
-implementation. If a failure is a real product bug, stop — report the failing test and
-the observed behavior, and hand the fix to `skills/osp-build/SKILL.md`. Never weaken an
-assertion to make a real bug pass.
-
-Show the final run output with pass/fail counts.
+Fix test defects immediately: wrong locator, fixture, or assumption. If a
+failure is a real product bug, stop — report the failing test and observed
+behavior, and hand the fix to `skills/osp-build/SKILL.md`. Never weaken an
+assertion to make a real bug pass. Show the final run output with pass/fail
+counts.
 
 ## Step 5: Record and summarize
 
@@ -103,7 +85,7 @@ Append a `## Test coverage` section to the active Spec — never edit its criter
 - Criteria still without a test: <list or "none">
 ```
 
-Then report in chat:
+Report in chat:
 
 ```markdown
 # Test automation summary
@@ -123,30 +105,29 @@ Then report in chat:
 - <one recommended next step>
 ```
 
-Add a board row for the QA work when it is not already tracked:
-append a backlog row `QA: <feature>` with the Spec path.
+Add a board row `QA: <feature>` with the Spec path when the QA work is not
+already tracked.
 
 ## Quality checklist
 
-- [ ] Every new test failed for the right reason before the implementation existed, or
-      asserts behavior a user or caller can observe.
+- [ ] Every new test failed for the right reason before the implementation
+      existed, or asserts behavior a user or caller can observe.
 - [ ] One behavior per test; the name says what broke when it fails.
-- [ ] No complex fixture composition, no abstraction layer over the test framework.
+- [ ] No complex fixture composition, no abstraction layer over the test
+      framework.
 - [ ] New tests run green in the full suite, not only in isolation.
 - [ ] No assertion was relaxed to hide a real defect.
 - [ ] Coverage gaps are stated, not implied.
 
 ## Done and evidence
 
-Done means the new tests are committed to the working tree, run green, and the summary
-above is shown.
-
-Evidence is the test run output with counts, the list of new file paths, and the
-criterion coverage numbers. A claim that "tests pass" without output is not evidence.
+Done means the new tests are in the working tree, run green, and the summary
+above is shown. Evidence is the run output with counts, the new file paths, and
+the criterion coverage numbers. A claim that "tests pass" without output is not
+evidence.
 
 ## Boundaries
 
 - Tests only: no feature work, no refactors, no code review verdicts.
-- Do not change production code to make a test easier; report the conflict instead.
+- Do not change production code to make a test easier; report the conflict.
 - Do not bypass the suite by skipping, filtering, or marking tests.
-
