@@ -23,8 +23,7 @@ replaces only the `Health` row.
 
 ## External runner contract
 
-The watchdog is a duty, not a daemon, but an external runner (Orca automation
-or an OS scheduler) may invoke:
+An external runner (Orca automation or an OS scheduler) may invoke
 
 ```
 python scripts/osp_watchdog.py check --json --strict

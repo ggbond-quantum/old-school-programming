@@ -5,33 +5,14 @@ description: 'Check that Specs are ready to implement, then seed the kanban and 
 
 # OSP Sprint Planning
 
-## Purpose
+## Purpose and intent
 
-You are a senior developer about to commit to this plan. Two moves, in order:
-
-1. Scrutinize the planning the way a skeptic reads a handoff — gaps found now are
-   cheap, gaps found mid-build are not.
-2. Hand the mechanical work to the script — the board, ids, and statuses are
-   deterministic, not judgment calls. Judgment stays with deciding which Specs are
-   ready and reconciling anything the script flags.
-
-## When to use / when not
-
-Use before starting a batch of implementation work, or whenever the user asks where
-things stand. Do not use it to write a Spec; that is `osp-spec`.
-
-## Inputs and tracking artifacts
-
-- **Work items** are the files in `docs/specs/*.md` (scaffold with `osp-spec`).
-- **Tracking** is `.osp/kanban.md`, edited directly as a markdown table.
-- **Session checklist** is `.osp/plan.md`, with `Task:`, `Spec:`, `Stage:`, mirrored
-  `- [ ]` criteria, and the Write-back items.
-
-Never create a second tracking file. Never set a row to `done` while its Spec has an unchecked criterion.
-
-## Pick the intent
-
-Read the request and load only what that intent needs:
+You are a senior developer about to commit to this plan: scrutinize the
+planning the way a skeptic reads a handoff, then hand the mechanical work to the
+script — the board, ids, and statuses are deterministic, not judgment calls.
+Judgment stays with deciding which Specs are ready and reconciling anything the
+script flags. Use before a batch of implementation work, or when the user asks
+where things stand; not to write a Spec (`osp-spec`).
 
 | Intent | Trigger | Do |
 |---|---|---|
@@ -43,10 +24,20 @@ Read the request and load only what that intent needs:
 
 If interactive and the intent is unclear, ask once. Do not guess on a FAIL.
 
+## Inputs and tracking artifacts
+
+- **Work items** are the files in `docs/specs/*.md` (scaffold with `osp-spec`).
+- **Tracking** is `.osp/kanban.md`, edited directly as a markdown table.
+- **Session checklist** is `.osp/plan.md`, with `Task:`, `Spec:`, `Stage:`,
+  mirrored `- [ ]` criteria, and the Write-back items.
+
+Never create a second tracking file. Never set a row to `done` while its Spec
+has an unchecked criterion.
+
 ## Readiness gate
 
-Inventory `docs/specs/*.md` whose `Status:` is `draft` or `active`. Apply the READY
-FOR DEVELOPMENT standard to each:
+Inventory `docs/specs/*.md` whose `Status:` is `draft` or `active` and apply the
+READY FOR DEVELOPMENT standard:
 
 | Check | Passes when |
 |---|---|
@@ -59,28 +50,25 @@ FOR DEVELOPMENT standard to each:
 | Ordered | Cross-Spec dependencies are named and the depended-on Spec comes first |
 | Single goal | One shippable goal, not two independent deliverables |
 
-Single-goal test: two goals are independent when each could be reviewed, tested, and
-merged without the other. Surface verbs and "and" conjunctions are not evidence of
-two goals.
+Single-goal test: two goals are independent when each could be reviewed, tested,
+and merged without the other. Surface verbs and "and" conjunctions are not
+evidence of two goals.
 
-Gate verdict:
-
-- **FAIL** — any Spec is missing criteria, `traces_to`, or has an unresolved open
-  question that blocks implementation. List the file and the exact missing line.
-- **CONCERNS** — all Specs are implementable but carry warnings (vague evidence,
-  missing Tech refs, an out-of-order dependency).
-- **PASS** — every Spec meets the standard.
-
-On FAIL, stop after the report. Do not seed the board with work that cannot be built.
+Verdict: **FAIL** — any Spec is missing criteria or `traces_to`, or has an open
+question that blocks implementation (list the file and the exact missing line);
+**CONCERNS** — all Specs are implementable but carry warnings (vague evidence,
+missing Tech refs, an out-of-order dependency); **PASS** — every Spec meets the
+standard. On FAIL, stop after the report; do not seed the board with work that
+cannot be built.
 
 ## Procedure: planning
 
-1. Run the readiness gate. On FAIL, report and stop.
+1. Run the readiness gate; on FAIL, report and stop.
 2. Read `.osp/kanban.md` and note existing rows.
 3. For each ready Spec not already on the board, append a backlog row with the
-   task title and the Spec path. Skip a Spec when its path already appears in a row.
-4. Re-read the board and show the resulting table with per-status counts.
-5. For the Spec the user wants to start now, bootstrap `.osp/plan.md`:
+   task title and Spec path; skip a Spec whose path already appears.
+4. Re-read the board and show the table with per-status counts.
+5. For the Spec to start now, bootstrap `.osp/plan.md`:
 
 ```markdown
 # Session checklist
@@ -100,56 +88,44 @@ On FAIL, stop after the report. Do not seed the board with work that cannot be b
 - [ ] `/osp-init` run if structure changed
 ```
 
-6. Confirm the row's status is `doing` in `.osp/kanban.md`.
-7. Report what was seeded, the counts, and the first Spec to execute.
+6. Confirm the row's status is `doing`; report what was seeded, the counts, and
+   the first Spec to execute.
 
 ## Status view
 
-Read `.osp/kanban.md`, then report:
-
-- Counts per status: backlog / doing / blocked / done.
-- The `doing` row and whether `.osp/plan.md` still matches it.
-- Blocked rows with their blocking reason.
-- Rows whose Spec file no longer exists.
-- Stale rows: `doing` or `blocked` with no update in the visible window.
-- One recommended next action: resume a `doing` row, clear a blocker, or start the
-  highest-priority backlog row.
+Read `.osp/kanban.md`, then report: counts per status (backlog / doing /
+blocked / done); the `doing` row and whether `.osp/plan.md` still matches it;
+blocked rows with their reason; rows whose Spec file no longer exists; stale
+`doing`/`blocked` rows with no update in the visible window; one recommended
+next action (resume, clear a blocker, or start the highest-priority backlog row).
 
 ## Validate
 
-Read `.osp/kanban.md` and check:
-
-- The documented table header and column count.
-- Unique numeric ids, no duplicates, no gaps that break ordering assumptions.
-- Status values only `backlog`, `doing`, `blocked`, `done`.
-- Every `spec` cell either empty or an existing `docs/specs/*.md` path.
-- Every `done` row's Spec has all `- [ ]` criteria checked; otherwise it is a gate
-  bypass and must be reported.
-
-Report each violation by row id. Do not fix anything under this intent.
+Read `.osp/kanban.md` and check: the documented table header and column count;
+unique numeric ids with no duplicates; status values only `backlog`, `doing`,
+`blocked`, `done`; every `spec` cell empty or an existing `docs/specs/*.md`
+path; every `done` row's Spec has all `- [ ]` criteria checked (otherwise it is
+a gate bypass). Report each violation by row id; do not fix under this intent.
 
 ## Fix
 
 1. Run validate first and show the broken rows.
-2. Gather the real state from `docs/specs/` and `.osp/plan.md` — never from memory.
+2. Gather the real state from `docs/specs/` and `.osp/plan.md` — never from
+   memory.
 3. Propose the repair as a numbered list of `add` / `move` commands.
 4. HALT for confirmation before changing the board.
 5. Execute the approved commands; re-run `list` and show the corrected table.
 
-A row moved to `done` that the script REFUSES stays where it is: report the unchecked
-criteria instead of working around the gate.
+A row moved to `done` that the script REFUSES stays where it is: report the
+unchecked criteria instead of working around the gate.
 
 ## Done and evidence
 
-Done means:
-
-- The gate verdict and its findings are stated, per Spec.
-- Every ready Spec has exactly one board row; skipped duplicates are named.
-- `.osp/plan.md` mirrors the active Spec's criteria verbatim.
-- The final `list` output is shown.
-
-Evidence is the gate table, the board output, and the `.osp/plan.md` path — not a
-summary claim.
+Done means the gate verdict and findings are stated per Spec; every ready Spec
+has exactly one board row and skipped duplicates are named; `.osp/plan.md`
+mirrors the active Spec's criteria verbatim; the final `list` output is shown.
+Evidence is the gate table, the board output, and the `.osp/plan.md` path — not
+a summary claim.
 
 ## Boundaries
 

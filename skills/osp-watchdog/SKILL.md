@@ -38,6 +38,4 @@ cleanup commands live in the full contract.
 
 ## References
 
-- Full contract: `references/osp-watchdog.md`
 - Attention queue: `../osp-attention/SKILL.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`

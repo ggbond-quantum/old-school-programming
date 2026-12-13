@@ -73,5 +73,3 @@ confirmation, and open questions.
 ## Boundaries
 
 - No RED, fix, new behavior, architecture decision, or scope expansion.
-- No Handoff section; routing belongs to the role preflight and
-  `.osp/capabilities.md`.

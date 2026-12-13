@@ -21,7 +21,6 @@ Frame a reported defect into a confirmed Bug Spec.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-bug-framing.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -29,5 +28,4 @@ Frame a reported defect into a confirmed Bug Spec.
 
 ## References
 
-- Full contract: `references/osp-bug-framing.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
+- See Boundaries in the full contract.

@@ -56,14 +56,12 @@ previous, so at most one framing ticket is open at a time.
 
 ## Presentation
 
-- The owner presents in its channel; the Orca adapter supplies the transport
-  when it is available.
-- **Delivery** (`feature`, `bug`, `experiment`, `mvp`): the PM worker lead is
-  the single presenter. It presents its own round directly (`proxy: false`) and
-  a specialist's prepared round verbatim (`presented_by: pm`, `proxy: true`);
-  the specialist records the answer and writes `answered`.
-- **Router-level tickets** (branch/workspace, merge, blocked item): the AM
-  presents.
+- The owner presents in its channel; the Orca adapter supplies the transport.
+  In a delivery item the PM worker lead is the single presenter (its own round
+  `proxy: false`; a specialist's prepared round verbatim with `presented_by: pm`,
+  `proxy: true`); router-level tickets (branch/workspace, merge, blocked item)
+  are presented by the AM. The shared presentation contract is
+  `../osp-workflow/protocol.md`.
 - A proxy presentation records `presented_by: <lead id>` and `proxy: true`;
   never silent, never rewritten.
 
@@ -143,14 +141,10 @@ Show at most 5 items; the rest are "N more not shown". Batch answers and
 
 ## Silence
 
-| Ticket | Silence result |
-|---|---|
-| Two-way consultation | Execute the recommendation at the deadline; record the assumption |
-| One-way mandatory | Blocks indefinitely; never auto-executes |
-| Acceptance | Blocks indefinitely; never auto-accepts |
-| Merge | Blocks indefinitely; never auto-merges |
-
 **Reversible work proceeds on silence; irreversible work blocks on silence.**
+A two-way consultation executes its recommendation at the deadline and records
+the assumption; one-way mandatory, acceptance, and merge tickets block
+indefinitely and never auto-execute.
 
 ## Failure handling
 

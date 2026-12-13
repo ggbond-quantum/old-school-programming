@@ -79,8 +79,6 @@ mistakes it for a hosted review.
 - No final merge; `osp-merge` owns the branch merge gate.
 - No deep code review; `osp-code-review` owns it.
 - No PR per child or per commit.
-- No Handoff section; external routing belongs to the role preflight and
-  `.osp/capabilities.md`.
 
 ## Done and evidence
 
@@ -90,9 +88,3 @@ mistakes it for a hosted review.
   review verdict.
 - The router first pass is recorded; a decision ticket exists when needed.
 - The PR is updated after each batch; no merge has happened yet.
-
-## Merged references (K103)
-
-| Mode | Reference | Absorbed from |
-|---|---|---|
-| merge | `references/osp-merge.md` | `osp-merge` |

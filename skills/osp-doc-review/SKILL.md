@@ -22,7 +22,6 @@ write-back.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-doc-review.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -30,6 +29,4 @@ write-back.
 
 ## References
 
-- Full contract: `references/osp-doc-review.md`
 - Document-system contract: `../osp-workflow/doc-system.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`

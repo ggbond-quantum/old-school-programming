@@ -22,7 +22,6 @@ Respond to review findings with evidence; the producing role runs it.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-receive-review.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -30,6 +29,4 @@ Respond to review findings with evidence; the producing role runs it.
 
 ## References
 
-- Full contract: `references/osp-receive-review.md`
 - Document-system contract: `../osp-workflow/doc-system.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`

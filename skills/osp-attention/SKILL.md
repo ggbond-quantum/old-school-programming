@@ -35,6 +35,4 @@ and silence defaults live in the full contract.
 
 ## References
 
-- Full contract: `references/osp-attention.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
 - Teaching and explanation rules: `../osp-workflow/teaching.md`

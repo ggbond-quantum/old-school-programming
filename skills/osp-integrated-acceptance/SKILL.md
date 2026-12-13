@@ -22,7 +22,6 @@ Prove the integrated result and baselines: evidence table, full verification, ac
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-integrated-acceptance.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -30,6 +29,4 @@ Prove the integrated result and baselines: evidence table, full verification, ac
 
 ## References
 
-- Full contract: `references/osp-integrated-acceptance.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
-- baseline: `references/osp-baseline.md`
+- See Boundaries in the full contract.

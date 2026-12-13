@@ -89,5 +89,3 @@ output, stale-reference sweep, module-map refresh, and worklog.
 
 - No new decisions disguised as propagation, source changes, or ADR rewrites.
 - No per-feature document copies.
-- No Handoff section; routing belongs to the role preflight and
-  `.osp/capabilities.md`.

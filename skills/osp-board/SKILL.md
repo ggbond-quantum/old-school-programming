@@ -22,7 +22,6 @@ Manage the cross-session board and sprint planning: add, move, list rows, seed f
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-board.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -30,6 +29,4 @@ Manage the cross-session board and sprint planning: add, move, list rows, seed f
 
 ## References
 
-- Full contract: `references/osp-board.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
-- sprint-planning: `references/osp-sprint-planning.md`
+- See Boundaries in the full contract.

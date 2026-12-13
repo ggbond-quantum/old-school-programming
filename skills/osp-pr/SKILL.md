@@ -22,7 +22,6 @@ Open and maintain the stage PR, then run the local merge gate with a human appro
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-pr.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -30,6 +29,4 @@ Open and maintain the stage PR, then run the local merge gate with a human appro
 
 ## References
 
-- Full contract: `references/osp-pr.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
-- merge: `references/osp-merge.md`
+- See Boundaries in the full contract.

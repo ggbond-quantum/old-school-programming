@@ -128,10 +128,9 @@ alone does not close the item.
 
 ## Prohibitions
 
-- No merging without an approved ticket; no auto-merge.
+- No merge without an approved ticket; no auto-merge; silence blocks.
 - No concurrent merges to one integration branch; the router is the single
-  queue.
-- No PR-hosted merge in this project; local branches only.
-- No `--no-verify`, no force-push, no rebase, no rewriting the worker branch;
-  refresh is merge-forward.
+  queue. Local branches only — no PR-hosted merge.
+- No `--no-verify`, force-push, rebase, or rewriting the worker branch; refresh
+  is merge-forward.
 - No closing the work item at merge; acceptance is a separate gate.

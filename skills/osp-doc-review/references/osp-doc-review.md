@@ -100,12 +100,9 @@ plain-language summary.
 
 Show the inventory, lenses run/failed, findings with verdicts, the re-check
 result, the SAD/decision-log consistency, the ADR summary check, and the final
-no-open-Blocker/High statement.
+no-open-Blocker/High statement. The reviewer never edits the documents.
 
 ## Boundaries
 
 - No code review, document edits, invented severity, or claim without a
   location.
-- The reviewer does not edit the documents under review.
-- No Handoff section; routing belongs to the role preflight and
-  `.osp/capabilities.md`.

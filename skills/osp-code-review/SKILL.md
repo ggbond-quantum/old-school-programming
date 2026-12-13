@@ -23,7 +23,6 @@ producer.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-code-review.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -31,5 +30,4 @@ producer.
 
 ## References
 
-- Full contract: `references/osp-code-review.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
+- See Boundaries in the full contract.

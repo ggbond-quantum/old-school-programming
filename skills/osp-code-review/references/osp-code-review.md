@@ -107,16 +107,8 @@ Normalize every finding: `id`, `source` layer, `title`, `detail`, `location`. Di
 any severity a layer assigned. Render exactly one verdict per finding after checking the
 cited location and enough surrounding code to answer yes or no.
 
-- `blocker` — correctness, security, data loss, public-interface break, missing
-  verification, or a one-way-door violation. The bad outcome is real and blocks
-  merge and acceptance.
-- `high` — a module boundary/coupling violation, data-flow error, missing
-  required Spec behavior, or a critical test gap. The bad outcome is real and
-  blocks acceptance.
-- `medium` — maintainability, an edge case, a performance risk, or a convention
-  violation. Fix or defer with an owner.
-- `low` — naming, style, minor duplication, or an optional improvement. Record
-  or defer.
+- The severity ladder (`blocker`, `high`, `medium`, `low`) and its gate meanings are
+  owned by `../../osp-workflow/protocol.md` ("Severity and response").
 - `false` — the bad outcome does not happen at the cited location. Write what disproves
   this specific claim.
 - `maybe-false` — the code leaves it genuinely open. Write what would settle it.
@@ -200,10 +192,8 @@ output.
 
 ## Response
 
-The producing role follows `osp-receive-review`: read, restate, verify at
-`file:line`, evaluate, respond technically, then fix one item at a time with
-tests. The reviewer does not edit code; findings go back to the producer, who
-fixes them and asks for a re-check.
+The producing role follows `osp-receive-review`; the reviewer never edits code — findings
+go back to the producer, who fixes them and asks for a re-check.
 
 ## Boundaries
 

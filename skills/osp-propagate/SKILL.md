@@ -21,7 +21,6 @@ Write an accepted change back into the living documents and the indexes.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-propagate.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -29,6 +28,4 @@ Write an accepted change back into the living documents and the indexes.
 
 ## References
 
-- Full contract: `references/osp-propagate.md`
 - Document-system contract: `../osp-workflow/doc-system.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`

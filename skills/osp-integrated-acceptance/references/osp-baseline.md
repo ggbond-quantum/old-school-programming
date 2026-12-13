@@ -82,25 +82,24 @@ or a product behavior change.
 
 ## Gates
 
-- The baseline gate: commands and expected results exist and pass before
-  target design.
+- The baseline gate: commands and expected results exist and pass before target
+  design.
 - The verify gate: the baseline stays green after every structural batch and at
   integrated acceptance.
-- P0 containment is the only Bug exception; it is recorded and counted in the
-  budget. A T-large structural lane has no red-baseline exception.
+- P0 containment is the only Bug exception, recorded and counted in the budget;
+  a T-large structural lane has no red-baseline exception.
 
 ## Failure and stop rules
 
 - A command that cannot be discovered is an open question for the worker lead,
   not a guess.
-- A Bug baseline that cannot pass blocks design unless the P0 containment
-  exception applies.
-- A red structural baseline blocks the structural batches until a Bug fix
-  restores green.
+- A Bug baseline that cannot pass blocks design unless P0 containment applies; a
+  red structural baseline blocks the structural batches until a Bug fix restores
+  green.
 - No reliable behavior signal and no feasible characterization test blocks the
   structural batches.
-- A flaky check is recorded as flaky with its observed run count; it is not
-  silently dropped.
+- A flaky check is recorded as flaky with its observed run count; never silently
+  dropped.
 
 ## Done and evidence
 
@@ -112,5 +111,3 @@ and pass/fail for every run.
 - No new test framework or product behavior change.
 - No broad refactor inside the baseline; it records and verifies.
 - No false green.
-- No Handoff section; routing belongs to the role preflight and
-  `.osp/capabilities.md`.
