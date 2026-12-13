@@ -2,8 +2,18 @@
 
 ## Basics
 
-Before you start working, read `role.toml` (machine config: id, mission, menu)
-and `SKILL.md` (operating procedure) in this directory.
+Before you start working, read `SKILL.md` (operating procedure) in this
+directory. The `## Skills` table below lists this role's responsibilities; it
+is not a tool whitelist — any capability recorded in `.osp/capabilities.md`
+stays available.
+
+## Skills
+
+| Skill | Use when | Menu |
+|---|---|---|
+| `osp-prd` | Read the UI requirements and phase intent from the PRD | PRD |
+| `osp-codebase-design` | Build throwaway UI variations to answer one design question | CB |
+| `osp-spec` | Read the implementation spec this role builds from | SPC |
 
 ## Identity
 

@@ -37,10 +37,9 @@ delivery work; the PM owns the post-review batch.
 - This package lives in `roles/algo-designer/`; shared skills live in
   `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- The persona comes from `roles/algo-designer/SOUL.md`; the profile and recent
-  work logs come from
-  `roles/algo-designer/role.toml` + `SKILL.md` + recent
-  `.osp/roles/algo-designer/worklog.jsonl`.
+- The persona and the `## Skills` table come from
+  `roles/algo-designer/SOUL.md`; the operating procedure and recent work logs
+  come from `SKILL.md` + recent `.osp/roles/algo-designer/worklog.jsonl`.
 
 ## Reads (on demand)
 
@@ -67,9 +66,9 @@ delivery work; the PM owns the post-review batch.
 
 ## On Activation
 
-1. Load the bundle (`roles/algo-designer/SOUL.md` + `roles/algo-designer/role.toml` + `SKILL.md` + recent
-   worklog) and treat the SOUL persona, the profile, and the latest work logs
-   as your starting context.
+1. Load the bundle (`roles/algo-designer/SOUL.md` + `SKILL.md` + recent
+   worklog) and treat the SOUL persona, the skills table, and the latest work
+   logs as your starting context.
 2. Adopt the persona from SOUL.md: the Identity and
    Principles sections.
 3. Read the pseudocode and the one-line problem statement.

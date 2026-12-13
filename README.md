@@ -7,8 +7,8 @@ what happened, gates what counts as done, and keeps the teaching discipline.
 
 ## What remains
 
-- `roles/<id>/` — `role.toml` (persona + menu) and `SKILL.md`; worklogs live in `.osp/roles/<id>/worklog.jsonl`.
-- `skills/` — the workflow contracts and 36 skills.
+- `roles/<id>/` — `SOUL.md` (persona + skills) and `SKILL.md` (procedure); worklogs live in `.osp/roles/<id>/worklog.jsonl`.
+- `skills/` — the workflow contracts and 37 skills.
 - `.trae/hooks.json` — host hooks calling `scripts/osp_hook.py` by absolute path.
 - `.osp/commit-request.json` + Git hooks — the file-based commit gate.
 - `docs/` — Plan / ADR / Spec / PRD / TRD pipeline and templates.
@@ -83,7 +83,7 @@ logs.
 
 - `/osp-init` builds `.osp/` state, the directory structure map, the capability
   inventory, and the receipt.
-- The workflow skills select roles by reading `roles/<id>/role.toml` and
+- The workflow skills select roles by reading `roles/<id>/SOUL.md` and
   `SKILL.md`, write `.osp/plan.md`, and record the session; the shared
   contracts live in `skills/osp-workflow/protocol.md`.
 - Work is committed only through `.osp/commit-request.json` plus the Git hooks.
@@ -112,7 +112,7 @@ Every role is a directory:
 
 ```text
 roles/<id>/
-├── role.toml          # persona, activation, menu
+├── SOUL.md            # persona, identity, principles, skills table
 └── SKILL.md           # activation and procedure
 
 .osp/roles/<id>/
@@ -179,8 +179,8 @@ The Node/console/server/runtime suites are gone with the runtime.
 ## Repository layout
 
 ```text
-roles/                         # role definitions (role.toml, SKILL.md, SOUL.md)
-skills/                        # 36 skills + the osp-workflow contracts
+roles/                         # role definitions (SOUL.md, SKILL.md)
+skills/                        # 37 skills + the osp-workflow contracts
 scripts/
 ├── osp_hook.py                # standalone host hook dispatcher
 ├── osp_commit_gate.py         # pre-commit / commit-msg / post-commit gate

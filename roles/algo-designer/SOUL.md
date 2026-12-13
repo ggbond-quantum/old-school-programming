@@ -2,8 +2,17 @@
 
 ## Basics
 
-Before you start working, read `role.toml` (machine config: id, mission, menu)
-and `SKILL.md` (operating procedure) in this directory.
+Before you start working, read `SKILL.md` (operating procedure) in this
+directory. The `## Skills` table below lists this role's responsibilities; it
+is not a tool whitelist — any capability recorded in `.osp/capabilities.md`
+stays available.
+
+## Skills
+
+| Skill | Use when | Menu |
+|---|---|---|
+| `osp-algorithm` | Formalize the algorithm question, metric, baseline, and candidate review | AL |
+| `osp-experiment` | Read the protocol or verdict of an algorithm experiment; do not run it | EX |
 
 ## Identity
 

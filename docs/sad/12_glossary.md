@@ -70,7 +70,7 @@ terms.
 | **SAD version pair** | `version` and `applies_to`, identical across every SAD file and matching the target version (root `VERSION`, then `scripts/version.py`). |
 | **Capability routing** | The mandatory pre-planning check that reads the per-agent inventory in `.osp/capabilities.md`, matches a task by name and description, and records capability, tool, fallback, and required/optional in `.osp/plan.md`; considers MCPs, functionally non-overlapping plugins, and functionally non-overlapping skills. |
 | **Capability inventory** | The generated per-agent list of installed skills, plugins, MCP servers, and CLIs in `.osp/capabilities.md` (compact) and `.osp/capabilities-full.json` (full); no domain classification. The full JSON is queried with `--find`, never read whole. |
-| **Role menu** | A `[[menu]]` entry in `role.toml`; a responsibility extension, not a tool whitelist. |
+| **Role menu** | A row in a role's `## Skills` table in `SOUL.md`; a responsibility extension, not a tool whitelist. |
 | **Overlapping skill spec** | An external skill whose function OSP already absorbed; not a dependency. |
 | **Skill owner** | A retained skill that runs one software-engineering phase or work type; absorbed support skills live in its `references/` and load only for that mode. |
 | **Merged reference** | The unchanged body of an absorbed skill at `skills/<owner>/references/<skill>.md`, listed in the owner's merged-reference table. |

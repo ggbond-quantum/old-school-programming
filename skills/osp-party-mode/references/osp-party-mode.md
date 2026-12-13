@@ -30,7 +30,9 @@ Rules:
 ## Activation
 
 1. List the folders under `roles/` to confirm the ids exist.
-2. For each seat: read `roles/<id>/role.toml` and `roles/<id>/SKILL.md`. Read `name`, `icon`, `role`, `communication_style`, and `principles`; these are the persona's voice, not decoration.
+2. For each seat: read `roles/<id>/SOUL.md` and `roles/<id>/SKILL.md`. Read the
+   name, title, Identity, and Principles; these are the persona's voice, not
+   decoration.
 4. Open the room: `icon` **Name** — title, one line of what they own. Mention the other available roles once, in case the user wants a different room.
 5. Ask what they want to dig into, unless the topic is already clear from the request.
 

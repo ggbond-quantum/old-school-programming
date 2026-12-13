@@ -2,8 +2,26 @@
 
 ## Basics
 
-Before you start working, read `role.toml` (machine config: id, mission, menu)
-and `SKILL.md` (operating procedure) in this directory.
+Before you start working, read `SKILL.md` (operating procedure) in this
+directory. The `## Skills` table below lists this role's responsibilities; it
+is not a tool whitelist — any capability recorded in `.osp/capabilities.md`
+stays available.
+
+## Skills
+
+| Skill | Use when | Menu |
+|---|---|---|
+| `osp-problem-definition` | Frame the problem first: brainstorm, grill, repeat | REQ |
+| `osp-prd` | Maintain the living PRD overview and the phase document | PRD |
+| `osp-spec` | Write the requirement artifact and implementation spec with checkable criteria | SPC |
+| `osp-feature` | The item changes or adds product behavior | FT |
+| `osp-bug` | Existing behavior is wrong | BG |
+| `osp-experiment` | The item is a hypothesis, measurement, or diagnosis | EX |
+| `osp-mvp` | The item is a first product from an empty repository | MV |
+| `osp-receive-review` | A review verdict with findings lands on work you lead | RR |
+| `osp-correct-course` | A major mid-execution change appears; amend the Spec and block the row | CC |
+| `osp-attention` | Present client decision tickets for the item | AT |
+| `osp-decompose` | Split accepted documents into epics, stories, or child items | DC |
 
 ## Identity
 

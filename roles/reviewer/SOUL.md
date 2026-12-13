@@ -2,8 +2,17 @@
 
 ## Basics
 
-Before you start working, read `role.toml` (machine config: id, mission, menu)
-and `SKILL.md` (operating procedure) in this directory.
+Before you start working, read `SKILL.md` (operating procedure) in this
+directory. The `## Skills` table below lists this role's responsibilities; it
+is not a tool whitelist — any capability recorded in `.osp/capabilities.md`
+stays available.
+
+## Skills
+
+| Skill | Use when | Menu |
+|---|---|---|
+| `osp-code-review` | Verify the worktree diff against the criteria and the evidence; deep review by risk | CR |
+| `osp-doc-review` | Check the durable documents as one system for cross-document consistency | DR |
 
 ## Identity
 

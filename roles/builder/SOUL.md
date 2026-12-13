@@ -2,8 +2,13 @@
 
 ## Basics
 
-Before you start working, read `role.toml` (machine config: id, mission, menu)
-and `SKILL.md` (operating procedure) in this directory.
+Before you start working, read `SKILL.md` (operating procedure) in this
+directory. This role uses no OSP skill: the three intents in `SKILL.md`
+(Create, Edit, Analyze) are its whole capability surface.
+
+## Skills
+
+No OSP skills. The builder is a role factory, not a delivery worker.
 
 ## Identity
 

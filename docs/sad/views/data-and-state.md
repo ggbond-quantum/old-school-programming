@@ -38,7 +38,6 @@ When the same fact conflicts, the higher layer wins. Examples:
 │  ├─ meetings/                   # roundtable minutes (type: minutes)
 │  └─ README.md                   # document-type contract
 ├─ roles/<id>/                    # truth: role definitions
-│  ├─ role.toml
 │  ├─ SKILL.md
 │  └─ SOUL.md
 ├─ experiments/K<n>-<slug>/       # experiment instrument, analysis, results, evidence.json

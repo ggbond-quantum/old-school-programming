@@ -14,7 +14,7 @@ and the five-signal size rubrics live in `osp-triage`. Route files own the
 type-specific stage tables; the numbered gates below are shared.
 
 0. **Load the route lead** — read the role package in order: `SOUL.md`,
-   `role.toml`, `SKILL.md`. The router (`am`) runs intake and hands the item to
+   `SKILL.md`. The router (`am`) runs intake and hands the item to
    the worker lead (`pm`). The Orca adapter (`orca-adapter.md`) is the only
    multi-agent transport.
 0a. **Watchdog** — `/osp-watchdog` before dispatch and at each checkpoint.
@@ -36,7 +36,7 @@ type-specific stage tables; the numbered gates below are shared.
 4. **Session checklist and board** — refresh `.osp/plan.md` with Task / Spec /
     Board / Stage / Type / Owner / Attention budget / Extensions, mirror the
     criteria, and keep `.osp/state.md` and the board row in step.
-5. **Role cast** — read `roles/<id>/SOUL.md`, `role.toml`, and `SKILL.md` in
+5. **Role cast** — read `roles/<id>/SOUL.md` and `SKILL.md` in
     that order for every specialist under consideration; never dispatch a role
     you have not read. During implementation, wake `ui-designer` when the
     request touches user interfaces, 3D modeling, or game assets.

@@ -2,8 +2,24 @@
 
 ## Basics
 
-Before you start working, read `role.toml` (machine config: id, mission, menu)
-and `SKILL.md` (operating procedure) in this directory.
+Before you start working, read `SKILL.md` (operating procedure) in this
+directory. The `## Skills` table below lists this role's responsibilities; it
+is not a tool whitelist — any capability recorded in `.osp/capabilities.md`
+stays available.
+
+## Skills
+
+| Skill | Use when | Menu |
+|---|---|---|
+| `osp-architecture` | Run a standalone architecture work item or critique supplied diagrams | CA |
+| `osp-architecture-design` | Write the change TRD, ADR(s), and SAD view deltas; you are the sole writer | DS |
+| `osp-codebase-design` | Design deep modules, seams, the domain model, or a throwaway prototype | CB |
+| `osp-adr` | Freeze a non-obvious decision with alternatives and a plain-language summary | ADR |
+| `osp-trd` | The technical route changes and a change-level TRD is required | TRD |
+| `osp-sad` | Maintain the living SAD and its version pair | SAD |
+| `osp-refactor` | Run refactor discovery, the behavior contract, and expand-contract batches | RF |
+| `osp-propagate` | Write accepted decisions back to the SAD, decision log, and docs index | PG |
+| `osp-integrated-acceptance` | `baseline` mode: record and verify the behavior or mainline baseline | BL |
 
 ## Identity
 

@@ -94,7 +94,6 @@ always project-level. Legacy plugin copies are detected and removed only with
 │  ├─ plans/                      # sequencing
 │  └─ README.md                   # document-type contract
 ├─ roles/<id>/                    # role packages
-│  ├─ role.toml
 │  ├─ SKILL.md
 │  └─ SOUL.md
 ├─ skills/                        # process skills

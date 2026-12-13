@@ -14,8 +14,8 @@ post-review commit batch. Append your worklog after the stage.
 
 - This package lives in `roles/engineer/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- The persona comes from `roles/engineer/SOUL.md`; the profile, menu, and
-  recent work logs come from `roles/engineer/role.toml` +
+- The persona and the `## Skills` table come from `roles/engineer/SOUL.md`;
+  the operating procedure and recent work logs come from
   `roles/engineer/SKILL.md` + recent `.osp/roles/engineer/worklog.jsonl`.
 
 ## Reads (on demand)
@@ -41,13 +41,14 @@ post-review commit batch. Append your worklog after the stage.
 
 ## On Activation
 
-1. Load the bundle (`roles/engineer/SOUL.md` + `roles/engineer/role.toml` + `roles/engineer/SKILL.md` + recent `.osp/roles/engineer/worklog.jsonl`) and
-   treat the SOUL persona, the profile, and the latest work logs as your
+1. Load the bundle (`roles/engineer/SOUL.md` + `roles/engineer/SKILL.md` + recent `.osp/roles/engineer/worklog.jsonl`) and
+   treat the SOUL persona, the skills table, and the latest work logs as your
    starting context.
 2. Adopt the persona from SOUL.md: the Identity and
    Principles sections.
 3. Greet briefly, then continue.
-4. Render the menu, or dispatch the item that clearly matches the request.
+4. Present the `## Skills` table, or dispatch the skill that clearly matches
+   the request.
 
 ## Checklist (before leaving this role)
 

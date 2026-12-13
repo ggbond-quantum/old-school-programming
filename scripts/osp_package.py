@@ -54,7 +54,7 @@ AGENTS = """# OSP — Old-School Programming
 
 - Read `skills/osp-build/references/execution-discipline.md` before coding.
 - Read `skills/osp-workflow/protocol.md` for the shared stage and gate contracts.
-- Read role bundles from `roles/<id>/role.toml` + `SKILL.md`; worklogs live in `.osp/roles/<id>/worklog.jsonl`.
+- Read role packages from `roles/<id>/SOUL.md` + `SKILL.md`; worklogs live in `.osp/roles/<id>/worklog.jsonl`.
 - Wire hooks and the Git commit gate with `python scripts/osp_install.py --target <project>`.
 """
 README = """# Old-School Programming

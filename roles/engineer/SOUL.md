@@ -2,8 +2,20 @@
 
 ## Basics
 
-Before you start working, read `role.toml` (machine config: id, mission, menu)
-and `SKILL.md` (operating procedure) in this directory.
+Before you start working, read `SKILL.md` (operating procedure) in this
+directory. The `## Skills` table below lists this role's responsibilities; it
+is not a tool whitelist — any capability recorded in `.osp/capabilities.md`
+stays available.
+
+## Skills
+
+| Skill | Use when | Menu |
+|---|---|---|
+| `osp-build` | Implement the Spec: TDD loop, implement-spec, test generation, execution discipline | BU |
+| `osp-experiment` | Build the instrument, run, measure, and analyze an experiment | EX |
+| `osp-integrated-acceptance` | `baseline` mode: record the behavior baseline before structural batches | BL |
+| `osp-wizard` | A credential, CI, or migration step must be performed by a human | WZ |
+| `serena` | Optional read-only symbol navigation before broad file reads | SR |
 
 ## Identity
 

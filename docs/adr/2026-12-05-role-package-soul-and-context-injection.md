@@ -2,13 +2,18 @@
 id: adr-2026-12-05-role-package-soul-and-context-injection
 type: adr
 work_item: K64
-status: accepted
+status: superseded
 supersedes: null
 owner: architect
 created: 2026-12-05
 ---
 
 # ADR: Role package contract — SOUL.md persona and AM context injection
+
+> **Superseded 2026-12-13 (K120):** the package is now `SOUL.md` + `SKILL.md`
+> and `role.toml` is retired — see
+> [ADR 2026-12-13 role package](2026-12-13-role-package-two-files.md).
+> Decisions 1–3 are replaced; the injection decisions stand.
 
 > **Amended 2026-12-05 (K65):** decision 4's document-reads manifest
 > (`.osp/context/reads/<id>.json`, cap 16) is replaced by worklog-record
@@ -17,7 +22,7 @@ created: 2026-12-05
 > The package contract (decisions 1–3) stands unchanged.
 
 - Date: 2026-12-05
-- Status: accepted
+- Status: superseded by 2026-12-13-role-package-two-files
 
 ## Context
 

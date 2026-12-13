@@ -50,7 +50,7 @@ Prefer a hook, lint rule, or CI check over prose: `.trae/hooks.json` enforces bo
 ## Running and verifying
 - `python evals/run_evals.py` — hook policy cases pass (run <yyyy-mm-dd>).
 - `uv run pytest -q` — the Python suite passes (run <yyyy-mm-dd>).
-- Read `roles/<id>/role.toml` and `SKILL.md` directly; there is no role server to start.
+- Read `roles/<id>/SOUL.md` and `SKILL.md` directly; there is no role server to start.
 - Read `.osp/kanban.md` for the board; there is no board command.
 - Git commits are gated by `.git/hooks/pre-commit` and `.osp/commit-request.json`.
 
@@ -61,7 +61,7 @@ Prefer a hook, lint rule, or CI check over prose: `.trae/hooks.json` enforces bo
 
 ## Conventions
 - Durable docs: single files for ADR and Spec; the living PRD overview plus one file per phase; date-named directories for TRD; tiers in `docs/README.md`.
-- Roles: `roles/<id>/role.toml`, `SKILL.md`, and `worklog.jsonl`; there is no database index.
+- Roles: `roles/<id>/SOUL.md`, `SKILL.md`, and `worklog.jsonl`; there is no database index.
 - Skills: `skills/osp-*/SKILL.md` with `name: osp-*` frontmatter.
 
 ## Pitfalls

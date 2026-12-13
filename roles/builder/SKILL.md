@@ -16,8 +16,8 @@ rationale are load-bearing.
 - This package lives in `roles/builder/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
 - `{target-role-path}` resolves to the role being built, edited, or analyzed.
-- The persona comes from `roles/builder/SOUL.md`; the profile, menu, and
-  recent work logs come from `roles/builder/role.toml` +
+- The persona and the `## Skills` table come from `roles/builder/SOUL.md`;
+  the operating procedure and recent work logs come from
   `roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`.
 
 ## The three-type gradient
@@ -38,8 +38,8 @@ time:
 
 ## On Activation
 
-1. **Load the bundle.** Run `roles/builder/SOUL.md` + `roles/builder/role.toml` + `roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`
-   for the SOUL persona, the profile, menu, recent work logs, recent ADRs, and
+1. **Load the bundle.** Run `roles/builder/SOUL.md` + `roles/builder/SKILL.md` + recent `.osp/roles/builder/worklog.jsonl`
+   for the SOUL persona, the skills table, recent work logs, recent ADRs, and
    a context excerpt.
 2. **Detect intent.** Read the invocation for Create, Edit, or Analyze. When an
    existing package is handed over without an intent, present the three-way
@@ -64,11 +64,14 @@ time:
 
 ## Emitting a package
 
-- Write `roles/<id>/role.toml` with `[role]` (`id`, `name`, `title`, `role`)
-  and `[[menu]]` — machine config only, no persona fields, no `icon`.
-- Write `roles/<id>/SOUL.md` with Basics (a bootstrap section directing the
-  bot to read `role.toml` and `SKILL.md`), Identity and
-  Principles.
-- Write `roles/<id>/SKILL.md` with Overview, activation order, and menu behavior.
-- Keep each menu item to exactly one action: `skill`, `prompt`, or `capability`.
-- Validate before declaring done: re-read `SOUL.md`, `role.toml`, and `SKILL.md`.
+- Write `roles/<id>/SOUL.md` with Basics (a bootstrap section directing the bot
+  to read `SKILL.md`), a `## Skills` table (`Skill`, `Use when`, `Menu`), and
+  the Identity and Principles sections. A role with no OSP skill says so in one
+  line instead of an empty table.
+- Write `roles/<id>/SKILL.md` with Overview (the mission), activation order,
+  read/produce contracts, preflight, and boundaries. No machine config, no
+  `role.toml`.
+- Keep each `## Skills` row to one skill and one responsibility; use a menu
+  code only for the six user-facing entries (`FT`, `BG`, `EX`, `MV`, `CA`, `AL`).
+- Validate before declaring done: re-read `SOUL.md` and `SKILL.md`; the package
+  must pass without a `role.toml`.

@@ -89,7 +89,7 @@ def _worklog_records(root, role):
 
 
 def _role_exists(root, role):
-    return (Path(root) / "roles" / role / "role.toml").is_file()
+    return (Path(root) / "roles" / role / "SKILL.md").is_file()
 
 
 def board_item(root, item):

@@ -14,8 +14,8 @@ itself without a handoff.
 - The framing gate passed; the primary document has checkable criteria.
 - The sending lead is correct: the router sends only to the PM; the PM sends
   only to a specialist. A specialist is never the router's target.
-- The role package exists at `roles/<id>/` — `SOUL.md` + `role.toml` +
-  `SKILL.md`; its worklog is `.osp/roles/<id>/worklog.jsonl`.
+- The role package exists at `roles/<id>/` — `SOUL.md` + `SKILL.md`; its
+  worklog is `.osp/roles/<id>/worklog.jsonl`.
 - The item does not carry `parent: K<n>`. Parent-branch mode has no separate
   worktree or ticket-level merge; use `osp-implement-spec` on the parent
   branch instead.
@@ -53,7 +53,7 @@ python scripts/osp_brief.py --item K<n> --role <id> \
   --out .osp/briefs/K<n>-<id>.md
 ```
 
-The brief embeds the role package SOUL-first (SOUL.md → role.toml → SKILL.md).
+The brief embeds the role package SOUL-first (SOUL.md → SKILL.md).
 **Prefer worklog entries over documents when assembling context**: select
 records via the injection manifest at `.osp/context/manifests/<id>.json` (an
 object with `role` and optional parallel `worklog` selectors — `tail`,

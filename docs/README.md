@@ -132,17 +132,17 @@ unless it changes the parent's metric/decision rule/budget/scope.
 
 ## Read-on-demand — who reads what
 
-Role packages in [roles/](../roles/) define each role's Mission / Reads /
-Produces / Checklist (`role.toml` + `SKILL.md`); the matrix below is derived from
-them. Menu actions point at local skills in [`skills/osp-*`](../skills/).
+Role packages in [roles/](../roles/) define each role's Persona / Skills /
+Procedure (`SOUL.md` + `SKILL.md`); the matrix below is derived from them.
+Each role's `## Skills` table names the skills it may invoke.
 
-- Router (AM) → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md` + the PM brief
-- Worker lead (PM) → the active PRD/Spec + the worker role packages + the item worktree
+- Router (AM) → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md` + the PM brief; `osp-triage` / `osp-attention` / `osp-board` / `osp-pr` / `osp-integrated-acceptance`
+- Worker lead (PM) → the active PRD/Spec + the worker role packages + the item worktree; `osp-problem-definition` / `osp-prd` / `osp-spec` / `osp-feature` / `osp-bug` / `osp-experiment` / `osp-mvp` / `osp-receive-review`
 - Decision lead (architect / algo-designer) → SAD + ADRs or the Algorithm Note + `docs/CONTEXT.md`
-- Engineer → SAD crosscutting concepts + change TRD + the active Spec (+ `features.md` for flows); `osp-build` (full, implement-spec, TDD contract, test generation) / `osp-wizard`
-- Architect → SAD + ADRs + `docs/CONTEXT.md`; `osp-architecture-design` / `osp-codebase-design` / `osp-domain-modeling` / `osp-prototype`
-- Algorithm designer → the Algorithm Note + the metric/baseline section
-- Reviewer → SAD views + the active Spec's acceptance criteria + the requirement commit diff
+- Engineer → SAD crosscutting concepts + change TRD + the active Spec (+ `features.md` for flows); `osp-build` (full, implement-spec, TDD contract, test generation) / `osp-experiment` / `osp-wizard`
+- Architect → SAD + ADRs + `docs/CONTEXT.md`; `osp-architecture` / `osp-architecture-design` / `osp-codebase-design` / `osp-adr` / `osp-trd` / `osp-sad` / `osp-refactor` / `osp-propagate`
+- Algorithm designer → the Algorithm Note + the metric/baseline section; `osp-algorithm`
+- Reviewer → SAD views + the active Spec's acceptance criteria + the requirement commit diff; `osp-code-review` / `osp-doc-review`
 
 Role packages, work logs, and the board are files; there is no role server,
 SQLite index, web console, or terminal CLI.

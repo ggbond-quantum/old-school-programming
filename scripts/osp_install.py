@@ -30,7 +30,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.version import VERSION  # noqa: E402
 
-ROLE_FILES = ("role.toml", "SKILL.md", "SOUL.md")
+ROLE_FILES = ("SKILL.md", "SOUL.md")
 
 HOOK_MATCHER = "Write|Edit|Replace|Apply|FileEdit|FileWrite|Save"
 HOOK_COMMAND = "python scripts/osp_hook.py"

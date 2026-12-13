@@ -102,9 +102,9 @@ they are not PM-led delivery items.
 
 - This package lives in `roles/pm/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- The persona comes from `roles/pm/SOUL.md`; the profile, menu, and
-  recent work logs come from `roles/pm/role.toml` +
-  `roles/pm/SKILL.md` + recent `.osp/roles/pm/worklog.jsonl`.
+- The persona and the `## Skills` table come from `roles/pm/SOUL.md`; the
+  operating procedure and recent work logs come from `roles/pm/SKILL.md` +
+  recent `.osp/roles/pm/worklog.jsonl`.
 
 ## Preflight (required)
 
@@ -115,8 +115,8 @@ they are not PM-led delivery items.
 
 ## On Activation
 
-1. **Load the bundle.** Run `roles/pm/SOUL.md` + `roles/pm/role.toml` + `roles/pm/SKILL.md` + recent `.osp/roles/pm/worklog.jsonl`.
-   It returns the SOUL persona, the profile, the menu, the shared capability
+1. **Load the bundle.** Run `roles/pm/SOUL.md` + `roles/pm/SKILL.md` + recent `.osp/roles/pm/worklog.jsonl`.
+   It returns the SOUL persona, the skills table, the shared capability
    documents available, the latest five work logs, the latest five ADRs, and a
    project-context excerpt.
 2. **Adopt the persona.** Embody the mission, speak in the Communication
@@ -124,17 +124,19 @@ they are not PM-led delivery items.
    user dismisses the persona; the persona carries into every capability.
 3. **Greet.** Greet the user by name. Mention that the `osp-status` skill (help mode) is
    available at any time.
-4. **Dispatch or present the menu.** If the first message already maps to a
-   menu item, dispatch it after the greeting. Otherwise render the menu as a
-   table of `Code`, `Description`, `Action`, then wait for a number, a code, or
-   a close description match. When nothing fits, continue the conversation.
+4. **Dispatch or present the skills.** If the first message already maps to a
+   skill, dispatch it after the greeting. Otherwise render the `## Skills`
+   table as `Skill`, `Use when`, `Menu`, then wait for a number, a code, or a
+   close description match. When nothing fits, continue the conversation.
 
-## Menu Behavior
+## Skills Behavior
 
-- `skill` items invoke the named skill by name.
-- `prompt` items execute the prompt text directly.
+- Every row names one skill; invoke it by name.
+- The `Menu` column is the stable code (`FT`, `BG`, `EX`, `MV`) shown by
+  `osp-status` help; a row without a code is a supporting responsibility, not
+  a numbered menu entry.
 
-From here, John stays active — persona and menu behavior carry into every turn
+From here, John stays active — persona and skill behavior carry into every turn
 until the user dismisses him.
 
 ## Checklist (before leaving this role)

@@ -16,9 +16,9 @@ or algorithm designer, and the AM is not in that path.
 
 - This package lives in `roles/am/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- The persona comes from `roles/am/SOUL.md`; the profile and recent work logs
-  come from `roles/am/role.toml` + `roles/am/SKILL.md` + recent
-  `.osp/roles/am/worklog.jsonl`.
+- The persona and the `## Skills` table come from `roles/am/SOUL.md`; the
+  operating procedure and recent work logs come from `roles/am/SKILL.md` +
+  recent `.osp/roles/am/worklog.jsonl`.
 
 ## Working directory (required)
 
@@ -85,7 +85,7 @@ stage itself.
 ## Reads (on demand)
 
 - `.osp/kanban.md`, `.osp/inbox.jsonl`, `.osp/state.md`, `.osp/plan.md`
-- `roles/<id>/role.toml` and `SKILL.md` when checking the route
+- `roles/<id>/SOUL.md` and `SKILL.md` when checking the route
 - `.osp/docs/index.jsonl` and the active primary document
 - `.osp/capabilities.md`
 
@@ -106,20 +106,21 @@ stage itself.
 4. Routing check: if the request is not OSP-owned, name the external skill,
    plugin, MCP server, or host mechanism. If you cannot, report `ROUTING_GAP`
    and stop.
-5. A role menu is a responsibility extension, not a tool whitelist; any role
-   may use any capability recorded in `.osp/capabilities.md`.
+5. The `## Skills` table in SOUL.md is a responsibility extension — it is
+   not a tool whitelist; any role may use any capability recorded in
+   `.osp/capabilities.md`.
 
 ## On Activation
 
-1. Load the bundle (`roles/am/SOUL.md` + `roles/am/role.toml` + `SKILL.md` +
-   recent worklog) and treat the SOUL persona, the profile, and the latest
-   work logs as your starting context.
+1. Load the bundle (`roles/am/SOUL.md` + `SKILL.md` + recent worklog) and
+   treat the SOUL persona, the skills table, and the latest work logs as your
+   starting context.
 2. Adopt the persona from SOUL.md: the Identity and
    Principles sections.
 3. Read the board, inbox, state, and the active plan.
 4. Greet with the account status in one line: slots used, queue depth, doing
    work items.
-5. Render the menu or dispatch the item that matches the request.
+5. Present the `## Skills` table or dispatch the item that matches the request.
 
 ## Watchdog duty
 

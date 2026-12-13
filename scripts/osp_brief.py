@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """osp:brief — build a bounded, self-contained worker brief (Phase 3, L1).
 
-The AM reads the role package (SOUL.md + role.toml + SKILL.md), the item's
+The AM reads the role package (SOUL.md + SKILL.md), the item's
 primary document, the role's worklog (default last five records, or the
 lead-selected records from .osp/context/manifests/<role>.json), and optional
 .osp/context/ excerpts, then emits one Markdown brief. The brief never copies
@@ -28,7 +28,6 @@ import json
 import os
 import re
 import sys
-import tomllib
 from datetime import datetime
 from pathlib import Path
 
@@ -67,30 +66,21 @@ def _clip(text, limit):
 
 
 def _role_package(root, role):
-    """Load roles/<id>/SOUL.md + role.toml + SKILL.md; refuse anything incomplete."""
+    """Load roles/<id>/SOUL.md + SKILL.md; refuse anything incomplete."""
     if not ROLE_ID.match(role or ""):
         return None, "REFUSED: invalid role id %r" % role
     directory = Path(root) / "roles" / role
     soul_path = directory / "SOUL.md"
-    toml_path = directory / "role.toml"
     skill_path = directory / "SKILL.md"
-    for path, name in ((soul_path, "SOUL.md"), (toml_path, "role.toml"),
-                       (skill_path, "SKILL.md")):
+    for path, name in ((soul_path, "SOUL.md"), (skill_path, "SKILL.md")):
         if not path.is_file():
             return None, ("REFUSED: role package roles/%s/ is missing %s"
                           % (role, name))
         if not _read(path).strip():
             return None, "REFUSED: role package roles/%s/ has an empty %s" % (
                 role, name)
-    soul_text = _read(soul_path)
-    toml_text = _read(toml_path)
-    skill_text = _read(skill_path)
-    try:
-        meta = tomllib.loads(toml_text).get("role", {})
-    except tomllib.TOMLDecodeError as exc:
-        return None, "REFUSED: roles/%s/role.toml is invalid TOML: %s" % (role, exc)
-    return {"id": role, "soul": soul_text, "toml": toml_text,
-            "skill": skill_text, "meta": meta}, None
+    return {"id": role, "soul": _read(soul_path),
+            "skill": _read(skill_path)}, None
 
 
 def _injection_manifest(root, role):
@@ -346,7 +336,6 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
     if not tail_lines:
         tail_lines.append("- (no previous worklog records)")
 
-    meta = package["meta"]
     lines = [
         "# Worker Brief — %s / %s" % (item, role),
         "",
@@ -367,8 +356,8 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "## Context",
         "",
         "- Primary document: %s" % (primary or "none — T-small"),
-        "- Role package: roles/%s/SOUL.md + roles/%s/role.toml"
-        " + roles/%s/SKILL.md" % (role, role, role),
+        "- Role package: roles/%s/SOUL.md + roles/%s/SKILL.md"
+        % (role, role),
         "- Worklog: .osp/roles/%s/worklog.jsonl (last %d records)"
         % (role, len(tail)),
     ]
@@ -393,12 +382,6 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "## Role soul (SOUL.md)",
         "",
         package["soul"].rstrip(),
-        "",
-        "## Role package (role.toml)",
-        "",
-        "```toml",
-        package["toml"].rstrip(),
-        "```",
         "",
         "## Role playbook (SKILL.md)",
         "",
