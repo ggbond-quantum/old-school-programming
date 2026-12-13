@@ -21,7 +21,6 @@ Review a completed Spec and its evidence; produce a sourced retrospective with a
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-retrospective.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -29,5 +28,4 @@ Review a completed Spec and its evidence; produce a sourced retrospective with a
 
 ## References
 
-- Full contract: `references/osp-retrospective.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
+- See Boundaries in the full contract.

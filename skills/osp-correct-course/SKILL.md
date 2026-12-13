@@ -23,7 +23,6 @@ Manage a significant change without losing the evidence trail.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-correct-course.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -31,6 +30,4 @@ Manage a significant change without losing the evidence trail.
 
 ## References
 
-- Full contract: `references/osp-correct-course.md`
 - Document-system contract: `../osp-workflow/doc-system.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`

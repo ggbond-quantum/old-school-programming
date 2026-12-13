@@ -21,7 +21,6 @@ Switch the OSP enforcement mode and boundary configuration (OBSERVING/ARMED, fil
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-arm.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -29,5 +28,4 @@ Switch the OSP enforcement mode and boundary configuration (OBSERVING/ARMED, fil
 
 ## References
 
-- Full contract: `references/osp-arm.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
+- See Boundaries in the full contract.

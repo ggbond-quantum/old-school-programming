@@ -67,8 +67,6 @@ secrets; `write_env` every persisted value; `set_secret` only what CI needs;
 
 - `scripts/<name>.sh` when committed; otherwise a scratch path outside the repo.
 - No new durable document.
-- No Handoff section; external routing belongs to the role preflight and
-  `.osp/capabilities.md`.
 
 ## Done and evidence
 

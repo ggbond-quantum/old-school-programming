@@ -22,7 +22,6 @@ Show status, enforcement mode, block previews, and the seven-workflow usage guid
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-status.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -30,6 +29,4 @@ Show status, enforcement mode, block previews, and the seven-workflow usage guid
 
 ## References
 
-- Full contract: `references/osp-status.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
-- help: `references/osp-help.md`
+- See Boundaries in the full contract.

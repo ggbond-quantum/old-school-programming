@@ -11,9 +11,3 @@ Perform the following:
    - **Recent entries**: one line each — time, event, file involved, and the reason code that *would* fire (if any)
 5. If the ledger contains `would_block: true` entries, remind the user: in OBSERVING mode these are previews of "what ARMED would block"; `/osp-arm` switches modes.
 6. If `.osp/` does not exist, suggest running `/osp-init` first.
-
-## Merged references (K103)
-
-| Mode | Reference | Absorbed from |
-|---|---|---|
-| help | `references/osp-help.md` | `osp-help` |

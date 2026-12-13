@@ -21,7 +21,6 @@ Run party mode, a moderated roundtable where roles debate a topic and close with
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-party-mode.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -29,5 +28,4 @@ Run party mode, a moderated roundtable where roles debate a topic and close with
 
 ## References
 
-- Full contract: `references/osp-party-mode.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
+- See Boundaries in the full contract.

@@ -23,7 +23,6 @@ Explain what the AI did, what a block means, re-pitch a message, or answer a ter
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-why.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -31,7 +30,4 @@ Explain what the AI did, what a block means, re-pitch a message, or answer a ter
 
 ## References
 
-- Full contract: `references/osp-why.md`
-- Term lookup: `references/term-lookup.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
 - Teaching and explanation rules: `../osp-workflow/teaching.md`

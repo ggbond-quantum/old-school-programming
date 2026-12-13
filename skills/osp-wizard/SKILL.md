@@ -21,7 +21,6 @@ Generate an interactive wizard for human-only steps such as credentials, CI, or 
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-wizard.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -29,5 +28,4 @@ Generate an interactive wizard for human-only steps such as credentials, CI, or 
 
 ## References
 
-- Full contract: `references/osp-wizard.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
+- See Boundaries in the full contract.

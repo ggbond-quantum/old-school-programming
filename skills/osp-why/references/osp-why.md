@@ -2,10 +2,17 @@
 
 Perform the following, per the user's question:
 
-1. **Explain a block**: if the user was blocked by a hook or sees a reason code, explain it with the vocabulary below, including the resolution path.
-2. **Restate the current step**: in simplified language (no jargon piles), re-explain the step in progress — what / why / what a successful run should show. Refer to `.osp/state.md` when useful.
-3. **Replay a step**: when the user asks "what did step N do", find it in the step log of `.osp/state.md` and explain.
-4. **Re-pitch a decision or stage**: when the user signals the last message did not land ("wait what", "没听懂", "explain again"), follow the re-pitch protocol in `../osp-workflow/teaching.md` (stop, acknowledge the miss as the agent's failure, re-pitch with brief context, the point one idea per sentence, and terms routed through `docs/CONTEXT.md`). Explain-only; never modify files, never regenerate code, never open or move a ticket.
+1. **Explain a block**: if the user was blocked by a hook or sees a reason code,
+   explain it with the vocabulary below, including the resolution path.
+2. **Restate or replay the current step**: re-explain the step in progress in
+   simplified language (what / why / what a successful run should show), or find
+   step N in the step log of `.osp/state.md` and explain it.
+3. **Re-pitch a decision or stage**: when the user signals the last message did
+   not land ("wait what", "没听懂", "explain again"), follow the re-pitch protocol
+   in `../osp-workflow/teaching.md` (stop, acknowledge the miss as the agent's
+   failure, re-pitch with brief context, one idea per sentence, and terms routed
+   through `docs/CONTEXT.md`). Explain-only; never modify files, regenerate code,
+   or open/move a ticket.
 
 ## Reason-code vocabulary (meaning → resolution)
 

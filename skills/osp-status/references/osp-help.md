@@ -54,18 +54,15 @@ invent a workflow or a menu code outside this list.
 
 1. For the general request, render "How to start", the four-row table, the
    review table, and the pointers in the user's language.
-2. For a question about one workflow, keep the row's answer and expand it from
-   the matching `skills/osp-*/SKILL.md`; stay in plain language.
-3. For "where am I / what next", point to `/osp-status`; do not read `.osp/`
-   yourself.
-4. For "why" or "explain again", point to `/osp-why`.
-5. Never add a workflow outside the four, a review, a role catalog, a skill
-   catalog, or an invented menu code.
+2. For one workflow, keep its row and expand it from the matching
+   `skills/osp-*/SKILL.md`; stay in plain language.
+3. For "where am I / what next", point to `/osp-status` (never read `.osp/`
+   yourself); for "why" or "explain again", point to `/osp-why`.
 
 ## Boundaries
 
-- No `.osp/` state reading; `/osp-status` owns that.
-- No step or block explanations; `/osp-why` owns that.
+- No `.osp/` state reading (`/osp-status`) and no block explanations
+  (`/osp-why`).
 - No role or skill catalog; the four workflows and two reviews are the answer.
-- No implementation or file edits.
-- No workflow outside the four or invented menu code.
+- No implementation or file edits, no workflow outside the four, and no
+  invented menu code.
