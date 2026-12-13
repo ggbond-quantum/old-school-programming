@@ -70,7 +70,7 @@ def test_protocol_experiment_contracts():
         "## Document tiers (Experiment)", "## Review matrix (Experiment)",
         "## Handoffs (Experiment children)", "## Experiment freeze and evidence",
         "frozen_at", "experiments/K<n>-<slug>/", "exp/K<n>-<slug>",
-        "algo/K<n>-<slug>", "Experiment checks",
+        "Experiment checks",
     ):
         assert needle in text
     assert "Experiment / Architecture / Algorithm" not in text
@@ -79,10 +79,10 @@ def test_protocol_experiment_contracts():
 def test_parent_handoff_lines():
     bug = _read(SKILLS / "osp-bug" / "references" / "osp-bug.md")
     assert "capped at T-medium" in bug
-    algorithm = _read(SKILLS / "osp-algorithm" / "references" / "osp-algorithm.md")
-    assert "protocol_source: K<algorithm>" in algorithm
     feature = _read(SKILLS / "osp-feature" / "references" / "osp-feature.md")
     assert "Feature spike" in feature and "osp-experiment" in feature
+    experiment = _read(SKILLS / "osp-experiment" / "references" / "osp-experiment.md")
+    assert "standalone hypothesis" in experiment
 
 
 def test_route_references_exist():

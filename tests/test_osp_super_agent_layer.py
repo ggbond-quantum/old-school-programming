@@ -3,8 +3,8 @@
 The router (AM) owns intake, one branch/worktree, the PM handoff, merge, and
 close. The worker lead (PM) owns every delivery item: the single client
 interface, the requirement artifact, the specialist chain, the review loop, and
-the post-review commit batch. The decision lead (architect / algo-designer)
-owns a user-initiated architecture/algorithm route end to end.
+the post-review commit batch. The architect and algo-designer are review roles
+and PM-dispatched design specialists.
 """
 from pathlib import Path
 
@@ -15,16 +15,15 @@ def read(path: str) -> str:
     return " ".join((REPO / path).read_text(encoding="utf-8").split())
 
 
-def test_protocol_defines_the_three_lead_roles():
+def test_protocol_defines_the_two_lead_roles():
     protocol = read("skills/osp-workflow/protocol.md")
     for token in (
         "## Lead roles",
         "**Router**",
         "**Worker lead**",
-        "**Decision lead**",
         "Delivery: feature, bug, experiment, mvp",
-        "Decision: architecture, algorithm",
-        "user-initiated",
+        "**Architecture and Algorithm**",
+        "teaching-review skills, not routes",
     ):
         assert token in protocol, token
 
@@ -63,17 +62,17 @@ def test_pm_role_is_the_delivery_worker_lead():
         assert token in pm, token
 
 
-def test_decision_leads_are_user_initiated():
+def test_review_roles_are_user_invoked():
     architect = read("roles/architect/SKILL.md")
     algo = read("roles/algo-designer/SKILL.md")
-    for text in (architect, algo):
-        assert "decision lead" in text
+    for text, skill in ((architect, "osp-architecture"), (algo, "osp-algorithm")):
+        assert "review" in text.lower()
+        assert skill in text
         assert "client" in text
         assert "Delivery worker" in text
         assert "do not commit" in text or "never commit" in text
-    route = read("skills/osp-architecture/routes/architecture-decision.md")
-    assert "architect (user-initiated decision lead)" in route
-    assert "AM checklist" not in route
+    assert "architecture diagrams" in architect
+    assert "pseudocode" in algo
 
 
 def test_workers_do_not_commit_and_write_worklogs():
@@ -121,9 +120,10 @@ def test_shared_skills_name_the_route_leads():
     triage = read("skills/osp-triage/references/osp-triage.md")
     attention = read("skills/osp-attention/references/osp-attention.md")
     merge = read("skills/osp-pr/references/osp-merge.md")
-    assert "router" in triage and "decision lead" in triage
+    assert "router" in triage
+    assert "decision lead" not in triage
     assert "PM worker lead is the single presenter" in attention
-    assert "decision lead" in attention
+    assert "decision lead" not in attention
     assert "router is the only merger" in merge
     assert "worker lead signaled done" in merge.lower()
 

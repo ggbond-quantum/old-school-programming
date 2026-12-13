@@ -41,63 +41,57 @@ def test_osp_why_gains_repitch_and_defers_style_to_the_contract():
     assert "OSP_EVIDENCE_GATE" in text
 
 
-def test_osp_architecture_route_has_full_stage_table_and_brief_gate():
+def test_osp_architecture_is_a_review_skill():
     entry = _read("skills", "osp-architecture", "SKILL.md")
     skill = entry + "\n" + _read(
         "skills", "osp-architecture", "references", "osp-architecture.md")
-    text = _read("skills", "osp-architecture", "routes", "architecture-decision.md")
-    assert "basic content" not in skill.lower()
     fields = parse_front_matter(entry)
     assert fields["name"] == "osp-architecture"
-    for stage in (
-        "| 1 | Intake",
-        "| 2 | Framing",
-        "| 3 | Full-repo scan",
-        "| 4 | Domain model",
-        "| 5 | Codebase design",
-        "| 6 | Architecture design",
-        "| 7 | Review",
-        "| 8 | Decision",
-        "| 9 | Propagation and write-back",
-        "| 10 | Close",
+    assert "review" in fields["description"].lower()
+    for token in (
+        "## Input gate",
+        "at least one readable architecture diagram",
+        "12 dimensions",
+        "Status values",
+        "## Output template",
+        "Top issues (3-5)",
+        "No repository reads",
+        "../osp-workflow/teaching.md",
     ):
-        assert stage in text
-    assert "## Decision-class compression" in skill
-    assert "Two-way door" in skill
-    assert "One-way door" in skill
-    assert "no brief, no ticket" in skill
-    assert "## Plain-language summary" in skill
-    assert "../osp-workflow/teaching.md" in skill
-    assert "../osp-workflow/protocol.md" in skill
+        assert token in skill, token
+    for ref in ("references/rubric.md", "references/diagram-types.md"):
+        assert (REPO / "skills" / "osp-architecture" / ref).is_file(), ref
+        assert ref in entry, ref
+    assert not (REPO / "skills" / "osp-architecture" / "routes").exists()
 
 
-def test_decision_routes_have_framing_and_close():
-    for rel in (
-        "skills/osp-architecture/routes/architecture-decision.md",
-        "skills/osp-algorithm/routes/algorithm-decision.md",
-    ):
-        text = _read(*rel.split("/"))
-        assert "## Stage table" in text, rel
-        assert "Framing" in text, rel
-        assert "Propagation and write-back" in text, rel
-        assert "Close" in text, rel
+def test_review_skills_have_no_decision_routes():
+    assert not (REPO / "skills" / "osp-architecture" / "routes").exists()
+    assert not (REPO / "skills" / "osp-algorithm" / "routes").exists()
 
 
-def test_osp_algorithm_route_has_stage_table_and_three_brief_gates():
+def test_osp_algorithm_is_a_review_skill():
     entry = _read("skills", "osp-algorithm", "SKILL.md")
     text = entry + "\n" + _read(
         "skills", "osp-algorithm", "references", "osp-algorithm.md")
     fields = parse_front_matter(entry)
     assert fields["name"] == "osp-algorithm"
-    for gate in ("Metric gate", "Protocol gate", "verdict"):
-        assert gate in text
-    assert "brief gate" in text
-    # Child-experiment, instrument-TDD, and freeze rules are preserved.
-    assert "--parent K<algorithm>" in text
-    assert "protocol_source: K<algorithm>" in text
-    assert "instrument is" in text
-    assert "never self-accept" in text.lower()
-    assert "../osp-workflow/teaching.md" in text
+    assert "review" in fields["description"].lower()
+    for token in (
+        "## Input gate",
+        "pseudocode",
+        "one line stating the problem",
+        "10 dimensions",
+        "## Correctness and complexity",
+        "Time:",
+        "## Top issues (3-5)",
+        "No execution",
+        "No implementation, refactor, or Algorithm Note",
+        "../osp-workflow/teaching.md",
+    ):
+        assert token in text, token
+    assert (REPO / "skills" / "osp-algorithm" / "references" / "rubric.md").is_file()
+    assert "references/rubric.md" in entry
 
 
 def test_templates_carry_mandatory_plain_language_summary():

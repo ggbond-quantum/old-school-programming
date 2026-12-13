@@ -130,7 +130,7 @@ def test_mvp_done_definition():
 def test_triage_has_the_mvp_type_and_entry_checks():
     body = flat("skills/osp-triage/references/osp-triage.md")
     for token in (
-        "one of six",
+        "one of four",
         "| mvp | delivery |",
         "| mvp | `osp-mvp` |",
         "grill ≤10 rounds",
@@ -153,18 +153,18 @@ def test_mvp_is_in_the_am_menu():
     assert 'skill = "osp-mvp"' in role
 
 
-def test_help_and_sad_record_six_workflows():
+def test_help_and_sad_record_four_workflows():
     help_text = flat("skills/osp-status/references/osp-help.md")
-    assert "six user-facing workflows" in help_text
+    assert "four user-facing workflows" in help_text
     assert "[MV]" in help_text
     assert "skills/osp-mvp/SKILL.md" in help_text
     assert "Never invent a workflow or a menu code outside this list." in help_text
 
     sad_01 = flat("docs/sad/01_introduction_and_goals.md")
-    assert "six work types" in sad_01
+    assert "four work types" in sad_01
     assert "| MVP |" in sad_01
     sad_06 = flat("docs/sad/06_runtime_view.md")
-    assert "Six lifecycles" in sad_06
+    assert "Four lifecycles" in sad_06
     assert "| MVP |" in sad_06
     sad_09 = flat("docs/sad/09_architecture_decisions.md")
     assert "2026-12-06-mvp-as-seventh-workflow" in sad_09

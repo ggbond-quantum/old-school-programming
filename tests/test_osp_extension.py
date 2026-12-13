@@ -162,15 +162,6 @@ def test_workflow_protocol_docs_and_templates_carry_the_contract():
     ):
         assert token in protocol, token
 
-    for path in (
-        "skills/osp-architecture/routes/architecture-decision.md",
-        "skills/osp-algorithm/routes/algorithm-decision.md",
-    ):
-        route = read(path)
-        assert "## Extension checks" in route, path
-        assert "osp_extension.py check" in route, path
-        assert "BLOCKED: invalid extensions" in route, path
-
     skill = read("skills/osp-workflow/osp-extension.md")
     for token in (
         "Registry schema",

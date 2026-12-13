@@ -72,8 +72,8 @@ CONTRACTS = ("worklog", "extension")
 REMOVED = ("osp-doc", "osp-product-brief", "osp-prfaq", "osp-ux")
 
 TRIGGERS = {
-    "osp-algorithm": ("algorithm", "metric", "baseline"),
-    "osp-architecture": ("architecture", "scan", "spine"),
+    "osp-algorithm": ("algorithm", "pseudocode", "complexity"),
+    "osp-architecture": ("architecture", "diagram", "c4"),
     "osp-architecture-design": ("architecture", "spine", "adr"),
     "osp-arm": ("enforcement mode", "armed"),
     "osp-attention": ("attention", "ticket", "checkpoint"),

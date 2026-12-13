@@ -109,7 +109,7 @@ def test_triage_has_the_bug_rubric_and_budget():
     assert "severity" in skill.lower()
 
 
-def test_protocol_has_bug_contracts_and_decision_routes():
+def test_protocol_has_bug_contracts():
     text = read("skills/osp-workflow/protocol.md")
     for token in (
         "Document tiers (Bug)",
@@ -121,9 +121,6 @@ def test_protocol_has_bug_contracts_and_decision_routes():
     ):
         assert token in text, token
     assert "## Generic gate sequence" not in text
-    assert "skills/osp-architecture/routes/architecture-decision.md" in text
-    assert "skills/osp-algorithm/routes/algorithm-decision.md" in text
-    assert "no execute/review code segment and no merge" in " ".join(text.split())
 
 
 def test_t_small_batch_and_merge_queue_contracts():

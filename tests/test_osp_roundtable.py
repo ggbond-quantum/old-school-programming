@@ -17,15 +17,13 @@ def _read(*parts):
 def test_roundtable_contract_exists_with_trigger_table_and_suggestion_tier():
     text = _read("skills", "osp-workflow", "roundtable.md")
     assert "## Trigger scenarios" in text
-    # Exactly three scenarios: numbered rows 1..3 and no row 4.
+    # Exactly two scenarios: numbered rows 1..2 and no row 3.
     rows = re.findall(r"^\| (\d+) \|", text, flags=re.M)
-    assert rows == ["1", "2", "3"]
-    for scenario in ("Requirement or scope conflict", "T-large option comparison",
-                     "One-way-door stress test"):
+    assert rows == ["1", "2"]
+    for scenario in ("Requirement or scope conflict", "T-large option comparison"):
         assert scenario in text
-    assert "osp-feature" in text
-    assert "osp-architecture" in text
-    assert "osp-algorithm" in text
+    assert "feature-refactor.md" in text
+    assert "bug-refactor.md" in text
     # Suggestion tier: must propose, the user decides; never a gate or ticket.
     assert "must propose" in text
     assert "the user decides" in text
@@ -117,10 +115,3 @@ def test_routes_reference_the_roundtable_contract_at_trigger_points():
     for text in (feature_agile, feature_arch):
         assert "../osp-workflow/roundtable.md" in text
         assert "roundtable" in text.lower()
-    arch = _read("skills", "osp-architecture", "references", "osp-architecture.md")
-    assert "../osp-workflow/roundtable.md" in arch
-    # The reference sits with the one-way-door material, not in isolation.
-    assert "One-way door" in arch
-    algo = _read("skills", "osp-algorithm", "references", "osp-algorithm.md")
-    assert "../osp-workflow/roundtable.md" in algo
-    assert "Metric gate" in algo

@@ -247,14 +247,15 @@ def test_domain_skills_have_no_handoff_sections():
         assert "## Stage handoff" not in text, name
 
 
-def test_workflow_type_count_is_six():
+def test_workflow_type_count_is_four():
     for path in sorted((REPO / "skills").glob("osp-*/SKILL.md")):
         text = path.read_text(encoding="utf-8")
         assert "five type workflows" not in text, path
+        assert "six type workflows" not in text, path
         assert "seven type workflows" not in text, path
     for name in ("osp-feature", "osp-bug"):
         text = (REPO / "skills" / name / "references" / f"{name}.md").read_text(encoding="utf-8")
-        assert "six type workflows" in text, name
+        assert "four type workflows" in text, name
 
 
 def test_workflow_routes_capabilities_before_dispatch():
