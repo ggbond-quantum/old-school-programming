@@ -21,8 +21,8 @@ skill = "osp-build"
 
 [[menu]]
 code = "TDD"
-description = "Use the TDD reference at pre-agreed public seams"
-skill = "osp-tdd"
+description = "Use the TDD test contract (red, green) at pre-agreed public seams"
+skill = "osp-build"
 
 [[menu]]
 code = "RR"
