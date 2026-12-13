@@ -142,3 +142,43 @@ def test_delivery_routes_have_no_am_checklist():
         text = read(path)
         assert "AM checklist" not in text, path
         assert "Route checklist" in text or "Decision-lead checklist" in text, path
+
+
+def test_delivery_routes_follow_the_worker_order():
+    protocol = read("skills/osp-workflow/protocol.md")
+    assert "## Worker order" in protocol
+    assert "PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM" in protocol
+
+    routes = [
+        "skills/osp-feature/routes/feature-agile.md",
+        "skills/osp-feature/routes/feature-refactor.md",
+        "skills/osp-bug/routes/bug-agile.md",
+        "skills/osp-bug/routes/bug-refactor.md",
+        "skills/osp-experiment/routes/experiment-diagnostic.md",
+        "skills/osp-experiment/routes/experiment-validation.md",
+        "skills/osp-mvp/routes/mvp-greenfield.md",
+    ]
+    for path in routes:
+        text = read(path)
+        assert "| 1 | intake | router |" in text, path
+        assert "engineer" in text, path
+        assert "reviewer" in text, path
+        assert "decision lead" not in text, path
+
+    diagnostic = read("skills/osp-experiment/routes/experiment-diagnostic.md")
+    assert "| 2 | framing | pm (worker lead) |" in diagnostic
+    validation = read("skills/osp-experiment/routes/experiment-validation.md")
+    assert "| 9 | review | reviewer |" in validation
+    for path in (
+        "skills/osp-feature/routes/feature-agile.md",
+        "skills/osp-feature/routes/feature-refactor.md",
+        "skills/osp-bug/routes/bug-agile.md",
+        "skills/osp-bug/routes/bug-refactor.md",
+        "skills/osp-experiment/routes/experiment-validation.md",
+        "skills/osp-mvp/routes/mvp-greenfield.md",
+    ):
+        assert "client (PM presents)" in read(path), path
+
+    for path in routes:
+        text = read(path)
+        assert "algo-designer" in text or "waiver" in text, path

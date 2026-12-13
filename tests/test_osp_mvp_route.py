@@ -49,16 +49,17 @@ def test_mvp_entry_is_a_full_workflow():
         assert token in body, token
 
 
-def test_mvp_route_has_sixteen_stages_and_four_gates():
+def test_mvp_route_has_seventeen_stages_and_four_gates():
     text = read("skills/osp-mvp/routes/mvp-greenfield.md")
     stages = re.findall(r"^\| \d+ \|", text, re.MULTILINE)
-    assert len(stages) == 16
+    assert len(stages) == 17
     body = " ".join(text.split())
     for token in (
         "problem definition",
         "MVP scope",
         "greenfield recon",
         "architecture bootstrap",
+        "algorithm design (conditional)",
         "design review",
         "architecture decision",
         "decomposition",

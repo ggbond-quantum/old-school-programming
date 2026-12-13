@@ -30,9 +30,10 @@ def test_experiment_entry_is_the_full_workflow():
 def test_diagnostic_lane_contract():
     text = _read(ROUTES / "experiment-diagnostic.md")
     for needle in (
-        "## Stage table", "intake", "instrument RED→GREEN", "finding",
-        "cause-found", "signature-found", "not-reproduced", "T-medium",
-        "N-run", "0 touches", "writeback/close", "## Route checklist",
+        "## Stage table", "intake", "pm (worker lead)", "instrument RED→GREEN",
+        "finding", "reviewer", "commit batch", "cause-found", "signature-found",
+        "not-reproduced", "T-medium", "N-run", "0 touches", "writeback/close",
+        "## Route checklist", "design waiver",
     ):
         assert needle in text
     assert "no cherry-picked" in text.lower()
@@ -41,9 +42,11 @@ def test_diagnostic_lane_contract():
 def test_validation_lane_contract():
     text = _read(ROUTES / "experiment-validation.md")
     for needle in (
-        "## Stage table", "protocol + freeze", "frozen_at", "known-answer",
+        "## Stage table", "pm worker lead", "algorithm design (conditional)",
+        "algo-designer", "protocol + freeze", "frozen_at", "known-answer",
         "determinism", "candidate", "Run record", "decision order",
         "adopt", "reject", "iterate", "inconclusive", "protocol_source",
+        "| 9 | review | reviewer", "commit batch", "client (PM presents)",
         "exp/K<n>-<slug>", "## Route checklist",
     ):
         assert needle in text

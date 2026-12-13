@@ -20,7 +20,7 @@ def test_t_medium_has_a_single_document_convergence_stage():
         .split()
     ).lower()
     for token in (
-        "architecture design deltas",
+        "design deltas",
         "document convergence",
         "downstream deltas",
         "framing baseline",
@@ -28,7 +28,7 @@ def test_t_medium_has_a_single_document_convergence_stage():
     ):
         assert token in t_medium, token
     # The convergence stage sits after the design deltas and before implement.
-    assert t_medium.index("architecture design deltas") < t_medium.index(
+    assert t_medium.index("design deltas") < t_medium.index(
         "document convergence"
     )
     assert t_medium.index("document convergence") < t_medium.index("implement")
