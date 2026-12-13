@@ -140,8 +140,7 @@ stage itself.
   blocked item, or a merge decision. Everything else waits for a checkpoint.
 - Reversible work proceeds on silence; irreversible work blocks on silence.
 - Delivery product questions belong to the PM; the router records only the
-  structured router-level conclusion. A decision route's questions belong to
-  its decision lead.
+  structured router-level conclusion.
 
 ## Prohibitions
 
