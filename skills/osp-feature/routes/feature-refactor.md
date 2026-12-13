@@ -35,66 +35,44 @@ The requirement artifact is committed at stage 2. The architecture documents
 stay uncommitted in the item worktree and join the delivery post-review batch
 after the final code review, before merge.
 
-## Lane gates
+## Lane rules
 
-| Gate | Artifact | Owner | Rule |
-|---|---|---|---|
-| discovery | `## Refactor brief` | architect | All 12 dimensions answered; `file:line` evidence; no load-bearing unknown; Serena used when available |
-| target design | ADR + SAD/change-TRD deltas, or Algorithm Note | architect or algo-designer | Architecture content uses `osp-codebase-design` + `osp-architecture-design`; algorithm content uses `algo-designer`; one-way target gets an ADR/Note and the client decision |
-| baseline | `## Behavior baseline` | engineer + architect | `osp-baseline` records after discovery/target design and before the first structural change; stays green per batch and at acceptance |
-| design review | `## Document review` | reviewer | `osp-doc-review` before the target decision and after propagation |
-| target decision | one-way target ticket | client (PM presents) | A rejected target returns to design |
-| structural batches | expand -> migrate -> contract | engineer | `osp-implement-spec` refactor mode on the parent branch; no per-batch merge |
-| behavior batch | RED/GREEN plus acceptance evidence | engineer | The Feature behavior lands last and is reviewed as a behavior change |
-| verify | baseline verify + behavior evidence | engineer | The engineer shows the evidence; no self-review |
-| review | refactor lens + full behavior review | reviewer | The reviewer returns the verdict to the PM |
-| integrated acceptance | tickets + baseline verify + structure goal + behavior acceptance | router + client (PM presents) | `osp-integrated-acceptance` refactor mode + `osp-merge`; one merge+accept ticket |
+The T-large evidence chain and lane gates are owned by
+`../../osp-workflow/protocol.md` ("T-large refactor lane gates"). Feature-specific
+rules:
 
-## Parent and child
-
-- No child Ks. A T-large Feature is one parent Spec, one parent branch
-  (`feat/K<n>-<slug>`), and one merge.
-- The behavior batch is the only batch that changes observable behavior; the
+- `## Refactor brief` answers all 12 dimensions with `file:line` evidence and
+  no load-bearing unknown; the Serena path or the file-read fallback is
+  recorded.
+- The target design is missing when the ADR/Algorithm Note, its plain-language
+  summary, or the SAD/change-TRD deltas are absent; one writer.
+- `## Behavior baseline` is recorded after discovery and target design, stays
+  green per structural batch, and is verified before acceptance.
+- The behavior batch is the only batch that changes observable behavior;
   structural batches stay behavior-preserving.
-- A scope change discovered during the lane returns to problem definition and
-  follows the Feature's size path.
+- No child Ks: one parent Spec, one parent branch (`feat/K<n>-<slug>`), one
+  merge. A scope change returns to problem definition.
+- When two or more viable targets remain at target design, the worker lead
+  proposes a roundtable (`../../osp-workflow/roundtable.md`); the user decides,
+  and it is never a gate.
 
 ## Route checklist
 
 - [ ] Triage recorded T-large, the refactor lane, budget, links, and
       capabilities.
-- [ ] The parent Spec exists with the behavior contract and the Feature
-      acceptance criteria.
-- [ ] `## Refactor brief` records the 12-dimension discovery with `file:line`
-      evidence, the impact radius, and no load-bearing unknown; the Serena path
-      or fallback is recorded.
-- [ ] The PM chose `architect` or `algo-designer` for the target design; a
-      no-design target records the waiver.
-- [ ] The target design, ADR/Algorithm Note summary, and SAD/change-TRD deltas
-      exist; one writer.
-- [ ] `## Behavior baseline` is recorded after discovery/target design and
-      green before the first structural change.
-- [ ] `osp-doc-review` has no open Blocker/High before the target decision.
-- [ ] The client decided the one-way target; the PM presented the round; a
-      rejected target returned to design.
-- [ ] The structural batches follow expand/migrate/contract and keep the
-      baseline green.
-- [ ] The Feature behavior change is one final batch with RED/GREEN and
-      acceptance evidence; no structural ticket hides a behavior change.
-- [ ] The engineer showed the verify evidence; the reviewer returned the
-      refactor-lens and behavior-batch verdict to the PM.
-- [ ] Propagation updated the change TRD (when one exists), SAD views, decision
-      log, ADR links, docs index, and module map.
-- [ ] Post-propagation `osp-doc-review` has no open Blocker/High.
-- [ ] Integrated acceptance recorded the baseline verify, structure goal,
-      behavior acceptance, and one merge+accept ticket; the PM presented it.
-- [ ] No child Ks, no per-batch merge, and no server/console/CLI.
-
-## Roundtable
-
-When two or more viable targets remain at target design, the worker lead
-proposes a roundtable (`../../osp-workflow/roundtable.md`); the user decides,
-and it is never a gate.
+- [ ] The parent Spec holds the behavior contract and acceptance criteria.
+- [ ] `## Refactor brief` records the 12-dimension discovery, impact radius,
+      `file:line` evidence, no load-bearing unknown, and the Serena path or
+      fallback.
+- [ ] The designer choice or waiver is recorded; the target design, ADR/Note
+      summary, and SAD/change-TRD deltas exist with one writer.
+- [ ] `## Behavior baseline` is green before the first structural change;
+      `osp-doc-review` has no open Blocker/High before the target decision.
+- [ ] The client decided the one-way target; structural batches follow
+      expand/migrate/contract; the behavior change is one final RED/GREEN batch.
+- [ ] Verify evidence and the reviewer verdict are recorded; propagation and the
+      post-propagation review completed; integrated acceptance recorded one
+      merge+accept ticket; no child Ks or per-batch merge.
 
 ## Refs
 

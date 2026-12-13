@@ -1,12 +1,10 @@
 # OSP Bug
 
-## Overview
-
 Bug is the delivery/evidence workflow for existing behavior that is wrong. It is
-one of the four type workflows; the shared contracts live in
+one of the four type workflows; shared contracts live in
 `../osp-workflow/protocol.md`, and `osp-triage` owns the type/size routing
-record. The lifecycle is intake -> framing -> RED reproduce -> fix -> GREEN
-regression -> review -> accept -> writeback -> close.
+record. Lifecycle: intake -> framing -> RED reproduce -> fix -> GREEN regression
+-> review -> accept -> writeback -> close.
 
 ## Entry
 
@@ -39,16 +37,11 @@ batch.
   reproduction before the fix.
 - Root cause gate: the causal chain is recorded before GREEN.
 - GREEN gate: the regression passes and stays; the full suite is green.
-- Baseline gate: T-large records `## Behavior baseline` before the structural
-  batches, with the known defect path marked.
-- Target gate: T-large designs the target before batches; a one-way target
-  needs an ADR and the client decision.
-- Review gate: the reviewer evidence check always runs; deep code review is
-  mandatory for cross-module, public-interface, security, or data-loss changes;
-  T-large adds the refactor lens.
-- Merge+accept gate: one combined ticket for T-small/T-medium; T-large adds
-  integrated acceptance of the ticket set.
-- Done gate: the type-aware done gate in `../osp-workflow/protocol.md`.
+- T-large gates: baseline, target, and integrated acceptance per
+  `../osp-workflow/protocol.md` and `routes/bug-refactor.md`.
+- Review, commit, merge+accept, and done gates: the Bug review matrix and the
+  shared gates in `../osp-workflow/protocol.md`; the worker lead never signs the
+  evidence gate.
 
 ## Artifacts
 
@@ -72,12 +65,8 @@ batch.
 
 - No Bug without a recorded failure signature.
 - No product feature work; use `osp-feature`.
-- No standalone refactor type; the refactor method is used inside the T-large
-  lane only.
 - No experiment design inside the Bug; create an Experiment child.
 - No `done` before review, merge, and acceptance.
-- No Handoff section; external routing belongs to the role preflight and
-  `.osp/capabilities.md`.
 
 ## References
 

@@ -1,7 +1,5 @@
 # OSP Experiment
 
-## Overview
-
 An Experiment is an evidence work item: it answers one question under a
 pre-registered protocol and ships no product code. It is a child of a Bug or
 Feature item, or a standalone hypothesis test. Lifecycle:
@@ -77,7 +75,6 @@ touch). The child Spec records `protocol_source: K<parent>`.
 - No protocol edits after the run; a change is a new experiment.
 - No self-acceptance; the client gives the validation verdict.
 - No merge of its own branch when it has a parent.
-- No Handoff section; routing belongs to the role preflight.
 
 ## References
 

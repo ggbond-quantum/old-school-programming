@@ -23,7 +23,6 @@ Run a Bug work item: frame the defect, reproduce it, fix it smallest-change-firs
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-bug.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -31,8 +30,4 @@ Run a Bug work item: frame the defect, reproduce it, fix it smallest-change-firs
 
 ## References
 
-- Full contract: `references/osp-bug.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
 - Bug framing method: `../osp-bug-framing/SKILL.md`
-- route: bug-agile: `routes/bug-agile.md`
-- route: bug-refactor: `routes/bug-refactor.md`

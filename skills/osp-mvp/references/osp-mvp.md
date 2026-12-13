@@ -1,15 +1,12 @@
 # OSP MVP
 
-## Overview
-
-MVP is the delivery workflow for a first product. It is the sixth type
-workflow; the shared contracts live in `../osp-workflow/protocol.md`, and
+MVP is the delivery workflow for a first product. It is one of the four type
+workflows; shared contracts live in `../osp-workflow/protocol.md`, and
 `osp-triage` owns the type/size/router record.
 
-The workflow owns one route:
-
-- `routes/mvp-greenfield.md` — the sixteen-stage greenfield design and delivery
-  path. The size is always T-large; there is no MVP size rubric.
+The workflow owns one route: `routes/mvp-greenfield.md`, the seventeen-stage
+greenfield design and delivery path. The size is always T-large; there is no
+MVP size rubric.
 
 ## Entry
 
@@ -70,8 +67,6 @@ A failing check refuses `mvp` and names the correct route.
 - No new document type, size rubric, server, database, console, or terminal
   CLI.
 - No execution; the route dispatches to the specialist roles.
-- No Handoff section; external routing belongs to the role preflight and
-  `.osp/capabilities.md`.
 
 ## References
 

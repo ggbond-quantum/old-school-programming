@@ -23,29 +23,22 @@ states what the discipline requires; nothing runs.
 - `.osp/extensions.json` — the registry (schema version 1), committed.
 - `.osp/plan.md` — one `- Extensions: <id>, ...` line; `none` by default.
 - `scripts/osp_extension.py` — `check` and `list`, standard library only.
-- `templates/extension/registry.example.json` — a copy-ready entry.
-- `templates/extension/discipline-skill.md` — the discipline-skill skeleton.
-- `skills/ext-<id>/SKILL.md` — the default location for an extension skill.
+- `templates/extension/registry.example.json` and `discipline-skill.md`.
+- `skills/ext-<id>/SKILL.md` — the default extension-skill location.
 
 ## Registry schema
 
 ```json
 {
   "schema_version": 1,
-  "extensions": [
-    {
-      "id": "uml-oo-analysis",
-      "title": "UML object-oriented analysis",
-      "stages": ["architecture", "specify"],
-      "skill": "skills/ext-uml-oo-analysis/SKILL.md",
-      "checks": ["Record the class and sequence views for each changed module"],
-      "documents": [
-        {"glob": "docs/specs/*.md", "required_sections": ["## Analysis model"]}
-      ],
-      "enforcement": "advisory",
-      "notes": "Optional."
-    }
-  ]
+  "extensions": [{
+    "id": "uml-oo-analysis", "title": "UML object-oriented analysis",
+    "stages": ["architecture", "specify"],
+    "skill": "skills/ext-uml-oo-analysis/SKILL.md",
+    "checks": ["Record the class and sequence views for each changed module"],
+    "documents": [{"glob": "docs/specs/*.md", "required_sections": ["## Analysis model"]}],
+    "enforcement": "advisory", "notes": "Optional."
+  }]
 }
 ```
 
@@ -65,8 +58,8 @@ extensions.
 
 ## Activation
 
-The route lead records one line in `.osp/plan.md` (the worker lead for a
-delivery item):
+The route lead records one line in `.osp/plan.md` (the worker lead for a delivery
+item):
 
 ```
 - Extensions: uml-oo-analysis
@@ -78,19 +71,14 @@ never enforces anything.
 
 ## Stage application
 
-At the start of the item, run:
-
-```
-python scripts/osp_extension.py check
-```
-
-When the plan enables ids and the check fails, stop the item as
-`BLOCKED: invalid extensions`. When the check passes, load the extension's
-`skill` and apply the following at each matching stage:
+At the start of the item, run `python scripts/osp_extension.py check`. When the
+plan enables ids and the check fails, stop the item as
+`BLOCKED: invalid extensions`. When it passes, load the extension's `skill` and
+apply:
 
 | Stage | Apply |
 |---|---|
-| `framing` | Add the extension's `checks` to the framing checklist; require its document sections on the framing artifact |
+| `framing` | Add checks to the framing checklist; require its document sections on the framing artifact |
 | `specify` | Add checks to the Spec/PRD checklist; require the declared sections |
 | `architecture` | Add checks to the ADR/SAD work; require the declared analysis sections |
 | `execute` | Add checks to the implementation checklist |
@@ -106,11 +94,10 @@ enabled extension, stage behavior is unchanged.
 
 1. Copy `templates/extension/discipline-skill.md` to
    `skills/ext-<id>/SKILL.md` and write the method.
-2. Copy the entry from `templates/extension/registry.example.json` into
-   `.osp/extensions.json`; set `id`, `title`, `stages`, `skill`, `checks`,
-   `documents`, and `enforcement`.
+2. Copy the example entry into `.osp/extensions.json`; set `id`, `title`,
+   `stages`, `skill`, `checks`, `documents`, and `enforcement`.
 3. Run `python scripts/osp_extension.py check`.
-4. Enable it for a work item by adding `- Extensions: <id>` to `.osp/plan.md`.
+4. Enable it with `- Extensions: <id>` in `.osp/plan.md`.
 5. Run `python scripts/osp_extension.py list` to confirm the state.
 
 ## Validator
@@ -121,15 +108,14 @@ python scripts/osp_extension.py list  [--root <repo>]
 ```
 
 `check` prints `extensions: OK (n registered, m enabled)` or every error and
-exits 1. `list` prints each extension as `enabled` or `available`. Neither
-command edits files.
+exits 1. `list` prints each extension as `enabled` or `available`. Neither edits
+files.
 
 ## Boundaries
 
 - No executable hooks, script plugins, remote registry, UI, or new work type.
 - No discipline implementation here; this skill owns the contract only.
-- No silent activation: the plan line is the opt-in.
-- No edits by the validator; it only reports.
+- No silent activation: the plan line is the opt-in. The validator only reports.
 
 ## Done and evidence
 

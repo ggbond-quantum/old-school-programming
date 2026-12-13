@@ -27,7 +27,7 @@ The PM owns framing, the protocol gate, the client rounds, and the commit. The
 algorithm designer is dispatched only when the experiment has algorithm
 content; otherwise the waiver is recorded in `.osp/plan.md`.
 
-## Gates
+## Lane rules
 
 - Worker order: `PM -> Algorithm Designer (when algorithm content) -> Engineer
   -> Reviewer -> PM`. The PM is the single client interface and the only
@@ -57,14 +57,14 @@ content; otherwise the waiver is recorded in `.osp/plan.md`.
   new Experiment child with a new protocol; `inconclusive` closes with evidence
   and no decision.
 - Budget: a standalone/own-verdict experiment uses 3 human touches (framing,
-  protocol, verdict); T-small may batch framing + protocol -> 2. A child within
-  the parent's protocol envelope adds 0; an envelope or scope change adds 1
-  protocol touch. The child Spec records `protocol_source: K<parent>`.
+  protocol, verdict); T-small may batch framing + protocol -> 2. A child inside
+  the parent's protocol envelope adds 0; an envelope or scope change adds 1. The
+  child Spec records `protocol_source: K<parent>`.
 - Branch and merge: a child experiment commits on the parent's working branch
   and never merges separately. A standalone `exp/K<n>-<slug>` branch merges once
   at close, folded into the verdict/writeback.
-- T-large design review: the reviewer reviews the protocol (confounds,
-  sample/repeat size, stopping rule, cost) before the run.
+- T-large: the reviewer reviews the protocol (confounds, sample/repeat size,
+  stopping rule, cost) before the run.
 - No product code: the instrument, run scripts, and analysis live in
   `experiments/K<n>-<slug>/`; the product build and dependency manifests are
   unchanged.
@@ -73,26 +73,20 @@ content; otherwise the waiver is recorded in `.osp/plan.md`.
 
 - [ ] Triage recorded type `experiment`, mode `validation`, size, parent,
       budget, links, and capabilities.
-- [ ] The PM owns framing; the framing records the hypothesis, variables,
-      metric owner, and decision impact; the client confirmed it once.
+- [ ] The PM owns framing; the hypothesis, variables, metric owner, and decision
+      impact are recorded; the client confirmed once.
 - [ ] Algorithm content dispatched `algo-designer` before the protocol; a
       non-algorithm validation recorded the design waiver.
 - [ ] The pre-registration is complete and committed before the first run;
       `frozen_at` cites the commit.
 - [ ] The instrument has known-answer RED/GREEN, a determinism check, and a
-      candidate sanity check.
-- [ ] The Run record covers every attempt; environment retries are recorded; a
+      candidate sanity check; the Run record covers every attempt, and a
       budget/timeout stop is `incomplete`, not a verdict.
-- [ ] The analysis follows the pre-registered plan and decision order; any
-      post-run analysis is labelled exploratory.
-- [ ] The reviewer evidence check is recorded before the verdict; the worker
-      lead did not sign it.
-- [ ] The PM presented the verdict round; `iterate` created a new child and the
-      current experiment closes.
-- [ ] The PM committed the post-review batch; the parent document is updated; a
-      standalone experiment's evidence branch merged once; a child experiment
-      did not merge separately.
-- [ ] No production code, no product dependency change, no server/CLI/daemon.
+- [ ] The analysis follows the pre-registered plan; the reviewer evidence check
+      is recorded before the verdict.
+- [ ] The PM presented the verdict; `iterate` created a new child; the batch was
+      committed and the parent document updated; a standalone experiment merged
+      once; no production code or dependency change.
 
 ## Refs
 

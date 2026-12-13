@@ -22,7 +22,6 @@ Triage a request into a work item, then dispatch an approved brief to the PM or 
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-triage.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -30,6 +29,4 @@ Triage a request into a work item, then dispatch an approved brief to the PM or 
 
 ## References
 
-- Full contract: `references/osp-triage.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
-- dispatch: `references/osp-dispatch.md`
+- See Boundaries in the full contract.

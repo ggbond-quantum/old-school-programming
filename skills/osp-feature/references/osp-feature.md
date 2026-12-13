@@ -1,9 +1,7 @@
 # OSP Feature
 
-## Overview
-
 Feature is the delivery workflow for new or changed product behavior. It is one
-of the four type workflows; the shared contracts live in
+of the four type workflows; shared contracts live in
 `../osp-workflow/protocol.md`, and `osp-triage` owns the type/size/router
 record.
 
@@ -45,12 +43,8 @@ batch.
   needs an ADR and the client decision.
 - Behavior gate: the Feature behavior change is one final batch with RED/GREEN
   and the Spec acceptance criteria; no structural batch hides a behavior change.
-- Review gate: the Feature review matrix in `../osp-workflow/protocol.md`
-  decides depth; T-large always runs the refactor lens and a full review of the
-  behavior batch.
-- Merge+accept gate: one combined ticket; the client approves both; the router
-  merges.
-- Done gate: the type-aware done gate in `../osp-workflow/protocol.md`.
+- Review, commit, merge+accept, and done gates: the Feature review matrix and
+  the shared gates in `../osp-workflow/protocol.md`.
 
 ## Experiment spike
 
@@ -64,11 +58,7 @@ the Feature's decision; a scope change follows the Feature's size path.
 - No standalone architecture decision; architecture design is a stage inside the
   item and uses `osp-architecture-design`.
 - No bug repro workflow; use `osp-bug` when existing behavior is wrong.
-- No standalone refactor type; the refactor method is used inside the T-large
-  lane only.
 - No execution; the route dispatches to the specialist roles.
-- No Handoff section; external routing belongs to the role preflight and
-  `.osp/capabilities.md`.
 
 ## References
 

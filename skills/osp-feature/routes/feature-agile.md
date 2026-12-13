@@ -29,64 +29,46 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 7 | commit + merge + accept | pm commit batch; router + client (PM presents) merge | Post-review batch; one combined merge+accept ticket | commit + merge+accept | Yes, once |
 | 8 | writeback + close | pm / reviewer; router closes | Docs index, worklog, board `done` | done | No |
 
-## Gates
+## Lane rules
 
-- Framing: the `osp-problem-definition` repeat is the framing gate; the client
-  confirmation and the requirement commit happen before design.
-- Roundtable: when framing surfaces a real requirement or scope conflict, the
-  worker lead proposes one (`../../osp-workflow/roundtable.md`); the user
-  decides, and it is never a gate.
 - Worker order: PM -> architect or algo-designer (T-medium) -> engineer ->
-  reviewer -> PM; T-small records the designer waiver.
-- Design: the PM chooses `architect` for architecture content or
-  `algo-designer` for algorithm content; the stage-3 design artifact exists
-  before implementation. T-small records the designer waiver in `.osp/plan.md`.
-- Review: the Feature review matrix in `../../osp-workflow/protocol.md` decides
-  depth; a skipped review records why and is limited to reversible changes.
-- Dispatch budget: one initial dispatch and one batched revision per stage; a
-  third dispatch needs a named new decision or a client ticket
-  (`../../osp-workflow/protocol.md`).
-- Commit flow: the requirement artifact is committed first; the worktree is
-  reviewed; the PM commits the post-review batch
-  (`../../osp-workflow/protocol.md`).
-- Merge+accept: one combined ticket; the client approves both; the router
-  merges.
+  reviewer -> PM. The PM chooses by content; T-small and a no-design T-medium
+  record the designer waiver in `.osp/plan.md`.
+- Framing, review depth, dispatch budget, the requirement-then-batch commit
+  flow, merge+accept, and the done gate follow
+  `../../osp-workflow/protocol.md`; the Feature review matrix there decides
+  depth.
+- Roundtable: when framing or design surfaces a real requirement or scope
+  conflict, the worker lead proposes one (`../../osp-workflow/roundtable.md`);
+  the user decides, and it is never a gate.
 
 ## Child delivery (parent: K<n>)
 
 A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
-`osp-implement-spec` in parent-branch mode: commits land on the parent branch in
-sequence, the Feature's project verification runs after the child, and no
-per-child branch or merge is created. The parent returns to `review`.
+`osp-implement-spec` in parent-branch mode (`../../osp-workflow/protocol.md`):
+commits land on the parent branch in sequence, the Feature's project verification
+runs after the child, and no per-child branch or merge is created. The parent
+returns to `review`.
 
-## Route checklist (both tiers)
+## Route checklist
 
-- [ ] Triage recorded type, size, lane, budget, links, and capabilities.
-- [ ] `K<n>` is `doing`; `.osp/plan.md` mirrors the Spec criteria.
-- [ ] The requirement commit exists before design; every batch commit request
-      names the producing role, lists the exact files, and carries evidence; no
-      `--no-verify`; no out-of-scope files.
-- [ ] T-small: the design specialist was skipped and the waiver is recorded in
-      `.osp/plan.md`; a product-scope or architecture touch was re-graded at the
-      next boundary (T-large uses the refactor lane).
-- [ ] The framing gate is recorded and the client confirmed the problem
-      statement; T-medium grill answers are in the shared note before design.
-- [ ] T-medium: the stage-2 Spec and PRD are marked as the framing baseline; no
-      PRD/Spec edit happened between stage-3 design sub-steps.
-- [ ] T-medium: the design deltas were merged into the TRD/SAD by one writer;
-      stage 4 ran one convergence pass per document.
-- [ ] T-medium: no role received a third dispatch in one stage without a named
-      new decision or a client ticket.
-- [ ] Review followed the Feature review matrix; a skipped review is recorded
-      and reversible.
-- [ ] One merge+accept ticket; the client approved both; the router merged.
-- [ ] Writeback, docs index, worklog, and the type-aware done gate passed.
-- [ ] No server, database, console, or terminal CLI is started.
+- [ ] Triage recorded type, size, lane, budget, links, and capabilities; `K<n>`
+      is `doing` and `.osp/plan.md` mirrors the Spec criteria.
+- [ ] The requirement commit exists before design; every batch commit names the
+      producing role, exact files, and evidence; no `--no-verify`; no
+      out-of-scope files.
+- [ ] T-small records the designer waiver; a product-scope or architecture touch
+      was re-graded at the next boundary.
+- [ ] The framing gate is recorded and the client confirmed the problem; a
+      T-medium Spec/PRD is the framing baseline.
+- [ ] T-medium ran one convergence pass per document and stayed within the
+      per-stage dispatch budget; review followed the Feature matrix.
+- [ ] Merge+accept, writeback, docs index, worklog, and the type-aware done gate
+      passed per protocol; no server, database, console, or CLI was started.
 
 ## Refs
 
 - Entry: `../SKILL.md`
 - Protocol: `../../osp-workflow/protocol.md`
-- Roundtable triggers: `../../osp-workflow/roundtable.md`
 - Size rubric: `../../osp-triage/triage.md`
 - Attention tickets: `/osp-attention`

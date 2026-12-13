@@ -49,49 +49,39 @@ A work item is created by the router and led by the PM worker lead.
 
 Feature framing is tiered: T-small 1–3, T-medium 1–5, T-large 1–10 rounds. One
 framing round is one touch; the caps are ceilings, not targets, and over-budget
-triggers a retrospective.
-
-Child experiments are covered by the parent's gates: a Feature spike within the
-parent framing, and a Bug diagnostic child add 0 human touches. A child that
-changes the parent's metric, direction, threshold, stopping rule, budget, or
-scope adds 1 protocol touch. An Experiment's merge is folded into the
-verdict/writeback.
+triggers a retrospective. Child experiments add 0 human touches unless they
+change the parent's metric, direction, threshold, stopping rule, budget, or
+scope (+1). An Experiment's merge is folded into the verdict/writeback.
 
 5. **Links**: add `blocked_by` or `informed_by` only. Reject cycles and
-   self-links. An Experiment child follows its parent: a Bug diagnostic child
-   sets `--parent K<bug>` and `blocked_by` the Bug (cap T-medium); a Feature
-   spike sets `--parent K<feature>` and `blocked_by` the spike decision. A Bug
-   child follows the handoff table in `../osp-bug/SKILL.md`: a Feature child
-   uses `--parent K<bug>` and `blocked_by` the scope-change framing decision.
-6. **Capabilities**: read `.osp/capabilities.md`. It lists each agent's
-   installed skills, plugins, and MCP servers by name and description; there is
-   no fixed domain table. The full inventory is a large JSON: do not read it
-   whole. Query it with
+   self-links. Child rules are owned by `../osp-bug/references/osp-bug.md` and
+   `../osp-experiment/references/osp-experiment.md`: a Bug diagnostic child is
+   capped at T-medium; a Feature spike links the spike decision; a Bug scope
+   change links the scope-change framing decision.
+6. **Capabilities**: read `.osp/capabilities.md`; it lists each agent's
+   installed skills, plugins, and MCP servers by name and description, with no
+   fixed domain table. Do not read the full inventory JSON; query it with
    `python scripts/osp_capabilities.py --find <text> [--agent <id>] [--kind
-   skills|plugins|mcps]`. Match the task by name and description, preferring an
-   MCP, then a functionally non-overlapping plugin or skill, then the OSP
-   fallback. For each match, record `capability`, `tool`, `fallback`, and
-   `required|optional` in `.osp/plan.md`. A missing required capability is
-   `BLOCKED: missing <capability>`; a missing optional capability records `none`
-   and uses the OSP fallback. Serena is optional (fallback: file reads + grep);
-   when the MCP is present, load `skills/serena/SKILL.md` and query symbols
-   before reading whole files.
+   skills|plugins|mcps]`. Match by name and description, preferring an MCP, then
+   a functionally non-overlapping plugin or skill, then the OSP fallback. Record
+   `capability`, `tool`, `fallback`, and `required|optional` in `.osp/plan.md`.
+   A missing required capability is `BLOCKED: missing <capability>`; a missing
+   optional capability records `none` and uses the fallback. Serena is optional
+   (fallback: file reads + grep); when present, load `skills/serena/SKILL.md`
+   and query symbols before reading whole files.
 7. **Create the work item**:
    `python scripts/osp_board.py add "<task>" --spec <primary_doc> --type <type>
-   [--parent K<n>]` then `python scripts/osp_board.py move K<n> doing`.
-   An Experiment uses its parent `K<n>` when it has one and `protocol_source`
-   when the parent protocol covers it. Update `.osp/state.md`. The delivery item
-   is then handed to the PM.
+   [--parent K<n>]` then `python scripts/osp_board.py move K<n> doing`. An
+   Experiment uses its parent `K<n>` when it has one and `protocol_source` when
+   the parent protocol covers it. Update `.osp/state.md`; the delivery item is
+   then handed to the PM.
 8. **Route the framing conversation** to the PM worker lead. The PM runs the
    whole chain; the client confirms at the framing gate, and the route lead
    never skips it.
-9. **Record** the triage in the router's worklog:
-   `.osp/roles/am/worklog.jsonl`, with the item, type, mode (Experiment),
-   severity (Bug), size, budget, links, and next owner.
+9. **Record** the triage in `.osp/roles/am/worklog.jsonl`: item, type, mode
+   (Experiment), severity (Bug), size, budget, links, and next owner.
 
 ## Workflow routing
-
-After the type is recorded, load the matching workflow:
 
 | Type | Workflow | Trigger |
 |---|---|---|
@@ -100,38 +90,29 @@ After the type is recorded, load the matching workflow:
 | experiment | `osp-experiment` | Diagnostic reproduction or pre-registered validation; a child of Bug / Feature or standalone |
 | mvp | `osp-mvp` | A first product from an empty repository: no runnable product code and no accepted product SAD |
 
-Condition rules:
-
-- A non-deterministic Bug creates a diagnostic Experiment child (`--parent
-  K<bug>`, `blocked_by` the Bug) capped at T-medium; the Bug parent stays
-  blocked until the finding returns; a T-large diagnosis re-grades the Bug to
-  its refactor lane.
+- A non-deterministic Bug creates a diagnostic Experiment child capped at
+  T-medium; a T-large diagnosis re-grades the Bug to its refactor lane. A Bug
+  with no recorded failure signature returns to problem definition.
 - A Feature spike creates a validation Experiment child; the Feature does not
-  switch type.
-- A Bug whose fix changes behavior beyond the defect creates a Feature child
-  (`--parent K<bug>`, `blocked_by` the scope-change framing decision); the Bug
-  type does not change.
-- A Bug with no recorded failure signature is not a Bug; return to problem
-  definition.
+  switch type. A Bug scope change creates a Feature child; the Bug type does
+  not change.
 - A standalone refactor request is not a work type; ask what Feature behavior
   or Bug defect it serves and re-triage there, or decline. A public
   API/schema/data/dependency change is a Feature or Bug whose delivery includes
   the architecture design stage.
 - A T-large Feature stays `osp-feature`; a T-large Bug stays `osp-bug`. Their
   refactor lanes are internal.
-- An `mvp` request requires all three entry checks: `.osp/` exists, no
-  runnable product code (a prototype branch does not count), and no accepted
-  product SAD under `docs/sad/`. A failing check refuses `mvp` and names the
-  correct route: existing code is a Feature, an existing SAD is a Feature or
-  Bug.
-- An MVP never re-grades below T-large; a request that small is a Feature.
+- An `mvp` request requires `.osp/`, no runnable product code (a prototype
+  branch does not count), and no accepted product SAD under `docs/sad/`; a
+  failing check names the correct route and an MVP never re-grades below
+  T-large.
 
 ## Rules
 
 - P0 (red mainline, data-loss risk, gate offline, security) may open `doing`
-  immediately; framing is deferred but must be recorded before close.
-- A request that creates new product scope is not triaged into delivery; it needs
-  a product decision ticket first.
+  immediately; framing is deferred but recorded before close.
+- A request that creates new product scope is not triaged into delivery; it
+  needs a product decision ticket first.
 - T-small compresses ceremony, not gates: framing may be batched, merge and
   accept may share one checkpoint.
 - The route lead does not answer the specialist's domain question during
@@ -140,15 +121,8 @@ Condition rules:
 ## Checklist
 
 - [ ] `Project dir:` is recorded in `.osp/plan.md` before the work item exists.
-- [ ] Type, family, size, decision class, and attention budget are recorded;
-      a Bug also records severity.
-- [ ] Links are acyclic and use only `blocked_by` / `informed_by`.
+- [ ] Type, family, size, decision class, budget, and (Bug) severity are
+      recorded; links are acyclic.
 - [ ] Required capabilities are present or the item is blocked.
-- [ ] The framing specialist is named and the client has a framing gate.
-- [ ] The board row, plan, state, and worklog agree on the item id.
-
-## Merged references (K103)
-
-| Mode | Reference | Absorbed from |
-|---|---|---|
-| dispatch | `references/osp-dispatch.md` | `osp-dispatch` |
+- [ ] The framing specialist is named, the client has a framing gate, and the
+      board row, plan, state, and worklog agree on the item id.

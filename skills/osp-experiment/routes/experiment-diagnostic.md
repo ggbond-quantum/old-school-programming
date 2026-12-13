@@ -23,36 +23,33 @@ deterministic failure signature to the parent Bug. Shared gates live in
 The PM owns framing and the protocol; the engineer drafts the protocol and
 executes the instrument. The protocol is committed before the first run.
 
-## Gates
+## Lane rules
 
 - Worker order: `PM -> Engineer -> Reviewer -> PM`. The PM is the single client
   interface and the only committer; the router closes.
-- Design waiver: a diagnostic experiment builds a measurement instrument, not
-  an architecture or algorithm; no architecture/algorithm designer is
-  dispatched, and the waiver is recorded in `.osp/plan.md`.
+- Design waiver: a diagnostic builds a measurement instrument, not an
+  architecture or algorithm; no designer is dispatched, and the waiver is
+  recorded in `.osp/plan.md`.
 - Human budget: 0 touches. The parent Bug already confirmed the question and
   owns acceptance; the worker lead records the protocol approval instead of
   opening a client ticket.
-- Protocol: recorded and worker-lead-approved before the first run. It names N,
-  seed/environment, instrumentation, stop rule, and budget; the method belongs
-  to the protocol and the `osp-build` TDD loop. The requirement commit exists
-  before the first run.
-- Finding: `signature-found` is enough to return a deterministic signature when
-  the cause is unknown; `cause-found` requires a causal chain with `file:line`
-  evidence.
-- Evidence: every attempt is in the Run record; no cherry-picked runs. A
-  failure that cannot be reproduced is reported as `not-reproduced`, never
-  hidden or padded.
-- Instrument: the signature detector or capture harness gets a known-answer
-  test (a seeded failure must be detected) and a determinism check.
+- Protocol: names N, seed/environment, instrumentation, stop rule, and budget;
+  PM-approved and committed before the first run. The method belongs to the
+  protocol and the `osp-build` TDD loop.
+- Finding: `signature-found` returns a deterministic signature when the cause
+  is unknown; `cause-found` requires a causal chain with `file:line` evidence.
+  A failure that cannot be reproduced is `not-reproduced`, never hidden or
+  padded.
+- Instrument: the detector/capture harness gets a known-answer test (a seeded
+  failure must be detected) and a determinism check.
+- Evidence: every attempt is in the Run record; no cherry-picked runs.
 - Failure classification: environment failure -> retry from the checkpoint and
   record; code/instrument failure -> stop and fix the instrument; budget/timeout
   -> stop, report incomplete, no finding.
 - Scope change: a finding that implies a behavior change follows the parent
   Bug's scope-change -> Feature child rule; the diagnostic does not fix the
-  defect.
-- T-large re-grade: a diagnosis that needs T-large re-grades the parent Bug to
-  T-large and enters its refactor lane; the diagnostic may remain a child.
+  defect. A diagnosis that needs T-large re-grades the parent Bug to T-large and
+  enters its refactor lane; the diagnostic may remain a child.
 - No product code: the detector and scripts live in
   `experiments/K<n>-<slug>/`; the product dependency manifest is unchanged.
 
@@ -63,15 +60,12 @@ executes the instrument. The protocol is committed before the first run.
 - [ ] The PM owns framing; the reproduction names the failure signature,
       conditions, N, and environment; no new client touch.
 - [ ] The protocol (N, seed, instrumentation, stop rule, budget) is recorded,
-      PM-approved, and committed before the first run.
-- [ ] The design waiver is recorded in `.osp/plan.md`.
-- [ ] The instrument has known-answer RED/GREEN and a determinism check.
-- [ ] Every run is in the Run record; environment retries are recorded; no
-      cherry-picked runs.
-- [ ] The reviewer signed the finding; the worker lead did not sign it.
-- [ ] The PM committed the post-review batch; the parent Bug Spec is updated
-      with the RED/root cause/signature and the Bug resumes; a scope change
-      created a Feature child.
+      PM-approved, and committed before the first run; the design waiver is
+      recorded in `.osp/plan.md`.
+- [ ] The instrument has known-answer RED/GREEN and a determinism check; every
+      run is in the Run record; no cherry-picked runs.
+- [ ] The reviewer signed the finding; the PM committed the post-review batch;
+      the parent Bug Spec has the finding and the Bug resumes.
 - [ ] No production code, no product dependency change, no server/CLI/daemon.
 
 ## Refs

@@ -34,71 +34,48 @@ The parent Bug Spec is the requirement commit at stage 2. The architecture
 documents stay uncommitted in the item worktree and join the delivery
 post-review batch after the final code review, before merge.
 
-## Lane gates
+## Lane rules
 
-| Gate | Artifact | Owner | Rule |
-|---|---|---|---|
-| discovery | `## Refactor brief` | architect | Impact analysis and the 12 dimensions answered; `file:line` evidence; no load-bearing unknown; Serena used when available |
-| target design | ADR + SAD/change-TRD deltas, or Algorithm Note | architect or algo-designer | Architecture content uses `osp-codebase-design` + `osp-architecture-design`; algorithm content uses `algo-designer`; one-way target gets an ADR/Note and the client decision |
-| baseline | `## Behavior baseline` | engineer + architect | `osp-baseline` records after discovery/target design and before the first structural change; the known defect path is marked |
-| design review | `## Document review` | reviewer | `osp-doc-review` before the target decision and after propagation |
-| target decision | one-way target ticket | client (PM presents) | A rejected target returns to design |
-| structural batches | expand -> migrate -> contract | engineer | `osp-implement-spec` refactor mode on the parent branch; no per-batch merge |
-| fix batch | RED -> root cause -> GREEN regression | engineer | The fix lands last, is reviewed as a behavior change, and the regression stays |
-| verify | baseline verify + regression evidence | engineer | The engineer shows the evidence; no self-review |
-| review | refactor lens + full fix review | reviewer | The reviewer returns the verdict to the PM |
-| integrated acceptance | tickets + baseline verify + structure goal + fix evidence | router + client (PM presents) | `osp-integrated-acceptance` refactor mode + `osp-merge`; one merge+accept ticket |
+The T-large evidence chain and lane gates are owned by
+`../../osp-workflow/protocol.md` ("T-large refactor lane gates"). Bug-specific
+rules:
 
-## P0 containment
-
-When `main` is already red, a containment revert or fix-forward may merge
-without RED for the revert itself. Re-landing the fix still requires RED ->
-GREEN, and review/acceptance are never skipped. The full rule lives in
-`../../osp-workflow/protocol.md`.
-
-## Parent and child
-
-- No child Ks. A T-large Bug is one parent Spec, one parent branch
-  (`fix/K<n>-<slug>`), and one merge.
-- The fix batch is the only batch that changes observable behavior; the
-  structural batches stay behavior-preserving.
-- New user-visible behavior is a Feature child (`parent=K<bug>`, `blocked_by`
-  the scope-change framing decision), not a child Bug.
-- A root cause that reveals a different invariant or module boundary returns to
-  target design.
+- `## Refactor brief` records the impact analysis and all 12 dimensions with
+  `file:line` evidence and no load-bearing unknown; the Serena path or fallback
+  is recorded.
+- The known defect path is marked in `## Behavior baseline`; the baseline stays
+  green except that path.
+- The fix batch lands last and is reviewed as a behavior change; the regression
+  stays.
+- P0 containment: when `main` is already red, a containment revert or
+  fix-forward may merge without RED for the revert itself; re-landing requires
+  RED -> GREEN, and review/acceptance are never skipped
+  (`../../osp-workflow/protocol.md`).
+- New user-visible behavior is a `Feature child` (`parent=K<bug>`, `blocked_by`
+  the scope-change framing decision), not a child Bug. A root cause that
+  reveals a different invariant or module boundary returns to target design.
+- `No child Ks`: one parent Spec, one parent branch (`fix/K<n>-<slug>`), one
+  merge.
 
 ## Route checklist
 
 - [ ] Triage recorded T-large, severity, the refactor lane, budget, links, and
       capabilities.
-- [ ] The parent Bug Spec exists with the root cause, behavior contract, and
-      the acceptance criteria.
-- [ ] `osp-bug-framing` recorded the expectation source; contested
-      expectations went through `osp-problem-definition`.
-- [ ] `## Refactor brief` records the impact analysis and 12-dimension
-      discovery with `file:line` evidence and no load-bearing unknown; the
-      Serena path or fallback is recorded.
-- [ ] The PM chose `architect` or `algo-designer` for the target design; a
-      no-design target records the waiver.
-- [ ] The target design, ADR/Algorithm Note summary, and SAD/change-TRD deltas
-      exist; one writer.
-- [ ] `## Behavior baseline` exists with the known defect path recorded after
-      discovery/target design.
-- [ ] `osp-doc-review` has no open Blocker/High before the target decision.
-- [ ] The client decided the one-way target; the PM presented the round; a
-      rejected target returned to design.
-- [ ] The structural batches follow expand/migrate/contract and keep the
-      baseline green except the known defect path.
-- [ ] The fix batch has RED, root cause, GREEN, and the retained regression.
-- [ ] The engineer showed the verify evidence; the reviewer returned the
-      refactor-lens and fix-batch verdict to the PM.
-- [ ] Propagation updated the change TRD (when one exists), SAD views, decision
-      log, ADR links, docs index, and module map.
-- [ ] Post-propagation `osp-doc-review` has no open Blocker/High.
-- [ ] Integrated acceptance recorded the baseline verify, structure goal,
-      observed behavior gone, regression retained, and one merge+accept ticket;
-      the PM presented it.
-- [ ] No child Ks, no per-batch merge, and no server/console/CLI.
+- [ ] The parent Bug Spec holds the root cause, behavior contract, and
+      acceptance criteria; `osp-bug-framing` recorded the expectation source.
+- [ ] `## Refactor brief` records the impact analysis, 12 dimensions,
+      `file:line` evidence, no load-bearing unknown, and the Serena path or
+      fallback.
+- [ ] The designer choice or waiver is recorded; the target design, ADR/Note
+      summary, and SAD/change-TRD deltas exist with one writer.
+- [ ] `## Behavior baseline` records the known defect path;
+      `osp-doc-review` has no open Blocker/High before the target decision.
+- [ ] The client decided the one-way target; structural batches keep the
+      baseline green except the defect path; the fix batch has RED, root cause,
+      GREEN, and the retained regression.
+- [ ] Verify evidence and the reviewer verdict are recorded; propagation and the
+      post-propagation review completed; integrated acceptance recorded one
+      merge+accept ticket; no child Ks or per-batch merge.
 
 ## Refs
 

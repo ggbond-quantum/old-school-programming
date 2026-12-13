@@ -1,22 +1,20 @@
 # OSP Workflow Protocol
 
 Shared contracts for every OSP route. This directory is a shared-contract
-document directory, not a registered skill; the four workflow skills load it
-by path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
-Route files define the stages; this file defines the gates and the artifacts
-they touch.
+document directory, not a registered skill; the four workflow skills load it by
+path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
+Route files define the stages; this file defines the gates and artifacts.
 
 ## Shared stage pipeline
 
-The four type workflows (`osp-feature`, `osp-bug`, `osp-experiment`,
-`osp-mvp`) run this pipeline. Every workflow starts with `/osp-triage`; the type -> workflow table
-and the five-signal size rubrics live in `osp-triage`. Route files own the
-type-specific stage tables; the numbered gates below are shared.
+The four type workflows (`osp-feature`, `osp-bug`, `osp-experiment`, `osp-mvp`)
+run this pipeline. Every workflow starts with `/osp-triage`; the type -> workflow
+table and size rubrics live in `osp-triage`. Route files own the type-specific
+stage tables; the numbered gates below are shared.
 
-0. **Load the route lead** — read the role package in order: `SOUL.md`,
-   `SKILL.md`. The router (`am`) runs intake and hands the item to
-   the worker lead (`pm`). The Orca adapter (`orca-adapter.md`) is the only
-   multi-agent transport.
+0. **Load the route lead** — read `SOUL.md`, then `SKILL.md`. The router (`am`)
+   runs intake and hands the item to the worker lead (`pm`). The Orca adapter
+   (`orca-adapter.md`) is the only multi-agent transport.
 0a. **Watchdog** — `/osp-watchdog` before dispatch and at each checkpoint.
 0b. **Triggers** — drain `route=am|ticket` from `.osp/triggers.jsonl` with
     `osp_trigger.py list`; route each one before new work.
@@ -25,21 +23,20 @@ type-specific stage tables; the numbered gates below are shared.
     registry is `BLOCKED: invalid extensions`.
 1. **Intake** — triage records type, family, size, decision class, attention
     budget, links, and capabilities; create `K<n>` and move it to `doing`.
-2. **Framing** — the client confirms problem, boundaries, and acceptance at
-    the framing gate: at least one recorded grill round (or an inherited
-    parent framing `D<n>`) and a closed eight-category census. Delivery
-    specialists do not open a client channel; their questions go through the
-    PM.
-3. **Specify** — the worker lead writes the requirement artifact (the PRD
-    overview and the current phase document for T-large; the Spec at every
-    other tier) with checkable `- [ ]` criteria.
+2. **Framing** — the client confirms problem, boundaries, and acceptance at the
+    framing gate: at least one recorded grill round (or an inherited parent
+    framing `D<n>`) and a closed eight-category census. Delivery specialists do
+    not open a client channel; their questions go through the PM.
+3. **Specify** — the worker lead writes the requirement artifact (PRD overview
+    and current phase document for T-large; the Spec at every other tier) with
+    checkable `- [ ]` criteria.
 4. **Session checklist and board** — refresh `.osp/plan.md` with Task / Spec /
     Board / Stage / Type / Owner / Attention budget / Extensions, mirror the
     criteria, and keep `.osp/state.md` and the board row in step.
-5. **Role cast** — read `roles/<id>/SOUL.md` and `SKILL.md` in
-    that order for every specialist under consideration; never dispatch a role
-    you have not read. During implementation, wake `ui-designer` when the
-    request touches user interfaces, 3D modeling, or game assets.
+5. **Role cast** — read `roles/<id>/SOUL.md` and `SKILL.md` in that order for
+    every specialist under consideration; never dispatch a role you have not
+    read. During implementation, wake `ui-designer` when the request touches
+    user interfaces, 3D modeling, or game assets.
 6. **Capability routing** — read `.osp/capabilities.md` and match the task by
     name/description, preferring an MCP, then a functionally non-overlapping
     plugin or skill, then the OSP fallback; record the choice in `.osp/plan.md`.
@@ -62,11 +59,11 @@ type-specific stage tables; the numbered gates below are shared.
     implementation documents, code, then `.osp/` worklogs/board.
 11. **Merge** — `/osp-merge`: gate check, mandatory merge ticket, client
     approval, local `--no-ff` merge.
-12. **Accept** — reviewer evidence gate plus the client acceptance gate, per
-    the type matrix.
-13. **Writeback and close** — update the primary document, the docs index,
-    and the worklog; check off every criterion; the board row moves to `done`
-    only when the gates pass.
+12. **Accept** — reviewer evidence gate plus the client acceptance gate, per the
+    type matrix.
+13. **Writeback and close** — update the primary document, the docs index, and
+    the worklog; check off every criterion; the board row moves to `done` only
+    when the gates pass.
 14. **Report** — item, commit hashes, worklog paths, attention touches used
     versus budget, remaining risks.
 15. **Never argue with the evidence gate** — finish the unchecked criteria or
@@ -89,8 +86,7 @@ type-specific stage tables; the numbered gates below are shared.
   lightweight variant.
 - A T-medium Spec and PRD written at framing are a baseline; the route's
   document-convergence pass owns the final sync.
-- Bug / Experiment T-small document policy belongs to their routes; this table
-  is Feature-specific.
+- Bug / Experiment T-small document policy belongs to their routes.
 
 ## Document tiers (Bug)
 
@@ -136,8 +132,8 @@ type-specific stage tables; the numbered gates below are shared.
 - The verdict lives in the Spec's `## Review` section and the reviewer's
   worklog. A separate report is created only when findings exceed five or
   include a high-severity issue.
-- The route lead's evidence sign-off is the Feature-route amendment recorded in
-  the SAD runtime view; one-way doors and T-large never skip review.
+- The route lead's evidence sign-off is recorded in the SAD runtime view;
+  one-way doors and T-large never skip review.
 
 ## Review matrix (Bug)
 
@@ -169,17 +165,13 @@ type-specific stage tables; the numbered gates below are shared.
 
 ## Review timing and depth
 
-Review depth is `quick` after a green slice and `thorough` before merge; the
-lens set of each depth and the cross-module, public-interface, security,
-data-loss, and T-large mandates are owned by
-`skills/osp-code-review/SKILL.md` ("Depth and timing").
-
-- `osp-doc-review` runs before the target decision and again after propagation;
-  it checks the SAD against the latest accepted decision and the ADR
-  plain-language summary.
-- Never use a red tree for the gate review.
-- T-large structural and behavior/fix review details live in the refactor lane
-  routes.
+Review depth is `quick` after a green slice and `thorough` before merge; the lens
+sets and the cross-module, public-interface, security, data-loss, and T-large
+mandates are owned by `skills/osp-code-review/SKILL.md` ("Depth and timing").
+`osp-doc-review` runs before the target decision and again after propagation,
+checking the SAD against the latest accepted decision and the ADR
+plain-language summary. Never gate on a red tree; T-large batch details live in
+the refactor lane routes.
 
 ## Severity and response
 
@@ -190,11 +182,10 @@ data-loss, and T-large mandates are owned by
 | Medium | Maintainability, edge case, performance risk, convention violation | Fix or defer with an owner |
 | Low | Naming, style, minor duplication, optional improvement | Record or defer |
 
-- `false` / `maybe-false` are verification conclusions, not severities.
-- The producing role follows `osp-receive-review`; the reviewer does not edit
-  code.
-- No open Blocker/High at merge; no open High at acceptance; every Medium is
-  fixed or deferred with an owner.
+`false` / `maybe-false` are verification conclusions, not severities. The
+producing role follows `osp-receive-review`; the reviewer does not edit code.
+No open Blocker/High at merge; no open High at acceptance; every Medium is fixed
+or deferred with an owner.
 
 ## Commit request
 
@@ -233,8 +224,7 @@ worker lead, not by each producing role:
    producer is `pm`.
 2. **Work without commits.** Design documents, implementation documents, code,
    tests, and worklogs stay in the worktree. The reviewer reviews the worktree
-   against the requirement commit (`base:<req-sha>`), including untracked
-   files.
+   against the requirement commit (`base:<req-sha>`), including untracked files.
 3. **Post-review batch.** Only after the reviewer verdict has no open
    Blocker/High and the client gates that apply have passed, the worker lead
    commits in this order:
@@ -257,12 +247,11 @@ requirement/batch split, and no merge.
 ## Worklog and docs index
 
 - Worklog: `.osp/roles/<id>/worklog.jsonl`, append-only. The schema v2 field
-  table, the write discipline, and the sanctioned consumers are owned by
+  table, write discipline, and sanctioned consumers are owned by
   `skills/osp-workflow/osp-worklog.md`; legacy records are read via
   `scripts/osp_worklog.py`, never rewritten.
-- Worklog timing follows the commit flow above: a delivery item's worklogs
-  ride in the post-review `.osp/` batch, whose evidence cites the artifact
-  commits.
+- Worklog timing follows the commit flow above: a delivery item's worklogs ride
+  in the post-review `.osp/` batch, whose evidence cites the artifact commits.
 - Docs index: `.osp/docs/index.jsonl` is derived from document front-matter.
   After a document commit, rebuild and check with
   `python scripts/osp_docs_index.py rebuild` and `check`.
@@ -281,53 +270,43 @@ requirement/batch split, and no merge.
 
 ## Stage PR (review artifact)
 
-- The stage PR is a review artifact, never a merge mechanism: it never
-  authorizes a hosted merge, and `Merge and accept` is the only integration
-  path.
-- One PR per parent `K<n>`, updated by each commit batch, and the router's
-  first pass only decides "ready for the client" — not a deep code review; the
-  merge gate remains a separate integration check. PR form (L0 local package
-  vs L1 remote), body fields, branch rules, and the first-pass checklist:
-  `skills/osp-pr/SKILL.md`.
+A stage PR is a review artifact, never a merge mechanism; `Merge and accept` is
+the only integration path. One PR per parent `K<n>`, updated per batch; the
+router's first pass only decides readiness, not a deep code review. Form, body
+fields, branch rules, and the first-pass checklist: `skills/osp-pr/SKILL.md`.
 
 ## Worker-lead state commits
 
-- The worker lead writes kanban, plan, and parent-Spec child-index changes as a
-  request with its own role id (`pm`), inside the post-review `.osp/` batch.
-- A state commit contains no source or document content.
-- Content commits name their producing role. The worker lead writes and
-  approves each request for the producing role and executes the commit; the
-  reviewer's verdict is the independent check. The PM's own requirement
-  document commit is checked by the client's framing gate.
-- One writer per file; the worker lead holds the kanban/inbox lock.
+The worker lead writes kanban/plan/child-index changes with its own role id
+(`pm`) in the post-review `.osp/` batch; a state commit carries no source or
+document content, and one writer per file holds. A content commit names its
+producing role; the reviewer's verdict is the independent check.
 
 ## Branch model
 
 - **Rule: one delivery work item = one branch = one worktree.** The router
   creates the item branch (`feat/K<n>-<slug>`, `fix/K<n>-<slug>`,
-  `exp/K<n>-<slug>`, or `mvp/K<n>-<slug>` as the type dictates) and one worktree; every delivery worker (PM, architect,
-  algo-designer, engineer, reviewer) works in that same worktree, serially;
-  per-role session child branches are retired for delivery work.
-- An MVP parent Feature has one branch; its child Feature Ks commit
-  sequentially on that branch; the parent merges once at close. Do not open a
-  branch per child.
+  `exp/K<n>-<slug>`, or `mvp/K<n>-<slug>` as the type dictates) and one
+  worktree; every delivery worker (PM, architect, algo-designer, engineer,
+  reviewer) works in that same worktree, serially; per-role session child
+  branches are retired for delivery work.
+- An MVP parent Feature has one branch; its child Feature Ks commit sequentially
+  on that branch and the parent merges once at close. Do not open a branch per
+  child.
 - Two writers must not touch the same file on the branch at the same time; the
   worker lead serializes the worker chain.
 - One Bug has one branch; a T-large Bug keeps one branch with sequential
   structural batches and one merge. Up to three T-small Bugs in the same
   subsystem may share one merge+accept checkpoint; each keeps its own commits
   and regression test.
+- A T-large Feature or Bug keeps its one branch with expand -> migrate ->
+  contract tickets and one merge; no child Ks.
 - A standalone Experiment uses `exp/K<n>-<slug>` and merges once at close,
   folded into the verdict/writeback; the verdict ticket authorizes the merge.
   A child Experiment never opens its own branch.
 - Parent-branch mode: an MVP child Spec/plan carries `parent: K<n>`; delivery
   commits land on the parent branch, the parent verification runs after the
   child, and no child branch or per-child merge is created.
-- A T-large Feature uses `feat/K<n>-<slug>` and a T-large Bug uses
-  `fix/K<n>-<slug>`; each keeps one branch with expand -> migrate -> contract
-  tickets and one merge. No child Ks.
-- An MVP uses `mvp/K<n>-<slug>`; its foundation and vertical-slice Feature
-  children commit sequentially on that branch; the parent merges once at close.
 - The router creates the item branch and worktree before the PM handoff; when
   Orca is available it records the `orca worktree create` receipt. If Orca is
   unavailable, the host creates the branch and worktree itself. Every role
@@ -377,8 +356,8 @@ framing -> behavior baseline -> scan -> target design -> design review
 - **Behavior/fix batch**: the final batch uses the `osp-build` TDD loop
   (RED/GREEN); a Bug regression stays; no structural batch hides a behavior
   change.
-- **Propagation**: `osp-propagate` updates the change TRD, SAD
-  views/decision log, ADR links, docs index, and module map; run
+- **Propagation**: `osp-propagate` updates the change TRD, SAD views/decision
+  log, ADR links, docs index, and module map; run
   `python scripts/osp_sad_check.py` only when the SAD version pair moves.
 - **Post-propagation review**: `osp-doc-review` again; no open Blocker/High.
 - **Integrated acceptance**: `osp-integrated-acceptance` refactor mode checks
@@ -410,15 +389,15 @@ conditions are owned by `skills/osp-bug/SKILL.md` and
 
 The reviewer evidence check verifies the frozen pre-registration commit,
 instrument RED/GREEN, candidate sanity, a reproducible run record, analysis
-adherence, no cherry-picked runs, and no product code.
+adherence, no cherry-picked runs, and no product code (details below).
 
 ## Experiment freeze and evidence
 
 The Spec's `## Pre-registration` is committed before the first run and its
 front-matter records `frozen_at: <commit>`; the three instrument-evidence
-layers, the `experiments/K<n>-<slug>/` layout, the product-build exclusion,
-and the verdict/finding enums are owned by `skills/osp-experiment/SKILL.md`
-and its routes.
+layers, the `experiments/K<n>-<slug>/` layout, the product-build exclusion, and
+the verdict/finding enums are owned by `skills/osp-experiment/SKILL.md` and its
+routes.
 
 ## P0 containment (Bug)
 
@@ -431,32 +410,31 @@ and its routes.
 
 ## Placement self-check (required)
 
-Every role that receives a stage — by Orca handoff or by a host fallback —
-runs the placement self-check first, before any stage work:
+Every role that receives a stage — by Orca handoff or by a host fallback — runs
+the placement self-check first, before any stage work:
 
-1. Verify the session's workspace maps to the work item: the correct
-   repository and the work-item branch (`feat/K<n>-<slug>` and its type
-   variants), never `main`.
-2. If the worktree or the work-item branch is missing, ask the user whether
-   to create it with `orca worktree create` (workspace name `K<n>-<slug>`,
-   explicit branch name). Never create a worktree or a branch silently.
+1. Verify the session's workspace maps to the work item: the correct repository
+   and the work-item branch (`feat/K<n>-<slug>` and its type variants), never
+   `main`.
+2. If the worktree or the work-item branch is missing, ask the user whether to
+   create it with `orca worktree create` (workspace name `K<n>-<slug>`, explicit
+   branch name). Never create a worktree or a branch silently.
 3. If the session sits on the wrong checkout (for example the main checkout),
    switch to the item's workspace, or ask the user when it cannot switch.
 4. Record the outcome in the role worklog.
 
 The item's workspace is an Orca worktree whose placement follows Orca's own
-project settings; the `orca worktree create` receipt is the truth, and OSP
-never validates drives or roots. The router pre-creates the item workspace
-before the PM handoff; every receiving role's self-check is the fallback. If
-Orca is unavailable, the host creates the workspace and the self-check is the
-only gate.
+project settings; the `orca worktree create` receipt is the truth, and OSP never
+validates drives or roots. The router pre-creates the item workspace before the
+PM handoff; every receiving role's self-check is the fallback. If Orca is
+unavailable, the host creates the workspace and the self-check is the only gate.
 
 ## Stage handoff
 
 - The handoff is the route lead's `@` message plus the primary-document path,
   the stage checklist, and the next role's task brief.
 - The handoff chain has exactly two links: **router -> PM** and **PM ->
-  specialist**. Each is an Orca handoff delivered to the target bot with
+  specialist**. Each is an Orca handoff delivered with
   `orca orchestration send --to bot:<name> --type handoff --item K<n> --chat
   new --subject ... --body-file <brief> --json`. The bot takes over in its own
   chat; the sender must never start a worker for that role. The router never
@@ -481,8 +459,8 @@ only gate.
   the same owner in one stage run in the same dispatch. A third dispatch
   requires a named new decision or a client ticket; it is not a worker-lead
   judgment call.
-- The worker lead batches every review finding into the single revision brief.
-  It does not re-dispatch a role per finding or per document consequence.
+- The worker lead batches every review finding into the single revision brief;
+  it does not re-dispatch a role per finding or per document consequence.
 - A document owner applies a consequence already settled by a confirmed rule
   and records the source. Only a missing or contradictory rule opens a
   cross-role question.
@@ -491,8 +469,8 @@ only gate.
 
 ## Lead roles
 
-OSP has two lead roles. The **route lead** is whoever owns the current
-route's process; the protocol below names the specific lead.
+OSP has two lead roles. The **route lead** is whoever owns the current route's
+process; the protocol below names the specific lead.
 
 | Route family | Lead roles |
 |---|---|
@@ -503,10 +481,10 @@ route's process; the protocol below names the specific lead.
   drains external triggers, owns the merge queue, and closes the item after the
   client's merge/accept gate. It routes no specialists, frames no requirement,
   and makes no product or architecture decision.
-- **Worker lead** — `pm` for every delivery route. Owns the item from framing
-  to the done signal: the single delivery-route client interface, the
-  requirement document, specialist dispatch, the review loop, the commit
-  batch, and the worklog. It never carries router duties.
+- **Worker lead** — `pm` for every delivery route. Owns the item from framing to
+  the done signal: the single delivery-route client interface, the requirement
+  document, specialist dispatch, the review loop, the commit batch, and the
+  worklog. It never carries router duties.
 - **Architecture and Algorithm** — teaching-review skills, not routes. The
   `architect` and `algo-designer` invoke them to critique a diagram or
   pseudocode; they create no work item and have no lead role.
@@ -533,25 +511,21 @@ PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM
 ## Presentation
 
 - There is no `client_interaction` field and no interaction mode. The owner
-  presents in its channel; the Orca adapter supplies the transport when it is
-  available.
-- **Delivery routes** (`feature`, `bug`, `experiment`, `mvp`): the
-  **worker lead (PM)** is the single client interface. It presents requirement,
-  design-consequence, review-outcome, and scope questions, and it presents a
-  specialist's prepared round verbatim when one is needed. A specialist never
-  opens a client channel in a delivery item; its questions go to the PM.
-- **Router-level tickets** (branch/workspace, merge approval, blocked item):
-  the **router (`am`)** presents.
-- **Presentation fields.** The owner's own round is `proxy: false`; a prepared
-  specialist round presented by the PM is `presented_by: pm`, `proxy: true`.
-  The PM may not rewrite, reorder, or add options to the specialist's round.
-- **Fallback.** When the owner cannot present, the route lead presents verbatim
-  and the ticket records `presented_by: <lead id>` and `proxy: true`; never
-  silent.
-- **Budget.** The role asks within the item's attention budget and an active
-  slot; the route lead reserves/releases slots and resolves conflicts.
-- Files are the truth: the presenting lead writes the Q&A to the note/worklog;
-  leads read files, not another agent's chat.
+  presents in its channel; the Orca adapter supplies the transport.
+- **Delivery routes** (`feature`, `bug`, `experiment`, `mvp`): the **worker lead
+  (PM)** is the single client interface for requirement, design-consequence,
+  review-outcome, and scope questions, and presents a specialist's prepared
+  round verbatim. A specialist never opens a client channel; its questions go to
+  the PM.
+- **Router-level tickets** (branch/workspace, merge approval, blocked item): the
+  **router (`am`)** presents.
+- The owner's own round is `proxy: false`; a prepared specialist round presented
+  by the PM is `presented_by: pm`, `proxy: true`, and may not be rewritten,
+  reordered, or extended. When the owner cannot present, the route lead presents
+  verbatim with `presented_by: <lead id>`, `proxy: true`; never silent.
+- The role asks within the item's attention budget and an active slot; the route
+  lead reserves/releases slots. Files are the truth: the presenting lead writes
+  the Q&A to the note/worklog; leads read files, not another agent's chat.
 
 ## Extension interface
 
@@ -566,67 +540,59 @@ stage-application table, and the validator commands:
 
 ## Triggers, threads, and channels
 
-- Every external event enters through `python scripts/osp_trigger.py ingest`
-  and is appended to `.osp/triggers.jsonl`. The trigger script never edits
-  source files, the inbox, or the board.
-- A **thread** is the event stream for one work item or one external thread
-  (PR, IM topic, CI run). The record carries `thread`; a worker is subscribed
-  to its work item's thread. Parallel workers on the same thread see the same
-  events; they do not talk point-to-point.
-- A **channel** is an adapter (Trae chat, IM, GitHub, CI, scheduler). It
-  supplies `source` and `channel`; the route lead is the router for external
-  events and intake. Delivery items speak to the client through the PM; a
-  worker never talks to an external channel it does not own.
+- Every external event enters through `python scripts/osp_trigger.py ingest` and
+  is appended to `.osp/triggers.jsonl`; the script never edits source files, the
+  inbox, or the board.
+- A **thread** is the event stream for one work item or external thread (PR, IM
+  topic, CI run). Records carry `thread`; a worker subscribes to its work item's
+  thread and parallel workers see the same events, not point-to-point messages.
+- A **channel** is an adapter (Trae chat, IM, GitHub, CI, scheduler) supplying
+  `source` and `channel`. The route lead is the router for external events and
+  intake; delivery items speak through the PM, and a worker never talks to an
+  external channel it does not own.
 - **Fast path**: `osp_trigger.py` checks source, duplicate external id, item
-  state, and human-required, then routes `worker | am | ticket | drop`. The
-  route lead drains `route=am|ticket` at SessionStart, dispatch, and
-  checkpoints.
-- **Full-duplex**: an instruction that arrives while a worker runs is ingested
-  as `kind=instruction` and queued on the thread; the route lead acknowledges
-  it and the running worker is not killed. The worker picks it up at its next
-  checkpoint, or the route lead sends a bounded message. An instruction that
-  changes scope or acceptance is re-triaged as a ticket, not appended.
-- The route lead includes the latest thread events in the worker brief; the
-  brief stays bounded.
+  state, and human-required, then routes `worker | am | ticket | drop`; the route
+  lead drains `route=am|ticket` at SessionStart, dispatch, and checkpoints.
+- **Full-duplex**: an instruction that arrives while a worker runs is ingested as
+  `kind=instruction` and queued on the thread; the route lead acknowledges it and
+  the worker is not killed, picking it up at its next checkpoint or through a
+  bounded message. An instruction that changes scope or acceptance is re-triaged
+  as a ticket, not appended. The route lead includes the latest thread events in
+  the bounded worker brief.
 
 ## Merge and accept
 
-- Order: review gate -> commit batch -> worker-lead done signal -> merge+accept
-  ticket -> merge -> writeback -> close.
-- One merge+accept ticket; the client approves both in one checkpoint; the
-  router merges the parent branch; writeback and close follow. Preconditions
-  and gate commands: `skills/osp-pr/references/osp-merge.md`.
-- T-small may batch framing into the same checkpoint. T-medium/T-large keep
-  framing separate. A Bug shares merge and acceptance in one ticket at every
-  tier; T-small Bugs may batch framing, merge, and acceptance in one checkpoint.
-- Never auto-merge; silence blocks.
+Order: review gate -> commit batch -> worker-lead done signal -> merge+accept
+ticket -> merge -> writeback -> close. One merge+accept ticket; the client
+approves both in one checkpoint, then the router merges the parent branch.
+Preconditions and gate commands: `skills/osp-pr/references/osp-merge.md`.
+T-small may batch framing into the same checkpoint; T-medium/T-large keep
+framing separate. A Bug shares merge and acceptance in one ticket at every tier;
+T-small Bugs may batch framing, merge, and acceptance. Never auto-merge; silence
+blocks.
 
 ## Writeback and close
 
-- The writeback set — change TRD links, SAD views/decision log, CONTEXT,
-  README/module map, docs index rebuild, stale-reference sweep — is owned by
-  `osp-propagate`; a new decision becomes an ADR first, never an in-place
-  rewrite of a decided document.
-- Close only after merge + acceptance + writeback, with no open High/Medium;
-  the board row moves to `done` only when the gates pass (see Done gate).
+The writeback set (change TRD links, SAD views/decision log, CONTEXT,
+README/module map, docs index rebuild, stale-reference sweep) is owned by
+`osp-propagate`; a new decision becomes an ADR first, never an in-place rewrite
+of a decided document. Close only after merge + acceptance + writeback, with no
+open High/Medium; the board row moves to `done` only when the gates pass.
 
 ## Size history and route switching
 
-- Re-grade only at: intake, after product definition, after target design, at
-  MVP child decomposition.
-- Any role may raise a size signal; the worker lead re-grades with
-  `../osp-triage/triage.md` and records `size_history` in the primary document
-  front-matter and the worklog.
-- Upgrade preserves committed artifacts and switches at the next stage boundary.
-  T-small -> T-medium adds the missing living-doc/Spec work; T-medium -> T-large
-  stops before implementation and enters the refactor lane on the same work
-  item.
-- Downgrade is allowed only before target design starts.
-- An MVP child Feature cannot be T-large; re-decompose the parent instead.
-- Bug re-grade boundaries: intake, after framing, after the RED root cause (and
-  after impact analysis for T-large), at MVP child decomposition; see
-  `../osp-triage/triage.md`.
-- An MVP child Bug cannot be T-large; re-decompose the parent.
+Re-grade only at intake, after product definition, after target design, at MVP
+child decomposition (Bug also after framing and after the RED root cause;
+Experiment after protocol and after instrument GREEN). Any role may raise a
+signal; the worker lead re-grades with `../osp-triage/triage.md` and records
+`size_history` in the primary document front-matter and the worklog.
+
+Upgrade preserves committed artifacts and switches at the next stage boundary:
+T-small -> T-medium adds the missing living-doc/Spec work; T-medium -> T-large
+stops before implementation and enters the refactor lane. Downgrade is allowed
+only before target design starts (Experiment: before protocol freeze; Bug:
+before architecture design). An MVP child Feature or Bug cannot be T-large;
+re-decompose the parent.
 
 ## Done gate and parent
 
@@ -641,6 +607,5 @@ stage-application table, and the validator commands:
 - Parent done = all children done + parent Spec's integration criteria checked +
   living PRD/SAD/ADR updated (plus a change TRD when a major technical route
   changed) + docs index rebuilt + client integrated acceptance + writeback. The
-  router moves the row to `done` only when the gates pass.
-  Never hand-edit the board.
-
+  router moves the row to `done` only when the gates pass. Never hand-edit the
+  board.

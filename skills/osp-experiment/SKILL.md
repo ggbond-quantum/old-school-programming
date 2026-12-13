@@ -23,7 +23,6 @@ Run an Experiment work item: diagnostic reproduction or pre-registered validatio
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-experiment.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -31,7 +30,4 @@ Run an Experiment work item: diagnostic reproduction or pre-registered validatio
 
 ## References
 
-- Full contract: `references/osp-experiment.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
-- route: experiment-diagnostic: `routes/experiment-diagnostic.md`
-- route: experiment-validation: `routes/experiment-validation.md`
+- See Boundaries in the full contract.
