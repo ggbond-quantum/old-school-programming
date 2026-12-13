@@ -1,9 +1,7 @@
----
-name: osp-help
-description: 'Explain how to use OSP: the four user-facing workflows — Feature, Bug, Experiment, and MVP — plus the two teaching reviews, Architecture and Algorithm. Use when the user explicitly asks how to use OSP, which workflow to choose, or where to start. This skill does not read project state and does not list roles or skills.'
----
-
 # OSP Help
+
+Use this guide when the user explicitly asks how to use OSP, which workflow to
+choose, or where to start. It does not read project state.
 
 Answer in the user's language. Keep menu codes and command names unchanged. Use
 plain words first; explain a term only when it is needed. Do not list roles or

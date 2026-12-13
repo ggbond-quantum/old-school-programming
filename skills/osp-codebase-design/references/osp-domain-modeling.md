@@ -1,8 +1,3 @@
----
-name: osp-domain-modeling
-description: 'Build and sharpen the project domain model: glossary, bounded contexts, and precise terms. Use when discussing terminology, writing docs/CONTEXT.md, or recording a domain decision. Not for module interfaces, architecture invariants, or code changes.'
----
-
 # OSP Domain Modeling
 
 ## Overview

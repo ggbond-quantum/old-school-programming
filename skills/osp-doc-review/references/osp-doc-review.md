@@ -1,8 +1,3 @@
----
-name: osp-doc-review
-description: 'Review all durable documents for inconsistency, self-contradiction, document-code conflict, stale references, and coverage gaps; check SAD-decision consistency and ADR plain-language summaries. Not for code review, security audit, or document editing.'
----
-
 # OSP Doc Review
 
 ## Purpose

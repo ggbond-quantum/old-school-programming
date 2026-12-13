@@ -1,8 +1,3 @@
----
-name: osp-implement-spec
-description: 'Implement a Spec as a task graph: build the blocked_by frontier, run bounded implementer subagents, report their files and evidence to the worker lead, and stop at built/review. Use when a Spec has multiple tickets or independent slices, including a behavior-preserving refactor with expand-contract tickets. Not for a single-Spec change, architecture design, or accepting the result.'
----
-
 # OSP Implement Spec
 
 ## Overview

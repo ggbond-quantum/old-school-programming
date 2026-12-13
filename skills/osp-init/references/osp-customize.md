@@ -1,8 +1,3 @@
----
-name: osp-customize
-description: 'Change how an OSP role behaves by editing roles/<id>/SOUL.md or roles/<id>/SKILL.md, then verifying by re-reading the package. Use when the user says "customize a role", "change a role persona or skills", "override role behavior", or "add a skill to a role".'
----
-
 # OSP Customize
 
 Translate a request into the smallest edit to one role package, show the diff,

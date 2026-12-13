@@ -1,8 +1,3 @@
----
-name: osp-propagate
-description: 'Propagate an accepted change into the living documents: change TRD links, SAD views and decision log, CONTEXT, README, module map, docs index, and a stale-reference sweep. Not for new decisions, code changes, or document review.'
----
-
 # OSP Propagate
 
 ## Purpose

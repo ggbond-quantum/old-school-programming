@@ -1,8 +1,3 @@
----
-name: osp-baseline
-description: 'Record and verify a mainline baseline for a T-large Bug or a behavior baseline for a T-large structural change: build, entry smoke, golden path, full suite, and characterization tests. Not for Feature acceptance, broad test redesign, or code changes.'
----
-
 # OSP Baseline
 
 ## Purpose

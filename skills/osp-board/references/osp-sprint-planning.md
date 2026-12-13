@@ -1,8 +1,3 @@
----
-name: osp-sprint-planning
-description: 'Check that Specs are ready to implement, then seed the kanban and session checklist from them; also summarize progress and validate or repair the board. Use when the user says "run sprint planning", "check implementation readiness", "show sprint status", "validate the board", or "fix the board".'
----
-
 # OSP Sprint Planning
 
 ## Purpose and intent

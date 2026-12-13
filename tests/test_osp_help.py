@@ -31,8 +31,6 @@ def read_help():
 
 def test_help_is_a_static_four_workflow_and_two_review_guide():
     text = read_help()
-    assert text.startswith("---")
-    assert "name: osp-help" in text
     assert "explicitly asks" in text
     assert "does not read project state" in text
     assert "four user-facing workflows" in text

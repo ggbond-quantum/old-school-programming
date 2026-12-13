@@ -1,8 +1,3 @@
----
-name: osp-bug-framing
-description: 'Turn a reported defect into a confirmed Bug framing and parent Bug Spec: observed vs expected, expectation source, impact, acceptance, and severity. Not for RED reproduction, fixing, new behavior, or architecture decisions.'
----
-
 # OSP Bug Framing
 
 ## Purpose

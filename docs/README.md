@@ -132,6 +132,9 @@ unless it changes the parent's metric/decision rule/budget/scope.
 
 ## Read-on-demand — who reads what
 
+Only a `SKILL.md` entry carries YAML front-matter (`name`, `description`);
+`references/` and `routes/` files are bodies that start with a `#` heading.
+
 Role packages in [roles/](../roles/) define each role's Persona / Skills /
 Procedure (`SOUL.md` + `SKILL.md`); the matrix below is derived from them.
 Each role's `## Skills` table names the skills it may invoke.

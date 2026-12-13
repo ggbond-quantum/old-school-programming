@@ -1,8 +1,3 @@
----
-name: osp-bootstrap
-description: 'Distill repo setup into a reusable bootstrap contract (.osp/bootstrap/contract.md) — extract install/verify steps from README, manifests and CI, execute verifies with real exit codes; failures enter an agent-driven repair loop (budget 5) before escalating BLOCKED.'
----
-
 # OSP Bootstrap
 
 Perform the following:

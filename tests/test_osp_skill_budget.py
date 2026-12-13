@@ -79,6 +79,13 @@ def test_body_reference_exists_and_is_bounded():
         assert lines <= 300, f"{name}: {lines} reference lines"
 
 
+def test_only_skill_entries_carry_yaml_front_matter():
+    for path in list(SKILLS.glob("*/references/**/*.md")) + list(
+            SKILLS.glob("*/routes/**/*.md")):
+        first = path.read_text(encoding="utf-8").splitlines()[0].strip()
+        assert first != "---", path
+
+
 def test_every_referenced_path_exists():
     for name, text in entries().items():
         for rel in re.findall(r"`((?:\.\./|references/|routes/)[^`]+\.md)`", text):

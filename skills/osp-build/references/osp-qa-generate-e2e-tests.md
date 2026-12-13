@@ -1,8 +1,3 @@
----
-name: osp-qa-generate-e2e-tests
-description: 'Generate automated API and end-to-end tests for implemented behavior, using the test framework and suite the project already has. Use when the user says "create qa automated tests for [feature]", "add e2e tests", or "cover this feature with tests". Not for live page automation outside the project test suite.'
----
-
 # OSP QA Generate E2E Tests
 
 ## Purpose

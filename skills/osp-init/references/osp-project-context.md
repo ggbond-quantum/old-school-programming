@@ -1,8 +1,3 @@
----
-name: osp-project-context
-description: 'Set up, adopt, refresh, or audit the repository agent instructions in the committed .osp/context/project-context.md, recording only commands that were run. Use when the user asks to set up project context, refresh agent instructions, or record an agent mistake as a pitfall.'
----
-
 # OSP Project Context
 
 Produce and maintain one small, verified instruction block for agents working in

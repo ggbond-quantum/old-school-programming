@@ -1,8 +1,3 @@
----
-name: osp-merge
-description: 'The local branch merge gate: verify the worker branch passed the commit gate, run the router first pass on the branch diff, open a mandatory merge ticket, wait for human approval, merge with --no-ff, and record the merge. Use when the worker lead signals item completion and the branch is ready for integration.'
----
-
 # OSP Merge
 
 This project merges **local branches only**. There is no PR-hosted merge, no

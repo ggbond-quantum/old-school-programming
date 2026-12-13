@@ -1,8 +1,3 @@
----
-name: osp-receive-review
-description: 'Receive code review findings and respond with technical rigor: verify each finding at its cited location, clarify unclear items, fix one item at a time, and push back with evidence when the reviewer is wrong. Use when a review verdict lands on your change. Not for conducting the review (use osp-code-review) or for deciding a one-way door (the client decides).'
----
-
 # OSP Receive Review
 
 ## Overview

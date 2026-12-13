@@ -1,8 +1,3 @@
----
-name: osp-architecture-design
-description: 'Produce the architecture spine: paradigm, binding invariants, NFR coverage, component-boundary map, and ADRs that keep independently built units consistent. Consumes the scan, UX, domain, and codebase-design deltas; the architect is the sole SAD/change-TRD writer. In bootstrap mode, creates the first full SAD for an MVP from the templates. Not for module interface design, UX flows, or code changes.'
----
-
 # OSP Architecture Design
 
 ## Purpose

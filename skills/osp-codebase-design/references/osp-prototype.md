@@ -1,8 +1,3 @@
----
-name: osp-prototype
-description: 'Build a throwaway prototype to answer one design question: a logic/state-model walkthrough or several UI variations. Use when a design question cannot be settled on paper. Not for production code, polished UI, or architecture decisions by itself.'
----
-
 # OSP Prototype
 
 ## Overview
