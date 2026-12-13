@@ -16,9 +16,8 @@ not a new product scope.
 Use for Bug T-medium and T-large. T-small uses the compressed route and
 `.osp/plan.md`.
 
-Do not use for a new capability (`osp-feature`), a hypothesis
-(`osp-experiment`), or a standalone architecture decision
-(`osp-architecture`).
+Do not use for a new capability (`osp-feature`) or a hypothesis
+(`osp-experiment`).
 
 ## Inputs
 

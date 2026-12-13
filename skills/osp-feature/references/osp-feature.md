@@ -3,7 +3,7 @@
 ## Overview
 
 Feature is the delivery workflow for new or changed product behavior. It is one
-of the six type workflows; the shared contracts live in
+of the four type workflows; the shared contracts live in
 `../osp-workflow/protocol.md`, and `osp-triage` owns the type/size/router
 record.
 
@@ -21,10 +21,10 @@ size rubric in `../osp-triage/triage.md` and choose the lane.
 | T-medium | `routes/feature-agile.md` | Framing -> design deltas -> one convergence pass -> implement -> review -> merge+accept |
 | T-large | `routes/feature-refactor.md` | Framing -> behavior baseline -> scan -> target design -> decision -> structural batches -> behavior batch -> propagation -> integrated acceptance |
 
-A T-large Feature uses the refactor method; it does not switch to
-`osp-architecture`. It is one parent Spec, one parent branch, and one merge,
-with no child Ks. The structural batches are behavior-preserving; the Feature's
-behavior change is the final batch.
+A T-large Feature uses the refactor method; it does not switch type. It is one
+parent Spec, one parent branch, and one merge, with no child Ks. The structural
+batches are behavior-preserving; the Feature's behavior change is the final
+batch.
 
 ## Artifacts
 
@@ -61,7 +61,8 @@ the Feature's decision; a scope change follows the Feature's size path.
 ## Boundaries
 
 - No product decision without the client's framing and acceptance gate.
-- No standalone architecture decision; use `osp-architecture`.
+- No standalone architecture decision; architecture design is a stage inside the
+  item and uses `osp-architecture-design`.
 - No bug repro workflow; use `osp-bug` when existing behavior is wrong.
 - No standalone refactor type; the refactor method is used inside the T-large
   lane only.

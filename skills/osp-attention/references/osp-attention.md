@@ -31,7 +31,7 @@ to consume it.
 | `blast_radius` | what is affected if the call is wrong |
 | `deadline` / `default_action` | deadline; what happens on silence |
 | `requester` / `channel` | who opened it; where the conversation happens |
-| `presented_by` | who presented the question: the PM for a delivery item, the decision lead for a decision item, or the route lead in a fallback |
+| `presented_by` | who presented the question: the PM for a delivery item, or the route lead in a fallback |
 | `proxy` | true when the presenter is not the question owner |
 | `status` | open / answered / expired / withdrawn / superseded |
 
@@ -58,12 +58,10 @@ previous, so at most one framing ticket is open at a time.
 
 - The owner presents in its channel; the Orca adapter supplies the transport
   when it is available.
-- **Delivery** (`feature`, `bug`, `refactor`, `experiment`, `mvp`): the PM
-  worker lead is the single presenter. It presents its own round directly
-  (`proxy: false`) and a specialist's prepared round verbatim (`presented_by:
-  pm`, `proxy: true`); the specialist records the answer and writes `answered`.
-- **Decision** (`architecture`, `algorithm`): the decision lead presents in
-  its own channel (`proxy: false`); no router or PM presents in its place.
+- **Delivery** (`feature`, `bug`, `experiment`, `mvp`): the PM worker lead is
+  the single presenter. It presents its own round directly (`proxy: false`) and
+  a specialist's prepared round verbatim (`presented_by: pm`, `proxy: true`);
+  the specialist records the answer and writes `answered`.
 - **Router-level tickets** (branch/workspace, merge, blocked item): the AM
   presents.
 - A proxy presentation records `presented_by: <lead id>` and `proxy: true`;
@@ -124,11 +122,11 @@ recorded; the rest go to the human.
 | Router | Red mainline, data-loss risk, gate offline, security, blocked item | Immediate |
 | Router | Branch merge decision | Immediate or checkpoint |
 | Worker lead (PM) | Delivery requirement, scope, review outcome | Scheduled |
-| Decision lead | Architecture/algorithm decision, protocol approval | Scheduled; immediate when blocked |
+| Worker lead | Delivery decision, protocol approval | Scheduled; immediate when blocked |
 | Anyone | Consultation ticket | Queue, 24-hour default |
 
-Delivery product questions are always presented by the PM; a decision item's
-questions by its decision lead; router-level questions by the AM.
+Delivery product questions are always presented by the PM; router-level
+questions by the AM.
 
 ## Checkpoint digest
 

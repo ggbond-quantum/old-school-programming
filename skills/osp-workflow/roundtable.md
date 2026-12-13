@@ -7,10 +7,9 @@ files reference this page at their trigger points; `osp-party-mode` owns
 ## Enforcement tier
 
 **Suggestion (must-propose).** When a trigger below matches, the route lead
-(the PM worker lead for a delivery item, the decision lead for an
-architecture/algorithm item) **must propose** convening a roundtable to the
-user, with the suggested cast; the user decides whether to convene. A
-roundtable is:
+(the PM worker lead for a delivery item) **must propose** convening a
+roundtable to the user, with the suggested cast; the user decides whether to
+convene. A roundtable is:
 
 - **never a gate** — no work item blocks because a roundtable did not happen;
 - **never an attention ticket** — the room is attention the user chooses to
@@ -23,8 +22,7 @@ roundtable is:
 | # | Scenario | Where it fires | Suggested cast | Exclusions |
 |---|---|---|---|---|
 | 1 | **Requirement or scope conflict** — two goals, constraints, or stakeholders pull the framing in opposite directions | Feature framing / problem definition (`osp-feature` routes, `osp-problem-definition`) | `pm`, `architect` | Simple ambiguity one grill round resolves; use the grill instead |
-| 2 | **T-large option comparison** — two or more viable designs must be weighed before the ADR draft | Architecture design stage, option checkpoint (`osp-architecture` stage 5; `osp-feature` architecture lane) | `architect`, `engineer` | One dominant option with no real runner-up; record why in the checkpoint note instead |
-| 3 | **One-way-door stress test** — an irreversible decision is about to reach the client | Before the one-way-door ticket opens (`osp-architecture` stage 7; `osp-algorithm` Metric gate) | `architect`, `engineer`, `reviewer` | Two-way reversible decisions — the evidence-gate compression already covers them |
+| 2 | **T-large option comparison** — two or more viable designs must be weighed before the target design is fixed | T-large Feature/Bug target-design stage (`feature-refactor.md`, `bug-refactor.md`) | `architect`, `engineer` | One dominant option with no real runner-up; record why in the checkpoint note instead |
 
 Two more cases deliberately do **not** trigger a roundtable:
 
@@ -60,6 +58,6 @@ user approval:
    `osp-architecture-design`. If the target ADR does not exist yet, the
    conclusions serve as plain-language brief material (style rules:
    `teaching.md`) and are referenced when the ADR is created in the normal
-   decision flow. The roundtable never writes the ADR itself.
+   delivery design flow. The roundtable never writes the ADR itself.
 
 Style for anything the client reads follows `teaching.md`.

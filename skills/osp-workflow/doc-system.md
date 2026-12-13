@@ -17,7 +17,7 @@
 | SAD | `osp-sad` | `docs/sad/` | fixed arc42 skeleton | living; the version pair follows the software version | `type: sad`, `version`, `applies_to` |
 | ADR | `osp-adr` | `docs/adr/` | `<yyyy-mm-dd>-<slug>.md` | frozen; superseded, never edited | `id`, `type: adr`, `work_item`, `status`, `supersedes`, `owner`, `created` |
 | Spec | `osp-spec` | `docs/specs/` | `<yyyy-mm-dd>-<slug>.md` | frozen | `id`, `type: spec`, `work_item`, `status`, `owner`, `created` |
-| Algorithm Note | `osp-algorithm` | `docs/algorithms/` | `<yyyy-mm-dd>-<slug>.md` | frozen | as its template |
+| Algorithm Note | the algo-designer (manual) | `docs/algorithms/` | `<yyyy-mm-dd>-<slug>.md` | frozen | as its template |
 | Minutes | the route that convened it | `docs/meetings/` | `<yyyy-mm-dd>-<slug>.md` | frozen | `type: minutes`, `date`, optional `work_item` |
 | Glossary | written by `osp-propagate` | `docs/CONTEXT.md` | fixed | edited in place; no version rule | none |
 
@@ -30,7 +30,7 @@ Stop hook and `osp-status`; it is state, never a committed document.
 | Rule | Owner |
 |---|---|
 | Type list, location, naming, front-matter, living vs frozen, revision history, archive, docs index, one writer | this file |
-| When a type is required, its sections, status values, and supersede chain | the type skill |
+| When a type is required, its sections, status values, and supersede chain | the type skill, or the manual template for an Algorithm Note |
 | What the document says: product intent, design conclusions, technical conditions, decision rationale | the producing design skill and role |
 | Stage order and stage gates | `protocol.md` and the type routes |
 | Cross-document consistency review | `osp-doc-review` |

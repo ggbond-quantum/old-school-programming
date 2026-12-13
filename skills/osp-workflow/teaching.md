@@ -9,8 +9,9 @@ own — enforcement lives where the brief is required.
 ## Two layers
 
 - **Decision support** — equips the client to make one binding call. Owned by
-  the route files (`osp-architecture`, `osp-algorithm`); gate-enforced; durable
-  (the brief lives in the primary document, never in the ticket event).
+  the document that records the decision (ADR or Algorithm Note) and by the
+  review skills; durable (the brief lives in the primary document, never in the
+  ticket event).
 - **Teaching** — builds understanding across sessions. Suggestion-level; the
   material on this page is its whole implementation. Term lookup is the
   `term` mode of `osp-why`: it reads `docs/CONTEXT.md` and proposes a glossary

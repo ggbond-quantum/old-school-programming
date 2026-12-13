@@ -1,73 +1,139 @@
-# OSP Algorithm
+# OSP Algorithm Review
 
-An Algorithm item is a **decision** work item. Its primary document is an
-Algorithm Note; its experiments are **child work items**, not stages inside the
-parent. The client owns the metric, the protocol approval, and the verdict; the
-agent owns formalization and evidence.
+## Purpose
 
-Each client gate opens its ticket only after a plain-language brief is written
-into the Algorithm Note; the style rules live in `../osp-workflow/teaching.md`.
+Review algorithm pseudocode as a teaching exercise. The output is a
+dimension-by-dimension critique with concrete improvements. It is not an
+experiment, an implementation, or an Algorithm Note.
 
-## Preconditions
+## When to use / when not
 
-- The client's algorithm question and the parent `K<n>` exist on the board.
-- `.osp/capabilities.md` is present; a required capability missing is
-  `BLOCKED: missing <capability>`.
-- The metric is not yet defined by the agent. If the client has not defined it,
-  open an algorithm decision ticket and stop; never infer the objective.
+Use when the client supplies pseudocode and a one-line problem statement and
+asks for a review, or when the algo-designer role is asked to critique an
+algorithm before it is implemented or measured.
 
-## Route
+Do not use it to run an experiment (`osp-experiment`), to write production code
+(`osp-build`), or to make a metric/protocol decision.
 
-`routes/algorithm-decision.md` owns the stage table, owners, artifacts, gates,
-and decision-support column. The route runs eleven stages: intake -> framing +
-metric gate -> formalize -> baseline and candidates -> Algorithm Note completion
--> protocol gate -> child experiments -> instrument TDD -> run/measure/verdict ->
-propagation and write-back -> close.
+## Input gate
 
-The metric gate is part of framing: one client touch confirms the problem,
-constraints, and metric. The protocol and the verdict are the other two client
-gates. Algorithm has no code merge and no separate acceptance gate; the verdict
-is the acceptance.
+A review needs two things:
 
-## Gates
+- the algorithm as text pseudocode (a code block is fine), and
+- one line stating the problem it solves.
 
-- Metric gate: the client defines the metric, its direction, and the acceptance
-  threshold; the agent may propose candidates in the brief but may not choose.
-- Protocol gate: the client approves the pre-registered protocol before any
-  run. After approval the protocol is frozen; a later change is a new
-  experiment.
-- brief gate: every client gate has its brief in the Algorithm Note before the
-  ticket opens; a gate without its brief is blocked, not answered from chat.
-- Child experiments: every experiment is a child row created with
-  `--parent K<algorithm>` and records `protocol_source: K<algorithm>`. Within the approved metric, direction,
-  threshold, stopping rule, and budget it adds no human protocol touch; a change
-  opens a new protocol ticket. The parent closes only after every child is
-  `done`.
-- Instrument gate: the evaluation/data-pipeline test runs RED -> GREEN before
-  the real run; the instrument is the TDD target, not the hypothesis.
-- Verdict gate: the client gives `adopt` / `reject` / `iterate`; the agent never
-  self-accepts. A rejected hypothesis is a successful experiment when the
-  instrument is trustworthy.
-- Propagation gate: update downstream Specs/ADRs/TRDs or mark them unaffected;
-  the Note becomes `accepted` only after the client accepts; rebuild the docs
-  index and append the worklog.
+If either is missing, stop and ask for it. An image of pseudocode is not
+accepted; ask for the text. Real source code is accepted as pseudocode when the
+client supplies it, but the review stays at the pseudocode level and says so:
+runtime details, libraries, and I/O are out of scope.
 
-## Rules
+When the input passes, restate what was received in one sentence: the
+algorithm's name or signature and the problem statement. Do not start reviewing
+before that restatement.
 
-- No metric invention, no protocol edits after the run, no self-acceptance.
-- No decision ticket without its brief in the Algorithm Note.
-- Roundtable triggers and evidence discipline live in
-  `../osp-workflow/roundtable.md`; the room never writes the Note or opens a
-  ticket.
-- Experiments are child rows with `parent`; do not stuff them into the parent.
-- The Algorithm Note is the primary document; the child Spec is the evidence.
+## Procedure
 
-## References
+### 1. Read the pseudocode
 
-- Route: `routes/algorithm-decision.md`
-- Shared gates: `../osp-workflow/protocol.md`
-- Teaching: `../osp-workflow/teaching.md`
-- Roundtable: `../osp-workflow/roundtable.md`
-- Algorithm Note template: `templates/spec/algorithm-note.md`
-- Experiment: `../osp-experiment/SKILL.md`
-- Size rubric: `../osp-triage/triage.md`
+Identify the signature, input and output, data structures, control flow, and
+the assumptions the pseudocode makes. Number the steps or lines so findings can
+cite them.
+
+### 2. Calibrate the context
+
+Record the problem statement, constraints, and metric when supplied. If the
+metric or constraints are missing, continue but mark every affected judgment as
+`conditional`. Never invent the objective or the constraints.
+
+### 3. Review the 10 dimensions
+
+Use `references/rubric.md`. For each dimension record:
+
+| Dimension | Status | Evidence | Judgment | Suggestion |
+|---|---|---|---|---|
+
+Status values are defined in `references/rubric.md`.
+
+Rules:
+
+- Evidence cites a step or line, not a general impression.
+- A judgment only follows from the evidence; mark assumptions explicitly.
+- A suggestion names the concrete edit: add a guard, change a data structure,
+  tighten the invariant, split the step, or add the missing measurement.
+- The rubric's "experiment evaluation rigor" dimension checks the client's
+  claims about evidence, not the pseudocode's style; do not score the
+  pseudocode on it.
+
+### 4. Check correctness
+
+Name the invariants, the termination argument, and the edge cases: empty input,
+single element, duplicates, negative or zero values, overflow, and the failure
+path. A missing termination or edge case is a high-priority issue.
+
+### 5. Check complexity
+
+Derive time and space complexity from the pseudocode, naming the dominant
+operation and the input parameter that drives it. Give the worst case and, when
+the pseudocode makes it clear, the average or best case. If the derivation
+depends on an assumption, state it.
+
+### 6. Report
+
+Use the output template below, in the client's language. Keep the dimension
+order of the rubric. Select the three to five highest-impact issues; do not
+repeat every `not shown` row as a separate issue.
+
+## Output template
+
+```text
+## Review verdict
+One or two sentences: what can be judged, and the largest risk.
+
+## Dimension review
+| Dimension | Status | Evidence | Judgment | Suggestion |
+
+## Correctness and complexity
+- Invariants: <...>
+- Termination: <...>
+- Edge cases: <...>
+- Time: <derivation and result>
+- Space: <derivation and result>
+
+## Top issues (3-5)
+1. <issue> - evidence: <step or line>; why: <1-2 sentences>; fix: <concrete edit>.
+
+## Suggested input
+- <missing problem, constraint, metric, or data information>
+
+## Terms
+- <term>: one-sentence explanation.
+```
+
+## Evidence and teaching
+
+- Cite pseudocode steps or lines; a finding without evidence is an opinion.
+- For each top issue, add one or two sentences on why it matters. Keep it short.
+- Explain a term the first time it appears. Follow the style rules in
+  `../osp-workflow/teaching.md`.
+- If the client asks for corrected pseudocode, give it in the chat as a short
+  snippet; never write files or implement the algorithm.
+
+## Boundaries
+
+- No execution, benchmark, test run, or profiler.
+- No implementation, refactor, or Algorithm Note.
+- No repository reads; the review is limited to the supplied pseudocode and
+  problem statement.
+- No metric or protocol invention; if measurement is needed, point to
+  `osp-experiment` as a suggestion only.
+- No file writes.
+- No Handoff section; external routing belongs to the role preflight and
+  `.osp/capabilities.md`.
+
+## Done and evidence
+
+- The input gate passed and the received pseudocode and problem were restated.
+- Every rubric dimension has a status, evidence, judgment, and suggestion.
+- Correctness and complexity sections are filled or marked `conditional`.
+- Three to five top issues carry evidence, a short "why", and a concrete fix.
+- Missing input is listed, not guessed.

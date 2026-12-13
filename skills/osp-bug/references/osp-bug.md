@@ -3,7 +3,7 @@
 ## Overview
 
 Bug is the delivery/evidence workflow for existing behavior that is wrong. It is
-one of the six type workflows; the shared contracts live in
+one of the four type workflows; the shared contracts live in
 `../osp-workflow/protocol.md`, and `osp-triage` owns the type/size routing
 record. The lifecycle is intake -> framing -> RED reproduce -> fix -> GREEN
 regression -> review -> accept -> writeback -> close.
@@ -23,10 +23,10 @@ in `../osp-triage/triage.md` and choose the lane.
 | T-medium | `routes/bug-agile.md` | Bug Spec from `templates/spec/bug-spec.md`; one framing confirmation |
 | T-large | `routes/bug-refactor.md` | refactor discovery, behavior baseline, target design, decision, structural batches, fix batch, propagation, integrated acceptance |
 
-A T-large Bug uses the refactor method; it does not switch to
-`osp-architecture`. It is one parent Spec, one parent branch
-(`fix/K<n>-<slug>`), and one merge, with no child Ks. The structural batches are
-behavior-preserving; the defect fix is the final batch.
+A T-large Bug uses the refactor method; it does not switch type. It is one
+parent Spec, one parent branch (`fix/K<n>-<slug>`), and one merge, with no child
+Ks. The structural batches are behavior-preserving; the defect fix is the final
+batch.
 
 ## Gates
 

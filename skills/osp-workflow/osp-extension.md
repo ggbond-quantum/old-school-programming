@@ -66,7 +66,7 @@ extensions.
 ## Activation
 
 The route lead records one line in `.osp/plan.md` (the worker lead for a
-delivery item, the decision lead for architecture/algorithm):
+delivery item):
 
 ```
 - Extensions: uml-oo-analysis

@@ -1,8 +1,7 @@
 # OSP shared-contract directory (not a skill)
 
-This directory is the shared-contract home for the six type workflows
-(`osp-feature`, `osp-bug`, `osp-experiment`, `osp-architecture`,
-`osp-algorithm`, `osp-mvp`). It is **not a registered
+This directory is the shared-contract home for the four type workflows
+(`osp-feature`, `osp-bug`, `osp-experiment`, `osp-mvp`). It is **not a registered
 skill and has no user trigger**; the workflow skills and routes load these
 files by path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
 
@@ -16,13 +15,13 @@ documents and the two remaining internal contracts, `osp-worklog.md` and
 
 | File | Owns | Read by |
 |---|---|---|
-| `protocol.md` | The shared stage pipeline, the document tiers, the per-type review matrices, severity, commit request/flow, commit messages, branch model, merge queue, lane gates, child handoffs, placement self-check, stage handoff, lead roles, presentation, triggers/threads/channels, done gate, decision routes | The six workflow SKILL.md files and every `routes/*.md` |
-| `teaching.md` | Style rules for client-facing text, the re-pitch protocol, checkpoint explanations | `osp-why`, `osp-architecture`, `osp-algorithm`, decision routes |
-| `roundtable.md` | Roundtable trigger contract (when to propose a room), evidence discipline, write-back rules | `osp-party-mode`, `osp-architecture`, `osp-algorithm`, feature/bug routes |
+| `protocol.md` | The shared stage pipeline, the document tiers, the per-type review matrices, severity, commit request/flow, commit messages, branch model, merge queue, lane gates, child handoffs, placement self-check, stage handoff, lead roles, presentation, triggers/threads/channels, done gate | The four workflow SKILL.md files and every `routes/*.md` |
+| `teaching.md` | Style rules for client-facing text, the re-pitch protocol, checkpoint explanations | `osp-why`, `osp-architecture`, `osp-algorithm` |
+| `roundtable.md` | Roundtable trigger contract (when to propose a room), evidence discipline, write-back rules | `osp-party-mode`, feature/bug routes |
 | `orca-adapter.md` | The only multi-agent adapter: placement, handoffs, events/triggers, presentation, prohibitions | The AM, PM, triage/dispatch, attention, and every route that hands off a stage |
 | `doc-system.md` | The document-system contract: type table, location, naming, front-matter, living vs frozen, revision history, archive, docs index, one writer, and the ownership map | The document-type skills (`osp-prd`, `osp-trd`, `osp-sad`, `osp-adr`, `osp-spec`), `osp-doc-review`, `osp-propagate`, design skills, and the roles |
 | `osp-worklog.md` | Worklog schema v2, three-way write discipline, consumers, never-rewrite rule | `scripts/osp_events.py`, role packages, `osp-status` |
-| `osp-extension.md` | Extension registry schema, activation, stage application, validation | `scripts/osp_extension.py`, architecture/algorithm routes |
+| `osp-extension.md` | Extension registry schema, activation, stage application, validation | `scripts/osp_extension.py`, the workflow skills |
 
 ## Ownership map (one owner per duplicated rule)
 

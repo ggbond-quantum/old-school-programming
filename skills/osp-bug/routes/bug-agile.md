@@ -44,7 +44,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
   a module boundary re-grades the item to T-large at the next boundary.
 - Fix scope: only the root-cause files, the regression test, and necessary
   writeback. An adjacent defect becomes a new Bug linked `informed_by`; a
-  refactor becomes a separate Feature or Architecture item.
+  refactor becomes a separate Feature item.
 - Review: evidence check always; the worker lead never signs it; the PM commits
   the batch only after the reviewer's verdict.
 - Branches: each Bug uses its own `fix/K<n>-<slug>` branch. Up to three T-small

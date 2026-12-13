@@ -32,7 +32,6 @@ same chain runs in one host session and no mode label is recorded.
 ## Presentation
 
 - Delivery questions: the PM presents.
-- Decision questions: the decision lead presents.
 - Router questions (merge, branch, blocked item): the AM presents.
 - A specialist's prepared round is presented verbatim with
   `presented_by` / `proxy: true`. There is no relay role.

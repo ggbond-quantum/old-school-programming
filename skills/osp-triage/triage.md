@@ -15,8 +15,8 @@ the work item, confirm all three checks:
 - No accepted product SAD exists under `docs/sad/`.
 
 A failing check refuses `mvp` and names the correct route: existing code is a
-Feature, an existing SAD is a Feature or Bug, and a decision with no product is
-Architecture. An MVP never re-grades below T-large.
+Feature, and an existing SAD is a Feature or Bug. An MVP never re-grades below
+T-large.
 
 ## Feature rubric
 
@@ -165,7 +165,7 @@ size_history: T-small -> T-medium @ framing (reason)
 
 - A Bug diagnostic child cannot be T-large; a T-large diagnosis re-grades the
   parent Bug to T-large and enters its refactor lane.
-- Algorithm, Feature, and standalone experiments may be T-large.
+- Feature and standalone experiments may be T-large.
 - A T-large validation adds a reviewer protocol design review before the run
   (agent-side, not a human touch).
 

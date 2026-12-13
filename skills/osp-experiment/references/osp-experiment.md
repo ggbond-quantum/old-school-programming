@@ -3,8 +3,8 @@
 ## Overview
 
 An Experiment is an evidence work item: it answers one question under a
-pre-registered protocol and ships no product code. It is a child of a Bug,
-Feature, or Algorithm item, or a standalone hypothesis test. Lifecycle:
+pre-registered protocol and ships no product code. It is a child of a Bug or
+Feature item, or a standalone hypothesis test. Lifecycle:
 intake -> framing -> protocol -> instrument RED->GREEN -> run -> measure ->
 analyze -> verdict -> writeback -> close.
 
@@ -20,7 +20,7 @@ to `doing`. Then choose the lane with the rubric in `../osp-triage/triage.md`.
 | Question | Lane | Typical parent | Output |
 |---|---|---|---|
 | Why does this happen / can we reproduce it? | `routes/experiment-diagnostic.md` | non-deterministic Bug, standalone reproduction | `cause-found` / `signature-found` / `not-reproduced` |
-| Is the hypothesis true / which candidate is better / is the algorithm valid? | `routes/experiment-validation.md` | Algorithm, Feature spike, standalone hypothesis | `adopt` / `reject` / `iterate` / `inconclusive` |
+| Is the hypothesis true / which candidate is better / is the algorithm valid? | `routes/experiment-validation.md` | Feature spike, standalone hypothesis | `adopt` / `reject` / `iterate` / `inconclusive` |
 
 ## Size route
 
@@ -28,10 +28,10 @@ to `doing`. Then choose the lane with the rubric in `../osp-triage/triage.md`.
 |---|---|---|
 | T-small | either lane | compressed protocol; a diagnostic aims <=500 words |
 | T-medium | either lane | full protocol; the Bug diagnostic cap is T-medium |
-| T-large | validation | full protocol + reviewer protocol design review; Algorithm / Feature / standalone only |
+| T-large | validation | full protocol + reviewer protocol design review; Feature / standalone only |
 
 A Bug diagnostic child is capped at T-medium; a larger diagnosis re-grades the
-parent Bug to T-large and enters its architecture lane.
+parent Bug to T-large and enters its refactor lane.
 
 ## Gates
 
@@ -65,8 +65,6 @@ touch). The child Spec records `protocol_source: K<parent>`.
   `blocked_by=K<bug>`); the Bug stays `blocked` until the finding returns.
 - A Feature spike creates a validation child (`parent=K<feature>`); the result
   returns to the Feature's decision.
-- An Algorithm validation creates a validation child (`parent=K<algorithm>`)
-  within the approved protocol envelope.
 - A standalone hypothesis is its own `K<n>` on an `exp/` branch.
 
 ## Boundaries
@@ -74,7 +72,8 @@ touch). The child Spec records `protocol_source: K<parent>`.
 - No production code or dependency change; a reusable instrument is promoted by
   a Feature child.
 - No Bug fix; return the finding to the parent Bug.
-- No algorithm formalization; `osp-algorithm` owns the metric and protocol.
+- No algorithm formalization; the metric and protocol belong to this
+  experiment's own pre-registration.
 - No protocol edits after the run; a change is a new experiment.
 - No self-acceptance; the client gives the validation verdict.
 - No merge of its own branch when it has a parent.

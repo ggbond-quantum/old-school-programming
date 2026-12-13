@@ -6,7 +6,7 @@ Run a roundtable where two to four roles under `roles/` talk to each other and t
 
 Use when a question genuinely benefits from several viewpoints: product scope, technical approach, requirement conflict, or reviewing a finished change. Do not use for a question one role can answer, for a document-writing task, or as a substitute for the evidence gate in `reviewer`.
 
-When a route lead **proposes** a room under `../osp-workflow/roundtable.md` (requirement conflict, T-large option comparison, one-way-door stress test), this skill runs it — the trigger contract lives there, the room mechanics live here. The proposer is the PM worker lead in a delivery item and the decision lead in an architecture/algorithm item.
+When a route lead **proposes** a room under `../osp-workflow/roundtable.md` (requirement conflict, T-large option comparison), this skill runs it — the trigger contract lives there, the room mechanics live here. The proposer is the PM worker lead in a delivery item.
 
 ## Cast the room
 
