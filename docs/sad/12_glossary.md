@@ -17,11 +17,10 @@ terms.
 | **AM (Account Manager)** | The **router** for delivery work: intake/triage, the work item, one branch/worktree, the PM handoff, the merge queue, and close. It routes no specialists and makes no content decision. |
 | **Router** | The delivery-route process owner: the AM. It hands the whole item to the PM worker lead and never dispatches a specialist. |
 | **Worker lead** | The PM for every delivery route: the single delivery client interface, requirement document, specialist chain, review loop, post-review commit batch, and done signal. It never carries router duties. |
-| **Decision lead** | The `architect` (architecture) or `algo-designer` (algorithm). The user starts the route with it directly; it owns intake through close, presents its own decisions, commits its documents, and has no router, worker lead, code merge, or separate acceptance gate. |
-| **Route lead** | Umbrella for the role that owns the current route's process: the router/worker lead for delivery, the decision lead for a decision item. |
+| **Route lead** | Umbrella for the role that owns the current route's process: the router or worker lead for delivery. |
 | **PM (Product Manager)** | The delivery worker lead: requirements, PRD/Spec, worker chain, and commits. Never the router. |
 | **Work item (`K<n>`)** | The unit of continuity and scheduling. A logical object assembled from a board row, a primary document, tickets, tasks, and links. |
-| **Primary document** | The durable document that carries a work item's acceptance or decision: Spec, ADR (for architecture), or Algorithm Note. The SAD is never a primary document. |
+| **Primary document** | The durable document that carries a work item's acceptance: the Spec. An ADR or Algorithm Note is a manual decision document, not a work-item primary document. The SAD is never a primary document. |
 | **Decision ticket (`D<n>`)** | The only object allowed to consume human attention. Append-only in `.osp/inbox.jsonl`. |
 | **Slot** | An attention seat held by a work item in a human-facing stage. The default limit is 3 per human, shared across projects. |
 | **Checkpoint** | A scheduled moment when open tickets are presented in a batch digest by the route lead; every ticket names its presenter. |
@@ -32,9 +31,9 @@ terms.
 | **Commit gate** | The file-based request plus Git hooks that validate and archive a commit. |
 | **Merge gate** | The router's branch first pass, a mandatory human ticket, and a local no-ff merge. |
 | **Evidence** | A commit hash plus a command output or other proof recorded in the worklog, Spec checkboxes, or commit request. |
-| **Done gate** | The type-aware rule that a work item may move to `done`: Spec criteria checked, ADR/Algorithm Note accepted, and children done. |
-| **Feature / Bug / Experiment / Architecture / Algorithm / MVP** | The six work types. Feature, Bug, Experiment, and MVP are delivery/evidence; Architecture and Algorithm are decision types. |
-| **Family** | `decision` (Architecture, Algorithm) or `delivery` (Feature, Bug, Experiment, MVP); derived from type. |
+| **Done gate** | The type-aware rule that a work item may move to `done`: Spec criteria checked and children done. |
+| **Feature / Bug / Experiment / MVP** | The four work types, all delivery or evidence. |
+| **Family** | `delivery`; derived from type and not stored separately. |
 | **Refactor method** | The behavior-baseline method used inside T-large Feature/Bug lanes; it is not a work type and has no standalone branch. |
 | **T-small / T-medium / T-large** | Size tiers that scale ceremony, not gates. |
 | **P0 / P1 / P2** | Bug severity: urgency and interruption, independent of size. |
@@ -62,7 +61,7 @@ terms.
 | **Spec** | Durable acceptance criteria and evidence for one work item. |
 | **PRD** | Product requirements: a living overview (product, users, functional framework, phase table, change comparison, business flow) plus one frozen document per phase. |
 | **PRD phase** | One `<yyyy-mm-dd>-p<n>.md` document: scope, feature IDs, per-feature behavior/states/failure paths, and the phase flow; frozen when the next phase opens. |
-| **Algorithm Note** | The primary document for an Algorithm item: problem, metric, baseline, protocol, results, verdict. |
+| **Algorithm Note** | A manual decision document for algorithm work: problem, metric, baseline, protocol, results, verdict. No workflow skill owns it. |
 | **Experiment** | A delivery/evidence work item with a diagnostic or validation lane and a pre-registered protocol. |
 | **Watchdog** | A route-lead duty that checks gate, index, front-matter, board, attention, bypass, and worktree health. Not a daemon. |
 | **Circuit breaker** | `normal → degraded → frozen`; leaving `frozen` requires a human ticket. |

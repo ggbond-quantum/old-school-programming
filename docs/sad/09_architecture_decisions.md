@@ -142,8 +142,8 @@ SAD (current architecture)
   └─ PRD (product intent and phases)
 ```
 
-The SAD is not a `primary_doc`. Architecture work items still use an ADR as
-their primary document; the SAD is updated at write-back.
+The SAD is not a `primary_doc`. A manual architecture decision uses an ADR; a
+work item's primary document is its Spec, and the SAD is updated at write-back.
 
 ## How to add or change a decision
 

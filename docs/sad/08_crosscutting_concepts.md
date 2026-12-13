@@ -78,7 +78,7 @@ contracts and rebuild rules are in
 | `.osp/docs/index.jsonl` | route lead | Route-lead lock |
 | `.osp/state.md` / `.osp/plan.md` | route lead | Route-lead lock |
 | `~/.osp/attention.jsonl` | All route leads | Global lock |
-| `.osp/commit-request.json` | Worker lead / decision lead | Commit gate |
+| `.osp/commit-request.json` | Worker lead | Commit gate |
 
 Two tasks that touch the same file must serialize; a delivery item uses one
 worktree and the worker lead serializes its stages. The route lead owns
@@ -153,7 +153,7 @@ The `Health` row in `.osp/state.md` is the only report.
 
 ## 8.11 Teaching and decision support
 
-Architecture and Algorithm decisions require a plain-language brief in the
+A one-way-door or acceptance decision requires a plain-language brief in the
 primary document **before** the decision ticket opens. The brief explains the
 problem, options, consequences, and recommendation; the ticket references it
 and does not duplicate it. The short version may be re-pitched on request; the

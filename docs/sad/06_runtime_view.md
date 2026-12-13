@@ -26,23 +26,19 @@ intake → framing → specify → dispatch → execute → review → accept �
 
 Types do not change the spine; they insert or replace stages.
 
-### Six lifecycles
+### Four lifecycles
 
 | Type | Lifecycle | Type-specific gate |
 |---|---|---|
 | Feature | intake → framing → specify → dispatch → **RED** → implement → **GREEN** → review → accept → writeback → close | Spec readiness; merge gate |
 | Bug | intake → framing → **RED (reproduce)** → fix → **GREEN (regression)** → review → accept → writeback → close | Reproduction evidence; no unrelated changes |
 | Experiment | intake → framing → protocol → **instrument RED→GREEN** → run → measure → analyze → verdict → writeback → close | Pre-registration; reproducible results |
-| Architecture | intake → framing → design (ADR + SAD views) → decide → propagate → close | One-way-door decision; downstream consistency |
-| Algorithm | intake → framing → protocol → experiments (child `K`) → analyze → verdict → propagate → close | Human-defined metric; protocol approved before running |
 | MVP | intake → problem definition → **scope** → greenfield recon → design (PRD + SAD + TRD + ADR) → review → **decision** → decomposition → foundation → child features → propagation → acceptance → writeback → close | Entry checks; SAD/PRD consistency; clean-environment quickstart; client demo |
 
-Architecture and Algorithm have no `execute/review` code segment; their
-"execution" is decision and propagation. Algorithm experiments are child work
-items linked to the parent via `blocked_by`, not stuffed into the parent's
-execution stage. MVP is a delivery type with a decision segment; its TDD
-execution lives in its child Features, while the foundation child's smoke test
-is its own RED/GREEN.
+MVP is a delivery type with a decision segment; its TDD execution lives in its
+child Features, while the foundation child's smoke test is its own RED/GREEN.
+`osp-architecture` and `osp-algorithm` are teaching reviews, not lifecycles:
+they take a diagram or pseudocode, return advice, and create no work item.
 
 Bug rating is two-dimensional: **severity** (P0/P1/P2) drives urgency and
 interruption; **size** (T-small/T-medium/T-large) drives ceremony. Re-grade at
@@ -54,16 +50,16 @@ T-large), and at MVP child decomposition. The Bug rubric lives in
 
 | Stage | Owner | Output | Gate | Human involvement |
 |---|---|---|---|---|
-| intake | router (delivery) / decision lead | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
-| framing | pm (delivery worker lead) / decision lead | Confirmed framing record | framing gate | **Yes (mandatory)** |
-| specify | Same | Primary document: Spec / ADR + SAD views / Algorithm Note / MVP parent Spec + PRD/SAD/TRD/ADR; delivery requirement commit | readiness gate | One-way doors only |
+| intake | router | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
+| framing | pm (worker lead) | Confirmed framing record | framing gate | **Yes (mandatory)** |
+| specify | Same | Primary document: Spec / MVP parent Spec + PRD/SAD/TRD/ADR; delivery requirement commit | readiness gate | One-way doors only |
 | dispatch | router -> PM, then PM -> specialist | Tasks + self-contained briefs | readiness gate | No |
 | execute | engineer (PM-dispatched) | Worktree changes + evidence | review baseline | No |
 | commit batch | pm | Requirement commit first; architecture docs, implementation docs, code, `.osp/` after review | commit gate | No |
 | review | reviewer | Review verdict; the router's first pass belongs to the merge stage | merge gate | **Yes (final merge)** |
 | accept | Human | Acceptance record | acceptance gate | **Yes** |
 | writeback | worker lead / reviewer | Updated docs + docs index + worklog | writeback gate | No |
-| close | router (decision lead for decision items) | Kanban done + closing log | done gate | No |
+| close | router | Kanban done + closing log | done gate | No |
 
 ### T-large refactor lane
 
@@ -165,8 +161,6 @@ Three hard rules:
 | Bug | RED reproduction + GREEN regression + root cause + no unrelated changes (T-large: behavior baseline, refactor lane, fix batch) | Is the observed behavior fixed? (T-small may be batch-confirmed) | Both gates pass |
 | T-large Feature/Bug (refactor lane) | Behavior baseline green before/after, public assertions unchanged, structure goal met, refactor lens, final behavior/fix evidence | Do the structure and the final behavior/fix meet the goal? | Both gates pass |
 | Experiment | Instrument TDD evidence + pre-registration + reproducible result; a diagnostic finding is reviewer-signed | Does the verdict hold? (a validation Experiment; a diagnostic finding is confirmed at the parent's acceptance) | Both gates pass |
-| Architecture | ADR written, invariants falsifiable, SAD views updated, downstream Specs updated or marked unaffected | The decision itself (human chooses) | ADR accepted + downstream closed |
-| Algorithm | Problem formalized, human-defined metric, baseline, candidates, protocol, reproducible results | Protocol approved + verdict (human chooses) | Protocol and verdict recorded |
 | MVP | Walking skeleton, every in-scope capability demoable through a real entry point, full suite, clean-environment quickstart, SAD/PRD consistency, no Blocker/High | Does the MVP solve the stated need, and does the demo work when the client runs it? | Both gates pass |
 
 The core is the **two-gate model**: the reviewer owns evidence, the human owns
@@ -196,8 +190,6 @@ doors and T-large never skip review
 | Bug (T-small/T-medium) | 1 (batchable) | 0 | 1 (batchable) | 1 (T-small batch) | 2–3 |
 | Bug (T-large) | 1 | 1 | 1 (+ P0 containment) | 1 | 3–4 |
 | Experiment | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
-| Architecture | 1 | 1 (decision is acceptance) | 0 | 0 | 2 |
-| Algorithm | 1 | 1 (protocol) | 0 | 1 (verdict) | 3 |
 | MVP | 1 (grill ≤6 rounds) | 2 (scope + architecture) | 0 (folded) | 1 (with merge) | 4 |
 
 Over budget triggers a retrospective, not silent overtime. This table is also
@@ -246,13 +238,11 @@ not answer.
 
 1. **One route lead, multiple channels:** the route lead is the account owner,
    default entry, and scheduler, not a switchboard. A delivery item has a
-   router (AM) and a worker lead (PM); a decision item has its decision lead.
-   Specialists do not open a delivery client channel; the PM presents their
-   rounds.
-2. **Dialogue with centralized state:** the decision lead talks to the human in
-   its own channel; in a delivery item the PM is the single user interface and
-   presents specialist rounds verbatim; when done, each role hands only the
-   structured conclusion to the route lead for recording.
+   router (AM) and a worker lead (PM). Specialists do not open a delivery client
+   channel; the PM presents their rounds.
+2. **Dialogue with centralized state:** in a delivery item the PM is the single
+   user interface and presents specialist rounds verbatim; when done, each role
+   hands only the structured conclusion to the route lead for recording.
 3. **The route lead owns "when", specialists own "what", the human owns "what
    is decided".**
 
@@ -260,15 +250,12 @@ not answer.
 
 - The router (`am`) runs triage, the board/plan/state, attention scheduling,
   branch creation, the PM handoff, the merge first pass, the merge, and close.
-  The worker lead (PM) owns the item's content and the commit batch. The
-  decision lead owns its architecture or algorithm route end to end.
+  The worker lead (PM) owns the item's content and the commit batch.
 - A delivery item has **one branch and one worktree**, created by the router.
   Placement follows the `orca worktree create` receipt, and a missing worktree
   or branch is created only with the user's consent (the placement
   self-check). All delivery workers use that worktree serially; per-role
   session child branches are retired.
-- A decision item has no work-item branch, worktree, or merge; it commits its
-  documents on the current working branch.
 
 ### Tickets: the only thing that may consume attention
 
@@ -290,7 +277,7 @@ and its own tickets.
 | `blast_radius` | What is affected if the call is wrong |
 | `deadline` / `default_action` | Deadline; what happens on silence |
 | `requester` / `channel` | Who opened it; where the conversation happens |
-| `presented_by` | Who presented the question: the PM for a delivery item, the decision lead for a decision item, or the route lead in a fallback |
+| `presented_by` | Who presented the question: the PM for a delivery item, or the route lead in a fallback |
 | `proxy` | True when the route lead presents another role's question |
 | `status` | open / answered / expired / withdrawn / superseded |
 
@@ -310,11 +297,11 @@ A **framing ticket** carries up to four question objects in `questions`. One
 grill round is one framing ticket and one touch; the next round supersedes the
 previous, so at most one framing ticket is open at a time.
 
-A **decision ticket** on the Architecture or Algorithm routes (`architecture`,
-`algorithm`, `acceptance` on a decision work item) carries an `evidence`
-reference to the plain-language decision brief in the primary document
-(ADR / Algorithm Note). The brief is written **before** the ticket opens and is
-gate-enforced; the brief text never lives in the ticket event
+A **decision ticket** (`acceptance` on a delivery work item, or a one-way-door
+decision) carries an `evidence` reference to the plain-language decision brief
+in the primary document (ADR or the active primary document). The brief is
+written **before** the ticket opens and is gate-enforced; the brief text never
+lives in the ticket event
 ([ADR 2026-12-03 decision support](../adr/2026-12-03-decision-support-and-teaching-layer.md)).
 
 ### Mandatory vs consultation tickets
@@ -335,7 +322,6 @@ gate-enforced; the brief text never lives in the ticket event
 | Router | Red mainline, data-loss risk, gate offline, security, blocked item | Immediate interruption |
 | Router | Branch merge decision | Immediate or checkpoint |
 | PM worker lead | Delivery requirement deepening, scope, review outcome | Scheduled conversation |
-| Decision lead | Architecture/algorithm decision, protocol approval | Scheduled; immediate when blocked |
 | Anyone | Consultation ticket | Queue, 24-hour default |
 
 Only three kinds of immediate interruption exist: P0, a one-way door with work
@@ -423,7 +409,7 @@ recommendations.
 | OSP concept | Orca primitive | Note |
 |---|---|---|
 | Router / worker lead | Resident bot chat + `orca orchestration` | No code; schedules, records, and (PM) owns the item |
-| Specialist role | Resident bot chat, summonable | Delivery questions go through the PM; a decision lead talks to the human directly |
+| Specialist role | Resident bot chat, summonable | Delivery questions go through the PM |
 | Execution role | Worker (`worker-start`) | No human contact |
 | Work item | One or more Runs | A Run is an execution episode, not the truth |
 | Task | Orca Task + dispatch | `task-create` + `worker-start` |
@@ -443,8 +429,8 @@ specialist) reads files and assembles three things:
    SOUL-first, plus the role's worklog — the default last five records, or the
    lead-selected records from `.osp/context/manifests/<id>.json` (rendered with
    evidence and capped `files` path lists).
-2. **Work-item context:** primary document path, related ADR/SAD view/Algorithm
-   Note, and the `.osp/context/` digest.
+2. **Work-item context:** primary document path, related ADR/SAD view, and the
+   `.osp/context/` digest.
 3. **Task brief:** target, change, constraints, editable scope, done evidence,
    context references, execution machine.
 
@@ -498,7 +484,7 @@ A **thread** is the event stream for one work item or one external thread (PR,
 IM topic, CI run); a worker is subscribed to its work item's thread through the
 bounded brief. Channels are adapters (Trae chat, IM, GitHub, CI, scheduler); the
 route lead routes external events and intake. A delivery item speaks to the
-client through its PM; a decision item through its decision lead. A new
+client through its PM. A new
 instruction while a worker runs is queued, not blocking; a scope change is
 re-triaged as a ticket.
 

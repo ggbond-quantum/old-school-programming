@@ -95,7 +95,8 @@ Markdown view remains the entry point.
 | **Algorithm Note** (`docs/algorithms/`) | What is the formal problem, protocol, and verdict? | Algorithm decision record. |
 
 The SAD is **not** a `primary_doc`; it does not participate in the done gate. A
-work item's primary document remains its Spec, ADR, or Algorithm Note.
+work item's primary document remains its Spec; an ADR or Algorithm Note is a
+manual decision document.
 
 ## Conflict rule
 

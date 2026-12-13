@@ -37,7 +37,7 @@ flowchart TB
         Execution[engineer, reviewer]
     end
     subgraph Skills[skills/]
-        Six[six type workflows]
+        Four[four type workflows]
         Core["osp-workflow contracts"]
         Support[doc, research, review, role skills]
     end
@@ -111,8 +111,8 @@ decoupled from any particular agent id.
 |---|---|---|---|
 | Router | `am` | Yes (home) | Delivery intake, work item, one branch/worktree, PM handoff, merge queue, close. No specialist routing or content decisions. |
 | Worker lead | `pm` | Yes | Owns every delivery item: delivery client interface, PRD/Spec, specialist chain, review loop, commit batch, done signal. Never carries router duties. |
-| Decision lead | `architect` | Yes | User-initiated architecture decisions, SAD, invariants, ADRs; PM-dispatched design worker inside delivery items. |
-| Decision lead | `algo-designer` | Yes | User-initiated algorithm decisions, problem formalization, metrics, baselines, protocol, Algorithm Note; PM-dispatched design worker inside delivery items. |
+| Counsel | `architect` | Yes | Architecture design, SAD, invariants, ADRs; diagram reviews; PM-dispatched design worker inside delivery items. |
+| Counsel | `algo-designer` | Yes | Algorithm and experiment design; pseudocode reviews; PM-dispatched design worker inside delivery items. |
 | Counsel | `ui-designer` | On demand (implementation) | UI design, game-engine operation, game-asset management, 3D modeling. |
 | Counsel | `builder` | On demand | Design and evolve role packages. |
 | Execution | `engineer` | No | Implementation, TDD, small steps, evidence. |
@@ -139,12 +139,12 @@ preferred context channel; documents fill only what the log cannot answer.
 
 | Group | Skills | Responsibility |
 |---|---|---|
-| Type workflows | `osp-feature`, `osp-bug`, `osp-experiment`, `osp-architecture`, `osp-algorithm`, `osp-mvp` | User-facing entry points for the six work types. |
+| Type workflows | `osp-feature`, `osp-bug`, `osp-experiment`, `osp-mvp` | User-facing entry points for the four work types. |
 | Requirements & product | `osp-problem-definition`, `osp-prd`, `osp-trd` | Problem framing, the phased PRD, and the change TRD; the absorbed methods live in each owner's `references/`. |
 | Process & team | `osp-triage`, `osp-attention`, `osp-watchdog`, `osp-board`, `osp-pr`, `osp-propagate`, `osp-init`, `osp-status`, `osp-why`, `osp-arm`, `osp-correct-course`, `osp-retrospective`, `osp-party-mode`, `osp-wizard` | Intake/dispatch, board/sprint, PR/merge, document write-back, setup/context/customization, status/help, explanations, enforcement, change control, learning, roundtable, manual-step wizard. |
-| Design & refactoring | `osp-architecture`, `osp-architecture-design`, `osp-codebase-design`, `osp-build`, `osp-refactor`, `osp-algorithm`, `osp-sad`, `osp-adr`, `osp-spec` | Standalone architecture decisions, the architecture spine method, deep modules/domain/prototype, the SAD, ADRs, implementation specs, the refactor discovery and execution method used by T-large Feature/Bug lanes, algorithm decisions, and the spec-driven build loop in `osp-build` (small steps, TDD red → green, ticket frontier, test generation). |
+| Design & refactoring | `osp-architecture`, `osp-architecture-design`, `osp-codebase-design`, `osp-build`, `osp-refactor`, `osp-algorithm`, `osp-sad`, `osp-adr`, `osp-spec` | Architecture and algorithm teaching reviews, the architecture spine method, deep modules/domain/prototype, the SAD, ADRs, implementation specs, the refactor discovery and execution method used by T-large Feature/Bug lanes, and the spec-driven build loop in `osp-build` (small steps, TDD red → green, ticket frontier, test generation). |
 | Testing & quality | `osp-bug`, `osp-bug-framing`, `osp-experiment`, `osp-code-review`, `osp-receive-review`, `osp-doc-review`, `osp-integrated-acceptance` | Defect framing/fix, evidence experiments, review/response, document consistency review, and baseline/acceptance. |
-| Shared contracts | `skills/osp-workflow/` (not a skill) | Stage/gate protocol, teaching rules, roundtable triggers, the Orca adapter, the doc-system contract, and the worklog and extension contracts; `osp-attention` and `osp-watchdog` are registered skills; loaded by path from the phase entries and the six workflows. |
+| Shared contracts | `skills/osp-workflow/` (not a skill) | Stage/gate protocol, teaching rules, roundtable triggers, the Orca adapter, the doc-system contract, and the worklog and extension contracts; `osp-attention` and `osp-watchdog` are registered skills; loaded by path from the phase entries and the four workflows. |
 | Code intelligence | `serena` | Optional read-only symbol navigation, references, and diagnostics when the Serena MCP is installed; edits stay in the normal editor; fallback is file reads + grep. |
 
 **Interface:** every skill has `name` and `description` front-matter and a
@@ -155,8 +155,9 @@ References) of at most 120 lines; the authoritative full body starts in
 catalog and the per-language setup guides).
 
 The `help` mode of `osp-status` is a static, user-invoked beginner guide to the
-six workflows; it reads no project state and lists no roles or skills. The
-`osp-why` entry remains the explanation and teaching channel.
+four workflows and two teaching reviews; it reads no project state and lists no
+roles or skills. The `osp-why` entry remains the explanation and teaching
+channel.
 
 ### BB4 — Deterministic scripts (`scripts/`)
 
@@ -242,7 +243,7 @@ the gate is a behavioural object.
 
 | Object | Identifier | Persistence | Owner | Purpose |
 |---|---|---|---|---|
-| Work item | `K<n>` | `kanban.md` row + primary-document front-matter | router (account) / worker lead or decision lead (content) | Unit of continuity and scheduling. |
+| Work item | `K<n>` | `kanban.md` row + primary-document front-matter | router (account) / worker lead (content) | Unit of continuity and scheduling. |
 | Decision ticket | `D<n>` | `.osp/inbox.jsonl` | Requester / route lead records | The only thing allowed to consume human attention. |
 | Task | Orca dispatch id | Orca run/task (transient) + worklog | router or worker lead dispatches / worker executes | Self-contained brief; no third index. |
 | Artifact | Path + front-matter id | `docs/` + derived docs index | pm / architect / algo-designer | PRD / TRD / Spec / ADR / Algorithm Note / SAD. |
@@ -262,12 +263,10 @@ K<n>
 
 Roles are executors, not work state; they do not appear in the object model.
 
-### Two families and six types
+### One family and four types
 
 | Family | Type | Primary document | Human role |
 |---|---|---|---|
-| Decision | Architecture | ADR (+ SAD view updates) | owner + acceptor |
-| Decision | Algorithm | Algorithm Note (protocol + conclusion) | owner + acceptor |
 | Delivery / evidence | Feature | Spec | requirement owner + acceptor |
 | Delivery / evidence | Bug | Bug Spec (`.osp/plan.md` for T-small) | problem reporter + acceptor |
 | Delivery / evidence | Experiment | Spec (pre-registration + results) | metric definer + verdict acceptor |
@@ -290,12 +289,12 @@ metadata block of `.osp/plan.md`; a Feature T-small always has a small Spec.
 
 | Logical field | Meaning |
 |---|---|
-| `type` | feature / bug / experiment / architecture / algorithm |
-| `family` | decision / delivery (derived from type; not stored separately) |
+| `type` | feature / bug / experiment / mvp |
+| `family` | delivery (derived from type; not stored separately) |
 | `size` | T-small / T-medium / T-large |
 | `severity` | Bug only: P0 / P1 / P2; drives urgency and interruption, not ceremony |
 | `stage` | intake / framing / specify / dispatch / execute / review / accept / writeback / close |
-| `account_owner` | The route lead: router for delivery (AM), decision lead for architecture/algorithm |
+| `account_owner` | The route lead: router (AM) for delivery |
 | `stage_owner` | The role responsible for the current stage; at most one |
 | `links` | `blocked_by` / `informed_by` |
 | `parent` | Parent `K<n>` for a child work item; empty for a top-level item |
@@ -305,7 +304,7 @@ metadata block of `.osp/plan.md`; a Feature T-small always has a small Spec.
 ### Invariants
 
 1. A work item has exactly one id, one type, one family, one account owner
-   (router or decision lead), and at most one stage owner.
+   (the router), and at most one stage owner.
 2. Every durable document has front-matter (`id / type / work_item / status /
    supersedes`), except the SAD, whose contract is `type: sad`, `version`,
    `applies_to`. This is the precondition for rebuilding the docs index.

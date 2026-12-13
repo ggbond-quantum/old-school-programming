@@ -101,9 +101,10 @@ flowchart LR
 | id | task | type | status | primary_doc | updated | note | parent |
 ```
 
-- `type`: feature / bug / experiment / architecture / algorithm / legacy.
+- `type`: feature / bug / experiment / mvp / legacy.
 - `status`: backlog / doing / blocked / parked / done.
-- `primary_doc`: path to the Spec, ADR, or Algorithm Note (never the SAD).
+- `primary_doc`: path to the Spec (never the SAD); an ADR or Algorithm Note is a
+  manual decision document.
 - `parent`: the parent `K<n>` for a child work item; empty for a top-level item.
 - The done gate is type-aware, not a checkbox count. A parent row cannot move to
   `done` while any child row is not `done`.
@@ -211,7 +212,7 @@ exactly.
 | `.osp/docs/index.jsonl` | route lead | Route-lead lock |
 | `.osp/state.md` / `.osp/plan.md` | route lead | Route-lead lock |
 | `~/.osp/attention.jsonl` | All route leads | Global lock |
-| `.osp/commit-request.json` | Worker lead / decision lead | Commit gate |
+| `.osp/commit-request.json` | Worker lead | Commit gate |
 
 Principle: **one writer per file**. `.osp/` state belongs to the route lead,
 `docs/` to specialists, worklogs to the role itself.

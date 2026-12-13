@@ -94,7 +94,8 @@ flowchart TB
 
 ## Scope
 
-**Inside:** the six work types and their lifecycles; the attention protocol;
+**Inside:** the four work types and their lifecycles; the two teaching reviews;
+the attention protocol;
 the execution protocol and Orca mapping; file contracts and state layout;
 failure handling and the watchdog; document types and the SAD; metrics and
 rollout; capability routing; installation, packaging, and versioning.
@@ -110,6 +111,6 @@ fields.
 2. A commit or merge never bypasses the gate, even when the evidence looks
    obviously correct.
 3. The SAD never becomes a `primary_doc`; work-item continuity stays on the
-   Spec, ADR, or Algorithm Note.
+   Spec, while a manual decision document (ADR or Algorithm Note) stands alone.
 4. Losing Orca loses execution history, not truth; losing the inbox loses open
    tickets, not decisions already recorded in documents.

@@ -14,27 +14,25 @@ OSP turns a human–agent workflow into files plus gates. The human owns product
 architecture, and algorithm decisions and final acceptance. A **router**
 (Account Manager) owns delivery intake, the work item, the one branch/worktree,
 the PM handoff, and the merge; a **worker lead** (Product Manager) owns each
-delivery item's requirement, specialist chain, review loop, and commit batch; a
-**decision lead** (architect or algorithm designer) owns a user-initiated
-architecture/algorithm route. Specialists produce durable documents; execution
+delivery item's requirement, specialist chain, review loop, and commit batch.
+Specialists produce durable documents; execution
 roles work in small, evidence-bearing steps. The workflow must continue across
 sessions without relying on old chat history.
 
-The system supports six work types in two families:
+The system supports four work types, all delivery or evidence:
 
 | Family | Type | Primary document | Human role |
 |---|---|---|---|
-| Decision | Architecture | ADR (+ SAD views) | owner + acceptor |
-| Decision | Algorithm | Algorithm Note | owner + acceptor |
 | Delivery / evidence | Feature | Spec | requirement owner + acceptor |
 | Delivery / evidence | Bug | Bug Spec (or `.osp/plan.md` for T-small) | problem reporter + acceptor |
 | Delivery / evidence | Experiment | Spec with pre-registration | metric definer + verdict acceptor |
 | Delivery / evidence | MVP | Parent Spec (+ PRD / SAD / TRD / ADR) | product owner + acceptor |
 
-Six user-facing workflows route these types: `osp-feature`, `osp-bug`,
-`osp-experiment`, `osp-architecture`, `osp-algorithm`, and `osp-mvp`; the
-shared contracts live in `skills/osp-workflow/protocol.md` (a document
-directory, not a skill).
+Four user-facing workflows route these types: `osp-feature`, `osp-bug`,
+`osp-experiment`, and `osp-mvp`; the shared contracts live in
+`skills/osp-workflow/protocol.md` (a document directory, not a skill).
+`osp-architecture` and `osp-algorithm` are teaching reviews beside them: they
+critique a diagram or pseudocode and create no work item.
 
 ## Quality goals
 
@@ -54,8 +52,8 @@ directory, not a skill).
 | Human client / account owner | The single human account | Decisions, acceptance, and a low-attention workflow; no gate surprises. |
 | Account Manager (`am`) | Resident bot chat + `.osp/` state | A complete, current state; a bounded queue; no unanswered irreversible work. |
 | Product Manager (`pm`) | Own channel | Product scope and priorities reflected in the PRD; precise acceptance criteria and a durable Spec. |
-| Architect (`architect`) | Own channel | Current SAD, accepted ADRs, falsifiable invariants. |
-| Algorithm Designer (`algo-designer`) | Own channel | Formal problem, metric, protocol, and verdict. |
+| Architect (`architect`) | Own channel | Current SAD, accepted ADRs, falsifiable invariants, and diagram reviews. |
+| Algorithm Designer (`algo-designer`) | Own channel | Pseudocode reviews with correctness and complexity analysis. |
 | UX Designer / Business Analyst / Builder | Own channel, on demand | Flows, feasibility, and role packages that match the workflow. |
 | Engineer (`engineer`) | Worker channel, no human contact | A self-contained brief, a clear editable scope, and a working test loop. |
 | Reviewer (`reviewer`) | Worker channel, no human contact | Independence, evidence, and a clean write-back. |
@@ -66,7 +64,7 @@ directory, not a skill).
 ## Success criteria
 
 - A fresh route-lead session can continue without reading old chat history.
-- One work item of each of the six types completes within its touch budget.
+- One work item of each of the four types completes within its touch budget.
 - Zero irreversible actions happen without a human decision.
 - Zero commits or merges happen without evidence.
 - Queue depth is at most 6; the oldest ticket is at most 48 hours old.

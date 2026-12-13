@@ -78,15 +78,15 @@ files, the quick tier is a single file — the scale table lives in
 The domain glossary lives at `docs/CONTEXT.md` (template:
 `templates/context/context.md`). It is a glossary, not a dated document; create it when
 the first term is resolved. An **Experiment** uses the Spec type in `docs/specs/`
-and is an evidence work item (a child of a Bug, Feature, or Algorithm, or a
-standalone hypothesis). It has two lanes: `diagnostic` (a cause or a
+and is an evidence work item (a child of a Bug or Feature, or a standalone
+hypothesis). It has two lanes: `diagnostic` (a cause or a
 deterministic signature for a Bug) and `validation` (a pre-registered
 adopt/reject/iterate verdict). Every size gets a durable Spec; the validation
 lane commits the `## Pre-registration` section before the first run and records
 `frozen_at: <commit>`. Evidence lives in `experiments/K<n>-<slug>/` with
 `evidence.json`; large or sensitive raw data stays in
-`.osp/experiments/K<n>/runs/` (gitignored). An **Algorithm Note** is the primary
-document for an algorithm item and is accepted by the client.
+`.osp/experiments/K<n>/runs/` (gitignored). An **Algorithm Note** is a manual
+decision document for algorithm work; no workflow skill owns it.
 
 ## Size tiers — right-size the process
 
@@ -230,24 +230,24 @@ Role definitions live in `roles/`; worklogs live in `.osp/roles/`. The legacy `.
 directly. `parent` links a child work item (Feature, Bug, or Experiment) to its
 parent work item. A move to
 `done` is allowed only when the row's primary document has every `- [ ]`
-criterion checked (architecture/algorithm rows require an accepted status) and,
-for a parent row, every child is `done`; otherwise list the missing items and
-leave the row unchanged. Board mutations reach git only through the commit gate.
+criterion checked and, for a parent row, every child is `done`; otherwise list
+the missing items and leave the row unchanged. Board mutations reach git only
+through the commit gate.
 
 ## Skills and hooks
 
 `skills/osp-build/references/execution-discipline.md` carries the execution discipline;
-The six type workflows (`osp-feature`, `osp-bug`, `osp-experiment`,
-`osp-architecture`, `osp-algorithm`, `osp-mvp`) are the route entry points:
-delivery starts with the router/PM, architecture and algorithm start with their
-decision lead;
+The four type workflows (`osp-feature`, `osp-bug`, `osp-experiment`,
+`osp-mvp`) are the route entry points; delivery starts with the router/PM.
+`osp-architecture` and `osp-algorithm` are teaching reviews, not workflows.
 The shared contracts live in `skills/osp-workflow/protocol.md` — a document
 directory, not a skill ([ADR 2026-12-11](adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
 `/osp-triage` classifies a request and `/osp-attention` owns
 the ticket queue, slots, and checkpoints.`/osp-triage` in dispatch mode builds a bounded brief (`scripts/osp_brief.py`) and writes Orca
 events back to files (`scripts/osp_events.py`); `/osp-pr` in merge mode enforces the local
-branch merge gate (`scripts/osp_merge_gate.py`). `/osp-algorithm` runs an
-Algorithm Note with child Experiments and the pre-registered protocol. The other
+branch merge gate (`scripts/osp_merge_gate.py`). `osp-architecture` reviews
+architecture diagrams and `osp-algorithm` reviews algorithm pseudocode; both
+stop at advice. The other
 `osp-*` skills cover documents, research, review, and role work. Every
 registered `SKILL.md` is a five-section entry (Trigger / Modes / Gates / Stop /
 References); its authoritative full body starts at `references/<owner>.md` and
@@ -269,31 +269,30 @@ checkpoints. A thread groups events for one work item or external PR/IM topic;
 the route lead includes
 the latest thread events in the bounded brief.
 
-`/osp-status` in help mode is a static, user-invoked beginner guide to the six workflows; use
+`/osp-status` in help mode is a static, user-invoked beginner guide to the four workflows and two teaching reviews; use
 `/osp-status` for state and `/osp-why` for explanations; `/osp-why` also
 answers term or concept questions from `docs/CONTEXT.md` and proposes a
 glossary delta when a term is missing.
 
-The six user-facing workflows are `osp-feature`, `osp-bug`, `osp-experiment`,
-`osp-architecture`, `osp-algorithm`, and `osp-mvp`;
+The four user-facing workflows are `osp-feature`, `osp-bug`, `osp-experiment`,
+and `osp-mvp`;
 the shared contracts live in `skills/osp-workflow/` (not a skill). The Feature routes live in
 `skills/osp-feature/routes/feature-agile.md` and `feature-refactor.md`; the
 Bug routes live in `skills/osp-bug/routes/bug-agile.md` and
 `bug-refactor.md`; the Experiment routes live in
 `skills/osp-experiment/routes/experiment-diagnostic.md` and
-`experiment-validation.md`; the Architecture route lives in
-`skills/osp-architecture/routes/architecture-decision.md`; the Algorithm route
-lives in `skills/osp-algorithm/routes/algorithm-decision.md`; the MVP route
+`experiment-validation.md`; the MVP route
 lives in `skills/osp-mvp/routes/mvp-greenfield.md`; shared gates live in
 `osp-workflow/protocol.md`, teaching rules (brief style, re-pitch, checkpoint
 explanations) in `osp-workflow/teaching.md`, and
 the size rubrics in `osp-triage/triage.md`. The T-large Feature/Bug refactor
 lane runs a full-repository scan before target design; the MVP lane runs a
-greenfield recon instead. The Architecture and Algorithm workflows are
-decision work items; their routes own the stage tables and have no code merge.
-Every client gate (one-way door; metric / protocol /
-verdict) opens its ticket only after a plain-language decision brief is written
-into the ADR or Algorithm Note
+greenfield recon instead. `osp-architecture` and `osp-algorithm` are teaching
+reviews, not work items: they critique a diagram or pseudocode and return
+advice; they have no stage table, no work item, and no code merge.
+Every client gate (framing, MVP scope, architecture one-way door, acceptance)
+opens its ticket only after a plain-language brief is written into the ADR or
+the primary document
 ([ADR: decision-support and teaching layer](adr/2026-12-03-decision-support-and-teaching-layer.md)),
 and `osp-why` carries the re-pitch protocol.
 
@@ -305,18 +304,19 @@ the shared `docs/research/<date>-<theme>/` note. The grill is the framing gate:
 one round is one framing ticket and one touch, with at most four questions.
 
 The roundtable (`osp-party-mode`) is a moderated 2–4 role debate. Its trigger
-contract lives in `osp-workflow/roundtable.md`: at three moments — requirement
-conflict in framing, a T-large option comparison, and a one-way-door stress
-test — the route lead must propose convening one; the user decides. It is never a gate
+contract lives in `osp-workflow/roundtable.md`: at two moments — requirement
+conflict in framing and a T-large option comparison — the route lead must
+propose convening one; the user decides. It is never a gate
 and never opens an attention ticket. Claims carry evidence or are marked as
 opinion; only evidence-backed decisions enter the closing table. A session can
 leave minutes under `docs/meetings/` (template `templates/process/minutes.md`), and its
 conclusions reach an ADR only through the route-lead handoff to the owning writer skill
 ([ADR: roundtable and minutes](adr/2026-12-05-roundtable-and-minutes.md)).
 
-The architecture design stage splits the old `osp-architecture` into
-`osp-codebase-design`, `osp-domain-modeling`, and `osp-architecture-design`;
-`osp-prd` phase behavior and `osp-prototype` complete the stage. The architect is the sole
+The architecture design stage uses `osp-codebase-design`, `osp-domain-modeling`,
+and `osp-architecture-design`; `osp-prd` phase behavior and `osp-prototype`
+complete the stage. `osp-architecture` is a teaching review of diagrams, not a
+design stage. The architect is the sole
 SAD/change-TRD writer and merges each skill's delta; `docs/CONTEXT.md` holds the
 domain glossary.
 

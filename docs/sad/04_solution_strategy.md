@@ -75,7 +75,7 @@ agent identity. Before dispatch, the dispatching lead assembles a role package,
 the work-item context, and a task brief that the worker can execute without
 reading the whole repository or asking the human. A delivery worker may `ask`
 only its lead (the PM, or the router for the item branch); it never talks to the
-human directly. A decision lead presents its own decisions.
+human directly.
 
 ## S7 — Orca triggers; files write back
 

@@ -42,7 +42,7 @@ accepted ADR first, then a SAD update.
 | D2 | The SAD is a living document, not a dated snapshot. Git history is its change log. | No per-release SAD copies. |
 | D3 | The SAD is a synthesis, not a decision source. Decisions live in ADRs and the decision log. | A SAD text edit alone cannot override a decision. |
 | D4 | TRDs are **per-change technical requirements**, not project-level design documents. | No duplicate project-level architecture authority. |
-| D5 | The SAD is not a `primary_doc` and does not participate in the done gate. | Work items still close on their Spec, ADR, or Algorithm Note. |
+| D5 | The SAD is not a `primary_doc` and does not participate in the done gate. | Work items close on their Spec; a manual ADR or Algorithm Note stands alone. |
 
 ## Security and privacy constraints
 
