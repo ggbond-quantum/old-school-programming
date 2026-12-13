@@ -33,10 +33,10 @@ Do not use it to describe the current architecture (SAD), to state acceptance
 
 ## Scale
 
-`templates/trd/index.md` owns the chapter map and the word budgets; this
-contract never repeats them. quick, standard, and full follow the technical
-span of the change, not the work-item tier: only the chapters the scale includes
-are created, and the scale may move up, never down.
+`templates/trd/index.md` owns the chapter map and the word budgets. quick,
+standard, and full follow the technical span of the change, not the work-item
+tier: only the chapters the scale includes are created, and the scale may move
+up, never down.
 
 ## Procedure
 
@@ -45,28 +45,24 @@ are created, and the scale may move up, never down.
 2. Name the change `docs/trd/<yyyy-mm-dd>-p<n>-<slug>/` and scaffold it from
    `templates/trd/`.
 3. Fill `01_scope` (Spec traceability and constraints) and `02_sad-impact`
-   (views touched and the alternatives) first; they frame the rest.
+   (views touched and alternatives) first; they frame the rest.
 4. Fill the chapters the scale includes: data model, behavior, interfaces,
    events, file safety, NFR, and observability.
 5. Write `10_test-strategy` (RED, GREEN, regression) and `11_rollout-rollback`
    with the monitoring that proves the rollback.
 6. Fill `13_write-back-ownership` and `14_review-checklist`; link the Spec, the
    SAD views, and every ADR the change implements.
-7. Hand the TRD to `osp-doc-review`; fix or defer every Blocker/High with an
-   owner.
+7. Hand it to `osp-doc-review`; fix or defer every Blocker/High with an owner.
 8. Commit with the document batch; the TRD freezes when accepted.
 
-## Outputs
+## Outputs and gates
 
-- `docs/trd/<yyyy-mm-dd>-p<n>-<slug>/` with only the chapters of its scale.
-- The link block in the parent Spec and the worklog entry.
-
-## Gates
-
-- The trigger holds and the phase is named.
-- Every chapter the scale includes is filled or marked N/A with a reason.
-- Spec, SAD, and ADR links resolve; test strategy and rollback are concrete.
-- `osp-doc-review` returned no open Blocker or High.
+- `docs/trd/<yyyy-mm-dd>-p<n>-<slug>/` with only the chapters of its scale; the
+  link block in the parent Spec and the worklog entry.
+- The trigger holds and the phase is named; every chapter the scale includes is
+  filled or marked N/A with a reason.
+- Spec, SAD, and ADR links resolve; test strategy and rollback are concrete;
+  `osp-doc-review` returned no open Blocker or High.
 
 ## Failure and stop rules
 

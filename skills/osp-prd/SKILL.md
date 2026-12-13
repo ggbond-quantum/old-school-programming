@@ -23,7 +23,6 @@ phase.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-prd.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -31,6 +30,4 @@ phase.
 
 ## References
 
-- Full contract: `references/osp-prd.md`
 - Document-system contract: `../osp-workflow/doc-system.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`

@@ -38,22 +38,18 @@ architecture decision (ADR), or sequencing (the board).
 8. Never edit an accepted Spec's criteria silently; a change goes through the
    change-control route.
 
-## Outputs
+## Outputs and gates
 
-- `docs/specs/<yyyy-mm-dd>-<slug>.md`.
-- The board row's primary document and the worklog entry.
-
-## Gates
-
-- Every criterion is checkable and names its evidence.
-- `traces_to` resolves; every technical constraint links to the SAD, TRD, or ADR.
-- The scope and the non-goals are explicit; no open question lacks an owner.
-- The reviewer evidence check passed before the done move.
+- `docs/specs/<yyyy-mm-dd>-<slug>.md`, the board row's primary document, and
+  the worklog entry.
+- Every criterion is checkable and names its evidence; `traces_to` resolves and
+  every technical constraint links to the SAD, TRD, or ADR.
+- The scope and non-goals are explicit; no open question lacks an owner; the
+  reviewer evidence check passed before the done move.
 
 ## Failure and stop rules
 
-- A criterion without evidence: not done; write the evidence or drop the
-  criterion.
+- A criterion without evidence: not done; write the evidence or drop it.
 - A technical route decision inside the Spec: route it to the TRD or an ADR.
 - A Spec that spans several outcomes: split it.
 

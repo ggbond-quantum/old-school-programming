@@ -8,23 +8,19 @@ source.
 
 ## When / When not
 
-Use:
+Use at MVP bootstrap to create the first full skeleton; in the architecture or
+algorithm design stage after a decision or design delta is accepted; or on
+client request for a consistency pass.
 
-- at MVP bootstrap, to create the first full skeleton;
-- in the architecture or algorithm design stage, after a decision or a design
-  delta is accepted;
-- on client request for a consistency pass.
-
-Do not use it for the design method itself (`osp-architecture-design`), the
-constraints of one change (TRD), the rationale of a decision (ADR), or a dated
-copy of the architecture.
+Do not use it for the design method (`osp-architecture-design`), the constraints
+of one change (TRD), the rationale of a decision (ADR), or a dated copy.
 
 ## Inputs
 
 - The accepted ADR(s) and the decision log.
 - The change TRD and the scan artifacts.
-- The code at HEAD and the domain glossary.
-- The current version from `VERSION` or `scripts/version.py`.
+- The code at HEAD, the domain glossary, and the current version from `VERSION`
+  or `scripts/version.py`.
 
 ## Structure
 
@@ -36,8 +32,8 @@ as the reading entry. Front-matter carries only `type: sad`, `version`, and
 
 1. Confirm the decision or design delta. A SAD text edit alone is not a
    decision; a new decision is an ADR first.
-2. Update the affected views and `09_architecture_decisions.md` in the same
-   work item, so the log and the views never disagree.
+2. Update the affected views and `09_architecture_decisions.md` in the same work
+   item, so the log and the views never disagree.
 3. Add one `## Revision history` row in `index.md`: version, date, summary,
    source.
 4. Move `version` and `applies_to` only together with the software version, then
@@ -45,18 +41,14 @@ as the reading entry. Front-matter carries only `type: sad`, `version`, and
 5. Keep superseded decisions in the log, newest first, with their ADR links.
 6. Hand the result to `osp-doc-review`; fix or defer every Blocker/High.
 
-## Outputs
+## Outputs and gates
 
-- `docs/sad/` with the updated views, the decision log, and the revision row.
-- The version pair check result and the worklog entry.
-
-## Gates
-
+- `docs/sad/` with the updated views, decision log, and revision row; the
+  version-pair check result and the worklog entry.
 - The version pair equals the software version and `osp_sad_check` passes.
-- The decision log names every accepted decision that touches the architecture.
-- No view contradicts an accepted decision; a conflict resolves to the latest
-  decision.
-- `osp-doc-review` returned no open Blocker or High.
+- The decision log names every accepted decision that touches the architecture;
+  no view contradicts an accepted decision (a conflict resolves to the latest
+  decision).
 
 ## Failure and stop rules
 
@@ -71,7 +63,6 @@ Show the view diffs, the decision-log diff, the revision row, the
 
 ## Boundaries
 
-- No design method or architectural argument (that is
-  `osp-architecture-design`), no per-change constraints (TRD), no decision
-  rationale (ADR).
+- No design method or architectural argument (`osp-architecture-design`), no
+  per-change constraints (TRD), no decision rationale (ADR).
 - Never a dated copy; one living directory only.

@@ -81,11 +81,3 @@ summary when git is absent or has no commits; a zero-directory project reads
 - Do not present the directory map as a dependency graph, and do not invent
   missing results.
 - The checker is read-only: do not repair or delete state files.
-
-## Merged references (K103)
-
-| Mode | Reference | Absorbed from |
-|---|---|---|
-| bootstrap | `references/osp-bootstrap.md` | `osp-bootstrap` |
-| project-context | `references/osp-project-context.md` | `osp-project-context` |
-| customize | `references/osp-customize.md` | `osp-customize` |

@@ -23,7 +23,6 @@ One decision per file, frozen after acceptance.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-adr.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -31,6 +30,4 @@ One decision per file, frozen after acceptance.
 
 ## References
 
-- Full contract: `references/osp-adr.md`
 - Document-system contract: `../osp-workflow/doc-system.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`

@@ -25,13 +25,9 @@ open frontier, repeat the confirmed picture back to the user.
 
 ## Tier caps
 
-| Tier | Brainstorming | Grill rounds | Per round |
-|---|---|---|---|
-| T-small | Compressed | At least 1, up to 3 | At most 4 questions |
-| T-medium | Full six dimensions | At least 1, up to 5 | At most 4 questions |
-| T-large | Full six dimensions | At least 1, up to 10 | At most 4 questions |
-
-The cap is a ceiling, not a target: stop as soon as the frontier is empty. A cap
+Grill rounds: T-small 1–3, T-medium 1–5, T-large 1–10, at most four questions per
+round; brainstorming is compressed for T-small and the full six dimensions
+otherwise. The cap is a ceiling: stop as soon as the frontier is empty. A cap
 reached with a blocking open question keeps the stage `blocked`; never fake done.
 
 ## Inputs
@@ -86,18 +82,5 @@ note is process memory, not a deliverable. `note.md` is append-only;
 - No question the repository can already answer.
 - No invented evidence, personas, market facts, or user quotes.
 
-## References
-
-- `osp-brainstorming` — step 1, the six-dimension pass.
-- `osp-grill` — step 2, the bounded frontier.
-- `osp-repeat` — step 3, the confirmation.
-- `osp-prd` — the phased PRD after confirmation.
-- `osp-spec` — the implementation spec.
-
-## Merged references
-
-| Step | Reference | Absorbed from |
-|---|---|---|
-| brainstorming | `references/osp-brainstorming.md` | `osp-brainstorming` |
-| grill | `references/osp-grill.md` | `osp-grill` |
-| repeat | `references/osp-repeat.md` | new in K114 |
+Steps 1–3 are `osp-brainstorming`, `osp-grill`, and `osp-repeat`; step 4 hands the
+confirmed statement to `osp-prd` and `osp-spec`.

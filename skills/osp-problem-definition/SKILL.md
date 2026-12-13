@@ -25,7 +25,6 @@ document is written.
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-problem-definition.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -33,9 +32,4 @@ document is written.
 
 ## References
 
-- Full contract: `references/osp-problem-definition.md`
-- Step 1: `references/osp-brainstorming.md`
-- Step 2: `references/osp-grill.md`
-- Step 3: `references/osp-repeat.md`
 - Document-system contract: `../osp-workflow/doc-system.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`

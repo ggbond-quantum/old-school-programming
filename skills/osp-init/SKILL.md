@@ -24,7 +24,6 @@ Initialize or reconfigure OSP: state, integrity, bootstrap contract, project con
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- The full contract (`references/osp-init.md`) is authoritative; its gates apply unchanged.
 
 ## Stop
 
@@ -32,8 +31,4 @@ Initialize or reconfigure OSP: state, integrity, bootstrap contract, project con
 
 ## References
 
-- Full contract: `references/osp-init.md`
-- Shared stage and gate contract: `../osp-workflow/protocol.md`
-- bootstrap: `references/osp-bootstrap.md`
-- customize: `references/osp-customize.md`
-- project-context: `references/osp-project-context.md`
+- See Boundaries in the full contract.

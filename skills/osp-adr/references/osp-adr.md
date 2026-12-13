@@ -18,40 +18,34 @@ Do not use it for a reversible choice the worklog can record, for design detail
 
 - The decision question and the evidence that forces it (scan, measurement,
   incident, or client intent).
-- The alternatives that were real candidates, and why each lost.
-- The affected SAD views, Specs, and work items.
+- The real alternatives and why each lost; the affected SAD views, Specs, and
+  work items.
 
 ## Procedure
 
 1. Confirm a decision exists. If the choice is reversible and obvious, record it
    in the worklog and stop.
-2. Name it `docs/adr/<yyyy-mm-dd>-<slug>.md` and scaffold it from
-   `templates/adr/`.
-3. Write the context with reachable evidence: paths, numbers, commits, or the
-   client's words. No vague appeals.
-4. State the decision in one or two imperative sentences.
-5. Write the mandatory plain-language summary (≤150 words): why, what changes,
+2. Name it `docs/adr/<yyyy-mm-dd>-<slug>.md`; scaffold from `templates/adr/`.
+3. Write the context with reachable evidence (paths, numbers, commits, or the
+   client's words), then the decision in one or two imperative sentences.
+4. Write the mandatory plain-language summary (≤150 words): why, what changes,
    what it costs.
-6. List the alternatives and why each lost; write the consequences: what it
+5. List the alternatives and why each lost; write the consequences: what it
    buys, what it costs, and what must follow.
-7. Set status `proposed`; the client decides from the summary; set `accepted`
+6. Set status `proposed`; the client decides from the summary; set `accepted`
    only after approval.
-8. Never edit an accepted ADR. A later change writes a new ADR with
-   `supersedes`, and the old one keeps its text.
-9. Hand it to `osp-doc-review`: the summary is present, honest, and the decision
-   has no open Blocker or High.
+7. Never edit an accepted ADR. A later change writes a new ADR with
+   `supersedes`; the old one keeps its text.
+8. Hand it to `osp-doc-review`: the summary is present and honest, with no open
+   Blocker or High.
 
-## Outputs
+## Outputs and gates
 
-- `docs/adr/<yyyy-mm-dd>-<slug>.md`.
-- The decision-ticket reference to the summary and the worklog entry.
-
-## Gates
-
+- `docs/adr/<yyyy-mm-dd>-<slug>.md`, the decision-ticket reference to its
+  summary, and the worklog entry.
 - One decision, four sections plus the plain-language summary.
 - Status follows `proposed → accepted | superseded`; a supersede link is
   bidirectional.
-- `osp-doc-review` checked the summary and found no open Blocker or High.
 
 ## Failure and stop rules
 

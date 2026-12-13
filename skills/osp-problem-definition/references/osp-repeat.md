@@ -18,13 +18,13 @@ criteria; the grill and the Spec own those.
 Write one page, in this order:
 
 1. **The problem in one sentence** — who, in what situation, pays what cost.
-2. **Product highlights** — the goal, the users, the scope (in / out), the
-   non-goals, and the success signal.
-3. **Technical highlights** — external entities and integrations, the domain and
-   the implementation route, the object and interface boundaries, the data and
-   its lifecycle, and the quality constraints. After each line, add one
-   "This means…" sentence in plain language, for example: "data stays on this
-   machine → a new computer starts empty; confirm that is acceptable".
+2. **Product highlights** — goal, users, scope (in / out), non-goals, success
+   signal.
+3. **Technical highlights** — external entities and integrations, domain and
+   implementation route, object/interface boundaries, data and lifecycle, quality
+   constraints. After each line add one "This means…" sentence in plain
+   language (for example: "data stays on this machine → a new computer starts
+   empty; confirm that is acceptable").
 4. **A real usage scenario** — a named protagonist in a concrete situation.
 5. **Assumptions and open questions** — what was assumed because the client may
    not judge it, and what still needs a decision.
@@ -33,35 +33,32 @@ Write one page, in this order:
 
 ## Scenario rules
 
-- Name the protagonist and the trigger; then three to six steps, what the system
-  does at each step, and the result the person sees.
+- Name the protagonist and trigger; three to six steps with what the system does
+  and the result the person sees.
 - Add one boundary or failure scene: offline, two people at once, a lost
   connection, a wrong input.
 - Show a quality constraint through the scene, not as a bare number.
-- No invented detail; an unknown detail is an `[ASSUMPTION]` in part 5.
+- No invented detail; an unknown is an `[ASSUMPTION]` in part 5.
 
 ## Confirmation loop
 
-- **Matches**: record the confirmation in `note.md`, mark the statement confirmed
-  in `problem-definition.md`, then write the PRD (T-large) and the Spec.
+- **Matches**: record it in `note.md`, mark the statement confirmed in
+  `problem-definition.md`, then write the PRD (T-large) and the Spec.
 - **Partly wrong**: take the named item into the next grill round; keep the rest
   of the picture, do not restart from zero.
 - **Wrong**: return to the grill with the named gap as the round's first
   question.
 
-## Rules
+## Rules and output
 
-- No new question and no new scope in the repeat; it only restates.
-- Use the client's own words; a term the client would not use needs a gloss.
-- Keep it to one page; the detail belongs in the PRD and the Spec.
-- Product and technical highlights carry equal weight; a purely technical
-  restatement fails a non-technical client.
-
-## Output
-
-- The confirmed statement in `problem-definition.md`.
-- The confirmation (who, when, which choice) in `note.md`.
-- The confirmed paths handed to `osp-prd` and `osp-spec`.
+- No new question or scope; restate only, in the client's own words (gloss any
+  term the client would not use).
+- Keep it to one page; detail belongs in the PRD and the Spec. Product and
+  technical highlights carry equal weight; a purely technical restatement fails
+  a non-technical client.
+- Output: the confirmed statement in `problem-definition.md`, the confirmation
+  (who, when, which choice) in `note.md`, and the confirmed paths handed to
+  `osp-prd` and `osp-spec`.
 
 ## Boundaries
 
