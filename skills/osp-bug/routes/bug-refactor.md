@@ -17,7 +17,7 @@ fix as the final batch. Shared gates live in `../../osp-workflow/protocol.md`.
 | 6 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD consistency) | design review | No |
 | 7 | target decision | client | One-way target ticket; ADR accepted; plain-language summary referenced | decision | Yes |
 | 8 | structural batches | engineer | `osp-implement-spec` refactor mode: expand -> migrate -> contract tickets on the parent branch; the baseline stays green except the known defect path | per batch | No |
-| 9 | fix batch | engineer | `osp-tdd` RED -> root cause -> fix -> GREEN regression; the regression stays; the fix is the final batch | fix review | No |
+| 9 | fix batch | engineer | `osp-build` TDD RED -> root cause -> fix -> GREEN regression; the regression stays; the fix is the final batch | fix review | No |
 | 10 | verify + review | engineer + reviewer | Baseline verify + regression evidence + `osp-code-review` refactor lens for structural batches; full review for the fix batch | verify + review | No |
 | 11 | propagation | architect | `osp-propagate`: change TRD / SAD views + decision log / ADR links / docs index / module map updated | propagation | No |
 | 12 | post-propagation review | reviewer | `osp-doc-review`: second `## Document review` verdict | design review | No |

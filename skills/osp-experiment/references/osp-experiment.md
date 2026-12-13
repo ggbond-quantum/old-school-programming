@@ -86,6 +86,6 @@ touch). The child Spec records `protocol_source: K<parent>`.
 - Validation lane: `routes/experiment-validation.md`
 - Shared gates: `../osp-workflow/protocol.md`
 - Size rubric: `../osp-triage/triage.md`
-- Instrument RED/GREEN: `../osp-tdd/SKILL.md`
+- Instrument RED/GREEN: `../osp-build/references/osp-tdd.md`
 - Spec template: `templates/spec/experiment-spec.md`
 - Attention tickets: `/osp-attention`

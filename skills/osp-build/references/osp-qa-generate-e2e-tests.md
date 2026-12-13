@@ -147,7 +147,6 @@ criterion coverage numbers. A claim that "tests pass" without output is not evid
 ## Boundaries
 
 - Tests only: no feature work, no refactors, no code review verdicts.
-- No new framework or dependency without the user's approval.
 - Do not change production code to make a test easier; report the conflict instead.
 - Do not bypass the suite by skipping, filtering, or marking tests.
 

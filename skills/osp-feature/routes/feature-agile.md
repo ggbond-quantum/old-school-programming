@@ -11,7 +11,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 |---|---|---|---|---|---|
 | 1 | intake | router | Work item `K<n>`, size T-small, route agile | intake | No |
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition` compressed mode; then `docs/specs/<date>-<slug>.md`; requirement commit | framing + requirement commit | Yes |
-| 3 | implement | engineer | `osp-build` (one-shot allowed) + `osp-tdd`; files and evidence reported to the PM | review baseline | No |
+| 3 | implement | engineer | `osp-build` (one-shot allowed, TDD loop); files and evidence reported to the PM | review baseline | No |
 | 4 | review | reviewer | `## Review` section in the Spec + worklog; reviews the worktree before commit | review | No |
 | 5 | commit + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined merge+accept ticket | commit + merge+accept | Yes, once |
 | 6 | writeback + close | worker lead / reviewer; router closes | Docs index, worklog, Spec criteria checked, board `done` | done | No |
@@ -24,7 +24,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition`; PRD, TRD when a major route change appears, and Spec (framing baseline); requirement commit | requirement commit + framing tickets | Yes |
 | 3 | architecture design deltas | pm (PRD phase via osp-prd), then architect (PM-dispatched) | `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design`; SAD/change-TRD deltas; downstream consequences go to the change TRD `## Downstream deltas` | design deltas recorded | One-way doors only |
 | 4 | document convergence | PM; architect finalizes | One pass per document: one Spec pass, one PRD pass, one TRD/SAD finalization; one review covers all | convergence | No |
-| 5 | implement | engineer (PM-dispatched) | `osp-build` (full plan if over the threshold) + `osp-tdd`; files and evidence reported to the PM | review baseline | No |
+| 5 | implement | engineer (PM-dispatched) | `osp-build` (full plan if over the threshold, TDD loop); files and evidence reported to the PM | review baseline | No |
 | 6 | review | reviewer (conditional) | `## Review` section + worklog; reviews the worktree before commit | review | No |
 | 7 | commit + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined merge+accept ticket | commit + merge+accept | Yes, once |
 | 8 | writeback + close | worker lead / reviewer; router closes | Docs index, worklog, board `done` | done | No |

@@ -13,7 +13,7 @@ lives in `../../osp-triage/triage.md`.
 | 1 | intake | router (delivery parent) / decision lead (algorithm child) | `K<n>`, mode=validation, size, parent, budget | intake | 0 |
 | 2 | framing | pm worker lead / algo-designer + client | hypothesis, variables, metric, decision impact | framing | 1 |
 | 3 | protocol + freeze | owner + client | full pre-registration; requirement commit; `frozen_at: <commit>` | protocol + readiness | 1 |
-| 4 | instrument RED→GREEN + candidate sanity | engineer (`osp-tdd`) | known-answer RED/GREEN, determinism, candidate sanity | review baseline | 0 |
+| 4 | instrument RED→GREEN + candidate sanity | engineer (`osp-build` TDD loop) | known-answer RED/GREEN, determinism, candidate sanity | review baseline | 0 |
 | 5 | run | engineer | Run record; failure classification | run | 0 |
 | 6 | measure | engineer | raw numbers, artifacts, `evidence.json` with hashes | review baseline | 0 |
 | 7 | analyze | engineer / owner | pre-registered analysis, decision order, exploratory labels | review baseline | 0 |

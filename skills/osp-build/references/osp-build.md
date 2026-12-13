@@ -85,9 +85,9 @@ parent:
   commit range and the parent child index. Return the parent to `review`. Never
   set `done`, merge, or push.
 
-## Refactor mode
+## Refactor lane mode
 
-When the board row's type is `refactor`, the loop changes:
+In the T-large Feature/Bug refactor lane, the loop changes:
 
 - There is no RED for new behavior. Start from the recorded `## Behavior
   baseline` and verify it before the first edit.
@@ -96,8 +96,8 @@ When the board row's type is `refactor`, the loop changes:
 - Run the baseline after every batch; a batch that breaks it is not done.
 - Tests may move to the new seam, but public-behavior assertions must not
   change. If an assertion must change, stop and re-triage to Feature.
-- Follow the Refactor Spec's expand/migrate/contract batch plan; one batch at a
-  time.
+- Follow the parent Spec's `## Refactor brief` and its expand/migrate/contract
+  batch plan; one batch at a time.
 
 ## Procedure
 
@@ -139,34 +139,33 @@ keep it verbatim. Do not run version-control operations beyond reading state.
   route, present the compact plan and proceed; no intermediate approvals after
   the plan.
 
-### 4. Implement, one step at a time
+### 4. Implement, one step at a time, red before green
 
-Use `osp-tdd` as the test reference. Before writing tests, write down the seams
-under test and confirm them with the client; no test at an unconfirmed seam.
+The loop is test-driven; this skill owns the loop and its rules. Before writing
+tests, write down the seams under test and confirm them with the client; no test
+at an unconfirmed seam. `references/osp-tdd.md` owns the test-quality contract:
+what a good test is, seams, and anti-patterns.
 
-In refactor mode, replace the red-first rule with the behavior baseline: verify
-the baseline before the step and after the step, and keep the diff structure-only.
+For each step, take one vertical slice:
 
-For each step deliver only that step, with the three essentials:
+1. **Red** — write the failing test first and show the red output.
+2. **Green** — write only enough code to pass it; no extra features, no
+   drive-by cleanup.
+3. **Show** — show the green run, then stop before the next slice.
 
-1. **What this step does** — one sentence.
-2. **What the new code does** — block by block, in plain language; one sentence
-   for every new term.
-3. **What a successful run should show** — the observable result.
+Rules for the loop:
 
-Rules for the loop: `osp-tdd` owns the red → green rules (red before green, one
-vertical slice at a time, show the red output, no refactoring while red) and the
-anti-patterns; consult it before and during the loop. Build adds its step
-discipline:
+- Red before green; never write tests after the fact and call it TDD.
+- One seam, one test, one minimal implementation per cycle; never write all
+  tests first.
+- Show the red output; a criterion stays open until red and green are both
+  shown.
+- No refactoring while red; structure work belongs to review or the T-large
+  refactor lane.
+- In refactor lane mode, skip Red and use the behavior baseline (see above).
 
-- Green means the smallest change that passes: no extra features, no drive-by
-  cleanup.
-- One error at a time: fix the current error before adding anything.
-- Never rewrite working code or rename used variables without cause; basic
-  readable syntax first; understandability beats brevity.
-- Stop before the next step and let the user confirm the run.
-
-Keep a criterion open until you can show the evidence that closes it.
+Report the step in the execution-discipline format
+(`references/execution-discipline.md`, "Output format for every step").
 
 ### 5. Verify against the Spec
 
@@ -232,10 +231,8 @@ table.
 
 ## Hook blocks
 
-`OSP_OUT_OF_SCOPE`, `OSP_DEPS_NEED_APPROVAL`, `OSP_UNREQUESTED_HASH`, and
-`OSP_EVIDENCE_GATE` are not errors. Report the reason code and the resolution path
-(`/osp-why`), and widen scope only through the user's decision (`/osp-arm`). Never
-bypass a block silently.
+Reason codes, their meaning, and the resolution path are owned by
+`references/execution-discipline.md` and `/osp-why`.
 
 ## Failure strategies
 
@@ -245,10 +242,7 @@ bypass a block silently.
   cause, not a workaround.
 - Review does not converge after five loops: stop and escalate.
 - Pre-existing bug outside the change: defer to the board; do not fix it here.
-- Task too large to split: carve out the first independently runnable slice and
-  say why.
-- User insists on everything at once: state the trade-off once, respect the
-  choice.
+- Step-size or user-insistence failures follow `references/execution-discipline.md`.
 
 ## Done and evidence
 
@@ -269,16 +263,14 @@ Evidence to show:
 
 - No `done`, no push, no remote operations unless the user asks; acceptance is a
   separate gate.
-- No child branch or per-child merge when `parent: K<n>` is present.
-- No behavior change in refactor mode; re-triage to `osp-feature`.
 - No speculative refactors, abstractions, or files outside the Spec's scope.
-- No new dependency without approval (`OSP_DEPS_NEED_APPROVAL`).
-- No advanced constructs when plain code does the job.
 - No Handoff section; external routing belongs to the role preflight and
   `.osp/capabilities.md`.
 
-## Merged references (K103)
+## Merged references
 
-| Mode | Reference | Absorbed from |
+| Kind | Reference | Absorbed from |
 |---|---|---|
-| implement-spec | `references/osp-implement-spec.md` | `osp-implement-spec` |
+| mode | `references/osp-implement-spec.md` | `osp-implement-spec` |
+| method | `references/osp-tdd.md` | `osp-tdd` |
+| mode | `references/osp-qa-generate-e2e-tests.md` | `osp-qa-generate-e2e-tests` |

@@ -383,8 +383,9 @@ framing -> behavior baseline -> scan -> target design -> design review
 - **Structural batches**: `osp-implement-spec` refactor mode; expand -> migrate
   -> contract on one parent branch; no child Ks; the baseline stays green after
   every batch.
-- **Behavior/fix batch**: the final batch uses `osp-tdd` RED/GREEN; a Bug
-  regression stays; no structural batch hides a behavior change.
+- **Behavior/fix batch**: the final batch uses the `osp-build` TDD loop
+  (RED/GREEN); a Bug regression stays; no structural batch hides a behavior
+  change.
 - **Propagation**: `osp-propagate` updates the change TRD, SAD
   views/decision log, ADR links, docs index, and module map; run
   `python scripts/osp_sad_check.py` only when the SAD version pair moves.

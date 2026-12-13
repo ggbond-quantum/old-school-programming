@@ -64,8 +64,8 @@ separate gates; this accounting is scoped to the MVP route.
 
 `osp-codebase-design` blank-slate mode, `osp-architecture-design` bootstrap
 mode, and `osp-integrated-acceptance` mvp mode. `osp-problem-definition`,
-`osp-domain-modeling`, `osp-prd`, `osp-doc-review`, `osp-build`,
-`osp-implement-spec`, `osp-tdd`, `osp-propagate`, and `osp-merge` are reused
+`osp-domain-modeling`, `osp-prd`, `osp-doc-review`, `osp-build` (full,
+implement-spec, and TDD contract), `osp-propagate`, and `osp-merge` are reused
 unchanged.
 
 ## Decomposition and foundation

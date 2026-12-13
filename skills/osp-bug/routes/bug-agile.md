@@ -10,9 +10,9 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | `K<n>`, severity, size T-small, `.osp/plan.md` metadata | intake | P0 notification |
-| 2 | RED reproduce | engineer (`osp-tdd`; pm worker-lead framing) | Failing test or deterministic script with captured output | RED | No |
+| 2 | RED reproduce | engineer (`osp-build` TDD loop; pm worker-lead framing) | Failing test or deterministic script with captured output | RED | No |
 | 3 | fix | engineer | Code; one-line root cause in `plan.md` | review baseline | No |
-| 4 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | review baseline | No |
+| 4 | GREEN | engineer (`osp-build` TDD loop) | Regression test plus full suite | review baseline | No |
 | 5 | evidence review | reviewer | Worklog verdict; reviews the worktree before commit | review | No |
 | 6 | commit + framing confirmation + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined ticket | commit + merge+accept | Yes, once |
 | 7 | writeback + close | worker lead / reviewer; router closes | Criteria checked, worklog, board `done` | done | No |
@@ -23,9 +23,9 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 |---|---|---|---|---|---|
 | 1 | intake | router | `K<n>`, severity, size T-medium | intake | No |
 | 2 | framing + Spec | pm (worker lead) + client | `osp-bug-framing`; `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; requirement commit | framing + readiness | Yes, once |
-| 3 | RED reproduce | engineer (`osp-tdd`) | Failing test or deterministic script with output | review baseline | No |
+| 3 | RED reproduce | engineer (`osp-build` TDD loop) | Failing test or deterministic script with output | review baseline | No |
 | 4 | fix | engineer | Code; root cause written before GREEN | review baseline | No |
-| 5 | GREEN | engineer (`osp-tdd`) | Regression test plus full suite | review baseline | No |
+| 5 | GREEN | engineer (`osp-build` TDD loop) | Regression test plus full suite | review baseline | No |
 | 6 | evidence review | reviewer | `## Review` plus worklog; deep review only for cross-module/public-interface/security/data-loss | review | No |
 | 7 | commit + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined ticket | commit + merge+accept | Yes, once |
 | 8 | writeback + close | worker lead / reviewer; router closes | Docs index, worklog, board `done` | done | No |
@@ -36,9 +36,10 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
   the client confirmation; T-medium runs `osp-bug-framing` and confirms once.
   `osp-problem-definition` runs only when the expectation is contested or the
   scope is ambiguous.
-- RED/GREEN: `osp-tdd` is the instrument. An intermittent failure stops this
-  lane and creates a diagnostic Experiment child (`parent=K<bug>`), capped at
-  T-medium; a T-large diagnosis re-grades the Bug to its refactor lane.
+- RED/GREEN: the `osp-build` TDD loop is the instrument. An intermittent
+  failure stops this lane and creates a diagnostic Experiment child
+  (`parent=K<bug>`), capped at T-medium; a T-large diagnosis re-grades the Bug
+  to its refactor lane.
 - Root cause: written before GREEN. A root cause that points at an invariant or
   a module boundary re-grades the item to T-large at the next boundary.
 - Fix scope: only the root-cause files, the regression test, and necessary

@@ -60,28 +60,25 @@ previous commit. If a pointer can carry it, do not paste it.
 ## Parent-branch mode
 
 When the Spec or plan carries `parent: K<n>`, this is a child of a T-large
-parent; the mode rules are owned by `osp-build` ("Parent-branch mode"):
+parent; the shared rules are owned by `osp-build` ("Parent-branch mode").
+Ticket deltas:
 
-- Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>`,
-  `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`). If either is missing, stop and ask
-  the worker lead; do not invent a branch.
-- Do not commit; the worker lead commits the post-review batch on the parent
-  branch. No child branch, no worktree, no per-child merge.
-- The parent's verification runs after each ticket or child (Bug baseline
-  `verify`, or the project's documented verification); the parent returns to
-  `review`. Never set `done`, merge, or push.
+- All tickets land on the one parent branch (`feat/K<n>-<slug>`,
+  `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`); no per-child merge and no per-ticket
+  worktree.
+- Run the parent verification after each ticket; report files and evidence, and
+  let the worker lead commit the post-review batch and return the parent to
+  `review`.
 
-## Refactor mode
+## Refactor lane mode
 
-When the board row's type is `refactor`, the tickets are expand, migrate, and
-contract batches; the mode rules are owned by `osp-build` ("Refactor mode"):
+In the T-large Feature/Bug refactor lane, the lane rules are owned by
+`osp-build` ("Refactor lane mode"). Ticket deltas:
 
-- No RED for new behavior: verify the `## Behavior baseline` before and after
-  each ticket, and keep every ticket structure-only.
-- Public-behavior assertions must not change; a forced assertion change stops
-  the item and re-triages to Feature.
-- All tickets keep the baseline green on the one parent branch: no child Ks,
-  no per-ticket merge.
+- The tickets are expand -> migrate -> contract batches on the one parent
+  branch; no child Ks and one integration branch.
+- Run the baseline verification after each ticket; the parent returns to
+  `review` after the last batch.
 
 ## Implementer brief
 
@@ -97,9 +94,8 @@ Every implementer gets a bounded brief:
 ## Per-ticket loop
 
 1. Pick a frontier ticket; confirm its brief and seams.
-2. Implement with `osp-tdd`: red, green, one vertical slice at a time. In
-   refactor mode, use the behavior baseline instead of red/green and keep the
-   diff structure-only.
+2. Implement with the `osp-build` TDD loop (`references/osp-tdd.md`), one
+   vertical slice at a time; in refactor lane mode, use the behavior baseline.
 3. Run typecheck and the ticket's tests; run the full suite when the ticket
    touches shared behavior.
 4. Report the ticket's files and evidence to the worker lead; the lead writes
@@ -107,13 +103,12 @@ Every implementer gets a bounded brief:
 5. Review the ticket diff with an independent review subagent when available.
 6. Keep the ticket in the item's one worktree and re-run its verification. No
    per-ticket merge exists; the item branch is the only integration branch.
-   When the Spec is a child (`parent: K<n>`), use the T-large parent branch; do
-   not create a child branch or a per-child merge.
+   Parent-branch mode applies when the Spec is a child.
 7. Recompute the frontier; repeat until no tickets remain.
 8. Run `/osp-code-review` on the item worktree; fix in-change issues in a
    single implementer pass.
-9. Report the stage result; the worker lead sets board `review` / plan `built`.
-   Do not mark `done`, do not push.
+9. Report the ticket states and evidence; close-out (board `review` / plan
+   `built`) follows `osp-build`.
 
 ## Failure and stop rules
 
@@ -122,15 +117,13 @@ Every implementer gets a bounded brief:
   ticket verification before reporting; there is no per-ticket merge.
 - Intent gap: stop and return to the Spec; do not guess.
 - Failing verification: report the failing output and cause; no workaround.
-- Review does not converge after five loops: stop and escalate.
-- Pre-existing bug outside the change: defer to the board; do not fix it here.
+- Shared failure rules (review loops, pre-existing bugs, step size) are owned
+  by `osp-build` and `references/execution-discipline.md`.
 - No self-selected backlog and no work outside the Spec.
 
 ## Boundaries
 
 - No `done`, no push, no merge to `main`; acceptance is a separate gate.
-- No child branch or per-child merge when `parent: K<n>` is present.
-- No behavior change in refactor mode; re-triage to `osp-feature`.
 - No architecture or product decisions; return to the Spec or the architect.
 - No unbounded subagent briefs and no duplicated context.
 - No Handoff section; external routing belongs to the role preflight and

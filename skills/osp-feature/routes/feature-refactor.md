@@ -18,7 +18,7 @@ Feature's behavior as the final batch. Shared gates live in
 | 6 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD consistency) | design review | No |
 | 7 | target decision | client | One-way target ticket; ADR accepted; plain-language summary referenced | decision | Yes |
 | 8 | structural batches | engineer | `osp-implement-spec` refactor mode: expand -> migrate -> contract tickets on the parent branch; baseline green after every batch | per batch | No |
-| 9 | behavior batch | engineer | The Feature's behavior change as one final batch: `osp-tdd` RED -> GREEN plus the Spec acceptance criteria; never hidden inside a structural ticket | behavior review | No |
+| 9 | behavior batch | engineer | The Feature's behavior change as one final batch: `osp-build` TDD RED -> GREEN plus the Spec acceptance criteria; never hidden inside a structural ticket | behavior review | No |
 | 10 | verify + review | engineer + reviewer | Baseline verify + behavior evidence + `osp-code-review` refactor lens for structural batches; full review for the behavior batch | verify + review | No |
 | 11 | propagation | architect | `osp-propagate`: change TRD / SAD views + decision log / ADR links / docs index / module map updated | propagation | No |
 | 12 | post-propagation review | reviewer | `osp-doc-review`: second `## Document review` verdict | design review | No |

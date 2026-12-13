@@ -10,7 +10,7 @@ recorded. Findings are written to the Spec so the review survives the session.
 
 Use after implementation, before declaring a Spec satisfied. For a
 behavior-preserving refactor, use the `refactor` depth and the Refactor lens.
-Not for generating tests (`skills/osp-tdd/references/osp-qa-generate-e2e-tests.md`) or
+Not for generating tests (`skills/osp-build/references/osp-qa-generate-e2e-tests.md`) or
 implementing a fix.
 
 ## Review layers

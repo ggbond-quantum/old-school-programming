@@ -35,8 +35,8 @@ behavior-preserving; the defect fix is the final batch.
   Feature.
 - Framing gate: `osp-bug-framing` records observed vs expected, expectation
   source, affected modules, acceptance, and severity; the client confirms once.
-- RED gate: `osp-tdd` records the failing test or deterministic reproduction
-  before the fix.
+- RED gate: the `osp-build` TDD loop records the failing test or deterministic
+  reproduction before the fix.
 - Root cause gate: the causal chain is recorded before GREEN.
 - GREEN gate: the regression passes and stays; the full suite is green.
 - Baseline gate: T-large records `## Behavior baseline` before the structural
@@ -86,7 +86,7 @@ behavior-preserving; the defect fix is the final batch.
 - Shared gates: `../osp-workflow/protocol.md`
 - Size rubric: `../osp-triage/triage.md`
 - Framing method: `../osp-bug-framing/SKILL.md`
-- RED/GREEN method: `../osp-tdd/SKILL.md`
+- RED/GREEN method: `../osp-build/references/osp-tdd.md`
 - Refactor method: `../osp-refactor/SKILL.md`
 - Bug Spec template: `templates/spec/bug-spec.md`
 - Lane skills: `osp-baseline`, `osp-doc-review`, `osp-propagate`,

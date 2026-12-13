@@ -13,7 +13,7 @@ deterministic failure signature to the parent Bug. Shared gates live in
 | 1 | intake | router | `K<n>`, mode=diagnostic, parent Bug, size T-small/T-medium | intake | 0 |
 | 2 | framing | engineer (pm worker lead only if the question is ambiguous) | failure signature, conditions, N, environment, what counts as a cause/signature | framing (the parent Bug already confirmed the question) | 0 |
 | 3 | protocol | engineer + worker lead records | N-run plan, seed/environment, instrumentation, stopping rule, compute budget | protocol (worker lead approves; no client touch) | 0 |
-| 4 | instrument RED→GREEN | engineer (`osp-tdd`) | signature detector/capture harness with a known-answer test and a determinism check | review baseline | 0 |
+| 4 | instrument RED→GREEN | engineer (`osp-build` TDD loop) | signature detector/capture harness with a known-answer test and a determinism check | review baseline | 0 |
 | 5 | run | engineer | Run record; environment retries | run | 0 |
 | 6 | measure/analyze | engineer | failure rate, conditions, correlation, minimal repro | review baseline | 0 |
 | 7 | finding | reviewer | `cause-found` / `signature-found` / `not-reproduced` | review (evidence) | 0 |
@@ -26,7 +26,7 @@ deterministic failure signature to the parent Bug. Shared gates live in
   opening a client ticket.
 - Protocol: recorded and worker-lead-approved before the first run. It names N,
   seed/environment, instrumentation, stop rule, and budget; the method belongs
-  to the protocol and `osp-tdd`.
+  to the protocol and the `osp-build` TDD loop.
 - Finding: `signature-found` is enough to return a deterministic signature when
   the cause is unknown; `cause-found` requires a causal chain with `file:line`
   evidence.
