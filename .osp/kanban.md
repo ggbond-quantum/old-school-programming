@@ -127,3 +127,4 @@
 | K118 | Register osp-receive-review as its own skill | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T16:37:49 |  |  |
 | K119 | Merge old-school-programming into osp-build and delete the skill | refactor | done | docs/adr/2026-12-12-document-system-type-skills.md | 2026-12-12T16:54:48 |  |  |
 | K120 | Retire role.toml and move role skills into SOUL.md | architecture | done | docs/adr/2026-12-13-role-package-two-files.md | 2026-12-13T11:19:17 |  |  |
+| K121 | Deduplicate role SKILL.md against SOUL.md | architecture | done | docs/adr/2026-12-13-role-package-two-files.md | 2026-12-13T13:58:04 |  |  |
