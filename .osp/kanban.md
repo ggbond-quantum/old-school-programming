@@ -129,3 +129,4 @@
 | K120 | Retire role.toml and move role skills into SOUL.md | architecture | done | docs/adr/2026-12-13-role-package-two-files.md | 2026-12-13T11:19:17 |  |  |
 | K121 | Deduplicate role SKILL.md against SOUL.md | architecture | done | docs/adr/2026-12-13-role-package-two-files.md | 2026-12-13T13:58:04 |  |  |
 | K122 | Drop YAML front matter from skill references | architecture | done | docs/adr/2026-12-11-skill-surface-phase-consolidation.md | 2026-12-13T14:33:56 |  |  |
+| K123 | Bump the shipped version to 0.5.0 and sync version surfaces | bug | done | .osp/plan.md | 2026-12-13T14:43:27 |  |  |
