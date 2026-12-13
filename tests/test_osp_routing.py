@@ -9,13 +9,12 @@ REPO = Path(__file__).resolve().parents[1]
 
 DOMAIN_SKILLS = {
     "osp-code-review": "skills/osp-code-review/SKILL.md",
-    "osp-qa-generate-e2e-tests": "skills/osp-tdd/references/osp-qa-generate-e2e-tests.md",
+    "osp-qa-generate-e2e-tests": "skills/osp-build/references/osp-qa-generate-e2e-tests.md",
     "osp-architecture-design": "skills/osp-architecture-design/SKILL.md",
     "osp-codebase-design": "skills/osp-codebase-design/SKILL.md",
     "osp-domain-modeling": "skills/osp-codebase-design/references/osp-domain-modeling.md",
     "osp-prototype": "skills/osp-codebase-design/references/osp-prototype.md",
     "osp-implement-spec": "skills/osp-build/references/osp-implement-spec.md",
-    "osp-tdd": "skills/osp-tdd/SKILL.md",
     "osp-wizard": "skills/osp-wizard/SKILL.md",
     "osp-feature": "skills/osp-feature/SKILL.md",
     "osp-bug": "skills/osp-bug/SKILL.md",

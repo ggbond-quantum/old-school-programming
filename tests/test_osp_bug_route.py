@@ -48,7 +48,7 @@ def test_bug_agile_lane_has_both_tiers_and_gates():
         "GREEN",
         "Root cause",
         "merge+accept",
-        "osp-tdd",
+        "osp-build",
         "fix/",
         "Route checklist",
     ):

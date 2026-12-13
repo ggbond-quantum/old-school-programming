@@ -1,4 +1,4 @@
-"""Skill surface: 37 registered skills, phase labels, merged references, contracts."""
+"""Skill surface: 36 registered skills, phase labels, merged references, contracts."""
 
 from pathlib import Path
 
@@ -49,7 +49,6 @@ PHASES = {
         "osp-receive-review",
         "osp-doc-review",
         "osp-integrated-acceptance",
-        "osp-tdd",
     ),
 }
 
@@ -65,9 +64,8 @@ MERGED = {
     "osp-init": ("bootstrap", "project-context", "customize"),
     "osp-status": ("help",),
     "osp-codebase-design": ("domain-modeling", "prototype"),
-    "osp-build": ("implement-spec",),
+    "osp-build": ("implement-spec", "tdd", "qa-generate-e2e-tests"),
     "osp-integrated-acceptance": ("baseline",),
-    "osp-tdd": ("qa-generate-e2e-tests",),
 }
 
 CONTRACTS = ("worklog", "extension")
@@ -82,7 +80,7 @@ TRIGGERS = {
     "osp-board": ("board", "sprint"),
     "osp-bug": ("bug", "defect", "frame"),
     "osp-bug-framing": ("bug", "frame", "expectation"),
-    "osp-build": ("spec", "code", "multi-ticket"),
+    "osp-build": ("spec", "code", "multi-ticket", "test-driven", "end-to-end"),
     "osp-code-review": ("review", "findings"),
     "osp-codebase-design": ("deep modules", "domain model", "prototype"),
     "osp-correct-course": ("mid-execution change",),
@@ -105,7 +103,6 @@ TRIGGERS = {
     "osp-receive-review": ("review", "respond"),
     "osp-retrospective": ("retrospective",),
     "osp-status": ("status", "usage guide"),
-    "osp-tdd": ("test-driven", "end-to-end"),
     "osp-triage": ("triage", "dispatch"),
     "osp-watchdog": ("watchdog", "gate health", "circuit"),
     "osp-why": ("explain", "block"),
