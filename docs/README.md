@@ -139,7 +139,7 @@ them. Menu actions point at local skills in [`skills/osp-*`](../skills/).
 - Router (AM) → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md` + the PM brief
 - Worker lead (PM) → the active PRD/Spec + the worker role packages + the item worktree
 - Decision lead (architect / algo-designer) → SAD + ADRs or the Algorithm Note + `docs/CONTEXT.md`
-- Engineer → SAD crosscutting concepts + change TRD + the active Spec (+ `features.md` for flows); `osp-build` / `osp-implement-spec` / `osp-tdd` / `osp-wizard`
+- Engineer → SAD crosscutting concepts + change TRD + the active Spec (+ `features.md` for flows); `osp-build` (full, implement-spec, TDD contract, test generation) / `osp-wizard`
 - Architect → SAD + ADRs + `docs/CONTEXT.md`; `osp-architecture-design` / `osp-codebase-design` / `osp-domain-modeling` / `osp-prototype`
 - Algorithm designer → the Algorithm Note + the metric/baseline section
 - Reviewer → SAD views + the active Spec's acceptance criteria + the requirement commit diff
@@ -347,10 +347,11 @@ slices (six at most) with the foundation acceptance criteria inline. Entry
 requires `.osp/`, no runnable product code, and no accepted product SAD;
 boundary cases route to Feature, Bug, or Architecture.
 
-The implementation stage keeps `osp-build` for one Spec/change and adds
-`osp-implement-spec` for a ticket frontier, `osp-tdd` for the test contract, and
-`osp-wizard` for human-only steps. Implementation stops at `built`/`review`;
-merge and acceptance are separate gates.
+The implementation stage uses `osp-build` for one Spec/change or a ticket
+frontier; its core loop is test-driven development (red → green, one vertical
+slice at a time), and test generation is a mode of the same skill. `osp-wizard`
+covers human-only steps. Implementation stops at `built`/`review`; merge and
+acceptance are separate gates.
 
 Review uses `osp-code-review` (Standards/Structure lenses, quick/thorough,
 Blocker/High/Medium/Low) and `osp-receive-review`; T-large design review uses
