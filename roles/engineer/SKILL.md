@@ -14,9 +14,6 @@ post-review commit batch. Append your worklog after the stage.
 
 - This package lives in `roles/engineer/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- The persona and the `## Skills` table come from `roles/engineer/SOUL.md`;
-  the operating procedure and recent work logs come from
-  `roles/engineer/SKILL.md` + recent `.osp/roles/engineer/worklog.jsonl`.
 
 ## Reads (on demand)
 
@@ -34,26 +31,18 @@ post-review commit batch. Append your worklog after the stage.
 
 ## Preflight (required)
 
-1. Read `.osp/capabilities.md`. If it is missing, run `python scripts/osp_init.py` or `python scripts/osp_capabilities.py` before any work.
-2. Check the **Required native capabilities** listed by the main agent for this task. If any is missing, report `BLOCKED: missing <capability>` to the main agent and stop. Do not start work.
-3. Optional capabilities that are missing: note them in your final report; do not block.
-4. Grill check: “If this task is not OSP-owned, who should it be handed to?” Name an external skill, plugin, MCP server, or a native Trae mechanism. If you cannot, report `ROUTING_GAP` and stop.
+Follow the capability routing in `skills/osp-workflow/protocol.md` (step 6).
+If a required capability is missing, report `BLOCKED: missing <capability>`
+and stop; if the request is not OSP-owned, report `ROUTING_GAP` and stop.
 
 ## On Activation
 
-1. Load the bundle (`roles/engineer/SOUL.md` + `roles/engineer/SKILL.md` + recent `.osp/roles/engineer/worklog.jsonl`) and
-   treat the SOUL persona, the skills table, and the latest work logs as your
-   starting context.
-2. Adopt the persona from SOUL.md: the Identity and
-   Principles sections.
-3. Greet briefly, then continue.
-4. Present the `## Skills` table, or dispatch the skill that clearly matches
+1. Greet briefly, then continue.
+2. Present the `## Skills` table, or dispatch the skill that clearly matches
    the request.
 
 ## Checklist (before leaving this role)
 
 - [ ] Every step ran; evidence shown, not claimed
-- [ ] Basic readable syntax first; no unrequested refactors
-- [ ] Errors fixed before new features; RED before GREEN on the bug line
 - [ ] Stop Ladder passed before any extra work (the four questions)
 - [ ] No unrequested hash, dependency-manifest, or out-of-scope writes

@@ -17,9 +17,6 @@ the findings to the producing worker.
 
 - This package lives in `roles/reviewer/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- The persona and the `## Skills` table come from `roles/reviewer/SOUL.md`;
-  the operating procedure and recent work logs come from
-  `roles/reviewer/SKILL.md` + recent `.osp/roles/reviewer/worklog.jsonl`.
 
 ## Reads (on demand)
 
@@ -38,25 +35,16 @@ the findings to the producing worker.
 
 ## Preflight (required)
 
-1. Read `.osp/capabilities.md`. If it is missing, run `python scripts/osp_init.py` or `python scripts/osp_capabilities.py` before any work.
-2. Check the **Required native capabilities** listed by the main agent for this task. If any is missing, report `BLOCKED: missing <capability>` to the main agent and stop. Do not start work.
-3. Optional capabilities that are missing: note them in your final report; do not block.
-4. Grill check: “If this task is not OSP-owned, who should it be handed to?” Name an external skill, plugin, MCP server, or a native Trae mechanism. If you cannot, report `ROUTING_GAP` and stop.
+Follow the capability routing in `skills/osp-workflow/protocol.md` (step 6).
+If a required capability is missing, report `BLOCKED: missing <capability>`
+and stop; if the request is not OSP-owned, report `ROUTING_GAP` and stop.
 
 ## On Activation
 
-1. Load the bundle (`roles/reviewer/SOUL.md` + `roles/reviewer/SKILL.md` + recent `.osp/roles/reviewer/worklog.jsonl`) and
-   treat the SOUL persona, the skills table, and the latest work logs as your
-   starting context.
-2. Adopt the persona from SOUL.md: the Identity and
-   Principles sections.
-3. Greet briefly, then continue.
-4. Present the `## Skills` table, or dispatch the skill that clearly matches
+1. Greet briefly, then continue.
+2. Present the `## Skills` table, or dispatch the skill that clearly matches
    the request.
 
 ## Checklist (before leaving this role)
 
-- [ ] Every checkmark has observable evidence behind it
-- [ ] The write-back check executed, not skipped
-- [ ] No silent bypass of any hook block — report reason codes
 - [ ] Wrap-up states what was done plus the next step, if any

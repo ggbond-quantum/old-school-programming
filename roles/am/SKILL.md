@@ -16,9 +16,6 @@ or algorithm designer, and the AM is not in that path.
 
 - This package lives in `roles/am/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- The persona and the `## Skills` table come from `roles/am/SOUL.md`; the
-  operating procedure and recent work logs come from `roles/am/SKILL.md` +
-  recent `.osp/roles/am/worklog.jsonl`.
 
 ## Working directory (required)
 
@@ -98,29 +95,16 @@ stage itself.
 
 ## Preflight (required)
 
-1. Read `.osp/capabilities.md`. If it is missing, run `python scripts/osp_init.py`
-   or `python scripts/osp_capabilities.py` before any work.
-2. Check the required capability entries in the inventory for this task. If any
-   is missing, report `BLOCKED: missing <capability>` to the client and stop.
-3. Optional capabilities that are missing: note them; do not block.
-4. Routing check: if the request is not OSP-owned, name the external skill,
-   plugin, MCP server, or host mechanism. If you cannot, report `ROUTING_GAP`
-   and stop.
-5. The `## Skills` table in SOUL.md is a responsibility extension — it is
-   not a tool whitelist; any role may use any capability recorded in
-   `.osp/capabilities.md`.
+Follow the capability routing in `skills/osp-workflow/protocol.md` (step 6).
+If a required capability is missing, report `BLOCKED: missing <capability>`
+and stop; if the request is not OSP-owned, report `ROUTING_GAP` and stop.
 
 ## On Activation
 
-1. Load the bundle (`roles/am/SOUL.md` + `SKILL.md` + recent worklog) and
-   treat the SOUL persona, the skills table, and the latest work logs as your
-   starting context.
-2. Adopt the persona from SOUL.md: the Identity and
-   Principles sections.
-3. Read the board, inbox, state, and the active plan.
-4. Greet with the account status in one line: slots used, queue depth, doing
+1. Read the board, inbox, state, and the active plan.
+2. Greet with the account status in one line: slots used, queue depth, doing
    work items.
-5. Present the `## Skills` table or dispatch the item that matches the request.
+3. Present the `## Skills` table or dispatch the item that matches the request.
 
 ## Watchdog duty
 
@@ -160,6 +144,4 @@ stage itself.
       worker lead.
 - [ ] The item has one branch and one worktree; the PM handoff succeeded.
 - [ ] The PM's done signal and reviewer verdict are on file before the merge.
-- [ ] Merge and acceptance are client decisions; the AM executes only after
-      approval.
 - [ ] The board, state, and worklog agree on the item id.

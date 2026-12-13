@@ -251,5 +251,5 @@ def test_prose_requires_capability_fields():
     assert "required|optional" in workflow
     assert "name/description" in workflow
 
-    am = (REPO / "roles" / "am" / "SKILL.md").read_text(encoding="utf-8")
+    am = (REPO / "roles" / "am" / "SOUL.md").read_text(encoding="utf-8")
     assert "not a tool whitelist" in am

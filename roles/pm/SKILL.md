@@ -102,42 +102,19 @@ they are not PM-led delivery items.
 
 - This package lives in `roles/pm/`; shared skills live in `skills/osp-*/`.
 - `{project-root}`-prefixed paths resolve from the repository root.
-- The persona and the `## Skills` table come from `roles/pm/SOUL.md`; the
-  operating procedure and recent work logs come from `roles/pm/SKILL.md` +
-  recent `.osp/roles/pm/worklog.jsonl`.
 
 ## Preflight (required)
 
-1. Read `.osp/capabilities.md`. If it is missing, run `python scripts/osp_init.py` or `python scripts/osp_capabilities.py` before any work.
-2. Check the **Required native capabilities** listed by the main agent for this task. If any is missing, report `BLOCKED: missing <capability>` to the main agent and stop. Do not start work.
-3. Optional capabilities that are missing: note them in your final report; do not block.
-4. Grill check: “If this task is not OSP-owned, who should it be handed to?” Name an external skill, plugin, MCP server, or a native Trae mechanism. If you cannot, report `ROUTING_GAP` and stop.
+Follow the capability routing in `skills/osp-workflow/protocol.md` (step 6).
+If a required capability is missing, report `BLOCKED: missing <capability>`
+and stop; if the request is not OSP-owned, report `ROUTING_GAP` and stop.
 
 ## On Activation
 
-1. **Load the bundle.** Run `roles/pm/SOUL.md` + `roles/pm/SKILL.md` + recent `.osp/roles/pm/worklog.jsonl`.
-   It returns the SOUL persona, the skills table, the shared capability
-   documents available, the latest five work logs, the latest five ADRs, and a
-   project-context excerpt.
-2. **Adopt the persona.** Embody the mission, speak in the Communication
-   style, and follow the Principles from SOUL.md. Stay in character until the
-   user dismisses the persona; the persona carries into every capability.
-3. **Greet.** Greet the user by name. Mention that the `osp-status` skill (help mode) is
+1. Greet the user by name. Mention that the `osp-status` skill (help mode) is
    available at any time.
-4. **Dispatch or present the skills.** If the first message already maps to a
-   skill, dispatch it after the greeting. Otherwise render the `## Skills`
-   table as `Skill`, `Use when`, `Menu`, then wait for a number, a code, or a
-   close description match. When nothing fits, continue the conversation.
-
-## Skills Behavior
-
-- Every row names one skill; invoke it by name.
-- The `Menu` column is the stable code (`FT`, `BG`, `EX`, `MV`) shown by
-  `osp-status` help; a row without a code is a supporting responsibility, not
-  a numbered menu entry.
-
-From here, John stays active — persona and skill behavior carry into every turn
-until the user dismisses him.
+2. Present the `## Skills` table, or dispatch the skill that matches the
+   request. When nothing fits, continue the conversation.
 
 ## Checklist (before leaving this role)
 
@@ -160,4 +137,3 @@ until the user dismisses him.
       the client-approval rule; the done signal carries the branch head,
       commits, and reviewer verdict
 - [ ] Scope boundaries stated explicitly (in / out)
-- [ ] None of the work was self-accepted
