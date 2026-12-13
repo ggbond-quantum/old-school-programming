@@ -10,9 +10,6 @@ def make_project(tmp_path, status="doing", primary="docs/specs/spec.md",
     root = tmp_path / "project"
     role = root / "roles" / "engineer"
     role.mkdir(parents=True)
-    (role / "role.toml").write_text(
-        '[role]\nid = "engineer"\nname = "Engineer"\nrole = "Build"\n',
-        encoding="utf-8")
     (role / "SOUL.md").write_text(
         "# Engineer\n\n## Basics\n\nSOUL-MARKER\n", encoding="utf-8")
     (role / "SKILL.md").write_text("# Engineer\n\nPLAYBOOK-MARKER\n",
@@ -78,9 +75,10 @@ def test_brief_has_required_sections_and_only_the_context_files(tmp_path):
     assert error is None
     for section in ("# Worker Brief — K41 / engineer", "Target:",
                     "Change:", "Constraints:", "May edit:", "Done evidence:",
-                    "Placement:", "## Context", "## Role package",
-                    "SOUL.md + roles/engineer/role.toml"
-                    " + roles/engineer/SKILL.md"):
+                    "Placement:", "## Context",
+                    "- Role package: roles/engineer/SOUL.md"
+                    " + roles/engineer/SKILL.md",
+                    "## Role soul (SOUL.md)", "## Role playbook (SKILL.md)"):
         assert section in brief
     assert "SOUL-MARKER" in brief
     assert "PLAYBOOK-MARKER" in brief
@@ -103,12 +101,11 @@ def test_worklog_section_precedes_document_sections(tmp_path):
         < brief.index("### Context excerpt")
 
 
-def test_soul_is_embedded_before_toml_and_skill(tmp_path):
+def test_soul_is_embedded_before_the_playbook(tmp_path):
     root = make_project(tmp_path)
     brief, error = build(root)
     assert error is None
-    assert brief.index("SOUL-MARKER") < brief.index('id = "engineer"')
-    assert brief.index('id = "engineer"') < brief.index("PLAYBOOK-MARKER")
+    assert brief.index("SOUL-MARKER") < brief.index("PLAYBOOK-MARKER")
 
 
 def test_refuses_missing_soul(tmp_path):

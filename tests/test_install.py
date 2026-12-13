@@ -80,7 +80,7 @@ def test_install_seeds_missing_roles_without_copying_worklogs(tmp_path):
     result = osp_install.install(target, repo=REPO, seed_roles=True)
 
     engineer = target / "roles" / "engineer"
-    assert (engineer / "role.toml").is_file()
+    assert (engineer / "SOUL.md").is_file()
     assert (engineer / "SKILL.md").is_file()
     worklog = target / ".osp" / "roles" / "engineer" / "worklog.jsonl"
     assert worklog.read_text(encoding="utf-8") == ""
@@ -94,8 +94,8 @@ def test_uninstall_keeps_roles_docs_and_board(tmp_path, monkeypatch):
     target = git_repo(tmp_path / "project")
     osp_install.install(target, repo=REPO, seed_roles=False)
     (target / "roles" / "engineer").mkdir(parents=True)
-    (target / "roles" / "engineer" / "role.toml").write_text(
-        "[role]\nid = \"engineer\"\n", encoding="utf-8")
+    (target / "roles" / "engineer" / "SOUL.md").write_text(
+        "# Engineer\n", encoding="utf-8")
     (target / ".osp" / "roles" / "engineer").mkdir(parents=True)
     (target / ".osp" / "roles" / "engineer" / "worklog.jsonl").write_text(
         "{}\n", encoding="utf-8")
@@ -106,7 +106,7 @@ def test_uninstall_keeps_roles_docs_and_board(tmp_path, monkeypatch):
     result = osp_install.uninstall(target, repo=REPO)
 
     assert result["removed"]
-    assert (target / "roles" / "engineer" / "role.toml").is_file()
+    assert (target / "roles" / "engineer" / "SOUL.md").is_file()
     assert (target / ".osp" / "roles" / "engineer" / "worklog.jsonl").is_file()
     assert (target / "docs" / "spec.md").is_file()
     assert (target / ".osp" / "kanban.md").is_file()

@@ -148,10 +148,10 @@ def test_triage_has_the_mvp_type_and_entry_checks():
         assert token in rubric, token
 
 
-def test_mvp_is_in_the_am_menu():
-    role = read("roles/am/role.toml")
-    assert 'code = "MV"' in role
-    assert 'skill = "osp-mvp"' in role
+def test_mvp_is_in_the_pm_skills():
+    role = read("roles/pm/SOUL.md")
+    assert "| MV |" in role
+    assert "`osp-mvp`" in role
 
 
 def test_help_and_sad_record_four_workflows():

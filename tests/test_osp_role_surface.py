@@ -26,10 +26,11 @@ def read(rel: str) -> str:
 
 
 def test_exactly_eight_role_packages():
-    names = {path.parent.name for path in ROLES.glob("*/role.toml")}
+    names = {path.parent.name for path in ROLES.glob("*/SOUL.md")}
     assert names == EXPECTED, names ^ EXPECTED
     for name in EXPECTED:
         assert (ROLES / name / "SKILL.md").is_file(), name
+        assert not (ROLES / name / "role.toml").exists(), name
 
 
 def test_removed_roles_are_gone():

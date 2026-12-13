@@ -1,6 +1,5 @@
 """Template and skill-schema fixtures for Phase 4."""
 
-import tomllib
 from pathlib import Path
 
 from scripts.osp_docs_index import parse_front_matter
@@ -49,10 +48,8 @@ def test_osp_algorithm_skill_frontmatter():
     assert fields["description"]
 
 
-def test_algo_designer_exposes_the_algorithm_skill_menu():
-    data = tomllib.loads(
-        (REPO / "roles" / "algo-designer" / "role.toml").read_text(
-            encoding="utf-8"))
-    assert any(item.get("code") == "AL"
-               and item.get("skill") == "osp-algorithm"
-               for item in data.get("menu", []))
+def test_algo_designer_lists_the_algorithm_skill():
+    text = (REPO / "roles" / "algo-designer" / "SOUL.md").read_text(
+        encoding="utf-8")
+    assert "| AL |" in text
+    assert "`osp-algorithm`" in text

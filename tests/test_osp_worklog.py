@@ -19,8 +19,6 @@ def make_project(tmp_path):
     root = tmp_path / "project"
     role = root / "roles" / "engineer"
     role.mkdir(parents=True)
-    (role / "role.toml").write_text(
-        '[role]\nid = "engineer"\nname = "Engineer"\n', encoding="utf-8")
     (role / "SOUL.md").write_text("# Engineer\n\nSOUL\n", encoding="utf-8")
     (role / "SKILL.md").write_text("# Engineer\n\nPLAYBOOK\n", encoding="utf-8")
     (root / ".osp").mkdir()

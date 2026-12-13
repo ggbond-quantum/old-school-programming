@@ -74,8 +74,7 @@ def make_repo(tmp_path):
     write(root / "docs" / "specs" / "spec.md",
           "---\nid: spec-x\ntype: spec\nwork_item: K41\nstatus: draft\n"
           "owner: pm\ncreated: 2026-12-02\n---\n\n# Spec\n")
-    write(root / "roles" / "engineer" / "role.toml",
-          '[role]\nid = "engineer"\nname = "Engineer"\n')
+    write(root / "roles" / "engineer" / "SKILL.md", "# Engineer\n")
     write(root / ".osp" / "kanban.md",
           "# Kanban\n\n| id | task | type | status | primary_doc | updated | note |\n"
           "|---|---|---|---|---|---|---|\n"

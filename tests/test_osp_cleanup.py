@@ -12,7 +12,7 @@ def make_root(tmp_path):
     root = tmp_path / "repo"
     for relative in (
         "docs/specs/x.md",
-        "roles/engineer/role.toml",
+        "roles/engineer/SOUL.md",
         ".osp/roles/engineer/worklog.jsonl",
         ".osp/kanban.md",
         ".osp/context/architecture.md",
@@ -55,7 +55,7 @@ def test_apply_deletes_generated_and_keeps_protected(tmp_path):
     assert not (root / ".osp" / "role-server.log").exists()
     assert not (root / ".screenshots").exists()
     assert (root / "docs" / "specs" / "x.md").is_file()
-    assert (root / "roles" / "engineer" / "role.toml").is_file()
+    assert (root / "roles" / "engineer" / "SOUL.md").is_file()
     assert (root / ".osp" / "roles" / "engineer" / "worklog.jsonl").is_file()
     assert (root / ".osp" / "kanban.md").is_file()
     assert (root / ".osp" / "context" / "architecture.md").is_file()

@@ -9,8 +9,7 @@ def make_project(tmp_path):
     root = tmp_path / "project"
     role = root / "roles" / "engineer"
     role.mkdir(parents=True)
-    (role / "role.toml").write_text(
-        '[role]\nid = "engineer"\nname = "Engineer"\n', encoding="utf-8")
+    (role / "SKILL.md").write_text("# Engineer\n", encoding="utf-8")
     (root / ".osp").mkdir()
     osp_board.save(root, [{
         "id": "K41", "task": "Phase 3", "type": "feature", "status": "doing",
