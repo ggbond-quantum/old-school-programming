@@ -54,10 +54,10 @@ T-large), and at MVP child decomposition. The Bug rubric lives in
 | framing | pm (worker lead) | Confirmed framing record | framing gate | **Yes (mandatory)** |
 | specify | Same | Primary document: Spec / MVP parent Spec + PRD/SAD/TRD/ADR; delivery requirement commit | readiness gate | One-way doors only |
 | dispatch | router -> PM, then PM -> specialist | Tasks + self-contained briefs | readiness gate | No |
-| execute | engineer (PM-dispatched) | Worktree changes + evidence | review baseline | No |
+| execute | design specialist -> engineer (PM-dispatched) | Design artifact, worktree changes + evidence | review baseline | No |
 | commit batch | pm | Requirement commit first; architecture docs, implementation docs, code, `.osp/` after review | commit gate | No |
 | review | reviewer | Review verdict; the router's first pass belongs to the merge stage | merge gate | **Yes (final merge)** |
-| accept | Human | Acceptance record | acceptance gate | **Yes** |
+| accept | client (PM presents) | Acceptance record | acceptance gate | **Yes** |
 | writeback | worker lead / reviewer | Updated docs + docs index + worklog | writeback gate | No |
 | close | router | Kanban done + closing log | done gate | No |
 
