@@ -10,12 +10,13 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | # | Stage | Owner | Artifact | Gate | Human |
 |---|---|---|---|---|---|
 | 1 | intake | router | `K<n>`, severity, size T-small, `.osp/plan.md` metadata | intake | P0 notification |
-| 2 | RED reproduce | engineer (`osp-build` TDD loop; pm worker-lead framing) | Failing test or deterministic script with captured output | RED | No |
-| 3 | fix | engineer | Code; one-line root cause in `plan.md` | review baseline | No |
-| 4 | GREEN | engineer (`osp-build` TDD loop) | Regression test plus full suite | review baseline | No |
-| 5 | evidence review | reviewer | Worklog verdict; reviews the worktree before commit | review | No |
-| 6 | commit + framing confirmation + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined ticket | commit + merge+accept | Yes, once |
-| 7 | writeback + close | worker lead / reviewer; router closes | Criteria checked, worklog, board `done` | done | No |
+| 2 | framing + plan | pm (worker lead) | `.osp/plan.md` with the observed/expected behavior, RED plan, and acceptance; requirement commit | framing + requirement commit | No (batched) |
+| 3 | RED reproduce | engineer (`osp-build` TDD loop) | Failing test or deterministic script with captured output | RED | No |
+| 4 | fix | engineer | Code; one-line root cause in `plan.md` | review baseline | No |
+| 5 | GREEN | engineer (`osp-build` TDD loop) | Regression test plus full suite | review baseline | No |
+| 6 | evidence review | reviewer | Worklog verdict; reviews the worktree before commit | review | No |
+| 7 | commit + merge + accept | pm commit batch; router + client (PM presents) merge | Post-review batch; one combined ticket | commit + merge+accept | Yes, once |
+| 8 | writeback + close | pm / reviewer; router closes | Criteria checked, worklog, board `done` | done | No |
 
 ## T-medium
 
@@ -27,15 +28,19 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 4 | fix | engineer | Code; root cause written before GREEN | review baseline | No |
 | 5 | GREEN | engineer (`osp-build` TDD loop) | Regression test plus full suite | review baseline | No |
 | 6 | evidence review | reviewer | `## Review` plus worklog; deep review only for cross-module/public-interface/security/data-loss | review | No |
-| 7 | commit + merge + accept | pm commit batch; router + client merge | Post-review batch; one combined ticket | commit + merge+accept | Yes, once |
-| 8 | writeback + close | worker lead / reviewer; router closes | Docs index, worklog, board `done` | done | No |
+| 7 | commit + merge + accept | pm commit batch; router + client (PM presents) merge | Post-review batch; one combined ticket | commit + merge+accept | Yes, once |
+| 8 | writeback + close | pm / reviewer; router closes | Docs index, worklog, board `done` | done | No |
 
 ## Gates
 
-- Framing: T-small records the framing internally in `.osp/plan.md` and batches
-  the client confirmation; T-medium runs `osp-bug-framing` and confirms once.
-  `osp-problem-definition` runs only when the expectation is contested or the
-  scope is ambiguous.
+- Worker order: `PM -> Engineer -> Reviewer -> PM`. A Bug fix has no design
+  content; the designer waiver is recorded in `.osp/plan.md`. A root cause that
+  touches an invariant or module boundary re-grades to T-large and dispatches
+  `architect` or `algo-designer` in the refactor lane.
+- Framing: T-small records the framing, plan, and acceptance in `.osp/plan.md`
+  and batches the client confirmation; T-medium runs `osp-bug-framing` and
+  confirms once. `osp-problem-definition` runs only when the expectation is
+  contested or the scope is ambiguous.
 - RED/GREEN: the `osp-build` TDD loop is the instrument. An intermittent
   failure stops this lane and creates a diagnostic Experiment child
   (`parent=K<bug>`), capped at T-medium; a T-large diagnosis re-grades the Bug
@@ -76,6 +81,8 @@ branch or merge is created. The parent returns to `review`.
 - [ ] Triage recorded type, severity, size, lane, budget, links, and
       capabilities.
 - [ ] `K<n>` is `doing`; `.osp/plan.md` mirrors the criteria.
+- [ ] The requirement artifact (`.osp/plan.md` or the Bug Spec) is committed
+      before RED; the designer waiver is recorded.
 - [ ] Framing records the expectation source, not just the symptom.
 - [ ] RED evidence exists before the fix; the failing output is in the worklog
       and the post-review batch evidence.

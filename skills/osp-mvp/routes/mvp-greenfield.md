@@ -17,14 +17,19 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 6 | domain model | architect | `osp-domain-modeling` -> `docs/CONTEXT.md` + SAD delta proposal | delta | No |
 | 7 | initial codebase design | architect | `osp-codebase-design` blank-slate mode -> module map and seams -> SAD 05/08 + TRD module chapter | delta | No |
 | 8 | architecture bootstrap | architect | `osp-architecture-design` bootstrap mode -> SAD at `0.1.0`; full change TRD; ADR(s) with plain-language summary; decision-log seed | delta | No |
-| 9 | design review | reviewer | `osp-doc-review`: SAD/PRD/TRD/ADR consistency and the plain-language summary; no open Blocker/High | design review | No |
-| 10 | architecture decision | client | One-way-door ticket referencing the ADR summary and the SAD `0.1.0` | decision (G3) | Yes |
-| 11 | decomposition | worker lead + architect | One foundation child + 2-5 vertical-slice children, total <=6; child Spec skeletons; parent child index; board `parent` | decomposition | No |
-| 12 | child delivery | each child's roles (PM-dispatched) | `feature-agile.md` + `osp-build`/`osp-implement-spec` parent-branch mode; foundation first; verification stays green | per child | No |
-| 13 | propagation | architect | `osp-propagate`: SAD views/decision log, PRD, TRD, ADR links, docs index, module map; stale-reference sweep | propagation | No |
-| 14 | post-propagation review | reviewer | `osp-doc-review` second verdict | design review | No |
-| 15 | integrated acceptance | router + client | `osp-integrated-acceptance` mvp mode + `osp-merge`: evidence table, full suite, clean-environment quickstart, SAD/PRD consistency, `osp_sad_check`, docs index check, client demo; one merge | acceptance + merge (G4) | Yes |
-| 16 | writeback and close | worker lead / reviewer; router closes | Parent done gate | done | No |
+| 9 | algorithm design (conditional) | algo-designer (PM-dispatched) | When the MVP has algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note draft; otherwise a recorded design waiver | delta | No |
+| 10 | design review | reviewer | `osp-doc-review`: SAD/PRD/TRD/ADR and Algorithm Note consistency; no open Blocker/High | design review | No |
+| 11 | architecture decision | client (PM presents) | One-way-door ticket referencing the ADR summary and the SAD `0.1.0` | decision (G3) | Yes |
+| 12 | decomposition | worker lead + architect | One foundation child + 2-5 vertical-slice children, total <=6; child Spec skeletons; parent child index; board `parent` | decomposition | No |
+| 13 | child delivery | each child's roles (PM-dispatched) | `feature-agile.md` + `osp-build`/`osp-implement-spec` parent-branch mode; foundation first; verification stays green | per child | No |
+| 14 | propagation | architect or algo-designer | `osp-propagate`: SAD views/decision log, PRD, TRD, ADR links, docs index, module map; stale-reference sweep | propagation | No |
+| 15 | post-propagation review | reviewer | `osp-doc-review` second verdict | design review | No |
+| 16 | integrated acceptance | router + client (PM presents) | `osp-integrated-acceptance` mvp mode + `osp-merge`: evidence table, full suite, clean-environment quickstart, SAD/PRD consistency, `osp_sad_check`, docs index check, client demo; one merge | acceptance + merge (G4) | Yes |
+| 17 | writeback and close | pm / reviewer; router closes | Parent done gate | done | No |
+
+Worker order: `PM -> architect or algo-designer -> engineer -> reviewer -> PM`.
+The PM chooses the designer by content: architecture uses `architect`, algorithm
+uses `algo-designer`; an MVP with no algorithm content records the waiver.
 
 The parent Spec/PRD at stage 2 is the requirement commit. The architecture
 documents stay uncommitted in the item worktree and join the delivery
@@ -37,8 +42,8 @@ reads the ADR from the worktree. Child delivery follows the same flow.
 |---|---|---|---|
 | G1 | After problem definition | Confirm the problem, boundaries, and MVP intent | Parent Spec framing section + PRD overview |
 | G2 | After MVP scope | Approve the in/out list, success metric, and demo path | PRD phase feature list + phase table + parent Spec acceptance themes |
-| G3 | After design review | Decide the one-way doors and approve SAD `0.1.0` | ADR(s) with plain-language summary + SAD summary |
-| G4 | After integrated acceptance | Accept the MVP and approve the single merge | Evidence table + merge+accept ticket |
+| G3 | After design review | Decide the one-way doors and approve SAD `0.1.0` | ADR(s) with plain-language summary + SAD summary; PM presents |
+| G4 | After integrated acceptance | Accept the MVP and approve the single merge | Evidence table + merge+accept ticket; PM presents, router merges |
 
 Attention budget: framing 1, decision 2 (G2 and G3), merge 0 (folded into G4),
 acceptance 1, total 4. Grill rounds are dialogue inside the G1 ticket, not
@@ -50,6 +55,8 @@ separate gates; this accounting is scoped to the MVP route.
 - Living SAD: `docs/sad/`.
 - change TRD: `docs/trd/<date>-<slug>/`.
 - ADRs: `docs/adr/<date>-<slug>.md`.
+- Algorithm Note: `docs/algorithms/<date>-<slug>.md` when the MVP has algorithm
+  content; otherwise the design waiver is recorded.
 - Parent and child Specs: `docs/specs/`.
 - Glossary: `docs/CONTEXT.md`.
 - The document contract (ownership, version, revision history) lives in
@@ -63,7 +70,8 @@ separate gates; this accounting is scoped to the MVP route.
 ## Lane skills
 
 `osp-codebase-design` blank-slate mode, `osp-architecture-design` bootstrap
-mode, and `osp-integrated-acceptance` mvp mode. `osp-problem-definition`,
+mode, and `osp-integrated-acceptance` mvp mode. `algo-designer` is dispatched
+only when the MVP has algorithm content. `osp-problem-definition`,
 `osp-domain-modeling`, `osp-prd`, `osp-doc-review`, `osp-build` (full,
 implement-spec, and TDD contract), `osp-propagate`, and `osp-merge` are reused
 unchanged.
@@ -126,8 +134,11 @@ The parent row moves to `done` only when all of the following hold:
       invented import graph.
 - [ ] The SAD, change TRD, ADR(s) with the plain-language summary, and the
       decision log seed exist before the design review.
+- [ ] Algorithm content dispatched `algo-designer` and produced an Algorithm
+      Note; otherwise the design waiver is recorded in `.osp/plan.md`.
 - [ ] `osp-doc-review` ran before G3; no open Blocker/High.
-- [ ] G3 recorded the one-way doors and the SAD `0.1.0` approval.
+- [ ] G3 recorded the one-way doors and the SAD `0.1.0` approval; the PM
+      presented the ticket.
 - [ ] Decomposition produced one foundation child plus two to five slices, six
       total at most; every child carries `parent`.
 - [ ] Child delivery used parent-branch mode; the foundation ran first; no

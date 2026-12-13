@@ -50,10 +50,10 @@ type-specific stage tables; the numbered gates below are shared.
 7. **Dispatch** — Orca handoff with exactly two links (router -> PM,
     PM -> specialist); one delivery work item = one branch = one worktree; a
     failed handoff stops the item; the sender must never start a worker.
-8. **Execute** — design specialist -> `engineer` (TDD, RED -> GREEN) ->
-    independent `reviewer`; a T-large Feature/Bug uses the behavior baseline for
-    its structural batches, and the final behavior/fix batch uses RED/GREEN.
-    Workers produce files and evidence; they never commit.
+8. **Execute** — architecture or algorithm designer -> `engineer` (TDD, RED ->
+    GREEN) -> independent `reviewer`; a T-large Feature/Bug uses the behavior
+    baseline for its structural batches, and the final behavior/fix batch uses
+    RED/GREEN. Workers produce files and evidence; they never commit.
 9. **Review** — the reviewer verifies the worktree against the requirement
     commit, the Spec criteria, and the evidence; the worker lead does no
     self-review.
@@ -61,7 +61,7 @@ type-specific stage tables; the numbered gates below are shared.
     passing review the worker lead commits architecture documents,
     implementation documents, code, then `.osp/` worklogs/board.
 11. **Merge** — `/osp-merge`: gate check, mandatory merge ticket, client
-    approval, local `--no-ff` merge. Decision routes skip merge.
+    approval, local `--no-ff` merge.
 12. **Accept** — reviewer evidence gate plus the client acceptance gate, per
     the type matrix.
 13. **Writeback and close** — update the primary document, the docs index,
@@ -513,6 +513,22 @@ route's process; the protocol below names the specific lead.
 - Mechanical checks stay in `osp_commit_gate`, `osp_merge_gate`, and the
   scripts; the reviewer and the client gates stay independent. No lead accepts
   its own work; the PM cannot sign the reviewer's evidence.
+
+## Worker order
+
+Inside a delivery item the worker order is:
+
+```text
+PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM
+```
+
+- The PM chooses the design specialist: `architect` for architecture content,
+  `algo-designer` for algorithm content. An item with no design content records
+  the designer waiver in `.osp/plan.md`.
+- The engineer implements only after the design artifact exists; the reviewer
+  reviews the worktree and returns the verdict to the PM.
+- The PM is the only client interface and the only committer; the router merges
+  and closes.
 
 ## Presentation
 

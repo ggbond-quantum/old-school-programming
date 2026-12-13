@@ -22,7 +22,7 @@ does the client have to decide?** The route lead is the router (`am`).
 |---|---|---|---|
 | feature | delivery | Spec | pm |
 | bug | delivery | Spec (T-small: `.osp/plan.md`) | pm |
-| experiment | evidence | Spec | by parent: Bug diagnostic → engineer; Feature/standalone → pm |
+| experiment | evidence | Spec | pm (worker lead) |
 | mvp | delivery | Parent Spec (+ PRD / SAD / TRD / ADR) | pm |
 
 A work item is created by the router and led by the PM worker lead.
