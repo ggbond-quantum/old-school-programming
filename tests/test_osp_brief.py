@@ -2,19 +2,30 @@
 
 import json
 
-from scripts import osp_brief, osp_board
+from scripts import osp_brief, osp_board, osp_roles
+
+
+def write_bundle(tmp_path, root, markers=("SOUL-MARKER", "PLAYBOOK-MARKER")):
+    """The OSP bundle: roles/<id>/ is the only place role documents live."""
+    bundle = tmp_path / "bundle"
+    role = bundle / "roles" / "engineer"
+    role.mkdir(parents=True, exist_ok=True)
+    (role / "SOUL.md").write_text(
+        "# Engineer\n\n## Basics\n\n%s\n" % markers[0], encoding="utf-8")
+    (role / "SKILL.md").write_text("# Engineer\n\n%s\n" % markers[1],
+                                   encoding="utf-8")
+    (root / ".osp" / "install.json").write_text(
+        json.dumps({"osp_root": str(bundle)}), encoding="utf-8")
+    return bundle
 
 
 def make_project(tmp_path, status="doing", primary="docs/specs/spec.md",
-                 context_size=0):
+                 context_size=0, with_package=True):
     root = tmp_path / "project"
-    role = root / "roles" / "engineer"
-    role.mkdir(parents=True)
-    (role / "SOUL.md").write_text(
-        "# Engineer\n\n## Basics\n\nSOUL-MARKER\n", encoding="utf-8")
-    (role / "SKILL.md").write_text("# Engineer\n\nPLAYBOOK-MARKER\n",
-                                   encoding="utf-8")
+    root.mkdir(parents=True, exist_ok=True)
     (root / ".osp").mkdir()
+    if with_package:
+        write_bundle(tmp_path, root)
     osp_board.save(root, [{
         "id": "K41", "task": "Phase 3", "type": "feature", "status": status,
         "primary_doc": primary, "updated": "2026-12-02", "note": "",
@@ -28,7 +39,7 @@ def make_project(tmp_path, status="doing", primary="docs/specs/spec.md",
             "PRIMARY-MARKER\n\n- [ ] one criterion\n",
             encoding="utf-8")
     worklog = root / ".osp" / "roles" / "engineer" / "worklog.jsonl"
-    worklog.parent.mkdir(parents=True)
+    worklog.parent.mkdir(parents=True, exist_ok=True)
     records = [
         {"date": "2026-12-0%d" % number,
          "item": "K40" if number == 2 else "K41",
@@ -77,7 +88,7 @@ def test_brief_has_required_sections_and_only_the_context_files(tmp_path):
                     "Change:", "Constraints:", "May edit:", "Done evidence:",
                     "Placement:", "## Context",
                     "- Role package: roles/engineer/SOUL.md"
-                    " + roles/engineer/SKILL.md",
+                    " + roles/engineer/SKILL.md (from the OSP bundle at ",
                     "## Role soul (SOUL.md)", "## Role playbook (SKILL.md)"):
         assert section in brief
     assert "SOUL-MARKER" in brief
@@ -108,20 +119,33 @@ def test_soul_is_embedded_before_the_playbook(tmp_path):
     assert brief.index("SOUL-MARKER") < brief.index("PLAYBOOK-MARKER")
 
 
-def test_refuses_missing_soul(tmp_path):
+def test_refuses_a_role_without_a_worklog(tmp_path):
     root = make_project(tmp_path)
-    (root / "roles" / "engineer" / "SOUL.md").unlink()
+    (root / ".osp" / "roles" / "engineer" / "worklog.jsonl").unlink()
     brief, error = build(root)
     assert brief is None
-    assert "SOUL.md" in error
+    assert "worklog" in error
 
 
-def test_refuses_missing_role_package(tmp_path):
+def test_project_roles_directories_are_never_read(tmp_path):
     root = make_project(tmp_path)
-    (root / "roles" / "engineer" / "SKILL.md").unlink()
+    for parent in (root / "roles", root / ".osp" / "roles"):
+        decoy = parent / "engineer"
+        decoy.mkdir(parents=True, exist_ok=True)
+        (decoy / "SOUL.md").write_text("DECOY-SOUL\n", encoding="utf-8")
+        (decoy / "SKILL.md").write_text("DECOY-SKILL\n", encoding="utf-8")
     brief, error = build(root)
-    assert brief is None
-    assert "role package" in error
+    assert error is None
+    assert "SOUL-MARKER" in brief and "PLAYBOOK-MARKER" in brief
+    assert "DECOY-SOUL" not in brief and "DECOY-SKILL" not in brief
+
+
+def test_a_missing_bundle_package_does_not_refuse(tmp_path, monkeypatch):
+    root = make_project(tmp_path, with_package=False)
+    monkeypatch.setattr(osp_roles, "bundle_root", lambda _root: None)
+    brief, error = build(root)
+    assert error is None
+    assert "unavailable" in brief
 
 
 def test_refuses_missing_primary_document(tmp_path):

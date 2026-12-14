@@ -15,13 +15,16 @@ METRICS_NOW = "2026-12-03T12:00:00+08:00"
 
 
 def make_project(tmp_path):
-    """A minimal project with an engineer role package and a doing board row."""
+    """A minimal project with an engineer worklog and a doing board row."""
     root = tmp_path / "project"
-    role = root / "roles" / "engineer"
+    (root / ".osp").mkdir(parents=True)
+    bundle = tmp_path / "bundle"
+    role = bundle / "roles" / "engineer"
     role.mkdir(parents=True)
     (role / "SOUL.md").write_text("# Engineer\n\nSOUL\n", encoding="utf-8")
     (role / "SKILL.md").write_text("# Engineer\n\nPLAYBOOK\n", encoding="utf-8")
-    (root / ".osp").mkdir()
+    (root / ".osp" / "install.json").write_text(
+        json.dumps({"osp_root": str(bundle)}), encoding="utf-8")
     osp_board.save(root, [{
         "id": "K68", "task": "Worklog skill", "type": "feature",
         "status": "doing", "primary_doc": "docs/specs/spec.md",

@@ -2,15 +2,27 @@
 
 import json
 
-from scripts import osp_board, osp_events
+from scripts import osp_board, osp_events, osp_roles
 
 
-def make_project(tmp_path):
-    root = tmp_path / "project"
-    role = root / "roles" / "engineer"
-    role.mkdir(parents=True)
+def write_bundle(tmp_path, root=None):
+    """The OSP bundle: roles/<id>/ is the only place role documents live."""
+    bundle = tmp_path / "bundle"
+    role = bundle / "roles" / "engineer"
+    role.mkdir(parents=True, exist_ok=True)
+    (role / "SOUL.md").write_text("# Engineer\n", encoding="utf-8")
     (role / "SKILL.md").write_text("# Engineer\n", encoding="utf-8")
-    (root / ".osp").mkdir()
+    if root is not None:
+        (root / ".osp" / "install.json").write_text(
+            json.dumps({"osp_root": str(bundle)}), encoding="utf-8")
+    return bundle
+
+
+def make_project(tmp_path, with_package=True):
+    root = tmp_path / "project"
+    (root / ".osp").mkdir(parents=True)
+    if with_package:
+        write_bundle(tmp_path, root)
     osp_board.save(root, [{
         "id": "K41", "task": "Phase 3", "type": "feature", "status": "doing",
         "primary_doc": "docs/specs/spec.md", "updated": "2026-12-02",
@@ -22,7 +34,6 @@ def make_project(tmp_path):
         "---\nid: spec-x\ntype: spec\nwork_item: K41\nstatus: draft\n"
         "owner: pm\ncreated: 2026-12-02\n---\n\n# Spec\n",
         encoding="utf-8")
-    (root / ".osp" / "roles" / "engineer").mkdir(parents=True)
     return root
 
 
@@ -73,6 +84,42 @@ def test_worker_start_records_worktree_id(tmp_path):
     assert result["orca_session_id"] == "orca:run/R1/dispatch/w1"
     line = records(root)[-1]
     assert line["worktree_id"] == "wt-1"
+
+
+def test_role_package_resolves_from_the_osp_bundle(tmp_path, monkeypatch):
+    root = make_project(tmp_path, with_package=False)
+    monkeypatch.setattr(osp_roles, "bundle_root",
+                        lambda _root: write_bundle(tmp_path))
+    result, error = osp_events.apply(
+        root, "worker-start", item="K41", role="engineer", run="R1",
+        dispatch="w1")
+    assert error is None
+    assert result["status"] == "recorded"
+
+
+def test_project_roles_directories_are_ignored(tmp_path, monkeypatch):
+    root = make_project(tmp_path, with_package=False)
+    for parent in (root / "roles", root / ".osp" / "roles"):
+        decoy = parent / "engineer"
+        decoy.mkdir(parents=True, exist_ok=True)
+        (decoy / "SOUL.md").write_text("DECOY-SOUL\n", encoding="utf-8")
+        (decoy / "SKILL.md").write_text("DECOY-SKILL\n", encoding="utf-8")
+    monkeypatch.setattr(osp_roles, "bundle_root", lambda _root: None)
+    result, error = osp_events.apply(
+        root, "worker-start", item="K41", role="engineer", run="R1",
+        dispatch="w1")
+    assert result is None
+    assert "role package" in error
+
+
+def test_worker_start_refuses_a_role_without_a_package(tmp_path, monkeypatch):
+    root = make_project(tmp_path, with_package=False)
+    monkeypatch.setattr(osp_roles, "bundle_root", lambda _root: None)
+    result, error = osp_events.apply(
+        root, "worker-start", item="K41", role="engineer", run="R1",
+        dispatch="w1")
+    assert result is None
+    assert "role package" in error
 
 
 def test_worker_done_records_summary_files_commit_and_evidence(tmp_path):

@@ -40,10 +40,11 @@ from datetime import datetime
 from pathlib import Path
 
 try:
-    from scripts import osp_board, osp_docs_index, osp_worklog
+    from scripts import osp_board, osp_docs_index, osp_roles, osp_worklog
 except ImportError:  # direct execution: python scripts/osp_events.py
     import osp_board
     import osp_docs_index
+    import osp_roles
     import osp_worklog
 
 EVENTS = ("worker-start", "worker-done", "ask", "escalation", "merge")
@@ -88,8 +89,9 @@ def _worklog_records(root, role):
     return list(osp_worklog.iter_records(_worklog_path(root, role)))
 
 
-def _role_exists(root, role):
-    return (Path(root) / "roles" / role / "SKILL.md").is_file()
+def _role_error(root, role):
+    """The refusal for an unresolvable role package, or None."""
+    return osp_roles.resolve(root, role)[1]
 
 
 def board_item(root, item):
@@ -302,8 +304,9 @@ def _apply_worker_start(root, item, role, run, dispatch, orca_session_id,
     if row.get("status") != "doing":
         return None, ("REFUSED: work item %s is %r, not doing"
                       % (item, row.get("status")))
-    if not _role_exists(root, role):
-        return None, "REFUSED: role package roles/%s/ is missing" % role
+    role_error = _role_error(root, role)
+    if role_error:
+        return None, role_error
     ref = _orca_session_id(run, dispatch, orca_session_id)
     if not ref:
         return None, "REFUSED: worker-start needs --run/--dispatch or --orca-session-id"
@@ -330,8 +333,9 @@ def _apply_worker_done(root, item, role, run, dispatch, orca_session_id,
                        summary, files, commit, evidence):
     if board_item(root, item) is None:
         return None, "REFUSED: work item %s is not on the board" % item
-    if not _role_exists(root, role):
-        return None, "REFUSED: role package roles/%s/ is missing" % role
+    role_error = _role_error(root, role)
+    if role_error:
+        return None, role_error
     ref = _orca_session_id(run, dispatch, orca_session_id)
     if not ref:
         return None, "REFUSED: worker-done needs --run/--dispatch or --orca-session-id"
@@ -365,8 +369,9 @@ def _apply_ask(root, item, role, question, authority, answer, options,
                recommendation, evidence, reversibility, default_action):
     if board_item(root, item) is None:
         return None, "REFUSED: work item %s is not on the board" % item
-    if not _role_exists(root, role):
-        return None, "REFUSED: role package roles/%s/ is missing" % role
+    role_error = _role_error(root, role)
+    if role_error:
+        return None, role_error
     question = str(question or "").strip()
     if not question:
         return None, "REFUSED: ask needs a question"
@@ -406,8 +411,9 @@ def _apply_escalation(root, item, role, summary, options, evidence,
                       reversibility, default_action):
     if board_item(root, item) is None:
         return None, "REFUSED: work item %s is not on the board" % item
-    if not _role_exists(root, role):
-        return None, "REFUSED: role package roles/%s/ is missing" % role
+    role_error = _role_error(root, role)
+    if role_error:
+        return None, role_error
     summary = str(summary or "").strip()
     if not summary:
         return None, "REFUSED: escalation needs a summary"

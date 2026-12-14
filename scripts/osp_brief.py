@@ -26,15 +26,15 @@ import argparse
 import io
 import json
 import os
-import re
 import sys
 from datetime import datetime
 from pathlib import Path
 
 try:
-    from scripts import osp_board, osp_worklog
+    from scripts import osp_board, osp_roles, osp_worklog
 except ImportError:  # direct execution: python scripts/osp_brief.py
     import osp_board
+    import osp_roles
     import osp_worklog
 
 MAX_CONTEXT_CHARS = 4000
@@ -48,7 +48,6 @@ MAX_SELECTED_RECORD_CHARS = 500
 MAX_RECORD_FILES = 8
 WORKLOG_TAIL = 5
 SIZES = ("T-small", "T-medium", "T-large")
-ROLE_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
 def _read(path):
@@ -63,24 +62,6 @@ def _clip(text, limit):
     if len(text) <= limit:
         return text
     return text[:limit].rstrip() + "\n… [truncated; read the source file for the rest]"
-
-
-def _role_package(root, role):
-    """Load roles/<id>/SOUL.md + SKILL.md; refuse anything incomplete."""
-    if not ROLE_ID.match(role or ""):
-        return None, "REFUSED: invalid role id %r" % role
-    directory = Path(root) / "roles" / role
-    soul_path = directory / "SOUL.md"
-    skill_path = directory / "SKILL.md"
-    for path, name in ((soul_path, "SOUL.md"), (skill_path, "SKILL.md")):
-        if not path.is_file():
-            return None, ("REFUSED: role package roles/%s/ is missing %s"
-                          % (role, name))
-        if not _read(path).strip():
-            return None, "REFUSED: role package roles/%s/ has an empty %s" % (
-                role, name)
-    return {"id": role, "soul": _read(soul_path),
-            "skill": _read(skill_path)}, None
 
 
 def _injection_manifest(root, role):
@@ -270,9 +251,12 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
     if size not in SIZES:
         return None, ("REFUSED: unknown size %r (use %s)"
                       % (size, " | ".join(SIZES)))
-    package, error = _role_package(root, role)
-    if error:
-        return None, error
+    if not osp_roles.ROLE_ID.match(role or ""):
+        return None, "REFUSED: invalid role id %r" % role
+    if not osp_roles.has_worklog(root, role):
+        return None, ("REFUSED: role %s has no worklog at "
+                      ".osp/roles/%s/worklog.jsonl" % (role, role))
+    package = osp_roles.package(root, role)
     selection, error = _injection_manifest(root, role)
     if error:
         return None, error
@@ -336,6 +320,18 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
     if not tail_lines:
         tail_lines.append("- (no previous worklog records)")
 
+    if package:
+        package_line = ("- Role package: roles/%s/SOUL.md + roles/%s/SKILL.md"
+                        " (from the OSP bundle at %s)"
+                        % (role, role, package["bundle"]))
+        soul_text = package["soul"].rstrip()
+        skill_text = package["skill"].rstrip()
+    else:
+        package_line = ("- Role package: unavailable (the OSP bundle has no "
+                        "complete roles/%s/)" % role)
+        soul_text = skill_text = (
+            "(unavailable: the OSP bundle has no complete roles/%s/)" % role)
+
     lines = [
         "# Worker Brief — %s / %s" % (item, role),
         "",
@@ -356,8 +352,7 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "## Context",
         "",
         "- Primary document: %s" % (primary or "none — T-small"),
-        "- Role package: roles/%s/SOUL.md + roles/%s/SKILL.md"
-        % (role, role),
+        package_line,
         "- Worklog: .osp/roles/%s/worklog.jsonl (last %d records)"
         % (role, len(tail)),
     ]
@@ -381,11 +376,11 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "",
         "## Role soul (SOUL.md)",
         "",
-        package["soul"].rstrip(),
+        soul_text,
         "",
         "## Role playbook (SKILL.md)",
         "",
-        package["skill"].rstrip(),
+        skill_text,
         "",
         "## Report contract",
         "",
