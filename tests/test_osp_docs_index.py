@@ -85,6 +85,11 @@ def test_sad_entry_without_type_still_infers_sad(tmp_path):
     assert entries[0]["status"] == "living"
 
 
+def test_check_without_documents_is_ok(tmp_path):
+    assert osp_docs_index.check(tmp_path) == 0
+    assert not (tmp_path / ".osp" / "docs" / "index.jsonl").exists()
+
+
 def test_check_detects_drift(tmp_path):
     specs = tmp_path / "docs" / "specs"
     specs.mkdir(parents=True)

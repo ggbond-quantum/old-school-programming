@@ -5,7 +5,10 @@
 The watchdog is a duty, not a daemon. It checks the gate hooks, docs index,
 front-matter, board health, attention queue, a gate-bypass heuristic, and the
 worktree; derives a `normal / degraded / frozen` circuit; optionally repairs the
-docs index, records failure classes, and writes the `Health` row.
+docs index, records failure classes, and writes the `Health` row. Checks that
+only apply after opt-in (the OSP Git hooks, the docs index, OSP front-matter)
+report `skip` or `warn` instead of failing, so a host project is never judged
+against conventions it does not use.
 
 Usage:
   python scripts/osp_watchdog.py check [--root .] [--json] [--write]
@@ -128,13 +131,45 @@ def _check(name, status, detail, **data):
     return {"name": name, "status": status, "detail": detail, "data": data}
 
 
-def check_gate(root):
+def _hooks_dir(root):
+    """The project's Git hooks directory, or None outside a repository."""
     hooks = _git(root, "rev-parse", "--git-path", "hooks")
     if hooks.returncode != 0:
-        return _check("gate", "fail", "cannot locate the Git hooks directory")
-    hooks_dir = Path(hooks.stdout.strip())
-    if not hooks_dir.is_absolute():
-        hooks_dir = Path(root) / hooks_dir
+        return None
+    directory = Path(hooks.stdout.strip())
+    if not directory.is_absolute():
+        directory = Path(root) / directory
+    return directory
+
+
+def _gate_installed(root, hooks_dir):
+    """Whether OSP wired its commit gate here (manifest or a gated hook)."""
+    manifest = Path(root) / ".osp" / "install.json"
+    try:
+        data = json.loads(manifest.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        data = None
+    if isinstance(data, dict) and data.get("git_hooks"):
+        return True
+    for name in HOOKS:
+        path = hooks_dir / name
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if osp_commit_gate.hook_calls_gate(text, name):
+            return True
+    return False
+
+
+def check_gate(root):
+    hooks_dir = _hooks_dir(root)
+    if hooks_dir is None:
+        return _check("gate", "skip",
+                      "not a Git repository; the commit gate is not applicable")
+    if not _gate_installed(root, hooks_dir):
+        return _check("gate", "skip",
+                      "the OSP commit gate is not installed in this project")
     missing = []
     for name in HOOKS:
         path = hooks_dir / name
@@ -156,9 +191,12 @@ def check_gate(root):
 
 def check_docs_index(root):
     path = Path(root) / ".osp" / "docs" / "index.jsonl"
-    if not path.is_file():
-        return _check("docs_index", "fail", "index is missing")
     expected = osp_docs_index.expected_text(root)
+    if not path.is_file():
+        if expected.strip():
+            return _check("docs_index", "warn",
+                          "index is missing; rebuild it with --repair")
+        return _check("docs_index", "ok", "no documents to index")
     actual = path.read_text(encoding="utf-8")
     if actual != expected:
         return _check("docs_index", "fail", "index is drifted")
@@ -168,6 +206,7 @@ def check_docs_index(root):
 
 def check_front_matter(root):
     legacy, invalid = [], []
+    scanned = 0
     for dirname in DOC_DIRS:
         directory = Path(root) / "docs" / dirname
         if not directory.is_dir():
@@ -175,20 +214,27 @@ def check_front_matter(root):
         for path in sorted(directory.rglob("*.md")):
             if path.name == "README.md":
                 continue
-            text = path.read_text(encoding="utf-8")
+            scanned += 1
+            text = path.read_text(encoding="utf-8", errors="replace")
             fields = osp_docs_index.parse_front_matter(text)
             relative = path.relative_to(root).as_posix()
             is_sad = relative.startswith("docs/sad/")
             if fields is None:
-                if is_sad:
-                    invalid.append(relative)
-                else:
-                    legacy.append(relative)
+                legacy.append(relative)
             elif is_sad:
-                if (fields.get("type") != "sad"
+                # Only a document claiming SAD metadata is held to the SAD
+                # contract; other front-matter in docs/sad/ stays legacy.
+                claims_sad = any(
+                    key in fields for key in ("type", "version", "applies_to"))
+                if not claims_sad:
+                    legacy.append(relative)
+                elif (fields.get("type") != "sad"
                         or not fields.get("version")
                         or not fields.get("applies_to")):
                     invalid.append(relative)
+            elif "id" not in fields and "type" not in fields:
+                # Unrelated front-matter (title/date/...) is not an OSP claim.
+                legacy.append(relative)
             elif not fields.get("id") or not fields.get("type"):
                 invalid.append(relative)
     if invalid:
@@ -197,9 +243,11 @@ def check_front_matter(root):
                       % (len(invalid), ", ".join(invalid[:3])))
     if legacy:
         return _check("front_matter", "warn",
-                      "%d legacy document(s) without front-matter (allowed)"
+                      "%d legacy document(s) without OSP front-matter (allowed)"
                       % len(legacy))
-    return _check("front_matter", "ok", "every document has front-matter")
+    if not scanned:
+        return _check("front_matter", "ok", "no OSP documents to check")
+    return _check("front_matter", "ok", "every document has OSP front-matter")
 
 
 def check_kanban(root, moment):
@@ -277,6 +325,10 @@ def check_attention(root, moment, ledger="", inbox=""):
 
 
 def check_gate_bypass(root, moment, days=STALE_DAYS):
+    hooks_dir = _hooks_dir(root)
+    if hooks_dir is None or not _gate_installed(root, hooks_dir):
+        return _check("gate_bypass", "skip",
+                      "the commit gate is not installed; bypass check not applicable")
     since = _iso(moment - timedelta(days=days))
     log = _git(root, "log", "--since=" + since, "--pretty=format:%H")
     commits = [line for line in log.stdout.splitlines() if line.strip()] \
@@ -304,6 +356,9 @@ def check_gate_bypass(root, moment, days=STALE_DAYS):
 
 
 def check_mainline(root):
+    if _hooks_dir(root) is None:
+        return _check("mainline", "skip",
+                      "not a Git repository; worktree check not applicable")
     status = _git(root, "status", "--porcelain", "--untracked-files=no")
     if status.returncode != 0:
         return _check("mainline", "fail", "cannot read the worktree status")
@@ -444,8 +499,9 @@ def check(root, now=None, ledger="", inbox="", repair=False, record=False,
         check_mainline(root),
     ]
     repairs = []
-    if repair and next(item for item in checks
-                       if item["name"] == "docs_index")["status"] == "fail":
+    docs_index = next(item for item in checks
+                      if item["name"] == "docs_index")
+    if repair and docs_index["status"] in ("fail", "warn"):
         osp_docs_index.rebuild(root)
         repairs.append("docs index rebuilt")
         checks = [

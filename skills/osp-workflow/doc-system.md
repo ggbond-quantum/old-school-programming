@@ -51,8 +51,10 @@ Stop hook and `osp-status`; it is state, never a committed document.
 - A living document carries no `status` field; its status is a body line
   (`- Status:`). A frozen document carries `status`, plus `supersedes` when it
   replaces another document.
-- The SAD's `version` and `applies_to` must equal the software version (`VERSION`,
-  then `scripts/version.py`); `osp_sad_check.py` enforces it at release.
+- The SAD's `version` and `applies_to` must equal the software version when the
+  project declares one (`VERSION`, then `scripts/version.py`); without a version
+  file the pair is checked for internal consistency only, and a project without
+  `docs/sad/` is not applicable. `osp_sad_check.py` enforces it at release.
 - The PRD overview's `version` is the document version and `applies_to` follows
   the software version; neither is release-gated.
 - Never hand-add an inferred field: `id`, `status`, `owner`, and `created` follow

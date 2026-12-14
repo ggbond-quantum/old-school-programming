@@ -33,6 +33,23 @@ def add_prd(root, files):
     return root
 
 
+def test_unrelated_prd_documents_are_ignored(tmp_path):
+    root = tmp_path / "repo"
+    write(root / "docs" / "prd" / "notes.md",
+          "---\ntitle: Notes\n---\n\n# Notes\n")
+    assert osp_sad_check.check(root) == []
+    assert osp_sad_check.main(["--root", str(root)]) == 0
+
+
+def test_osp_prd_is_checked_without_a_sad_directory(tmp_path):
+    root = tmp_path / "repo"
+    write(root / "docs" / "prd" / "2026-12-12-p1.md",
+          "---\nid: prd-2026-12-12-p1\ntype: prd\n---\n")
+    problems = osp_sad_check.check(root)
+    assert "missing docs/prd/index.md" in problems
+    assert any("missing status" in problem for problem in problems)
+
+
 def test_valid_sad_passes(tmp_path):
     root = make_root(tmp_path)
     assert osp_sad_check.check(root) == []
@@ -55,15 +72,15 @@ def test_scripts_version_used_when_root_version_missing(tmp_path):
     assert osp_sad_check.check(root) == []
 
 
-def test_shipped_version_is_the_last_fallback(tmp_path):
+def test_no_project_version_leaves_the_pair_uncompared(tmp_path):
     root = tmp_path / "repo"
     write(
         root / "docs" / "sad" / "index.md",
-        SAD_FRONT % (osp_sad_check.VERSION, osp_sad_check.VERSION)
-        + "\n## Revision history\n",
+        SAD_FRONT % ("9.9.9", "9.9.9") + "\n## Revision history\n",
     )
-    assert osp_sad_check.read_version(root) == osp_sad_check.VERSION
+    assert osp_sad_check.read_version(root) is None
     assert osp_sad_check.check(root) == []
+    assert osp_sad_check.main(["--root", str(root)]) == 0
 
 
 def test_missing_type_is_reported(tmp_path):
@@ -101,10 +118,11 @@ def test_missing_index_is_reported(tmp_path):
     assert "missing docs/sad/index.md" in osp_sad_check.check(root)
 
 
-def test_missing_directory_is_reported(tmp_path):
+def test_missing_sad_directory_is_not_applicable(tmp_path):
     root = tmp_path / "empty"
     root.mkdir()
-    assert osp_sad_check.check(root) == ["missing docs/sad/"]
+    assert osp_sad_check.check(root) == []
+    assert osp_sad_check.main(["--root", str(root)]) == 0
 
 
 def test_missing_sad_revision_history_is_reported(tmp_path):
@@ -170,6 +188,7 @@ def test_prd_phase_missing_status_is_reported(tmp_path):
 
 def test_prd_file_without_front_matter_is_reported(tmp_path):
     root = add_prd(make_root(tmp_path), {
+        "index.md": PRD_FRONT % "0.3.1" + "\n## Revision history\n",
         "2026-12-12-p1.md": "# Phase 1\n",
     })
     problems = osp_sad_check.check(root)

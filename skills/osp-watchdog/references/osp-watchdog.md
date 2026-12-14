@@ -37,13 +37,20 @@ the script never self-schedules and adds no dashboard.
 
 | Check | Fail | Warn | Repair |
 |---|---|---|---|
-| `gate` | a hook is missing or not gated | `hook-errors.log` has entries | none; P0 |
-| `docs_index` | index missing or drifted | — | rebuild |
-| `front_matter` | front-matter misses `id`/`type` | legacy docs without front-matter | none |
+| `gate` | a wired hook is missing or not gated | `hook-errors.log` has entries; `skip` when no Git repository or no OSP hooks | none; P0 |
+| `docs_index` | index drifted | index missing (`--repair` rebuilds) | rebuild |
+| `front_matter` | partial OSP front-matter (`id`/`type`, or SAD `type`/`version`/`applies_to`) | documents without OSP front-matter | none |
 | `kanban` | a done parent has a non-done child | `doing` stale > 7 days | none |
 | `attention` | — | queue > 6, oldest > 48h, ledger fallback | release expired slots |
-| `gate_bypass` | — | commits exceed archived requests (heuristic) | none; risk ticket |
-| `mainline` | — | tracked changes; detached HEAD | none |
+| `gate_bypass` | — | commits exceed archived requests (heuristic); `skip` when the gate is not installed | none; risk ticket |
+| `mainline` | — | tracked changes; detached HEAD; `skip` without a Git repository | none |
+
+Checks are scoped to what the project opted into. A project without a Git
+repository, or without the OSP Git hooks, gets `skip` for `gate` and
+`gate_bypass` instead of `frozen`. A project with no documents under the OSP doc
+directories gets `ok` for `docs_index`. Front-matter that does not claim OSP
+fields (for example `title` / `date` in an ADR) stays legacy and is never a
+failure.
 
 ## Circuit
 

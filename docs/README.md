@@ -52,9 +52,10 @@ override a decision.
   the release checklist.
 - **Release check:** `python scripts/osp_sad_check.py` verifies that every SAD
   file has `type: sad`, the same `version`/`applies_to`, and that the pair
-  matches the target version: a root `VERSION` file first, then
-  `scripts/version.py`, then the shipped OSP version. Then run
-  `python scripts/osp_docs_index.py rebuild` and `check`.
+  matches the target version when the project declares one: a root `VERSION`
+  file first, then `scripts/version.py`. Without either file the pair is only
+  checked for internal consistency; a project without `docs/sad/` passes as not
+  applicable. Then run `python scripts/osp_docs_index.py rebuild` and `check`.
 - **Not a gate:** the SAD is not a `primary_doc` and does not participate in the
   commit, merge, evidence, or done gates.
 

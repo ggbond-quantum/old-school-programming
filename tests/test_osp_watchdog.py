@@ -1,6 +1,7 @@
 """Watchdog checks, circuit, health, and failure-recording tests."""
 
 import json
+import shutil
 import subprocess
 
 from scripts import osp_attention, osp_board, osp_docs_index, osp_watchdog
@@ -89,6 +90,99 @@ def test_report_shape_and_clean_checks(tmp_path):
     assert [item["name"] for item in report["checks"]] == [
         "gate", "docs_index", "front_matter", "kanban", "attention",
         "gate_bypass", "mainline"]
+
+
+def test_uninstalled_gate_is_skipped_and_does_not_freeze(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    for name in ("pre-commit", "commit-msg", "post-commit"):
+        (root / ".git" / "hooks" / name).unlink()
+
+    report = check(root, ledger)
+
+    gate = next(item for item in report["checks"] if item["name"] == "gate")
+    assert gate["status"] == "skip"
+    bypass = next(item for item in report["checks"]
+                  if item["name"] == "gate_bypass")
+    assert bypass["status"] == "skip"
+    assert report["circuit"] == "normal"
+
+
+def test_custom_hooks_without_the_osp_gate_are_skipped(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    for name in ("pre-commit", "commit-msg", "post-commit"):
+        write(root / ".git" / "hooks" / name, "#!/bin/sh\necho custom\n")
+
+    report = check(root, ledger)
+
+    gate = next(item for item in report["checks"] if item["name"] == "gate")
+    assert gate["status"] == "skip"
+    assert report["circuit"] == "normal"
+
+
+def test_non_git_project_skips_the_gate_check(tmp_path):
+    root = tmp_path / "plain"
+    root.mkdir()
+
+    gate = osp_watchdog.check_gate(root)
+
+    assert gate["status"] == "skip"
+
+
+def test_non_git_project_has_no_failing_checks(tmp_path):
+    root = tmp_path / "plain"
+    root.mkdir()
+
+    report = osp_watchdog.check(
+        root, now=NOW, ledger=str(tmp_path / "attention.jsonl"))
+
+    assert report["summary"]["fail"] == 0
+    assert report["circuit"] == "normal"
+    mainline = next(item for item in report["checks"]
+                    if item["name"] == "mainline")
+    assert mainline["status"] == "skip"
+
+
+def test_missing_docs_index_without_docs_is_ok(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    shutil.rmtree(root / "docs")
+    (root / ".osp" / "docs" / "index.jsonl").unlink()
+
+    report = check(root, ledger)
+
+    docs = next(item for item in report["checks"]
+                if item["name"] == "docs_index")
+    assert docs["status"] == "ok"
+    assert report["circuit"] == "normal"
+
+
+def test_missing_docs_index_with_docs_warns_and_repair_rebuilds(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    (root / ".osp" / "docs" / "index.jsonl").unlink()
+
+    report = check(root, ledger)
+    docs = next(item for item in report["checks"]
+                if item["name"] == "docs_index")
+    assert docs["status"] == "warn"
+    assert report["circuit"] == "normal"
+
+    report = check(root, ledger, repair=True)
+    assert report["repairs"] == ["docs index rebuilt"]
+    docs = next(item for item in report["checks"]
+                if item["name"] == "docs_index")
+    assert docs["status"] == "ok"
+
+
+def test_unrelated_front_matter_is_legacy_not_invalid(tmp_path):
+    root, ledger = make_repo(tmp_path)
+    write(root / "docs" / "adr" / "0001-choice.md",
+          "---\ntitle: Choice\ndate: 2026-12-02\n---\n\n# Choice\n")
+    osp_docs_index.rebuild(root)
+
+    report = check(root, ledger)
+
+    front_matter = next(item for item in report["checks"]
+                        if item["name"] == "front_matter")
+    assert front_matter["status"] == "warn"
 
 
 def test_gate_offline_freezes_and_strict_exits_one(tmp_path, capsys):

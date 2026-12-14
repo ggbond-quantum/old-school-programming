@@ -104,7 +104,7 @@ def scan_docs(root):
         for path in sorted(directory.rglob("*.md")):
             if path.name == "README.md":
                 continue
-            text = path.read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8", errors="replace")
             entries.append(_entry(root, path, text))
     entries.sort(key=lambda e: e["doc"])
     return entries
@@ -132,8 +132,11 @@ def check(root):
     path = root / INDEX_REL
     expected = expected_text(root)
     if not path.is_file():
-        print("index: MISSING %s" % INDEX_REL.as_posix(), file=sys.stderr)
-        return 1
+        if expected.strip():
+            print("index: MISSING %s" % INDEX_REL.as_posix(), file=sys.stderr)
+            return 1
+        print("index: OK (no documents to index)")
+        return 0
     actual = path.read_text(encoding="utf-8")
     if actual != expected:
         print("index: DRIFT %s (run rebuild)" % INDEX_REL.as_posix(), file=sys.stderr)
