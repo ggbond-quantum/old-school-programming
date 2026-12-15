@@ -8,8 +8,7 @@ files by path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to
 `osp-attention` and `osp-watchdog` are registered skills (K107); their complete
 contracts live in `skills/osp-attention/references/` and
 `skills/osp-watchdog/references/`. This directory owns the shared protocol
-documents and the two remaining internal contracts, `osp-worklog.md` and
-`osp-extension.md`.
+documents and the remaining internal contract, `osp-worklog.md`.
 
 ## Files
 
@@ -21,7 +20,6 @@ documents and the two remaining internal contracts, `osp-worklog.md` and
 | `orca-adapter.md` | The only multi-agent adapter: placement, handoffs, events/triggers, presentation, prohibitions | The AM, PM, triage/dispatch, attention, and every route that hands off a stage |
 | `doc-system.md` | The document-system contract: type table, location, naming, front-matter, living vs frozen, revision history, archive, docs index, one writer, and the ownership map | The document-type skills (`osp-prd`, `osp-trd`, `osp-sad`, `osp-adr`, `osp-spec`), `osp-doc-review`, `osp-propagate`, design skills, and the roles |
 | `osp-worklog.md` | Worklog schema v2, three-way write discipline, consumers, never-rewrite rule | `scripts/osp_events.py`, role packages, `osp-status` |
-| `osp-extension.md` | Extension registry schema, activation, stage application, validation | `scripts/osp_extension.py`, the workflow skills |
 
 ## Ownership map (one owner per duplicated rule)
 
@@ -37,7 +35,6 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 | Merge gate and queue: ordering, preconditions, commands, refusals | `skills/osp-pr/references/osp-merge.md` |
 | Review lenses, depths (quick/thorough/refactor) | `skills/osp-code-review/SKILL.md` |
 | Review-response protocol | `skills/osp-receive-review/SKILL.md` |
-| Extension registry schema and stage application | `skills/osp-workflow/osp-extension.md` |
 | Worklog schema v2, write discipline, consumers | `skills/osp-workflow/osp-worklog.md` |
 | Roundtable room mechanics and casting | `skills/osp-party-mode/SKILL.md` |
 | Bug child rules (diagnostic/scope-change/duplicate) | `skills/osp-bug/references/osp-bug.md` |

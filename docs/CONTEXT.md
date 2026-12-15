@@ -22,7 +22,7 @@
 | Method layer | The OSP-owned coding methods absorbed from external specifications (TDD, review, framing, architecture design); support skills merge into the owner of their software-engineering phase (K103), each rule has one owner, and nothing is delegated back to an external method spec. | external method, adapter |
 | Skill owner | A retained skill that runs one phase or work type; absorbed support skills move unchanged into its `references/` and load only for that mode. | wrapper skill, container skill |
 | Merged reference | The unchanged body of an absorbed skill at `skills/<owner>/references/<skill>.md`; the owner's merged-reference table points to it. | duplicate skill, deleted skill |
-| Internal contract | A mechanism document under `skills/osp-workflow/` (worklog, extension) loaded by path and not registered as a skill. | hidden skill, private skill |
+| Internal contract | A mechanism document under `skills/osp-workflow/` (worklog) loaded by path and not registered as a skill. | hidden skill, private skill |
 | Orca adapter | The only multi-agent adapter (`skills/osp-workflow/orca-adapter.md`): placement, AM -> PM and PM -> specialist handoffs, events/triggers, and presentation. There is no interaction-mode field. | relay, direct mode, adapter mode |
 | Capability layer | An installed MCP, a functionally non-overlapping plugin, or a functionally non-overlapping skill that executes something OSP does not implement; default preference is MCP, then plugin, then skill, then an OSP fallback. | tool, dependency |
 | Role menu | A row in a role's `## Skills` table in `SOUL.md` that surfaces a common work responsibility; it extends the role and never restricts which tools or capabilities the role may use. | whitelist, permission |
@@ -35,7 +35,8 @@
 > Skill owner, Merged reference, and Internal contract were accepted in the
 > K103 phase-consolidation ADR (2026-12-11); K107 narrowed Internal contract to
 > `worklog` and `extension` and re-registered `osp-attention` and
-> `osp-watchdog` as skills.
+> `osp-watchdog` as skills; K124 retired the extension contract, so `worklog`
+> is the only remaining internal contract.
 
 ## Bounded contexts
 

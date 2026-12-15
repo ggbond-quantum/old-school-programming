@@ -1,12 +1,15 @@
 ---
 id: adr-2026-12-10-osp-extension-interface
 type: adr
-status: accepted
+status: superseded
 date: 2026-12-10
 owner: pm
 ---
 
 # ADR: OSP extension interface for software-engineering disciplines
+
+> **Superseded 2026-12-15 (K124):** the extension interface is retired — see
+> [ADR 2026-12-15 retire extension interface](2026-12-15-retire-extension-interface.md).
 
 ## Context
 

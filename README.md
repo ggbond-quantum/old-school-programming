@@ -120,12 +120,12 @@ roles/<id>/
 └── worklog.lock       # ignored
 ```
 
-Read the files directly. The folder name and `[role].id` must match. A display
-rename edits `name`/`title`/`icon`; an id change is an explicit manual migration,
-never an implicit edit.
+Read the files directly. The folder name is the role id. A display rename edits
+`name`/`title` in `SOUL.md`; an id change is an explicit manual migration, never
+an implicit edit.
 
-A `[[menu]]` entry is a responsibility extension, not a tool whitelist; any role
-may use any capability in `.osp/capabilities.md`.
+A row in a role's `## Skills` table is a responsibility extension, not a tool
+whitelist; any role may use any capability in `.osp/capabilities.md`.
 
 ## Work logs
 

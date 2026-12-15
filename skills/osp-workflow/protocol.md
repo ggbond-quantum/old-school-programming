@@ -18,9 +18,6 @@ stage tables; the numbered gates below are shared.
 0a. **Watchdog** — `/osp-watchdog` before dispatch and at each checkpoint.
 0b. **Triggers** — drain `route=am|ticket` from `.osp/triggers.jsonl` with
     `osp_trigger.py list`; route each one before new work.
-0c. **Extensions** — read the `Extensions:` line in `.osp/plan.md`; when it
-    names ids, run `python scripts/osp_extension.py check`; an invalid enabled
-    registry is `BLOCKED: invalid extensions`.
 1. **Intake** — triage records type, family, size, decision class, attention
     budget, links, and capabilities; create `K<n>` and move it to `doing`.
 2. **Framing** — the client confirms problem, boundaries, and acceptance at the
@@ -31,7 +28,7 @@ stage tables; the numbered gates below are shared.
     and current phase document for T-large; the Spec at every other tier) with
     checkable `- [ ]` criteria.
 4. **Session checklist and board** — refresh `.osp/plan.md` with Task / Spec /
-    Board / Stage / Type / Owner / Attention budget / Extensions, mirror the
+    Board / Stage / Type / Owner / Attention budget, mirror the
     criteria, and keep `.osp/state.md` and the board row in step.
 5. **Role cast** — read `roles/<id>/SOUL.md` and `SKILL.md` from the OSP bundle
     in that order for every specialist under consideration; a host project does
@@ -530,17 +527,6 @@ PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM
 - The role asks within the item's attention budget and an active slot; the route
   lead reserves/releases slots. Files are the truth: the presenting lead writes
   the Q&A to the note/worklog; leads read files, not another agent's chat.
-
-## Extension interface
-
-`.osp/extensions.json` (schema version 1) attaches a discipline's `checks` and
-`documents` to its declared stages, activated only by the `- Extensions:` line
-in `.osp/plan.md`; there is no executable hook and **no eighth work type**, and
-an invalid enabled registry is `BLOCKED: invalid extensions`. Stage 0 reads the
-`- Extensions:` line there. The validator and the registry never execute code
-or edit files. Registry schema, allowed stages, activation, the
-stage-application table, and the validator commands:
-`skills/osp-workflow/osp-extension.md`; templates live in `templates/extension/`.
 
 ## Triggers, threads, and channels
 
