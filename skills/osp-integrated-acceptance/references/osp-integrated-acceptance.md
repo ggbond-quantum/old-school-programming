@@ -15,10 +15,11 @@ itself.
 
 ## Inputs
 
-- The parent Spec, SAD, and change-level TRD.
+- The parent Spec, and the SAD or change-level TRD when the project uses them.
 - MVP child Specs/plans and child commits, or the T-large Spec and its ticket
   set.
-- The mainline or behavior baseline and the document review.
+- The mainline or behavior baseline, and the document review when durable
+  documents changed.
 - The merge gate.
 
 ## Procedure
@@ -32,9 +33,11 @@ itself.
    README quickstart from a clean environment (fresh clone-equivalent directory
    and a clean dependency install) and the SAD/PRD checks. Record the exact
    output.
-4. Check the change-level TRD when a major technical route changed, and always
-   check the affected SAD views, decision log, living documents, and docs index;
-   the post-propagation `osp-doc-review` has no open Blocker/High. Run
+4. Check the change-level TRD when a major technical route changed. Check the
+   SAD views, decision log, living documents, and docs index only where the
+   project uses them and the change affects them; a document type the project
+   does not use is not applicable. When durable documents changed, the
+   post-propagation `osp-doc-review` has no open Blocker/High. Run
    `python scripts/osp_sad_check.py` when the version pair moved.
 5. Check that `osp-code-review` has no open Blocker/High and that the parent
    diff contains only the intended child work and writeback.
@@ -68,10 +71,11 @@ result, and the client demo record.
 
 All MVP children or T-large tickets are done, every parent criterion is
 evidenced, the Bug or T-large behavior baseline is green, the change TRD/SAD
-views/decision log are current, the SAD check passed when the version pair
-moved, documents are current, no Blocker/High is open, and the client accepts.
-For an MVP parent, the clean-environment quickstart and the client demo also
-pass. The merge gate remains separate.
+views/decision log are current where the project uses them and the change
+affects them, the SAD check passed when the version pair moved, the affected
+documents are current, no Blocker/High is open, and the client accepts. For an
+MVP parent, the clean-environment quickstart and the client demo also pass. The
+merge gate remains separate.
 
 ## Failure and stop rules
 
@@ -79,7 +83,8 @@ pass. The merge gate remains separate.
 - A red Bug or T-large behavior baseline blocks acceptance; a Bug allows the P0
   containment exception, a T-large structural lane does not.
 - A missing SAD update, or a missing change TRD when a major technical route
-  changed, blocks acceptance for an architecture-relevant change.
+  changed, blocks acceptance for an architecture-relevant change when the
+  project uses those documents.
 - A behavior change in a structural batch blocks acceptance; it belongs in the
   final behavior/fix batch.
 - An MVP whose quickstart fails from a clean environment is not done; an MVP
@@ -96,4 +101,4 @@ change-TRD/SAD check, merge+accept ticket, client decision, and merge commit.
 ## Boundaries
 
 - No code changes, merge, or acceptance on unverified claims.
-- No skipped document review.
+- No skipped document review when durable documents changed.

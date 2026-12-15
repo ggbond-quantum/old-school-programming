@@ -12,6 +12,10 @@ a synthesis, not a decision source.
 Use after children are delivered and before integrated acceptance; also after a
 decision that changes durable documents.
 
+Update only the document types the project uses and the change affects. A
+document type the project does not use is not applicable; do not create one just
+to satisfy this skill.
+
 Do not use for a one-off typo fix or a document review (use `osp-doc-review`).
 
 ## Inputs
@@ -27,18 +31,19 @@ Do not use for a one-off typo fix or a document review (use `osp-doc-review`).
 2. Update the change-level TRD (`docs/trd/<date>-<change>.md`,
    `templates/trd/`) and its links to the SAD/ADR/Spec. A new decision
    becomes a new ADR; never rewrite a decided ADR in place.
-3. Update `docs/CONTEXT.md` terms; update the PRD/UX only when behavior changed.
+3. Update `docs/CONTEXT.md` terms when the project has that file; update the
+   PRD/UX only when behavior changed and those documents exist.
 4. Update the README and `docs/README.md` sections; refresh the module map with
    `/osp-init` (or `python scripts/osp_init.py`) when the structure changed.
-5. Update the affected SAD views and `docs/sad/09_architecture_decisions.md`.
-   The SAD is a synthesis: a new decision becomes an ADR first. If the SAD
-   version pair moved, run `python scripts/osp_sad_check.py`; otherwise record
-   "no version change".
-6. Rebuild and check `.osp/docs/index.jsonl` with
-   `python scripts/osp_docs_index.py rebuild` and `check`; the index is derived
-   from document front-matter.
-7. Run the stale-reference sweep: broken links, retired paths, old IDs, and
-   duplicate decisions.
+5. Update the affected SAD views and `docs/sad/09_architecture_decisions.md`
+   where the project uses them. The SAD is a synthesis: a new decision becomes
+   an ADR first. If the SAD version pair moved, run
+   `python scripts/osp_sad_check.py`; otherwise record "no version change".
+6. When the project has a docs index, rebuild and check
+   `.osp/docs/index.jsonl` with `python scripts/osp_docs_index.py rebuild` and
+   `check`; the index is derived from document front-matter.
+7. Run the stale-reference sweep on the changed documents and their links:
+   broken links, retired paths, old IDs, and duplicate decisions.
 8. Record `## Propagation` in the parent Spec and the worklog. Hand the result
    to `osp-doc-review` for the post-propagation check.
 
@@ -62,9 +67,10 @@ Do not use for a one-off typo fix or a document review (use `osp-doc-review`).
 ## Gates
 
 The propagation gate: changed documents are committed, the change-level TRD
-and SAD views/decision log are current, the SAD check passed when the version
-pair moved, the docs index is rebuilt, the stale-reference sweep is clean or
-recorded, and one writer per file holds.
+and SAD views/decision log are current where the project uses them, the SAD
+check passed when the version pair moved, the docs index is rebuilt where the
+project has one, the stale-reference sweep is clean or recorded, and one writer
+per file holds.
 
 ## Failure and stop rules
 
