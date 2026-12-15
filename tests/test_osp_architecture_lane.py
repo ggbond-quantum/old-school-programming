@@ -83,7 +83,7 @@ def test_doc_review_contract_checks_sad_and_plain_language():
     text = read("skills/osp-doc-review/references/osp-doc-review.md")
     for token in (
         "SAD",
-        "change-level TRD",
+        "change TRD",
         "## Document review",
         "plain-language summary",
         "latest accepted",

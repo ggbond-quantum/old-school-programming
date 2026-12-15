@@ -45,8 +45,8 @@ not review targets.
 2. Run five lenses:
    - **Cross-document consistency** — the same term, decision, ID, status, or
      contract has one meaning across the documents in scope. When the project
-     has a SAD, it agrees with the latest accepted ADR/decision log; the latest
-     decision wins, and a SAD text edit alone is not a decision.
+     has a SAD, it agrees with the latest accepted ADR/decision log; the
+     latest decision wins, and a SAD text edit alone is not a decision.
    - **Internal contradiction** — a document contradicts itself, duplicates a
      decision, or leaves an unresolved `[ASSUMPTION]`. For documents that use
      the OSP templates, also check stale front-matter, an ADR without the

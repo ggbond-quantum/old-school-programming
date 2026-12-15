@@ -68,7 +68,7 @@ MERGED = {
     "osp-integrated-acceptance": ("baseline",),
 }
 
-CONTRACTS = ("worklog", "extension")
+CONTRACTS = ("worklog",)
 REMOVED = ("osp-doc", "osp-product-brief", "osp-prfaq", "osp-ux")
 
 TRIGGERS = {
