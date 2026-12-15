@@ -1,11 +1,11 @@
 ---
 name: osp-doc-review
-description: '[Testing & quality] Review all durable documents as a system for cross-document consistency, internal contradiction, doc-code conflict, stale references, and coverage gaps. Not for code review, security audit, or document editing.'
+description: '[Testing & quality] Review the durable documents in scope as a system for cross-document consistency, internal contradiction, doc-code conflict, stale references, and coverage gaps. Not for code review, security audit, or document editing.'
 ---
 
 # OSP Doc Review
 
-Review every durable document as one system, before a decision and after
+Review the durable documents in scope as one system, before a decision and after
 write-back.
 
 ## Trigger

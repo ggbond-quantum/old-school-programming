@@ -4,23 +4,25 @@
 
 Review code changes adversarially: no noise, no filler. Every finding is verified at
 its cited file and line before it is reported, and every accepted finding is fixed or
-recorded. Findings are written to the Spec so the review survives the session.
+recorded. Findings are written to the Spec when one is in use, so the review survives
+the session; otherwise they are returned to the requester.
 
 ## When to use / when not
 
-Use after implementation, before declaring a Spec satisfied. For a
-behavior-preserving refactor, use the `refactor` depth and the Refactor lens.
-Not for generating tests (`skills/osp-build/references/osp-qa-generate-e2e-tests.md`) or
-implementing a fix.
+Use after implementation, before declaring a Spec satisfied when a Spec is in
+use. For a behavior-preserving refactor, use the `refactor` depth and the
+Refactor lens. Not for generating tests
+(`skills/osp-build/references/osp-qa-generate-e2e-tests.md`) or implementing a
+fix.
 
 ## Review layers
 
 | Layer | Purpose | Runs when |
 |---|---|---|
-| Blind hunter | Context-free read of the diff; finds what is missing, not only what is wrong | always |
-| Edge-case hunter | Traces changed paths, removed behavior, and falsifies the change's claims | always |
-| Verification gap | Checks whether claimed verification exists and asserts the behavior | always |
-| Acceptance auditor | Checks the diff against the Spec's criteria and constraints | with a Spec |
+| Blind hunter | Context-free read of the diff; finds what is missing, not only what is wrong | every depth |
+| Edge-case hunter | Traces changed paths, removed behavior, and falsifies the change's claims | thorough and refactor |
+| Verification gap | Checks whether claimed verification exists and asserts the behavior | thorough and refactor |
+| Acceptance auditor | Checks the diff against the Spec's criteria and constraints | quick with a Spec; thorough and refactor |
 | Standards | Checks the repo's documented rules plus the Fowler smell baseline; the repo standard overrides the baseline; smells are judgement calls | thorough |
 | Structure | Checks module dependencies, cycles, layer violations, public interfaces, and data flow (source -> transform -> store/output), ownership, validation, error paths, and side effects | thorough |
 | Refactor | Checks behavior preservation, structure-goal attainment, scope discipline, and rollback; a behavior change is a Blocker | refactor work or a refactor-mode review |
@@ -30,7 +32,7 @@ implementing a fix.
 | Depth | Lenses | When |
 |---|---|---|
 | `quick` | Blind + Acceptance (+ Spec) | After a green slice; optional and non-blocking |
-| `thorough` | All six (+ Refactor for refactor work) | After implementation and tests are green, before merge; mandatory for cross-module, public-interface, security, data-loss, or T-large work |
+| `thorough` | All six (+ Refactor for refactor work) | After implementation and tests are green, before merge; mandatory for cross-module, public-interface, security, data-loss, or large/high-risk work (T-large when OSP sizing is used) |
 | `refactor` | Blind, Edge, Verification, Acceptance, Refactor, Structure | A behavior-preserving refactor; baseline green before and after |
 
 - ADR/TRD review runs before the architecture decision.
@@ -48,8 +50,8 @@ Find the target in this order; stop at the first hit.
    Diff-mode words narrow the source: "staged" → staged only; "uncommitted" or
    "working tree" → `git diff HEAD`; "vs main" → branch diff; a range → that range.
 2. **Recent conversation** — a Spec path, commit, branch, or change description.
-3. **Board** — read `.osp/kanban.md`. One `doing` row: offer it. Several:
-   list them and ask.
+3. **Board (when present)** — read `.osp/kanban.md` if it exists. One `doing`
+   row: offer it. Several: list them and ask.
 4. **Version control state** — if the tree is dirty or HEAD is not the default branch,
    state the branch and full hash and ask whether to review those changes.
 5. **Ask** — uncommitted, staged only, branch diff (ask the base), commit range, or a
@@ -71,9 +73,10 @@ layers that path, never the diff text.
   `git diff --no-index /dev/null <path> >> <diff-file>`
 
 If the diff is empty, stop. Above roughly 3000 lines, warn and offer one file group at a
-time. Set the claims input to the Spec path: the change's own account of itself —
-testimony, not evidence — for the edge-case layer only. Present a checkpoint of files
-changed, lines added and removed, Spec mode, and loaded context; halt.
+time. When a Spec is in use, set the claims input to its path — the change's own
+account of itself, testimony rather than evidence — for the edge-case layer only.
+Present a checkpoint of files changed, lines added and removed, Spec mode, and loaded
+context; halt.
 
 ## Step 3: Run the layers
 
@@ -81,12 +84,14 @@ Announce skipped layers first ("Acceptance auditor skipped — no Spec provided"
 parallel subagents are available, launch every active layer before reading any result
 and wait for all. If not, run the layers sequentially and label each layer's findings.
 
-- **Blind hunter** — read the diff as a context-free reviewer. Compute a finding floor
-  `N = min(floor(sqrt(kB) + 1), 10)` from the diff size in kilobytes, state the
-  arithmetic, and report at least `N` issues to fix or improve. Findings only.
+- **Blind hunter** — read the diff as a context-free reviewer. Report only
+  findings you can defend at `file:line`; a clean diff may produce zero
+  findings. Do not invent issues to meet a count. If you find nothing, name the
+  areas you inspected so the zero reads as evidence, not a skipped layer.
 - **Edge-case hunter** — trace each changed path, then run a deletion check (did removed
-  code carry behavior or a contract not re-established?) and a claims check (read only
-  the Spec's background and criteria; falsify each claim against the traced code).
+  code carry behavior or a contract not re-established?) and, when a Spec is in use, a
+  claims check (read only its background and criteria; falsify each claim against the
+  traced code).
 - **Verification gap** — for each verification claim, find the test or command, confirm
   it exists, actually runs, and asserts the claimed behavior. Cite the searches run.
   Findings arrive pre-verified.
@@ -145,8 +150,8 @@ refutation, `low` with why it is not worth fixing. Never silently drop a finding
 
 Announce counts by severity (blocker/high/medium/low) and by bucket (decision-needed, patch, deferred, rejected). If a layer failed, say so
 before the counts; with zero findings and a failed layer, warn that the review may be
-incomplete rather than announcing a clean review. If nothing survives, say "Clean
-review — all layers passed" and go to Step 7.
+incomplete rather than announcing a clean review. If nothing survives and no layer
+failed, say "Clean review — all layers passed" and go to Step 7.
 
 ## Step 6: Act
 
@@ -156,11 +161,13 @@ and consequences, then halt for the user's numbered choice. A resolved item beco
 
 Then offer, and halt for a numbered choice:
 
-1. **Apply every patch** — fix all now, no per-item confirmation; do not touch deferred
-   or unresolved decision items.
-2. **Leave as action items** — with a Spec they are already written; also add one board
-   row per item:
-   append a backlog row `review: <title> [<file>:<line>]` with the Spec path.
+1. **Apply every patch** — the user's choice is the explicit approval for the
+   reviewer to apply all patches now, with no per-item confirmation; do not
+   touch deferred or unresolved decision items.
+2. **Leave as action items** — with a Spec they are already written; when the
+   project has an OSP board, also add one backlog row per item:
+   `review: <title> [<file>:<line>]` with the Spec path. Without a board, keep
+   the list in the response.
 3. **Walk through each patch** — show detail, diff context, and the proposed fix, then
    re-offer the choice.
 
@@ -169,31 +176,38 @@ fixed, deferred, and rejected.
 
 ## Step 7: Write back and close
 
-Read the reviewer package (`roles/reviewer/SOUL.md` + `SKILL.md`), then:
+Read the reviewer role package from the OSP bundle (`roles/reviewer/SOUL.md` +
+`SKILL.md`) when the bundle ships one; a host project does not need a
+project-level `roles/` directory. Then:
 
-1. Check that every Spec criterion has observable evidence; a patch alone never satisfies one.
-2. Run the Spec's Write-back check: new decision → ADR; conventions or architecture
-   changed → TRD; structure changed → `/osp-init`.
-3. If all decision and patch findings are resolved and no `blocker` or `high` finding is
-   open, and every `medium` is fixed or deferred with an owner, set the Spec
-   `Status: satisfied` and set the board row to `done` only when every criterion is
-   checked; otherwise list the remaining criteria.
-4. Otherwise leave the Spec `active` and the row `doing`, and list what remains.
+1. With a Spec in use, check that every criterion has observable evidence; a
+   patch alone never satisfies one.
+2. With a Spec in use, run its Write-back check: new decision → ADR;
+   conventions or architecture changed → TRD; structure changed → `/osp-init`.
+3. With a Spec and a board row, set the Spec `Status: satisfied` and the row
+   `done` only when every criterion is checked, all decision and patch findings
+   are resolved, no `blocker` or `high` is open, and every `medium` is fixed or
+   deferred with an owner. Otherwise leave the Spec `active` and the row
+   `doing`, and list what remains.
+4. Without a Spec or board row, report the review status and remaining
+   findings; do not invent a Spec, a board, or a status field.
 
 End with a short summary: status, issues fixed, action items created, deferred,
-rejected. Offer: address remaining findings and re-review, return to build, or finish.
+rejected. Offer: address remaining findings and re-review, return to build, or
+finish.
 
 ## Done and evidence
 
-Done means every finding has a verdict and a resolution, and the Spec and board reflect
-the real state. Show the diff statistics, each layer's status (including failures), the
-verdict lines, the patch test output, the `## Review findings` path, and the final board
-output.
+Done means every finding has a verdict and a resolution; when a Spec or board
+row exists, it reflects the real state. Show the diff statistics, each layer's
+status (including failures), the verdict lines, the patch test output, the
+`## Review findings` path when written, and the board output when a row exists.
 
 ## Response
 
-The producing role follows `osp-receive-review`; the reviewer never edits code — findings
-go back to the producer, who fixes them and asks for a re-check.
+The producing role follows `osp-receive-review`. The reviewer stays read-only
+until the user approves a patch (Step 6); without that approval, findings go
+back to the producer, who fixes them and asks for a re-check.
 
 ## Boundaries
 
