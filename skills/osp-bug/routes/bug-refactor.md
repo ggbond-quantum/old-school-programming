@@ -14,7 +14,7 @@ fix as the final batch. Shared gates live in `../../osp-workflow/protocol.md`.
 | 3 | refactor discovery | architect | `osp-refactor` Step 1: impact analysis, target-area map, callers, data flow, tests, `file:line` evidence, `## Refactor brief`; Serena when available, else file reads + grep | discovery | No |
 | 4 | target design | architect or algo-designer | Architecture content: `osp-codebase-design` + `osp-architecture-design` + ADR(s) with plain-language summary + SAD/change-TRD deltas. Algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note. `osp-prototype` only when a question cannot be settled on paper | delta | No |
 | 5 | behavior baseline | engineer + architect | `osp-baseline` mode `refactor`: `## Behavior baseline`; the defect path is marked as the known failing signature | baseline | No |
-| 6 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD or Algorithm Note consistency) | design review | No |
+| 6 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD or Algorithm Note consistency where those documents exist) | design review | No |
 | 7 | target decision | client (PM presents) | One-way target ticket; ADR or Algorithm Note accepted; plain-language summary referenced | decision | Yes |
 | 8 | structural batches | engineer | `osp-implement-spec` refactor mode: expand -> migrate -> contract tickets on the parent branch; the baseline stays green except the known defect path | per batch | No |
 | 9 | fix batch | engineer | `osp-build` TDD RED -> root cause -> fix -> GREEN regression; the regression stays; the fix is the final batch | fix review | No |

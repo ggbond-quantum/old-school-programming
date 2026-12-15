@@ -18,7 +18,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 7 | initial codebase design | architect | `osp-codebase-design` blank-slate mode -> module map and seams -> SAD 05/08 + TRD module chapter | delta | No |
 | 8 | architecture bootstrap | architect | `osp-architecture-design` bootstrap mode -> SAD at `0.1.0`; full change TRD; ADR(s) with plain-language summary; decision-log seed | delta | No |
 | 9 | algorithm design (conditional) | algo-designer (PM-dispatched) | When the MVP has algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note draft; otherwise a recorded design waiver | delta | No |
-| 10 | design review | reviewer | `osp-doc-review`: SAD/PRD/TRD/ADR and Algorithm Note consistency; no open Blocker/High | design review | No |
+| 10 | design review | reviewer | `osp-doc-review`: SAD/PRD/TRD/ADR and Algorithm Note consistency where those documents exist; no open Blocker/High | design review | No |
 | 11 | architecture decision | client (PM presents) | One-way-door ticket referencing the ADR summary and the SAD `0.1.0` | decision (G3) | Yes |
 | 12 | decomposition | worker lead + architect | One foundation child + 2-5 vertical-slice children, total <=6; child Spec skeletons; parent child index; board `parent` | decomposition | No |
 | 13 | child delivery | each child's roles (PM-dispatched) | `feature-agile.md` + `osp-build`/`osp-implement-spec` parent-branch mode; foundation first; verification stays green | per child | No |
