@@ -7,7 +7,8 @@ authorizes the merge. The merge ticket is mandatory; silence blocks.
 ## Preconditions
 
 - The worker branch exists and the commit gate passed on it.
-- The worker lead signaled done: branch head, commit list, reviewer verdict, and
+- The worker lead signaled done: branch head, commit list, reviewer verdict when
+  review was required (otherwise the route lead's evidence sign-off), and
   worklog paths are on file. A delivery item has exactly one branch and one
   worktree; there is no ticket worktree or ticket-level merge.
 - The stage PR first pass is approved, or its decision ticket is resolved. The
@@ -20,9 +21,9 @@ authorizes the merge. The merge ticket is mandatory; silence blocks.
 - Conflicts are resolved on the branch **before** the ticket.
 - All three Git hooks call `osp_commit_gate` (gate online).
 
-The router reviews both the stage PR and the branch merge; this gate is the
-integration check, not a deep code review. The reviewer verdict stays
-independent.
+The router owns both the stage PR and the branch merge; this gate is the
+integration check, not a deep code review. The reviewer verdict, when review was
+required, stays independent.
 
 ## Merge queue
 
@@ -102,9 +103,9 @@ re-merge.
 
 ## 5. Close
 
-After the acceptance gate passes, check every Spec criterion, move the board
-row to `done`, and report the branch, commits, ticket, and evidence. The merge
-alone does not close the item.
+After the acceptance gate passes, check every criterion in the primary document
+(Spec or `.osp/plan.md`), move the board row to `done`, and report the branch,
+commits, ticket, and evidence. The merge alone does not close the item.
 
 ## Refusals
 
