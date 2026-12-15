@@ -22,9 +22,9 @@ Never silently obey a contradictory `setup` on a file with content.
 - **Target:** `.osp/context/project-context.md` (committed, not runtime state),
   with the managed block between `<!-- osp:project-context:start -->` and
   `<!-- osp:project-context:end -->`.
-- **Repository sources:** `README.md`, `pyproject.toml`, `scripts/`,
-  `docs/README.md`, `roles/`, `skills/`, `.trae/rules/osp-core.md`,
-  `.trae/hooks.json`.
+- **Repository sources:** the files that exist among `README.md`,
+  `pyproject.toml`, `scripts/`, `docs/README.md`, `roles/`, `skills/`,
+  `.trae/rules/osp-core.md`, and `.trae/hooks.json`.
 - **User sources:** policies, security rules, coding standards, frozen areas,
   handbooks, wikis, MCP knowledge bases. Note paths; read them after the scan.
 - **Generated context:** reflect structure, not assumptions.
@@ -74,7 +74,8 @@ checks. A declined check becomes the fallback line.
 
 ## Running and verifying
 - `<verify command>` — <what passes> (run <yyyy-mm-dd>).
-- Read `roles/<id>/SOUL.md` and `SKILL.md` directly; there is no role server.
+- Read role packages from the OSP bundle (`roles/<id>/SOUL.md` + `SKILL.md`);
+  worklogs live in `.osp/roles/<id>/`.
 
 ## Policy
 - Small runnable steps with what / what the code does / what success looks like.
@@ -85,7 +86,8 @@ checks. A declined check becomes the fallback line.
 ## Conventions
 - Durable docs follow `docs/README.md`; one living PRD/phase set, date-named TRD
   directories, single-file ADRs/Specs.
-- Roles are `roles/<id>/SOUL.md`, `SKILL.md`, and worklogs; no database index.
+- Roles are `roles/<id>/SOUL.md` and `SKILL.md` in the OSP bundle, plus worklogs
+  in `.osp/roles/<id>/`; no database index.
 
 ## Pitfalls
 - <a mistake observed in this repository, with its evidence>.

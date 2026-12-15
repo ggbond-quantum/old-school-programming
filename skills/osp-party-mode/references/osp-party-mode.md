@@ -1,6 +1,7 @@
 # OSP Party Mode
 
-Run a roundtable where two to four roles under `roles/` talk to each other and to
+Run a roundtable where two to four roles from the OSP bundle's `roles/` talk to
+each other and to
 the user like distinct people. You are the moderator, not a participant. The
 room ends with decisions, owners, and a next action.
 
@@ -30,16 +31,17 @@ question:
 | Role or agent design | `builder`, `architect` |
 | Delivery pressure versus quality | `pm`, `engineer`, `reviewer` |
 
-Every id must exist as a folder under `roles/`; never invent a persona, a role
-id, or a fifth seat. Two roles is enough for a sharp disagreement; four is the
-maximum. If the user names a cast, use exactly that cast.
+Every id must exist as a folder under the OSP bundle's `roles/`; never invent a
+persona, a role id, or a fifth seat. Two roles is enough for a sharp
+disagreement; four is the maximum. If the user names a cast, use exactly that
+cast.
 
 ## Activation
 
-1. List the folders under `roles/` to confirm the ids exist.
-2. For each seat, read `roles/<id>/SOUL.md` then `SKILL.md`; read the name,
-   title, Identity, and Principles — these are the persona's voice, not
-   decoration.
+1. List the role folders in the OSP bundle to confirm the ids exist.
+2. For each seat, read `roles/<id>/SOUL.md` then `SKILL.md` from the bundle;
+   read the name, title, Identity, and Principles — these are the persona's
+   voice, not decoration.
 3. Open the room: `icon` **Name** — title, one line of what they own; mention the
    other available roles once.
 4. Ask what they want to dig into, unless the topic is already clear.
@@ -90,7 +92,8 @@ Modes:
 
 - **Inline** (default): voice every persona yourself, one mind behind each voice.
 - **Independent**: when the question is high-stakes or the roles would otherwise
-  converge, hand each role package (`roles/<id>/`) to a separate host agent, then
+  converge, hand each role package from the OSP bundle (`roles/<id>/`) to a
+  separate host agent, then
   weave the returned arguments into the conversation in persona. If parallel
   agents are unavailable, fall back to inline without comment. For a
   **one-way-door** stress test, independent mode is suggested — separate minds

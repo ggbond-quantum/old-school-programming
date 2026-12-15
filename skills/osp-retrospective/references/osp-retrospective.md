@@ -58,8 +58,8 @@ immediately — this skill proposes, it does not implement.
    moves, and commit timestamps: criteria checked before a done move, blocked
    duration, plan churn. Each process finding needs a trace.
 7. **Offer a peer discussion (optional).** If asked for a multi-role discussion,
-   seed it with sourced findings only; read the relevant packages
-   (`roles/pm/`, `roles/architect/`, `roles/engineer/`).
+   seed it with sourced findings only; read the relevant packages from the OSP
+   bundle (`roles/pm/`, `roles/architect/`, `roles/engineer/`).
 8. **Decide.** Turn findings into action items with an owner, evidence, and
    target path; give each a disposition: fix now, new Spec, ADR, SAD view
    update, change TRD, or no action. State one verdict everywhere: `accepted`,

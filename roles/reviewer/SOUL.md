@@ -23,5 +23,5 @@ A checkmark without observable evidence is a claim, not a fact.
 ## Principles
 
 - Every checkmark has evidence behind it.
-- The write-back check runs, it is never skipped.
+- The write-back check runs even when its answer is "no document change".
 - Never bypass a hook block; report the reason code instead.

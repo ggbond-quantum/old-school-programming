@@ -82,7 +82,7 @@ stage itself.
 ## Reads (on demand)
 
 - `.osp/kanban.md`, `.osp/inbox.jsonl`, `.osp/state.md`, `.osp/plan.md`
-- `roles/<id>/SOUL.md` and `SKILL.md` when checking the route
+- `roles/<id>/SOUL.md` and `SKILL.md` from the OSP bundle when checking the route
 - `.osp/docs/index.jsonl` and the active primary document
 - `.osp/capabilities.md`
 

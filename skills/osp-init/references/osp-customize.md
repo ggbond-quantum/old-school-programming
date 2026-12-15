@@ -6,7 +6,9 @@ files are canonical; there is no role server, database index, or `role.toml`.
 
 ## When to use / when not
 
-Use for persona, skills-table, and procedure changes to one role under `roles/`.
+Use for persona, skills-table, and procedure changes to one role package in the
+OSP bundle under `roles/`. A host project does not need a project-level `roles/`
+directory.
 
 Do not use to scaffold a new role (use the `builder` role), to change a role id
 (an explicit manual migration, never implicit), or to edit shared skills under
@@ -15,9 +17,9 @@ Do not use to scaffold a new role (use the `builder` role), to change a role id
 
 ## Preflight
 
-List the folders under `roles/` (each is a role); read `roles/<id>/SOUL.md` and
-`SKILL.md` in full. The folder name is the role id; there is no index to
-reconcile. Confirm the target package exists.
+List the role folders in the OSP bundle (each is a role); read
+`roles/<id>/SOUL.md` and `SKILL.md` in full. The folder name is the role id;
+there is no index to reconcile. Confirm the target package exists.
 
 ## Step 1: Classify the intent
 
@@ -30,9 +32,9 @@ reconcile. Confirm the target package exists.
 
 ## Step 2: Discovery
 
-List each `roles/<id>/` package and its name, title, and current `## Skills`
-rows from `SOUL.md`. For an audit, lead with the named role and quote the current
-line before proposing anything.
+List each role package in the bundle and its name, title, and current
+`## Skills` rows from `SOUL.md`. For an audit, lead with the named role and
+quote the current line before proposing anything.
 
 ## Step 3: Choose the surface
 
@@ -72,9 +74,9 @@ Example — add one skill row to the reviewer:
 ## Step 5: Show, confirm, write
 
 Show the exact row or section and a diff when the file exists
-(`git diff -- roles/<id>/SOUL.md`). Wait for an explicit yes; never overwrite
-silently. Edit only the chosen surface: a persona edit does not retarget a
-skill, and a skill edit does not rewrite the persona.
+(`git diff -- roles/<id>/SOUL.md` in the OSP bundle checkout). Wait for an
+explicit yes; never overwrite silently. Edit only the chosen surface: a persona
+edit does not retarget a skill, and a skill edit does not rewrite the persona.
 
 ## Step 6: Verify and summarize
 

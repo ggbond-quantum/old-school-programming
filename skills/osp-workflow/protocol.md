@@ -33,9 +33,10 @@ stage tables; the numbered gates below are shared.
 4. **Session checklist and board** — refresh `.osp/plan.md` with Task / Spec /
     Board / Stage / Type / Owner / Attention budget / Extensions, mirror the
     criteria, and keep `.osp/state.md` and the board row in step.
-5. **Role cast** — read `roles/<id>/SOUL.md` and `SKILL.md` in that order for
-    every specialist under consideration; never dispatch a role you have not
-    read. During implementation, wake `ui-designer` when the request touches
+5. **Role cast** — read `roles/<id>/SOUL.md` and `SKILL.md` from the OSP bundle
+    in that order for every specialist under consideration; a host project does
+    not need a project-level `roles/` directory. Never dispatch a role you have
+    not read. During implementation, wake `ui-designer` when the request touches
     user interfaces, 3D modeling, or game assets.
 6. **Capability routing** — read `.osp/capabilities.md` and match the task by
     name/description, preferring an MCP, then a functionally non-overlapping

@@ -14,8 +14,9 @@ itself without a handoff.
   gate passed and the document has checkable criteria.
 - The sending lead is correct: the router sends only to the PM; the PM sends
   only to a specialist. A specialist is never the router's target.
-- The role package exists at `roles/<id>/` (`SOUL.md` + `SKILL.md`); its worklog
-  is `.osp/roles/<id>/worklog.jsonl`.
+- The role package exists in the OSP bundle at `roles/<id>/` (`SOUL.md` +
+  `SKILL.md`); its worklog is `.osp/roles/<id>/worklog.jsonl`. A host project
+  does not need a project-level `roles/` directory.
 - An item with `parent: K<n>` is not dispatched; parent-branch mode uses
   `osp-implement-spec` on the parent branch instead.
 - One work item has exactly one branch (`feat/`, `fix/`, `refactor/`, `exp/`, or
