@@ -145,3 +145,4 @@
 | K136 | Inline skill procedures into each SKILL.md and drop osp- prefixes from reference filenames | architecture | backlog |  | 2026-12-16T20:41:35 | done=a263a71 |  |
 | K137 | Bump the shipped version to 0.6.1 and sync SAD/PRD version surfaces | feature | done | .osp/plan.md | 2026-12-16T20:55:23 | done=187adb2 |  |
 | K138 | Prune prose rules along the enforcement ladder (dead rules, unenforced rules, single-incident rules) | feature | done | docs/adr/2026-12-16-rule-pruning-enforcement-ladder.md | 2026-12-16T21:33:20 | done=9020730 |  |
+| K139 | Open Serena's full toolset except memory writes and sync the skill, docs, and tests | feature | done | .osp/plan.md | 2026-12-16T22:34:37 | done=e34a292 |  |
