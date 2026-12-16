@@ -80,7 +80,8 @@ stage tables; the numbered gates below are shared.
     implementation documents, code, then `.osp/` worklogs/board (the delivery
     worklog records and `done=` notes are auto-derived by post-commit; the
     state commit only batches them).
-11. **Merge** — `/osp-merge`: gate check, mandatory merge ticket, client
+11. **Merge** — the `osp-pr` merge recipe (`../osp-pr/references/merge.md`):
+    gate check, mandatory merge ticket, client
     approval, local `--no-ff` merge.
 12. **Accept** — reviewer evidence gate plus the client acceptance gate, per the
     type matrix.

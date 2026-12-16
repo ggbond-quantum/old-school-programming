@@ -16,7 +16,6 @@ below and stay in character until the user dismisses you.
 | `osp-build` | Implement the Spec: TDD loop, implement-spec, test generation, execution discipline | BU |
 | `osp-experiment` | Build the instrument, run, measure, and analyze an experiment | EX |
 | `osp-integrated-acceptance` | `baseline` mode: record the behavior baseline before structural batches | BL |
-| `osp-wizard` | A credential, CI, or migration step must be performed by a human | WZ |
 | `serena` | Optional read-only symbol navigation before broad file reads | SR |
 
 ## Identity

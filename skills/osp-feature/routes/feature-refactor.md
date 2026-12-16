@@ -14,17 +14,17 @@ Shared gates live in
 | 1 | intake | router | Parent work item `K<n>`, size T-large, route refactor | intake | No |
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition`; parent Spec + PRD; TRD when a major route change appears; requirement commit | requirement commit + framing tickets | Yes |
 | 3 | refactor discovery | architect | `osp-refactor` Step 1: target-area map, callers, data flow, tests, `file:line` evidence, impact radius, and `## Refactor brief`; Serena when available, else file reads + grep | discovery | No |
-| 4 | target design | architect or algo-designer | Architecture content: `osp-codebase-design` + `osp-architecture-design` + ADR(s) with plain-language summary + SAD/change-level TRD deltas. Algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note. `osp-prototype` only when a question cannot be settled on paper | delta | No |
+| 4 | target design | architect or algo-designer | Architecture content: `osp-codebase-design` + `osp-architecture-design` + ADR(s) with plain-language summary + SAD/change-level TRD deltas. Algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note. The `osp-codebase-design` prototype recipe (`../../osp-codebase-design/references/prototype.md`) only when a question cannot be settled on paper | delta | No |
 | 5 | behavior baseline | engineer + architect | `osp-integrated-acceptance` baseline mode (`refactor`): `## Behavior baseline` in the Spec | baseline | No |
 | 6 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD or Algorithm Note consistency where those documents exist) | design review | No |
 | 7 | target decision | client (PM presents) | One-way target ticket; ADR or Algorithm Note accepted; plain-language summary referenced | decision | Yes |
-| 8 | structural batches | engineer | `osp-implement-spec` refactor mode: expand -> migrate -> contract tickets on the parent branch; baseline green after every batch | per batch | No |
+| 8 | structural batches | engineer | `osp-build` implement-spec recipe (`../../osp-build/references/implement-spec.md`) refactor mode: expand -> migrate -> contract tickets on the parent branch; baseline green after every batch | per batch | No |
 | 9 | behavior tickets | engineer | The Feature's behavior change as one or more final behavior tickets planned by `osp-tickets`: each runs `osp-build` TDD RED -> GREEN plus its Spec acceptance criteria, baseline green after every ticket; never hidden inside a structural ticket | behavior review | No |
 | 10 | verify | engineer | Baseline verify + behavior evidence | verify | No |
 | 11 | review | reviewer | `osp-code-review` refactor lens for structural batches; full review for the behavior tickets | review | No |
 | 12 | propagation | architect or algo-designer | `osp-propagate`: change TRD / SAD views + decision log / ADR links / docs index / module map updated | propagation | No |
 | 13 | post-propagation review | reviewer | `osp-doc-review`: second `## Document review` verdict | design review | No |
-| 14 | integrated acceptance | router + client (PM presents) | `osp-integrated-acceptance` refactor mode + `osp-merge`: tickets done, baseline verify, structure goal, behavior acceptance, one merge+accept ticket | integrated acceptance + merge | Yes |
+| 14 | integrated acceptance | router + client (PM presents) | `osp-integrated-acceptance` refactor mode + the `osp-pr` merge recipe (`../../osp-pr/references/merge.md`): tickets done, baseline verify, structure goal, behavior acceptance, one merge+accept ticket | integrated acceptance + merge | Yes |
 | 15 | writeback + close | pm / reviewer; router closes | Parent done gate | done | No |
 
 Worker order: `PM -> architect or algo-designer -> engineer -> reviewer -> PM`.
@@ -59,7 +59,8 @@ framing -> behavior baseline -> scan -> target design -> design review
 - **Design review**: `osp-doc-review` checks the durable documents in scope; when
   the project uses SAD/ADR, it also checks SAD-vs-latest-decision consistency and
   the ADR plain-language summary; no open Blocker/High.
-- **Structural batches**: `osp-implement-spec` refactor mode; expand -> migrate
+- **Structural batches**: the `osp-build` implement-spec recipe in refactor
+  mode; expand -> migrate
   -> contract on one parent branch; no child Ks; the baseline stays green after
   every batch.
 - **Behavior/fix tickets**: `osp-tickets` plans one or more final behavior
@@ -72,7 +73,7 @@ framing -> behavior baseline -> scan -> target design -> design review
 - **Post-propagation review**: `osp-doc-review` again; no open Blocker/High.
 - **Integrated acceptance**: `osp-integrated-acceptance` refactor mode checks
   the ticket set, baseline verify, structure goal, and the final behavior/fix
-  evidence, then prepares the merge+accept ticket; `osp-merge` merges.
+  evidence, then prepares the merge+accept ticket; the `osp-pr` merge recipe merges.
 - A standalone behavior-preserving refactor is not a work type; it is absorbed
   by the T-large Feature/Bug refactor lane. A public API/schema/data change is
   a Feature or Bug whose delivery includes the architecture design stage.

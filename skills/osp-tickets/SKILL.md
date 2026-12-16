@@ -15,7 +15,7 @@ Decide whether and how to decompose a work item into slices or behavior tickets 
   bug-refactor, after structural batches (one or more behavior tickets in the
   parent Spec); and mvp-greenfield stage 12 decomposition (slice validity; the
   route keeps the child caps).
-- Not for ticket-graph execution (`osp-implement-spec`), size grading
+- Not for ticket-graph execution (the `osp-build` implement-spec recipe), size grading
   (`osp-triage`), TDD and route sizing (`osp-build`), or dispatch mechanics
   (the shared dispatch contract, `../osp-workflow/dispatch.md`).
 
@@ -27,8 +27,8 @@ Decide whether and how to decompose a work item into slices or behavior tickets 
    [ADR 2026-12-16](../../../docs/adr/2026-12-16-osp-tickets-decomposition-skill.md).
    Ownership boundaries: osp-tickets owns decomposition triggers, slice
    validity, the wide-refactor exception, coverage, skeleton fields, and slice
-   ordering; ticket-graph execution stays in `osp-implement-spec`
-   (`../osp-build/SKILL.md`); TDD, route sizing, and parent-branch mode stay in
+   ordering; ticket-graph execution stays in the `osp-build` implement-spec
+   recipe (`../osp-build/references/implement-spec.md`); TDD, route sizing, and parent-branch mode stay in
    `osp-build`; size rubrics and MVP child caps stay in `osp-triage` and the MVP
    route; dispatch mechanics stay in the shared dispatch contract
    (`../osp-workflow/dispatch.md`).
@@ -107,8 +107,8 @@ Decide whether and how to decompose a work item into slices or behavior tickets 
 ## Stop
 
 - Stop at the decomposition decision: no implementation, no dispatch execution,
-  no size re-grade. Implementation belongs to `osp-build` /
-  `osp-implement-spec`; dispatch execution belongs to the shared dispatch
+  no size re-grade. Implementation belongs to `osp-build` (including its
+  implement-spec recipe); dispatch execution belongs to the shared dispatch
   contract (`../osp-workflow/dispatch.md`); size re-grade belongs to
   `osp-triage`.
 - No new client gate: existing framing/decision tickets carry any client

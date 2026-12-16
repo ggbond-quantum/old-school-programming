@@ -22,7 +22,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 |---|---|---|---|---|---|
 | 1 | intake | router | Work item `K<n>`, size T-medium, route agile | intake | No |
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition`; PRD, TRD when a major route change appears, and Spec (framing baseline); requirement commit | requirement commit + framing tickets | Yes |
-| 3 | design deltas | pm (PRD phase via osp-prd), then architect or algo-designer (PM-dispatched) | Architecture content: `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design` + SAD/change-TRD deltas; downstream consequences go to the change TRD `## Downstream deltas`. Algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note. | design deltas recorded | One-way doors only |
+| 3 | design deltas | pm (PRD phase via osp-prd), then architect or algo-designer (PM-dispatched) | Architecture content: the `osp-codebase-design` domain-modeling recipe (`../../osp-codebase-design/references/domain-modeling.md`) -> `osp-codebase-design` -> `osp-architecture-design` + SAD/change-TRD deltas; downstream consequences go to the change TRD `## Downstream deltas`. Algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note. | design deltas recorded | One-way doors only |
 | 4 | document convergence | PM; architect or algo-designer finalizes | One pass per document: one Spec pass, one PRD pass, one TRD/SAD or Algorithm Note finalization; one review covers all | convergence | No |
 | 5 | decomposition | pm (worker lead) | `osp-tickets`: slice into sequential child Specs (Child delivery, `parent: K<n>`) or record "no slice"; decision recorded in `.osp/plan.md` | decomposition recorded | No |
 | 6 | implement | engineer (PM-dispatched) | `osp-build` (full plan if over the threshold, TDD loop); one handoff per slice; files and evidence reported to the PM | review baseline | No |
@@ -49,8 +49,9 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 
 ## Child delivery (parent: K<n>)
 
-A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
-`osp-implement-spec` in parent-branch mode (`../../osp-workflow/delivery-git.md`):
+A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build`
+(implement-spec recipe, `../../osp-build/references/implement-spec.md`) in
+parent-branch mode (`../../osp-workflow/delivery-git.md`):
 commits land on the parent branch in sequence, the Feature's project verification
 runs after the child, and no per-child branch or merge is created. The parent
 returns to `review`.

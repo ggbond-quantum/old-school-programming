@@ -67,8 +67,9 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 
 ## Child delivery (parent: K<n>)
 
-A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
-`osp-implement-spec` in parent-branch mode (`../../osp-workflow/delivery-git.md`):
+A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build`
+(implement-spec recipe, `../../osp-build/references/implement-spec.md`) in
+parent-branch mode (`../../osp-workflow/delivery-git.md`):
 commits land on the parent branch in sequence, the Bug baseline `verify` runs
 after the child, and no per-child branch or merge is created. The parent returns
 to `review`.

@@ -130,14 +130,11 @@ whitelist; any role may use any capability in `.osp/capabilities.md`.
 
 ## Work logs
 
-`.osp/roles/<id>/worklog.jsonl`, one object per line:
-
-```json
-{"date":"YYYY-MM-DD","summary":"what changed","files":["a","b"],"commit_hash":"<hash>","session":"docs/specs/<file>.md"}
-```
+`.osp/roles/<id>/worklog.jsonl`, one object per line; the record schema (v2)
+is owned by [skills/osp-workflow/worklog.md](skills/osp-workflow/worklog.md).
 
 Role definitions live in `roles/`; worklogs live in `.osp/roles/`. `.osp/roles.db`
-is frozen legacy data and is no longer written.
+was removed in K81.
 
 ## Commit and evidence gates
 

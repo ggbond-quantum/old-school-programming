@@ -133,7 +133,7 @@ def test_propagate_contract_updates_sad_and_docs_index():
         assert token in text, token
 
 
-def test_integrated_acceptance_contract_leaves_merge_to_osp_merge():
+def test_integrated_acceptance_contract_leaves_merge_to_the_pr_merge_recipe():
     text = read("skills/osp-integrated-acceptance/SKILL.md")
     for token in (
         "evidence table",
@@ -141,7 +141,7 @@ def test_integrated_acceptance_contract_leaves_merge_to_osp_merge():
         "`verify`",
         "SAD/change-TRD",
         "merge+accept ticket",
-        "`osp-merge`",
+        "merge recipe",
     ):
         assert token in text, token
 

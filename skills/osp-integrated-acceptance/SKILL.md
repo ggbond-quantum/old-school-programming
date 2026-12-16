@@ -23,7 +23,7 @@ Prove that the integrated parent result meets the parent criteria and the mainli
 6. Check the change-level TRD when a major technical route changed. Check the SAD views, decision log, living documents, and docs index only where the project uses them and the change affects them; a document type the project does not use is not applicable. When durable documents changed, the post-propagation `osp-doc-review` has no open Blocker/High. Run `python scripts/osp_sad_check.py` when the version pair moved.
 7. Check that `osp-code-review` has no open Blocker/High and that the parent diff contains only the intended child work and writeback.
 8. Prepare one merge+accept ticket: summary, evidence, merge danger (door and blast radius), SAD/change-TRD and ADR links, commit list, review verdicts, and residual risks.
-9. The client accepts in one checkpoint (for an MVP, personally runs the demo). `osp-merge` performs the merge; the router closes the parent.
+9. The client accepts in one checkpoint (for an MVP, personally runs the demo). The `osp-pr` merge recipe (`../osp-pr/references/merge.md`) performs the merge; the router closes the parent.
 10. Output shape: write the `## Integrated acceptance` section in the parent Spec with the columns `| Parent criterion | Child/commit | Command/observation | Result |`; for a T-large parent replace `Child/commit` with `Ticket/commit` and add the behavior-contract, structure-goal, and final behavior/fix evidence; for an MVP parent add the clean-environment quickstart result, the SAD/PRD consistency result, and the client demo record.
 11. Outputs: `## Integrated acceptance` in the parent Spec; the evidence table and the SAD/change-TRD check; one merge+accept ticket and the acceptance record.
 

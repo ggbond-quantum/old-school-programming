@@ -1,4 +1,4 @@
-"""Skill surface: 38 registered skills, phase labels, merged references, contracts."""
+"""Skill surface: 37 registered skills, phase labels, merged references, contracts."""
 
 from pathlib import Path
 
@@ -27,7 +27,6 @@ PHASES = {
         "osp-correct-course",
         "osp-retrospective",
         "osp-party-mode",
-        "osp-wizard",
         "osp-tickets",
     ),
     "Design & refactoring": (
@@ -69,7 +68,14 @@ MERGED = {
 }
 
 CONTRACTS = ("worklog",)
-REMOVED = ("osp-doc", "osp-product-brief", "osp-prfaq", "osp-ux", "osp-dispatch")
+REMOVED = (
+    "osp-doc",
+    "osp-product-brief",
+    "osp-prfaq",
+    "osp-ux",
+    "osp-dispatch",
+    "osp-wizard",
+)
 
 TRIGGERS = {
     "osp-algorithm": ("algorithm", "pseudocode", "complexity"),
@@ -107,7 +113,6 @@ TRIGGERS = {
     "osp-triage": ("triage", "dispatch"),
     "osp-watchdog": ("watchdog", "gate health", "circuit"),
     "osp-why": ("explain", "block"),
-    "osp-wizard": ("wizard", "human"),
     "serena": ("code intelligence", "read-only"),
 }
 
@@ -120,7 +125,7 @@ def description(name):
     raise AssertionError(f"{name}: no description")
 
 
-def test_exactly_the_38_expected_skills_are_registered():
+def test_exactly_the_37_expected_skills_are_registered():
     names = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
     expected = {name for names in PHASES.values() for name in names}
     assert names == expected, names ^ expected

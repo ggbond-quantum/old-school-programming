@@ -84,11 +84,11 @@ intake -> problem definition / Bug framing -> behavior baseline -> scan
 - `osp-doc-review` checks the SAD against the latest accepted decision before
   the target decision and after propagation.
 - A T-large Feature/Bug is one parent branch with a structural ticket set and a
-  final behavior/fix batch; there are no child Ks. `osp-build` /
-  `osp-implement-spec` run in refactor mode.
+  final behavior/fix batch; there are no child Ks. The `osp-build`
+  implement-spec recipe runs in refactor mode.
 - `osp-propagate` updates the change TRD, SAD views/decision log, and docs
   index; `osp-integrated-acceptance` prepares the merge+accept ticket, and
-  `osp-merge` merges.
+  the `osp-pr` merge recipe merges.
 - An MVP runs an inline greenfield recon, has no behavior baseline, and
   decomposes into one foundation child plus vertical slices; it produces the
   living PRD, the living SAD at `0.1.0`, a change TRD, and ADR(s) with the

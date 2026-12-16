@@ -43,8 +43,8 @@ Hard rules: never list a file as written if it was not; never claim a git summar
 
 ### Handoff
 
-- Empty project (0 directories, 0 files) or no code files → `/osp-help`; the MVP route is reached through `/osp-triage`.
-- Code files present, or the answer is unclear → `/osp-help`; use `/osp-status` for "where am I".
+- Empty project (0 directories, 0 files) or no code files → `/osp-status` help (`../osp-status/references/help.md`); the MVP route is reached through `/osp-triage`.
+- Code files present, or the answer is unclear → `/osp-status` help; use `/osp-status` for "where am I".
 - Refresh → continue the original task; if there is none, use `/osp-status`.
 - Do not recommend `/osp-arm` on a first initialization.
 

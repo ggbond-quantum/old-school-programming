@@ -14,17 +14,17 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 3 | MVP scope | pm (worker lead) | In/out list, success metric, demo path -> PRD phase feature list + phase table + parent Spec acceptance themes | delta + G2 | Yes (G2) |
 | 4 | greenfield recon | architect | Repository, documents, toolchain, external dependencies, reference implementations, constraints, and unknowns; every claim cites a reachable source; no invented import graph | recon | No |
 | 5 | UX contract (conditional) | pm | `osp-prd` only when the MVP has a user-visible interface -> phase behavior and flows in the PRD | delta | No |
-| 6 | domain model | architect | `osp-domain-modeling` -> `docs/CONTEXT.md` + SAD delta proposal | delta | No |
+| 6 | domain model | architect | the `osp-codebase-design` domain-modeling recipe (`../../osp-codebase-design/references/domain-modeling.md`) -> `docs/CONTEXT.md` + SAD delta proposal | delta | No |
 | 7 | initial codebase design | architect | `osp-codebase-design` blank-slate mode -> module map and seams -> SAD 05/08 + TRD module chapter | delta | No |
 | 8 | architecture bootstrap | architect | `osp-architecture-design` bootstrap mode -> SAD at `0.1.0`; full change TRD; ADR(s) with plain-language summary; decision-log seed | delta | No |
 | 9 | algorithm design (conditional) | algo-designer (PM-dispatched) | When the MVP has algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note draft; otherwise a recorded design waiver | delta | No |
 | 10 | design review | reviewer | `osp-doc-review`: SAD/PRD/TRD/ADR and Algorithm Note consistency where those documents exist; no open Blocker/High | design review | No |
 | 11 | architecture decision | client (PM presents) | One-way-door ticket referencing the ADR summary and the SAD `0.1.0` | decision (G3) | Yes |
 | 12 | decomposition | worker lead + architect | `osp-tickets` slice validity; one foundation child + 2-5 vertical-slice children, total <=6; child Spec skeletons; parent child index; board `parent` | decomposition | No |
-| 13 | child delivery | each child's roles (PM-dispatched) | `feature-agile.md` + `osp-build`/`osp-implement-spec` parent-branch mode; foundation first; verification stays green | per child | No |
+| 13 | child delivery | each child's roles (PM-dispatched) | `feature-agile.md` + `osp-build` parent-branch mode (implement-spec recipe, `../../osp-build/references/implement-spec.md`); foundation first; verification stays green | per child | No |
 | 14 | propagation | architect or algo-designer | `osp-propagate`: SAD views/decision log, PRD, TRD, ADR links, docs index, module map; stale-reference sweep | propagation | No |
 | 15 | post-propagation review | reviewer | `osp-doc-review` second verdict | design review | No |
-| 16 | integrated acceptance | router + client (PM presents) | `osp-integrated-acceptance` mvp mode + `osp-merge`: evidence table, full suite, clean-environment quickstart, SAD/PRD consistency, `osp_sad_check`, docs index check, client demo; one merge | acceptance + merge (G4) | Yes |
+| 16 | integrated acceptance | router + client (PM presents) | `osp-integrated-acceptance` mvp mode + the `osp-pr` merge recipe (`../../osp-pr/references/merge.md`): evidence table, full suite, clean-environment quickstart, SAD/PRD consistency, `osp_sad_check`, docs index check, client demo; one merge | acceptance + merge (G4) | Yes |
 | 17 | writeback and close | pm / reviewer; router closes | Parent done gate | done | No |
 
 Worker order: `PM -> architect or algo-designer -> engineer -> reviewer -> PM`.
@@ -71,10 +71,10 @@ reads the ADR from the worktree. Child delivery follows the same flow.
 
 `osp-codebase-design` blank-slate mode, `osp-architecture-design` bootstrap
 mode, and `osp-integrated-acceptance` mvp mode. `algo-designer` is dispatched
-only when the MVP has algorithm content. `osp-problem-definition`,
-`osp-domain-modeling`, `osp-prd`, `osp-doc-review`, `osp-build` (full,
-implement-spec, and TDD contract), `osp-propagate`, and `osp-merge` are reused
-unchanged.
+only when the MVP has algorithm content. `osp-problem-definition`, the
+`osp-codebase-design` domain-modeling recipe, `osp-prd`, `osp-doc-review`,
+`osp-build` (full, implement-spec, and TDD contract), `osp-propagate`, and the
+`osp-pr` merge recipe are reused unchanged.
 
 ## Decomposition and foundation
 
@@ -155,7 +155,7 @@ The parent row moves to `done` only when all hold:
 - Size rubric: `../../osp-triage/triage.md`
 - Agile child lane: `../../osp-feature/routes/feature-agile.md`
 - Decomposition: `../../osp-tickets/SKILL.md`
-- Lane skills: `osp-codebase-design`, `osp-architecture-design`,
-  `osp-domain-modeling`, `osp-prd`, `osp-doc-review`, `osp-propagate`,
+- Lane skills: `osp-codebase-design` (incl. domain-modeling),
+  `osp-architecture-design`, `osp-prd`, `osp-doc-review`, `osp-propagate`,
   `osp-integrated-acceptance`
 - Attention tickets: `/osp-attention`

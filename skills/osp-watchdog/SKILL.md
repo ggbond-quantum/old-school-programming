@@ -59,7 +59,7 @@ Checks are scoped to what the project opted into. A project without a Git reposi
 
 **Weekly review:** `osp_metrics.py weekly` reports attention (open tickets, oldest, queue, slots), flow (status/type counts, done in window, stale doing, worklog entries), and quality (docs index, gated commits vs archives, bypass suspects, failure classes). The report ends with the three retro prompts. The weekly review is read-only; a monthly review picks **one** process change.
 
-**Cleanup and plugin:** `osp_cleanup.py plan` lists generated legacy paths; `apply` deletes only `.osp/context/graphs/`, `.osp/context/metrics/`, `build/`, `plugin/`, `role-server.log`, `role-server.pid`, and `.screenshots/`. Protected paths (`docs/`, `roles/`, worklogs, the board, the inbox, the state, the digest, scripts, tests, skills, templates, rules) are never deleted. The frozen `.osp/roles.db` needs `--include-frozen-db`. After cleanup:
+**Cleanup and plugin:** `osp_cleanup.py plan` lists generated legacy paths; `apply` deletes only `.osp/context/graphs/`, `.osp/context/metrics/`, `build/`, `plugin/`, `role-server.log`, `role-server.pid`, and `.screenshots/`. Protected paths (`docs/`, `roles/`, worklogs, the board, the inbox, the state, the digest, scripts, tests, skills, templates, rules) are never deleted. After cleanup:
 
 ```
 python scripts/osp_package.py --out plugin --install --install-root <temp>

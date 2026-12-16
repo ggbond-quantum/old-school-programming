@@ -120,7 +120,7 @@ def test_session_model():
 def test_ownership_boundaries():
     text = flat(REF)
     for token in (
-        "osp-implement-spec",
+        "implement-spec",
         "osp-build",
         "osp-triage",
         "dispatch.md",

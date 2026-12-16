@@ -1,4 +1,4 @@
-"""osp-help: the static beginner guide for four workflows and two reviews."""
+"""osp-status help: the static beginner guide for four workflows and two reviews."""
 
 from pathlib import Path
 

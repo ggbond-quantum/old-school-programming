@@ -143,7 +143,7 @@ Each role's `## Skills` table names the skills it may invoke.
 - Router (AM) → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md` + the PM brief; `osp-triage` / `osp-attention` / `osp-board` / `osp-pr` / `osp-integrated-acceptance`
 - Worker lead (PM) → the active PRD/Spec + the worker role packages + the item worktree; `osp-problem-definition` / `osp-prd` / `osp-spec` / `osp-feature` / `osp-bug` / `osp-experiment` / `osp-mvp` / `osp-receive-review`
 - Decision lead (architect / algo-designer) → SAD + ADRs or the Algorithm Note + `docs/CONTEXT.md`
-- Engineer → SAD crosscutting concepts + change TRD + the active Spec (+ `features.md` for flows); `osp-build` (full, implement-spec, TDD contract, test generation) / `osp-experiment` / `osp-wizard`
+- Engineer → SAD crosscutting concepts + change TRD + the active Spec (+ `features.md` for flows); `osp-build` (full, implement-spec, TDD contract, test generation) / `osp-experiment`
 - Architect → SAD + ADRs + `docs/CONTEXT.md`; `osp-architecture` / `osp-architecture-design` / `osp-codebase-design` / `osp-adr` / `osp-trd` / `osp-sad` / `osp-refactor` / `osp-propagate`
 - Algorithm designer → the Algorithm Note + the metric/baseline section; `osp-algorithm`
 - Reviewer → SAD views + the active Spec's acceptance criteria + the requirement commit diff; `osp-code-review` / `osp-doc-review`
@@ -316,9 +316,9 @@ leave minutes under `docs/meetings/` (template `templates/process/minutes.md`), 
 conclusions reach an ADR only through the route-lead handoff to the owning writer skill
 ([ADR: roundtable and minutes](adr/2026-12-05-roundtable-and-minutes.md)).
 
-The architecture design stage uses `osp-codebase-design`, `osp-domain-modeling`,
-and `osp-architecture-design`; `osp-prd` phase behavior and `osp-prototype`
-complete the stage. `osp-architecture` is a teaching review of diagrams, not a
+The architecture design stage uses `osp-codebase-design` (with its
+domain-modeling and prototype recipes) and `osp-architecture-design`; `osp-prd`
+phase behavior completes the stage. `osp-architecture` is a teaching review of diagrams, not a
 design stage. The architect is the sole
 SAD/change-TRD writer and merges each skill's delta; `docs/CONTEXT.md` holds the
 domain glossary.
@@ -352,9 +352,9 @@ boundary cases route to Feature, Bug, or Architecture.
 
 The implementation stage uses `osp-build` for one Spec/change or a ticket
 frontier; its core loop is test-driven development (red → green, one vertical
-slice at a time), and test generation is a mode of the same skill. `osp-wizard`
-covers human-only steps. Implementation stops at `built`/`review`; merge and
-acceptance are separate gates.
+slice at a time), and test generation is a mode of the same skill. For a
+human-only step, record the step and open an attention ticket. Implementation
+stops at `built`/`review`; merge and acceptance are separate gates.
 
 Review uses `osp-code-review` (Standards/Structure lenses, quick/thorough,
 Blocker/High/Medium/Low) and `osp-receive-review`; T-large design review uses
@@ -418,7 +418,7 @@ the three retro prompts; the monthly review picks one process change.
 `scripts/osp_cleanup.py` removes only generated legacy paths
 (`.osp/context/graphs/`, `.osp/context/metrics/`, `build/`, `plugin/`, old
 server logs and screenshots), never docs, roles, worklogs, the board, or the
-inbox; the frozen `roles.db` needs `--include-frozen-db`. Rebuild and reinstall
+inbox. Rebuild and reinstall
 the plugin with `python scripts/osp_package.py --install`.
 
 ## Bootstrap contract (Phase 3)
