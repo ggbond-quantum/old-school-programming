@@ -127,10 +127,10 @@ always project-level. Legacy plugin copies are detected and removed only with
    directories are pruned after a successful install. The package ships
    `skills/`, `roles/`, `templates/`, `rules/`, `scripts/`, assets, and both
    plugin manifests.
-3. **Project bootstrap** — `/osp-bootstrap` or `python scripts/osp_bootstrap.py`
-   records install steps and executes verify steps into
-   `.osp/bootstrap/contract.md`; trajectory evidence is append-only and
-   gitignored.
+3. **Project bootstrap** — `/osp-init` (bootstrap mode) or
+   `python scripts/osp_bootstrap.py` records install steps and executes verify
+   steps into `.osp/bootstrap/contract.md`; trajectory evidence is append-only
+   and the whole `.osp/bootstrap/` directory is gitignored.
 4. **Project state** — `python scripts/osp_init.py` creates or refreshes the
    `.osp/` layout and the context digests. It never overwrites customized roles
    on install.
