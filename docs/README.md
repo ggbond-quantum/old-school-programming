@@ -272,8 +272,9 @@ the latest thread events in the bounded brief.
 
 `/osp-status` in help mode is a static, user-invoked beginner guide to the four workflows and two teaching reviews; use
 `/osp-status` for state and `/osp-why` for explanations; `/osp-why` also
-answers term or concept questions from `docs/CONTEXT.md` and proposes a
-glossary delta when a term is missing.
+answers term or concept questions from `docs/CONTEXT.md`; a missing project
+term gets a glossary delta proposal, while an industry-general term is
+answered from general knowledge without a delta.
 
 The four user-facing workflows are `osp-feature`, `osp-bug`, `osp-experiment`,
 and `osp-mvp`;
