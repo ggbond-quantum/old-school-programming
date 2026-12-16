@@ -33,6 +33,7 @@ OSP_OUT = "OSP_OUT_OF_SCOPE"
 OSP_HASH = "OSP_UNREQUESTED_HASH"
 OSP_DEPS = "OSP_DEPS_NEED_APPROVAL"
 OSP_GATE = "OSP_EVIDENCE_GATE"
+OSP_HAND_EDIT = "OSP_STATE_HAND_EDIT"
 
 
 def project_dir(payload):
@@ -101,6 +102,23 @@ def collect_paths(tool_input):
 
     walk(None, tool_input or {})
     return found
+
+
+def is_single_writer_state(root, path):
+    """True for machine-owned state: the kanban and role worklog files.
+
+    Scripts (osp_board.py / osp_events.py) are the only writers; agent
+    Write/Edit-family tools must go through them.
+    """
+    fn = norm(root, path)
+    if fn == norm(root, osp_path(root, "kanban.md")):
+        return True
+    roles = norm(root, osp_path(root, "roles")) + os.sep
+    suffix = os.sep + "worklog.jsonl"
+    if fn.startswith(roles) and fn.endswith(suffix):
+        role = fn[len(roles):-len(suffix)]
+        return bool(role) and os.sep not in role
+    return False
 
 
 def serialize(obj):
@@ -196,9 +214,15 @@ def on_pre_tool_use(root, payload):
 
     decision, reason = None, None
 
+    # Single-writer state (deny tier): kanban/worklog are script-owned.
+    tool_lower = str(tool).lower()
+    if ("write" in tool_lower or "edit" in tool_lower) and files:
+        if any(is_single_writer_state(root, f) for f in files):
+            decision, reason = "deny", OSP_HAND_EDIT
+
     # Boundary check (deny tier)
     scope = contract.get("files_scope")
-    if scope and files:
+    if decision is None and scope and files:
         for f in files:
             fn = norm(root, f)
             if not any(
@@ -224,10 +248,15 @@ def on_pre_tool_use(root, payload):
     })
 
     if decision and mode == "ARMED":
+        if reason == OSP_HAND_EDIT:
+            detail = ("machine-owned state; write via scripts/osp_events.py "
+                      "or scripts/osp_board.py")
+        else:
+            detail = "boundary block (resolution via /osp-why)"
         return {"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": decision,
-            "permissionDecisionReason": f"{reason}: boundary block (resolution via /osp-why)",
+            "permissionDecisionReason": f"{reason}: {detail}",
         }}
     return {}
 

@@ -92,6 +92,73 @@ def test_armed_scope_resolves_paths_against_project_root(
     assert out == {}
 
 
+@pytest.mark.parametrize(
+    "state_path",
+    (".osp/kanban.md", ".osp/roles/engineer/worklog.jsonl"),
+)
+@pytest.mark.parametrize("tool", ("Write", "Edit", "MultiEdit", "NotebookEdit"))
+def test_hand_edit_of_machine_state_is_denied_in_armed(tmp_path, state_path, tool):
+    from scripts import osp_hook as hooks
+
+    (tmp_path / ".osp").mkdir()
+    (tmp_path / ".osp" / "contract.json").write_text(
+        json.dumps({"mode": "ARMED", "hash": "allow"}), encoding="utf-8"
+    )
+    out = hooks.on_pre_tool_use(
+        str(tmp_path),
+        {"tool_name": tool, "tool_input": {"file_path": state_path}},
+    )
+
+    decision = out["hookSpecificOutput"]
+    assert decision["permissionDecision"] == "deny"
+    assert "OSP_STATE_HAND_EDIT" in decision["permissionDecisionReason"]
+    assert "osp_events.py" in decision["permissionDecisionReason"]
+
+
+def test_hand_edit_is_recorded_but_not_blocked_in_observing(tmp_path):
+    from scripts import osp_hook as hooks
+
+    (tmp_path / ".osp").mkdir()
+    (tmp_path / ".osp" / "contract.json").write_text(
+        json.dumps({"mode": "OBSERVING"}), encoding="utf-8"
+    )
+    out = hooks.on_pre_tool_use(
+        str(tmp_path),
+        {"tool_name": "Edit",
+         "tool_input": {"file_path": ".osp/roles/am/worklog.jsonl"}},
+    )
+
+    assert out == {}
+    lines = (tmp_path / ".osp" / "ledger.jsonl").read_text(
+        encoding="utf-8").splitlines()
+    record = json.loads(lines[-1])
+    assert record["would_block"] is True
+    assert record["reason"] == "OSP_STATE_HAND_EDIT"
+    assert record["mode"] == "OBSERVING"
+
+
+@pytest.mark.parametrize(
+    ("tool", "path"),
+    (("Read", ".osp/kanban.md"),
+     ("Write", "docs/notes.md"),
+     ("Write", ".osp/roles/am/notes.md"),
+     ("Write", ".osp/roles/am/deep/worklog.jsonl")),
+)
+def test_hand_edit_ban_ignores_reads_and_unrelated_paths(tmp_path, tool, path):
+    from scripts import osp_hook as hooks
+
+    (tmp_path / ".osp").mkdir()
+    (tmp_path / ".osp" / "contract.json").write_text(
+        json.dumps({"mode": "ARMED", "hash": "allow"}), encoding="utf-8"
+    )
+    out = hooks.on_pre_tool_use(
+        str(tmp_path),
+        {"tool_name": tool, "tool_input": {"file_path": path}},
+    )
+
+    assert out == {}
+
+
 def test_handle_dispatches_post_tool_use(tmp_path):
     from scripts import osp_hook as hooks
 
