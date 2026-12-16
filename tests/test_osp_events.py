@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from scripts import osp_board, osp_events, osp_roles
 
 
@@ -186,6 +188,7 @@ def test_escalation_blocks_the_item_and_opens_one_incident(tmp_path):
     assert osp_events.board_item(root, "K41")["status"] == "blocked"
     assert osp_events.load_tickets(root)["D1"]["type"] == "incident"
     assert records(root)[-1]["decision"] == "escalation"
+    assert records(root)[-1]["event"] == "escalation"
 
     again, error = osp_events.apply(
         root, "escalation", item="K41", role="engineer",
@@ -226,6 +229,7 @@ def test_merge_requires_an_approved_ticket_and_records_once(tmp_path):
     line = records(root, "am")[-1]
     assert line["commit"] == "deadbeef"
     assert line["decision"] == "merge"
+    assert line["event"] == "merge"
     assert "merge=deadbeef" in osp_events.board_item(root, "K41")["note"]
     index = root / ".osp" / "docs" / "index.jsonl"
     assert index.is_file()
@@ -311,3 +315,103 @@ def test_recover_rehydrates_refs_tickets_and_orphans(tmp_path):
         "item": "K41", "orca_session_id": "orca:run/R1/dispatch/w1"}]
     assert result["slots"] == {"used": 1, "open_tickets": ["D1"]}
     assert result["orphans"] == result["orca_session_ids"]
+
+
+def _write_raw_worklog(root, role, records_list):
+    path = root / ".osp" / "roles" / role / "worklog.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "\n".join(json.dumps(record) for record in records_list) + "\n",
+        encoding="utf-8")
+
+
+def test_events_write_the_event_field(tmp_path):
+    root = make_project(tmp_path)
+    osp_events.apply(root, "worker-start", item="K41", role="engineer",
+                     run="R1", dispatch="w1")
+    osp_events.apply(root, "worker-done", item="K41", role="engineer",
+                     run="R1", dispatch="w1", summary="module built",
+                     commit="abc1234", evidence="pytest -q -> 1 passed")
+    osp_events.apply(root, "ask", item="K41", role="engineer",
+                     question="Reuse?", authority="within", answer="yes")
+    assert [line["event"] for line in records(root)] == [
+        "worker-start", "worker-done", "ask"]
+
+
+def test_legacy_prefix_records_still_dedup(tmp_path):
+    root = make_project(tmp_path)
+    ref = "orca:run/R1/dispatch/w1"
+    _write_raw_worklog(root, "engineer", [
+        {"date": "2026-12-01T10:00", "role_id": "engineer", "item": "K41",
+         "summary": "worker-start: legacy", "orca_session_id": ref},
+        {"date": "2026-12-01T11:00", "role_id": "engineer", "item": "K41",
+         "summary": "worker-done: legacy", "orca_session_id": ref,
+         "commit": "abc1234", "evidence": "pytest -q -> 1 passed"},
+    ])
+    result, error = osp_events.apply(
+        root, "worker-start", item="K41", role="engineer", run="R1",
+        dispatch="w1")
+    assert error is None
+    assert result["status"] == "already-recorded"
+    result, error = osp_events.apply(
+        root, "worker-done", item="K41", role="engineer", run="R1",
+        dispatch="w1", summary="again", commit="abc1234",
+        evidence="pytest -q -> 2 passed")
+    assert error is None
+    assert result["status"] == "already-recorded"
+    assert len(records(root)) == 2  # legacy bytes untouched, nothing appended
+
+
+def test_recover_detects_orphans_from_legacy_prefix_records(tmp_path):
+    root = make_project(tmp_path)
+    ref = "orca:run/R1/dispatch/w1"
+    osp_events._set_note(root, "K41", "dispatch", ref)
+    _write_raw_worklog(root, "engineer", [
+        {"date": "2026-12-01T10:00", "role_id": "engineer", "item": "K41",
+         "summary": "worker-start: legacy", "orca_session_id": ref},
+    ])
+    result = osp_events.recover(root)
+    assert result["orphans"] == [{"item": "K41", "orca_session_id": ref}]
+
+
+@pytest.mark.parametrize("files", (
+    ["a.py,b.py"],
+    ["a.py\nb.py"],
+    ["f%d.py" % index for index in range(9)],
+    ["E:/abs/a.py"],
+))
+def test_worker_done_refuses_malformed_files(tmp_path, files):
+    root = make_project(tmp_path)
+    result, error = osp_events.apply(
+        root, "worker-done", item="K41", role="engineer", run="R1",
+        dispatch="w1", summary="module built", files=files,
+        commit="abc1234", evidence="pytest -q -> 1 passed")
+    assert result is None
+    assert error.startswith("REFUSED:")
+    assert records(root) == []
+
+
+@pytest.mark.parametrize("commit", ("xyz1234", "abc12", "ABC1234"))
+def test_worker_done_refuses_a_non_hex_commit(tmp_path, commit):
+    root = make_project(tmp_path)
+    result, error = osp_events.apply(
+        root, "worker-done", item="K41", role="engineer", run="R1",
+        dispatch="w1", summary="module built", commit=commit,
+        evidence="pytest -q -> 1 passed")
+    assert result is None
+    assert "hex" in error
+    assert records(root) == []
+
+
+def test_append_worklog_refuses_worker_done_without_evidence(tmp_path):
+    root = make_project(tmp_path)
+    with pytest.raises(ValueError, match="evidence"):
+        osp_events._append_worklog(root, "engineer", "K41", "worker-done: x",
+                                   commit="abc1234", event="worker-done")
+
+
+def test_append_worklog_refuses_an_empty_decision(tmp_path):
+    root = make_project(tmp_path)
+    with pytest.raises(ValueError, match="decision"):
+        osp_events._append_worklog(root, "engineer", "K41", "ask: x",
+                                   decision="")

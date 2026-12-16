@@ -10,7 +10,8 @@ every consumer reads them through this module, which normalizes any
 generation into the canonical v2 view.
 
 Canonical v2 keys: `date`, `role_id`, `item`, `summary`, `files`, `commit`,
-`evidence`, `session`, `spec`, `orca_session_id`, `worktree_id`, `decision`.
+`evidence`, `session`, `spec`, `orca_session_id`, `worktree_id`, `decision`,
+`event` (the osp_events event name; older records normalize to "").
 
 Legacy key mapping (resolved here, and only here):
   `commit_hash` -> `commit`            (v2 rename)
@@ -28,7 +29,7 @@ from pathlib import Path
 
 V2_KEYS = ("date", "role_id", "item", "summary", "files", "commit",
            "evidence", "session", "spec", "orca_session_id",
-           "worktree_id", "decision")
+           "worktree_id", "decision", "event")
 
 
 def role_id_from_path(path):
@@ -64,6 +65,7 @@ def normalize_record(record, path=None):
                                or record.get("session_ref") or ""),
         "worktree_id": record.get("worktree_id") or "",
         "decision": record.get("decision"),
+        "event": str(record.get("event") or ""),
     }
 
 

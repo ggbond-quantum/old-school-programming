@@ -129,21 +129,61 @@ def _set_note(root, item, key, value):
     return False
 
 
+def _validate_worklog(event, files, commit, evidence, decision):
+    """Refuse malformed delivery facts before they reach the worklog.
+
+    New writes only; records already on disk are history and never migrate.
+    """
+    entries = list(files or [])
+    if len(entries) > 8:
+        raise ValueError(
+            "REFUSED: worklog files list exceeds 8 entries "
+            "(the commit-history archive keeps the full list)")
+    for entry in entries:
+        text = str(entry)
+        if "," in text or "\n" in text or "\r" in text:
+            raise ValueError(
+                "REFUSED: worklog files entries must be single paths: %r"
+                % text)
+    normalized, error = _normalize_paths(entries)
+    if error:
+        raise ValueError(error)
+    commit = str(commit or "").strip()
+    if commit and not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+        raise ValueError(
+            "REFUSED: commit must be 7-40 hex characters: %r" % commit)
+    if event == "worker-done" and not str(evidence or "").strip():
+        raise ValueError("REFUSED: worker-done needs non-empty evidence")
+    if decision is not None and not str(decision).strip():
+        raise ValueError("REFUSED: a decision record needs a non-empty decision")
+    return normalized
+
+
+def _is_event_record(record, name, prefix):
+    """Match new records by the event field, legacy records by summary prefix."""
+    event = record.get("event") or ""
+    if event:
+        return event == name
+    return str(record.get("summary") or "").startswith(prefix)
+
+
 def _append_worklog(root, role, item, summary, files=None, commit="",
                     evidence="", session="", spec="", orca_session_id="",
-                    worktree_id="", decision=None):
+                    worktree_id="", decision=None, event=""):
     """Append one schema-v2 worklog record (append-only, never a rewrite).
 
     Machine fields are auto-filled here: `role_id` derives from the worklog
     file path; `orca_session_id` and `worktree_id` arrive from the dispatch
     context when the caller has one. An empty `item` records as `ad-hoc`.
+    Delivery facts are validated first; a violation raises ValueError.
     """
+    normalized = _validate_worklog(event, files, commit, evidence, decision)
     record = {
         "date": datetime.now().strftime("%Y-%m-%dT%H:%M"),
         "role_id": osp_worklog.role_id_from_path(_worklog_path(root, role)),
         "item": str(item).strip() or "ad-hoc",
         "summary": summary,
-        "files": list(files or []),
+        "files": normalized,
         "commit": commit,
         "evidence": evidence,
         "session": session,
@@ -151,6 +191,7 @@ def _append_worklog(root, role, item, summary, files=None, commit="",
         "orca_session_id": orca_session_id,
         "worktree_id": worktree_id,
         "decision": decision,
+        "event": event,
     }
     _append_jsonl(_worklog_path(root, role), record)
     return record
@@ -313,7 +354,7 @@ def _apply_worker_start(root, item, role, run, dispatch, orca_session_id,
     existing = next((record for record in _worklog_records(root, role)
                      if record.get("item") == item
                      and record.get("orca_session_id") == ref
-                     and str(record.get("summary") or "").startswith("worker-start")),
+                     and _is_event_record(record, "worker-start", "worker-start")),
                     None)
     if existing:
         return {"event": "worker-start", "status": "already-recorded",
@@ -322,7 +363,7 @@ def _apply_worker_start(root, item, role, run, dispatch, orca_session_id,
     record = _append_worklog(
         root, role, item, "worker-start: " + text,
         session=session, orca_session_id=ref, evidence=evidence,
-        worktree_id=worktree_id,
+        worktree_id=worktree_id, event="worker-start",
     )
     _set_note(root, item, "dispatch", ref)
     return {"event": "worker-start", "status": "recorded",
@@ -350,7 +391,7 @@ def _apply_worker_done(root, item, role, run, dispatch, orca_session_id,
                      if record.get("item") == item
                      and record.get("orca_session_id") == ref
                      and record.get("commit") == commit
-                     and str(record.get("summary") or "").startswith("worker-done")),
+                     and _is_event_record(record, "worker-done", "worker-done")),
                     None)
     if existing:
         return {"event": "worker-done", "status": "already-recorded",
@@ -358,7 +399,7 @@ def _apply_worker_done(root, item, role, run, dispatch, orca_session_id,
     record = _append_worklog(
         root, role, item, "worker-done: " + str(summary).strip(),
         files=normalized, commit=commit, evidence=evidence,
-        orca_session_id=ref,
+        orca_session_id=ref, event="worker-done",
     )
     _set_note(root, item, "done", commit[:12])
     return {"event": "worker-done", "status": "recorded",
@@ -389,7 +430,8 @@ def _apply_ask(root, item, role, question, authority, answer, options,
         if existing:
             return {"event": "ask", "status": "already-recorded",
                     "ticket": None}, None
-        record = _append_worklog(root, role, item, summary, decision=answer)
+        record = _append_worklog(root, role, item, summary, decision=answer,
+                                 event="ask")
         return {"event": "ask", "status": "recorded", "ticket": None,
                 "worklog": record}, None
     existing = _open_ticket(root, item, question)
@@ -434,7 +476,8 @@ def _apply_escalation(root, item, role, summary, options, evidence,
                      and record.get("summary") == "escalation: " + summary), None)
     if existing is None:
         _append_worklog(root, role, item, "escalation: " + summary,
-                        evidence=evidence, decision="escalation")
+                        evidence=evidence, decision="escalation",
+                        event="escalation")
     return {"event": "escalation", "status": "recorded",
             "ticket": ticket["id"], "blocked": True}, None
 
@@ -451,7 +494,7 @@ def _apply_merge(root, item, role, branch, main, merge_commit, ticket,
     existing = next((record for record in _worklog_records(root, role)
                      if record.get("item") == item
                      and record.get("commit") == merge_commit
-                     and str(record.get("summary") or "").startswith("merge ")),
+                     and _is_event_record(record, "merge", "merge ")),
                     None)
     if existing:
         return {"event": "merge", "status": "already-recorded",
@@ -460,7 +503,7 @@ def _apply_merge(root, item, role, branch, main, merge_commit, ticket,
         root, role, item, "merge %s into %s" % (branch, main or "main"),
         commit=merge_commit,
         evidence=evidence or ("merge gate: %s approved" % ticket),
-        session=session, decision="merge",
+        session=session, decision="merge", event="merge",
     )
     _set_note(root, item, "merge", merge_commit[:12])
     try:
@@ -481,24 +524,27 @@ def apply(root, event, item="", role="am", run="", dispatch="",
           worktree_id=""):
     """Apply one event to files; return (result, None) or (None, refusal)."""
     root = Path(root).resolve()
-    if event == "worker-start":
-        return _apply_worker_start(root, item, role, run, dispatch,
-                                   orca_session_id, summary, session, evidence,
-                                   worktree_id=worktree_id)
-    if event == "worker-done":
-        return _apply_worker_done(root, item, role, run, dispatch,
-                                  orca_session_id, summary, files, commit,
-                                  evidence)
-    if event == "ask":
-        return _apply_ask(root, item, role, question, authority, answer,
-                          options, recommendation, evidence, reversibility,
-                          default_action)
-    if event == "escalation":
-        return _apply_escalation(root, item, role, summary, options, evidence,
-                                 reversibility, default_action)
-    if event == "merge":
-        return _apply_merge(root, item, role, branch, main, merge_commit,
-                            ticket, session, evidence)
+    try:
+        if event == "worker-start":
+            return _apply_worker_start(root, item, role, run, dispatch,
+                                       orca_session_id, summary, session,
+                                       evidence, worktree_id=worktree_id)
+        if event == "worker-done":
+            return _apply_worker_done(root, item, role, run, dispatch,
+                                      orca_session_id, summary, files, commit,
+                                      evidence)
+        if event == "ask":
+            return _apply_ask(root, item, role, question, authority, answer,
+                              options, recommendation, evidence, reversibility,
+                              default_action)
+        if event == "escalation":
+            return _apply_escalation(root, item, role, summary, options,
+                                     evidence, reversibility, default_action)
+        if event == "merge":
+            return _apply_merge(root, item, role, branch, main, merge_commit,
+                                ticket, session, evidence)
+    except ValueError as exc:
+        return None, str(exc)
     return None, ("REFUSED: unknown event %r (use %s)"
                   % (event, " | ".join(EVENTS)))
 
@@ -524,10 +570,10 @@ def recover(root):
     orphans = []
     for ref in refs:
         started = any(record.get("orca_session_id") == ref["orca_session_id"]
-                      and str(record.get("summary") or "").startswith("worker-start")
+                      and _is_event_record(record, "worker-start", "worker-start")
                       for record in records)
         done = any(record.get("orca_session_id") == ref["orca_session_id"]
-                   and str(record.get("summary") or "").startswith("worker-done")
+                   and _is_event_record(record, "worker-done", "worker-done")
                    for record in records)
         if started and not done:
             orphans.append(ref)

@@ -53,7 +53,7 @@ def raw_records(root, role="engineer"):
 
 V2_KEYS = {"date", "role_id", "item", "summary", "files", "commit",
            "evidence", "session", "spec", "orca_session_id", "worktree_id",
-           "decision"}
+           "decision", "event"}
 
 
 def test_worker_done_writes_a_schema_v2_record(tmp_path):
@@ -82,6 +82,8 @@ def test_worker_done_writes_a_schema_v2_record(tmp_path):
     assert done["spec"] == ""
     assert done["session"] == ""
     assert done["decision"] is None
+    assert done["event"] == "worker-done"
+    assert records[0]["event"] == "worker-start"
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", records[0]["date"])
 
 
@@ -116,14 +118,16 @@ def test_normalize_record_resolves_all_generations():
     assert view["date"] == "2026-10-28"  # date-only passes through raw
     assert view["item"] == "K12"
     assert view["role_id"] == ""  # legacy records carry no role_id
+    assert view["event"] == ""  # legacy records carry no event field
     assert set(view) == V2_KEYS
 
     v2 = {"date": "2026-12-06T10:32", "role_id": "engineer", "item": "K68",
           "summary": "shipped", "files": ["b.py"], "commit": "abc7788",
           "evidence": "pytest -q -> 1 passed", "session": "docs/specs/x.md",
           "spec": "docs/specs/x.md", "orca_session_id": "orca:run/R2/dispatch/w2",
-          "worktree_id": "folder:9", "decision": None}
+          "worktree_id": "folder:9", "decision": None, "event": "worker-done"}
     view = osp_worklog.normalize_record(v2)
+    assert view["event"] == "worker-done"
     assert view["commit"] == "abc7788"
     assert view["orca_session_id"] == "orca:run/R2/dispatch/w2"
     assert view["date"] == "2026-12-06T10:32"
