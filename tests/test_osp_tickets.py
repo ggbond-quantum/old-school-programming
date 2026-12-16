@@ -113,8 +113,38 @@ def test_session_model():
         "sequentially",
         "one writer per worktree",
         "never gets its own K number, branch, or worktree",
+        "One slice = one session",
+        "T-medium, T-large, and MVP alike",
+        "the parent's verification runs after each slice",
+        "the parent merges once at close",
     ):
         assert token in text, token
+
+
+def test_unified_slice_dispatch_pointers():
+    dispatch = flat("skills/osp-workflow/dispatch.md")
+    assert "is not dispatched" not in dispatch
+    assert "slice session model" in dispatch
+    assert "../osp-tickets/SKILL.md" in dispatch
+    git = flat("skills/osp-workflow/delivery-git.md")
+    assert "any child Spec/plan carrying `parent: K<n>`" in git
+    assert "an MVP child Spec/plan carries" not in git
+    for rel in (
+        "skills/osp-build/SKILL.md",
+        "skills/osp-build/references/implement-spec.md",
+    ):
+        text = flat(rel)
+        assert "child of a T-large" not in text, rel
+        assert "T-medium, T-large, or MVP" in text, rel
+    impl = flat("skills/osp-build/references/implement-spec.md")
+    assert "and no worktree" not in impl
+    assert "parent item's worktree" in impl
+
+
+def test_bug_refactor_gates_carry_defect_path_exception():
+    bug = read("skills/osp-bug/routes/bug-refactor.md")
+    gates = bug.split("## T-large refactor lane gates", 1)[1]
+    assert "except the marked defect path" in gates
 
 
 def test_ownership_boundaries():
