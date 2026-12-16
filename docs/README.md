@@ -422,15 +422,6 @@ server logs and screenshots), never docs, roles, worklogs, the board, or the
 inbox. Rebuild and reinstall
 the plugin with `python scripts/osp_package.py --install`.
 
-## Bootstrap contract (Phase 3)
-
-`/osp-init` in bootstrap mode (or `python scripts/osp_bootstrap.py`) distills repo setup
-into `.osp/bootstrap/contract.md`: install steps (recorded only — side-effectful,
-never auto-run) and verify steps (really executed, real exit codes). Freshness
-evidence is append-only in `.osp/bootstrap/trajectory.jsonl` (gitignored).
-Failed verifies enter an agent-driven repair loop — budget 5 attempts, then
-BLOCKED escalation. L0 boundary: line-scan only — no AST, no container isolation.
-
 ## Module analysis (external, since 2026-12-01)
 
 Import-graph decomposition and partition evaluation are no longer part of OSP.

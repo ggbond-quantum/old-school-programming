@@ -63,8 +63,7 @@ One portable package for Trae, Claude Code, and Codex.
 
 - `skills/` — the build skill with its execution discipline, the workflow
   skill, role skills,
-  and the documented skills (init / status / why / arm / doc / board /
-  bootstrap).
+  and the documented skills (init / status / why / arm / doc / board).
 - `roles/` (role definitions; worklogs live in `.osp/roles/`),
   `templates/`, `rules/`, `scripts/` — the full OSP payload.
 - `.trae-plugin/plugin.json` — Trae manifest; `.claude-plugin/plugin.json` —

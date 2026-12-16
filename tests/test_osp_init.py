@@ -142,7 +142,6 @@ def test_lazy_directories_are_not_precreated(tmp_path, monkeypatch):
     _run_init(monkeypatch, project, home, appdata)
 
     assert not (project / ".osp" / "roles").exists()
-    assert not (project / ".osp" / "bootstrap").exists()
 
 
 def test_no_git_does_not_claim_a_git_summary(tmp_path, monkeypatch):

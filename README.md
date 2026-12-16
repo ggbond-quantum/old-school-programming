@@ -185,7 +185,6 @@ scripts/
 ├── osp_install.py             # project wiring (hooks + Git hooks)
 ├── osp_package.py             # plugin package
 ├── osp_init.py                # L0 state + structure map + capabilities
-├── osp_bootstrap.py           # setup/verify contract
 ├── osp_board.py               # optional internal board helper
 └── osp_capabilities.py        # capability scan
 templates/                     # Plan / ADR / Spec / PRD / TRD templates

@@ -64,7 +64,6 @@ GITIGNORE_LINES = [
     ".osp/state.md",
     ".osp/ledger.jsonl",
     ".osp/plan.md",
-    ".osp/bootstrap/",
     ".osp/context/graphs/",
     ".osp/context/metrics/",
     ".osp/capabilities.md",

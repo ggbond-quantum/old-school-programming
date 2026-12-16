@@ -1,22 +1,22 @@
 ---
 name: osp-init
-description: '[Process & team] Initialize or reconfigure OSP: state, integrity, bootstrap contract, project context, and role customization.'
+description: '[Process & team] Initialize or reconfigure OSP: state, integrity, project context, and role customization.'
 ---
 
 # OSP Init
 
-Initialize or reconfigure OSP: state, integrity, bootstrap contract, project context, and role customization.
+Initialize or reconfigure OSP: state, integrity, project context, and role customization.
 
 ## Trigger
 
-- Initialize or reconfigure OSP: state, integrity, bootstrap contract, project context, and role customization.
+- Initialize or reconfigure OSP: state, integrity, project context, and role customization.
 - The SessionStart hook says the project is not initialized; `.osp/` is missing or incomplete.
 - The project structure changed and the architecture digest is stale.
 - Not for dependency analysis, project scaffolding, or installing OSP into another project.
 
 ## Procedure
 
-This is the full mode; `bootstrap`, `customize`, and `project-context` are Recipes.
+This is the full mode; `customize` and `project-context` are Recipes.
 
 ### Preflight (required)
 
@@ -52,7 +52,6 @@ Hard rules: never list a file as written if it was not; never claim a git summar
 
 | Recipe | Read when |
 |---|---|
-| `references/bootstrap.md` | Bootstrap contract mode: run the L0 contract, verify steps, and compare a refresh |
 | `references/customize.md` | Role customization mode: the smallest approved edit to one role package |
 | `references/project-context.md` | Project-context mode: build, adopt, refresh, record, or audit the managed context block |
 

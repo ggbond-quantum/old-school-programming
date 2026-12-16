@@ -185,7 +185,6 @@ standard-library Python.
 | `osp_install.py` | Install hooks and runtime config into a project. |
 | `osp_package.py` | Build the portable plugin tree and install it into the local registry. |
 | `osp_hook.py` | Host hook entry: SessionStart, PreToolUse, PostToolUse, Stop. |
-| `osp_bootstrap.py` | Distill install/verify steps into `.osp/bootstrap/contract.md`. |
 | `version.py` | The single shipped version constant. |
 
 ### BB5 — Runtime state (`.osp/`)

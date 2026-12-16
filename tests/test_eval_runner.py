@@ -53,7 +53,6 @@ def test_bad_hook_results_do_not_abort_later_cases(tmp_path, monkeypatch, capsys
         return SimpleNamespace(returncode=returncode, stdout=stdout)
 
     monkeypatch.setattr(run_evals, "CASES_DIR", str(tmp_path))
-    monkeypatch.setattr(run_evals, "BOOT_CASES", [])
     monkeypatch.setattr(run_evals.subprocess, "run", fake_run)
 
     with pytest.raises(SystemExit) as exit_info:
