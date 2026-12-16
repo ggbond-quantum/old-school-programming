@@ -8,7 +8,8 @@ A role writes ``.osp/commit-request.json`` and the main agent sets
 - pre-commit: require an approved request, non-empty evidence, and staged files
   exactly matching the request;
 - commit-msg: require the commit message to match the request message;
-- post-commit: archive the request under ``.osp/commit-history/``.
+- post-commit: archive the request under ``.osp/commit-history/`` and derive
+  the delivery worklog record + kanban done note (best-effort, idempotent).
 
 Standard library only. The gate fails closed for a missing or invalid request.
 """
@@ -156,6 +157,49 @@ def commit_msg(root, message_file):
             + "\n  ".join(findings))
 
 
+def derive_delivery(root, data):
+    """Derive the worklog record and kanban done note from a consumed request.
+
+    Best-effort: any failure is a stderr warning, never a block. Idempotent
+    per (item, commit). The worklog files list is capped at 8 entries; the
+    commit-history archive keeps the full list. Nothing is staged — the
+    derived state rides the next .osp state batch commit.
+    """
+    try:
+        item = str(data.get("item") or "").strip()
+        role = str(data.get("role") or "").strip()
+        if not item or not role:
+            return
+        proc = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            capture_output=True, text=True, timeout=30,
+        )
+        if proc.returncode != 0:
+            print("OSP commit gate: cannot resolve HEAD; delivery derivation "
+                  "skipped", file=sys.stderr)
+            return
+        commit = proc.stdout.strip()
+        try:
+            from scripts import osp_events
+        except ImportError:  # hook execution: scripts dir on sys.path
+            import osp_events
+        if osp_events.evidence_for_commit(root, item, commit):
+            return
+        osp_events._append_worklog(
+            root, role, item,
+            "worker-done: " + str(data.get("message") or "").strip(),
+            files=list(data.get("files") or [])[:8], commit=commit,
+            evidence=str(data.get("evidence") or ""),
+            session=str(data.get("session") or ""),
+            event="worker-done",
+        )
+        if osp_events.board_item(root, item) is not None:
+            osp_events._set_note(root, item, "done", commit[:7])
+    except Exception as exc:
+        print(f"OSP commit gate: delivery derivation skipped: {exc}",
+              file=sys.stderr)
+
+
 def post_commit(root):
     """Archive a consumed request; a missing request is a warning, not a block."""
     path = Path(root) / REQUEST
@@ -182,6 +226,7 @@ def post_commit(root):
         raise GateError(f"OSP_COMMIT_GATE: cannot archive the request: {exc}")
     print(f"OSP commit gate: archived {target.relative_to(root).as_posix()}",
           file=sys.stderr)
+    derive_delivery(root, data)
 
 
 def main(argv=None):

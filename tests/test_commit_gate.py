@@ -119,6 +119,100 @@ def test_post_commit_archives_the_request(tmp_path, capsys):
     assert json.loads(archived[0].read_text(encoding="utf-8"))["role"] == "engineer"
 
 
+def seed_commit(root):
+    stage(root, "seed.txt")
+    subprocess.run(["git", "commit", "-m", "chore: seed"], cwd=root,
+                   check=True, capture_output=True)
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root,
+                          capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+def worklog_lines(root, role="engineer"):
+    path = root / ".osp" / "roles" / role / "worklog.jsonl"
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in
+            path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def test_post_commit_derives_worklog_and_done_note(tmp_path, capsys):
+    from scripts import osp_board, osp_events
+
+    root = make_repo(tmp_path)
+    head = seed_commit(root)
+    osp_board.save(root, [{"id": "K7", "title": "t", "status": "doing",
+                           "spec": "", "owner": "-", "type": "feature",
+                           "note": ""}])
+    write_request(root, item="K7")
+    code, _ = run(root, "post-commit", capsys=capsys)
+    assert code == 0
+
+    lines = worklog_lines(root)
+    assert len(lines) == 1
+    record = lines[0]
+    assert record["event"] == "worker-done"
+    assert record["item"] == "K7"
+    assert record["commit"] == head
+    assert record["summary"] == "worker-done: fix: example"
+    assert record["files"] == ["a.py"]
+    assert record["evidence"] == "uv run pytest -q -> 1 passed"
+    assert f"done={head[:7]}" in osp_board.load(root)[0]["note"]
+    # the merge gate's evidence lookup accepts the derived record
+    assert osp_events.evidence_for_commit(root, "K7", head) is not None
+
+
+def test_post_commit_derivation_is_idempotent(tmp_path, capsys):
+    from scripts import osp_board
+
+    root = make_repo(tmp_path)
+    seed_commit(root)
+    osp_board.save(root, [{"id": "K7", "title": "t", "status": "doing",
+                           "spec": "", "owner": "-", "type": "feature",
+                           "note": ""}])
+    write_request(root, item="K7")
+    assert run(root, "post-commit", capsys=capsys)[0] == 0
+    write_request(root, item="K7", evidence="second run")
+    assert run(root, "post-commit", capsys=capsys)[0] == 0
+    assert len(worklog_lines(root)) == 1
+
+
+def test_post_commit_derivation_failure_never_blocks(tmp_path, capsys,
+                                                     monkeypatch):
+    from scripts import osp_events
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("worklog disk on fire")
+
+    monkeypatch.setattr(osp_events, "_append_worklog", boom)
+    root = make_repo(tmp_path)
+    seed_commit(root)
+    write_request(root, item="K7")
+    code, output = run(root, "post-commit", capsys=capsys)
+    assert code == 0
+    assert "derivation skipped" in output
+    assert list((root / ".osp" / "commit-history").glob("*.json"))
+
+
+def test_post_commit_caps_worklog_files_at_eight(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    seed_commit(root)
+    files = [f"f{i}.py" for i in range(10)]
+    write_request(root, item="K7", files=files)
+    assert run(root, "post-commit", capsys=capsys)[0] == 0
+    assert worklog_lines(root)[0]["files"] == files[:8]
+    archived = list((root / ".osp" / "commit-history").glob("*.json"))
+    assert json.loads(archived[0].read_text(encoding="utf-8"))["files"] == files
+
+
+def test_post_commit_without_item_skips_derivation(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    seed_commit(root)
+    write_request(root)  # no item key
+    assert run(root, "post-commit", capsys=capsys)[0] == 0
+    assert worklog_lines(root) == []
+
+
 def test_request_paths_must_be_relative(tmp_path, capsys):
     root = make_repo(tmp_path)
     write_request(root, files=["/etc/passwd"])
