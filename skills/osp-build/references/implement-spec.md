@@ -41,9 +41,10 @@ carry it, do not paste it.
 - Implementers are sequential bounded subagents; one writer per workspace.
 - No parallel writes in one workspace; only the work-item branch merges to
   `main`, once at close.
-- A child Spec (`parent: K<n>`) never uses the worktree path; parent-branch mode
-  overrides with the worker lead's post-review batch on the parent branch and no
-  worktree.
+- A child Spec (`parent: K<n>`) runs in the parent item's worktree on the
+  parent branch; parent-branch mode keeps the worker lead's post-review batch
+  and creates no child worktree. One slice = one fresh engineer window
+  (`--chat new`), serial, per the `../../osp-tickets/SKILL.md` session model.
 - No subagent capability: report the blocker and stop; there is no solo
   fallback and the gates stay the same.
 - The worker lead owns the board, commit requests, and the batch; the engineer
@@ -52,9 +53,10 @@ carry it, do not paste it.
 
 ## Parent-branch mode
 
-When the Spec or plan carries `parent: K<n>`, this is a child of a T-large
-parent; the shared rules are owned by `osp-build` ("Parent-branch mode").
-Ticket deltas:
+When the Spec or plan carries `parent: K<n>`, it is a child slice of a parent
+item (T-medium, T-large, or MVP); the execution steps are owned by `osp-build`
+("Parent-branch mode") and the slice session model by
+`../../osp-tickets/SKILL.md`. Ticket deltas:
 
 - All tickets land on the one parent branch (`feat/K<n>-<slug>`,
   `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`); no per-child merge and no per-ticket

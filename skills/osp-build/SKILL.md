@@ -35,7 +35,10 @@ The Spec is the sole source of truth for scope and acceptance; `references/execu
 
 ### Parent-branch mode
 
-When the Spec or plan carries `parent: K<n>`, this is a child of a T-large parent:
+When the Spec or plan carries `parent: K<n>`, it is a child slice of a parent
+item (T-medium, T-large, or MVP). The slice session model — one slice, one
+fresh engineer window in the item worktree, serial — is owned by
+`../osp-tickets/SKILL.md`. Execution steps:
 
 - Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>`, `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`); if either is missing, stop and ask the worker lead; do not invent a branch.
 - Do not commit; report the child's files and evidence. The worker lead commits the post-review batch on the parent branch. Do not create a child branch, a worktree, or a per-child merge.
