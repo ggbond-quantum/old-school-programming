@@ -278,17 +278,20 @@ def test_each_route_names_its_own_workflow_as_loader():
         assert "loaded by `osp-workflow`" not in text, route
 
 
-def test_all_roles_carry_preflight_and_routing_gap():
-    role_files = sorted((REPO / "roles").glob("*/SKILL.md"))
+def test_roles_are_persona_only_and_contracts_carry_routing_gap():
+    role_files = sorted((REPO / "roles").glob("*/SOUL.md"))
     # K79 merged osp-architect; K92 merged r-analyst into pm; K106 removed
-    # b-analyst, ux-designer, and the retired dev package.
+    # b-analyst, ux-designer, and the retired dev package. Role packages are
+    # persona-only; procedures live in skills/.
     assert len(role_files) == 8
     for path in role_files:
-        text = path.read_text(encoding="utf-8")
-        assert "## Preflight (required)" in text, path
-        assert "ROUTING_GAP" in text, path
-        assert "BLOCKED: missing" in text, path
-        assert text.index("## Preflight (required)") < text.index("## On Activation")
+        assert not (path.parent / "SKILL.md").exists(), path
+    dispatch = (REPO / "skills" / "osp-workflow" / "dispatch.md").read_text(
+        encoding="utf-8")
+    assert "ROUTING_GAP" in dispatch
+    protocol = (REPO / "skills" / "osp-workflow" / "protocol.md").read_text(
+        encoding="utf-8")
+    assert "BLOCKED: missing" in protocol
 
 
 def test_init_and_evals_document_the_routing_layer():

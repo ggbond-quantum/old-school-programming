@@ -70,10 +70,10 @@ the `osp-build` execution discipline rather than defining a second TDD spec.
 
 ## S6 — Role packages and self-contained briefs
 
-A role is a two-file package (`roles/<id>/SOUL.md`, `SKILL.md`), not an
+A role is a persona-only package (`roles/<id>/SOUL.md`), not an
 agent identity. `SOUL.md` carries the persona and the `## Skills` table;
-`SKILL.md` carries the procedure. Before dispatch, the dispatching lead
-assembles a role package,
+operating procedures live in `skills/osp-*/SKILL.md`. Before dispatch, the
+dispatching lead assembles the role persona,
 the work-item context, and a task brief that the worker can execute without
 reading the whole repository or asking the human. A delivery worker may `ask`
 only its lead (the PM, or the router for the item branch); it never talks to the

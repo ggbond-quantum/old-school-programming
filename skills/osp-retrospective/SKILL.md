@@ -3,7 +3,7 @@ name: osp-retrospective
 description: '[Process & team] Review a completed Spec and its evidence; produce a sourced retrospective with actions and a verdict.'
 ---
 
-# Retrospective (OSP)
+# Retrospective
 
 Review a completed Spec and its evidence; produce a sourced retrospective with actions and a verdict.
 

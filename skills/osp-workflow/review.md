@@ -77,7 +77,7 @@ lane routes.
 | Low | Naming, style, minor duplication, optional improvement | Record or defer |
 
 `false` / `maybe-false` are verification conclusions, not severities. The
-producing role follows `osp-receive-review`; the reviewer does not edit code.
+producing role follows `osp-receive-review`.
 No open Blocker/High at merge; no open High at acceptance; every Medium is fixed
 or deferred with an owner.
 

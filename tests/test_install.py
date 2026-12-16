@@ -81,7 +81,7 @@ def test_install_seeds_missing_roles_without_copying_worklogs(tmp_path):
 
     engineer = target / "roles" / "engineer"
     assert (engineer / "SOUL.md").is_file()
-    assert (engineer / "SKILL.md").is_file()
+    assert not (engineer / "SKILL.md").exists()
     worklog = target / ".osp" / "roles" / "engineer" / "worklog.jsonl"
     assert worklog.read_text(encoding="utf-8") == ""
     assert "engineer" in result["seeded_roles"]

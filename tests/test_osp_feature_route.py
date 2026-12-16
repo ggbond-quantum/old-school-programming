@@ -53,8 +53,8 @@ def test_problem_definition_marks_the_t_medium_baseline():
 
 
 def test_worker_lead_points_at_the_handoff_budget_owner():
-    # K138: the full budget lives in dispatch.md (asserted above); the worker
-    # lead keeps a one-line pointer, not a second copy.
-    text = flat("roles/pm/SKILL.md")
-    assert "skills/osp-workflow/dispatch.md" in text
+    # K138: the full budget lives in dispatch.md (asserted above); the
+    # worker-lead duties reference it by name, not a second copy.
+    text = flat("skills/osp-workflow/dispatch.md")
+    assert "Worker-lead duties" in text
     assert "Stage convergence and handoff budget" in text

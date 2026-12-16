@@ -33,7 +33,8 @@ run this pipeline. Every workflow starts with `/osp-triage`; the type -> workflo
 table and size rubrics live in `osp-triage`. Route files own the type-specific
 stage tables; the numbered gates below are shared.
 
-0. **Load the route lead** — read `SOUL.md`, then `SKILL.md`. The router (`am`)
+0. **Load the route lead** — read the lead's `SOUL.md` persona; operating
+   procedures live in the skills (`skills/osp-*/SKILL.md`). The router (`am`)
    runs intake and hands the item to the worker lead (`pm`). The Orca adapter
    (`dispatch.md`) is the only multi-agent transport.
 0a. **Watchdog** — `/osp-watchdog` before dispatch and at each checkpoint.
@@ -51,9 +52,9 @@ stage tables; the numbered gates below are shared.
 4. **Session checklist and board** — refresh `.osp/plan.md` with Task / Spec /
     Board / Stage / Type / Owner / Attention budget, mirror the
     criteria, and keep `.osp/state.md` and the board row in step.
-5. **Role cast** — read `roles/<id>/SOUL.md` and `SKILL.md` from the OSP bundle
-    in that order for every specialist under consideration; a host project does
-    not need a project-level `roles/` directory. Never dispatch a role you have
+5. **Role cast** — read `roles/<id>/SOUL.md` from the OSP bundle for every
+    specialist under consideration; the role's procedures live in its
+    `## Skills` rows (`skills/osp-*/SKILL.md`). Never dispatch a role you have
     not read. During implementation, wake `ui-designer` when the request touches
     user interfaces, 3D modeling, or game assets.
 6. **Capability routing** — read `.osp/capabilities.md` and match the task by
@@ -75,11 +76,9 @@ stage tables; the numbered gates below are shared.
 9. **Review** — the reviewer verifies the worktree against the requirement
     commit, the Spec criteria, and the evidence; the worker lead does no
     self-review.
-10. **Commit batch** — the requirement artifact is committed first; after a
-    passing review the worker lead commits architecture documents,
-    implementation documents, code, then `.osp/` worklogs/board (the delivery
-    worklog records and `done=` notes are auto-derived by post-commit; the
-    state commit only batches them).
+10. **Commit batch** — requirement commit first, then the worker lead's
+    post-review batch; the commit flow, ordering, and derived-record rules:
+    `delivery-git.md`.
 11. **Merge** — the `osp-pr` merge recipe (`../osp-pr/references/merge.md`):
     gate check, mandatory merge ticket, client
     approval, local `--no-ff` merge.
@@ -87,8 +86,7 @@ stage tables; the numbered gates below are shared.
     type matrix.
 13. **Writeback and close** — update the primary document and the docs index;
     delivery worklog records are already derived by the commit gate (decision
-    records go through `scripts/osp_events.py`); check off every criterion;
-    the board row moves to `done` only when the gates pass.
+    records go through `scripts/osp_events.py`); check off every criterion.
 14. **Report** — item, commit hashes, worklog paths, attention touches used
     versus budget, remaining risks.
 15. **Never argue with the evidence gate** — finish the unchecked criteria or
@@ -111,7 +109,7 @@ The writeback set (change TRD links, SAD views/decision log, CONTEXT,
 README/module map, docs index rebuild, stale-reference sweep) is owned by
 `osp-propagate`; a new decision becomes an ADR first, never an in-place rewrite
 of a decided document. Close only after merge + acceptance + writeback, with no
-open High/Medium; the board row moves to `done` only when the gates pass.
+open High/Medium; the done-gate wording below owns the board move.
 
 ## Done gate and parent
 

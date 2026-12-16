@@ -25,17 +25,13 @@ four type workflows.
    - T-large — `routes/feature-refactor.md`: framing → behavior baseline →
      scan → target design → decision → structural batches → behavior tickets →
      propagation → integrated acceptance.
-2. T-large uses the refactor method; it does not switch type. It is one parent
-   Spec, one parent branch, and one merge, with no child Ks. Structural batches
-   are behavior-preserving; the behavior change is the final batch.
-3. Produce the artifacts: the Spec (PM, every tier), PRD overview and phase
-   (PM, T-medium and T-large), change TRD / SAD deltas / ADR(s) (architect,
-   when a technical route, SAD view, or one-way door changes), and the behavior
-   baseline (engineer + architect, T-large, before the first structural
-   change).
-4. Plan the final behavior change with `osp-tickets`
-   (`../osp-tickets/SKILL.md`); each ticket carries RED/GREEN and its Spec
-   acceptance criteria.
+2. T-large uses the refactor method without switching type; the
+   one-parent/no-child-K contract, behavior-last batching, and lane deltas
+   live in `routes/feature-refactor.md`.
+3. Artifacts follow the route stage tables and the Feature document tiers in
+   `../osp-workflow/doc-system.md`.
+4. Slice the work with `osp-tickets` (`../osp-tickets/SKILL.md`) as the routes
+   direct; ticket RED/GREEN and acceptance come from the Spec.
 5. A Feature spike creates a validation Experiment child (`osp-experiment`,
    `--parent K<feature>`, `blocked_by` the spike decision); the result returns
    to the Feature's decision, and a scope change follows the Feature's size
@@ -58,15 +54,10 @@ T-large lane skills: `osp-refactor`, `osp-doc-review`, `osp-propagate`, and
 
 ## Gates
 
-- Framing gate: `osp-problem-definition` runs before any durable document; the
-  client confirms the problem and the requirement artifact is committed.
-- Baseline gate: T-large records `## Behavior baseline` before the first
-  structural change; a red baseline blocks the structural batches.
-- Target gate: T-large designs the target before batches; a one-way target
-  needs an ADR and the client decision.
-- Behavior gate: the Feature behavior change lands as the final behavior
-  tickets, each with RED/GREEN and its Spec acceptance criteria; no structural
-  batch hides a behavior change.
+- Framing gate: `osp-problem-definition` runs before any durable document
+  (`../osp-problem-definition/SKILL.md`).
+- T-large baseline, target, and behavior gates: `routes/feature-refactor.md`
+  (Route checklist) and `../osp-refactor/references/tlarge-lane.md`.
 - Review, commit, merge+accept, and done gates: the Feature review matrix in
   `../osp-workflow/review.md` and the shared gates in
   `../osp-workflow/protocol.md`.

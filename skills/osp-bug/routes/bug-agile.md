@@ -49,9 +49,8 @@ gates, Worker order, review depth, and the commit flow are owned by
 ## Child delivery (parent: K<n>)
 
 A child Spec or plan carries `parent: K<n>` and runs in parent-branch mode
-(`../../osp-workflow/delivery-git.md`): `osp-build` commits land on the parent
-branch in sequence, the Bug baseline `verify` runs after the child, no
-per-child branch or merge is created, and the parent returns to `review`.
+(`../../osp-workflow/delivery-git.md`); the Bug baseline `verify` runs after the
+child and the parent returns to `review`.
 
 ## Route checklist
 

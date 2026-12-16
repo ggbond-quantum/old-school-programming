@@ -244,7 +244,6 @@ def test_routing_and_worker_skills_point_to_serena():
     for path in (
         "skills/osp-build/SKILL.md",
         "skills/osp-refactor/SKILL.md",
-        "roles/engineer/SKILL.md",
     ):
         text = " ".join((REPO / path).read_text(encoding="utf-8").split()).lower()
         assert "serena" in text, path

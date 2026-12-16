@@ -14,21 +14,12 @@ MVP is one of the four type workflows: the delivery workflow for a first product
 
 ## Procedure
 
-1. Entry and **Entry boundary**: run `/osp-triage` to record type `mvp`, family `delivery`, size T-large, the four-touch budget, links, and capabilities, and to create `K<n>`. The route is allowed only when all three checks pass: `.osp/` exists (run `/osp-init` first); there is no runnable product code (a `prototype/<K>-<slug>` branch does not count as product code); and no accepted product SAD exists under `docs/sad/`. A failing check refuses `mvp` and names the correct route.
-
-| Situation | Type |
-|---|---|
-| No runnable product code and no accepted product SAD | `mvp` |
-| Runnable product code exists | `feature` |
-| An accepted product SAD exists | `feature` or `bug` |
-| No code, only an architecture or algorithm review request | teaching review, not a work type |
-| A hypothesis or measurement | `experiment` |
-
-2. Size and gates: Always T-large; the Feature five-signal rubric already grades a new product as T-large, and no MVP size rubric is added. Four client touches: G1 framing, G2 MVP scope and success metric, G3 architecture one-way doors plus the SAD `0.1.0` summary, G4 integrated acceptance and merge. The workflow owns one route, `routes/mvp-greenfield.md`, the twelve-stage greenfield design and delivery path; its stage table defines the stages, owners, artifacts, gates, and human touches.
-3. Stage order: intake -> problem definition (G1) -> MVP scope (G2) -> greenfield recon -> design (UX contract conditional, domain model, initial codebase design, architecture bootstrap, algorithm design conditional) -> design review -> architecture decision (G3) -> decomposition -> child delivery -> propagation + post-propagation review -> integrated acceptance (G4) -> writeback and close. Worker order is `PM -> architect or algo-designer -> engineer -> reviewer -> PM`; the PM chooses `architect` or `algo-designer` by content, and an MVP with no algorithm content records the waiver. The parent Spec/PRD at stage 2 is the requirement commit; architecture documents stay uncommitted in the item worktree and join the delivery post-review batch after the final code review, before merge, and the G3 decision reads the ADR from the worktree.
-4. Documents and versioning: Living PRD `docs/prd/index.md` + current phase document; Living SAD `docs/sad/` at `0.1.0`; change TRD `docs/trd/<date>-<slug>/`; ADRs `docs/adr/<date>-<slug>.md`; Algorithm Note `docs/algorithms/<date>-<slug>.md` when algorithm content exists; Parent and child Specs `docs/specs/`; glossary `docs/CONTEXT.md`; a root `VERSION` file at `0.1.0` created by the foundation child. The PM is the sole living-PRD writer in bootstrap, the architect is the sole SAD/change-TRD writer, and each role writes its own Spec. The parent Spec is the primary document: MVP scope checklist, acceptance themes, child index, integration criteria.
-5. Decomposition and foundation: `osp-tickets` owns slice validity at stage 8 and the route's caps stay with the route: exactly one foundation child created first, two to five vertical-slice children after it, six children in total at most. Every child is a Feature and T-small or T-medium; a child that grows to T-large means the decomposition failed and must be split again. Children carry `parent: K<n>`, the parent Spec holds the child index and integration criteria, and one parent branch (`mvp/K<n>-<slug>`) merges once.
-6. Done definition: the parent row moves to `done` only when the walking skeleton runs; every in-scope capability is demonstrable through a real entry point (CLI, HTTP, UI, or a library's public API), not only a test path; all tests pass in a clean environment following the README quickstart in one attempt; the SAD and PRD agree with the implementation and `osp_sad_check.py` and the docs index check pass; no Blocker or High is open; the client personally runs the demo and accepts the MVP; and all children are `done`, the parent Spec's integration criteria are checked, and the parent branch is merged once.
+1. Entry and **Entry boundary**: run `/osp-triage` to record type `mvp`, family `delivery`, size T-large, the four-touch budget, links, and capabilities, and to create `K<n>`. The route is allowed only when `.osp/` exists (run `/osp-init` first), there is no runnable product code, and no accepted product SAD exists; the full checklist, prototype-branch handling, and refusal routing live in `../osp-triage/triage.md` ("MVP entry checklist").
+2. Size and gates: Always T-large; the Feature five-signal rubric already grades a new product as T-large, and no MVP size rubric is added. Four client touches: G1 framing, G2 MVP scope, G3 architecture decision, G4 acceptance + merge; the gate artifacts, commit timing, and budget live in `routes/mvp-greenfield.md` ("Client gates and budget").
+3. Stage order: intake -> problem definition -> MVP scope -> greenfield recon -> design -> design review -> architecture decision -> decomposition -> child delivery -> propagation -> integrated acceptance -> writeback and close; the twelve-stage table in `routes/mvp-greenfield.md` owns owners, artifacts, gates, worker order, and the requirement-commit/post-review-batch flow.
+4. Documents and versioning: Living PRD and phase PRD, Living SAD at `0.1.0`, change TRD, ADRs, Algorithm Note (conditional), Parent and child Specs, glossary, and a root `VERSION` file; paths, sole-writer rules, and the parent-Spec scope contract live in `routes/mvp-greenfield.md` ("Documents and versioning") and `../osp-workflow/doc-system.md`.
+5. Decomposition and foundation: `osp-tickets` owns slice validity; the foundation-plus-slices caps, child sizes, foundation acceptance, and the single `mvp/K<n>-<slug>` parent branch live in `routes/mvp-greenfield.md` ("Decomposition and foundation").
+6. Done definition: the parent closes only when the route's done checklist passes (`routes/mvp-greenfield.md`, "Done definition"): walking skeleton, clean-environment quickstart, SAD/PRD agreement, no open Blocker/High, and the client's personal demo acceptance.
 7. Lane skills: `osp-codebase-design` blank-slate mode, `osp-architecture-design` bootstrap mode, and `osp-integrated-acceptance` mvp mode; `algo-designer` is dispatched only when the MVP has algorithm content. `osp-problem-definition`, the `osp-codebase-design` domain-modeling recipe (`../osp-codebase-design/references/domain-modeling.md`), `osp-prd`, `osp-doc-review`, `osp-build`, `osp-propagate`, and the `osp-pr` merge recipe (`../osp-pr/references/merge.md`) are reused unchanged.
 
 ## Recipes
@@ -44,22 +35,14 @@ MVP is one of the four type workflows: the delivery workflow for a first product
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- Entry boundary: `.osp/` exists, no runnable product code, no accepted product SAD under `docs/sad/`; a failing check refuses `mvp`.
-- Client gates: G1 framing, G2 MVP scope and success metric, G3 architecture one-way doors plus the SAD `0.1.0` summary, G4 integrated acceptance and merge; attention budget framing 1, decision 2, merge 0 (folded into G4), acceptance 1, total 4; grill rounds are dialogue inside the G1 ticket.
+- Entry boundary: Procedure step 1 and `../osp-triage/triage.md` ("MVP entry checklist"); no MVP size rubric.
+- Client gates: G1–G4 and the four-touch budget in `routes/mvp-greenfield.md` ("Client gates and budget").
 - Supporting gates: commit and worklog timing `../osp-workflow/delivery-git.md`; review matrix `../osp-workflow/review.md`; stage handoff `../osp-workflow/dispatch.md`; document contract `../osp-workflow/doc-system.md`.
-- Entry checklist: `../osp-triage/triage.md`; no MVP size rubric.
 
 ## Stop
 
-- Product code already exists: refuse `mvp` and triage as Feature. An accepted product SAD exists: refuse `mvp` and triage as Feature or Bug.
-- `.osp/` is missing: run `/osp-init` first.
-- The client wants deployment or hosting inside the MVP: keep it out; create a Feature after acceptance.
-- A child grows to T-large: decomposition failed; split it again.
-- No subagent for the greenfield recon: report the blocker and stop; there is no solo fallback.
-- The SAD version cannot be read: block and resolve the project version source before G3.
-- The client is silent at G2, G3, or G4: block; never auto-approve.
-- The SAD and the code disagree at acceptance: block; the architect corrects the SAD first.
-- The README quickstart fails from a clean environment: MVP is not done; fix the foundation or affected child.
+- A failing entry check refuses `mvp`; triage names the correct route (`../osp-triage/triage.md`). `.osp/` missing: run `/osp-init` first.
+- Route stop conditions (deployment requests, oversized children, missing subagent capability, SAD version source, client silence, SAD/code disagreement, quickstart failure): `routes/mvp-greenfield.md` ("Stop rules").
 - No brownfield SAD bootstrap; that is a separate future work item.
 - No deployment, hosting, monitoring, or production launch inside the MVP.
 - No new document type, size rubric, server, database, console, or terminal CLI.

@@ -126,21 +126,25 @@ def test_review_owns_matrices_and_severity():
         assert token in text, token
 
 
-def test_no_role_duty_prose_in_the_shared_directory():
+def test_role_duty_detail_lives_in_the_shared_directory():
     duty_sentences = (
-        "Runs intake/triage, creates the work item and the one item branch/worktree",
-        "Owns the item from framing to the done signal: the single delivery-route client interface",
+        "intake and type/size grading, the item branch/worktree, trigger drain, the merge queue, close after the client gate",
+        "route execution from framing to the done signal, specialist dispatch, the review loop, the delivery commits",
     )
+    dispatch = norm(read(WORKFLOW / "dispatch.md"))
+    for sentence in duty_sentences:
+        assert sentence in dispatch, sentence
+    assert "### Router duties (`am`)" in dispatch
+    assert "### Worker-lead duties (`pm`)" in dispatch
+    assert "never carries router duties" in dispatch
+    worklog = norm(read(WORKFLOW / "worklog.md"))
+    assert "## Worklog two-commit checklist (advisory)" in worklog
     for path in WORKFLOW.glob("*.md"):
+        if path.name in ("dispatch.md", "worklog.md", "README.md"):
+            continue
         text = norm(read(path))
         for sentence in duty_sentences:
             assert sentence not in text, (path.name, sentence)
-    am = norm(read(REPO / "roles" / "am" / "SKILL.md"))
-    pm = norm(read(REPO / "roles" / "pm" / "SKILL.md"))
-    assert "drain external triggers, own the merge queue" in am
-    assert "from framing to the done signal" in pm
-    assert "never carry router duties" in pm
-    assert "## Worklog two-commit checklist (advisory)" in pm
 
 
 def test_readme_table_lists_exactly_the_theme_files():

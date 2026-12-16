@@ -37,8 +37,7 @@ When the same fact conflicts, the higher layer wins. Examples:
 │  ├─ adr/ prd/ specs/ trd/ algorithms/ plans/
 │  ├─ meetings/                   # roundtable minutes (type: minutes)
 │  └─ README.md                   # document-type contract
-├─ roles/<id>/                    # truth: role definitions
-│  ├─ SKILL.md
+├─ roles/<id>/                    # truth: role personas (OSP bundle)
 │  └─ SOUL.md
 ├─ experiments/K<n>-<slug>/       # experiment instrument, analysis, results, evidence.json
 └─ .osp/

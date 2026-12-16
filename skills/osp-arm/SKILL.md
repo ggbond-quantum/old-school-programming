@@ -9,7 +9,6 @@ Switch the OSP enforcement mode and boundary configuration (OBSERVING/ARMED, fil
 
 ## Trigger
 
-- Switch the OSP enforcement mode and boundary configuration (OBSERVING/ARMED, files scope, deps/hash policies); confirm each change.
 - The user wants to arm or disarm enforcement, or change one boundary field: files scope, deps policy, or hash policy.
 - Not for reading current status (`/osp-status`) or explaining a denial (`/osp-why`).
 

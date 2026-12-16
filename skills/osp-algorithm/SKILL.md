@@ -23,14 +23,9 @@ A review needs the algorithm as text pseudocode (a code block is fine) and one l
 
 1. **Read the pseudocode**: identify the signature, input and output, data structures, control flow, and assumptions the pseudocode makes. Number the steps or lines so findings can cite them.
 2. **Calibrate the context**: record the problem statement, constraints, and metric when supplied. If the metric or constraints are missing, continue but mark every affected judgment as `conditional`. Never invent the objective or the constraints.
-3. **Review the 10 dimensions**: use `references/rubric.md`; for each dimension record a row with columns `Dimension | Status | Evidence | Judgment | Suggestion`. Take status values from `references/rubric.md`. Evidence cites a step or line, not a general impression. A judgment only follows from the evidence; mark assumptions explicitly. A suggestion names the concrete edit: add a guard, change a data structure, tighten the invariant, split the step, or add the missing measurement. The rubric's "experiment evaluation rigor" dimension checks the client's claims about evidence, not the pseudocode's style; do not score the pseudocode on it.
-4. **Check correctness**: name the invariants, the termination argument, and the edge cases: empty input, single element, duplicates, negative or zero values, overflow, and the failure path. A missing termination or edge case is a high-priority issue.
-5. **Check complexity**: derive time and space complexity from the pseudocode, naming the dominant operation and the input parameter that drives it. Give the worst case and, when clear, the average or best case. If the derivation depends on an assumption, state it.
-6. **Report**: use the output template below, in the client's language. Keep the dimension order of the rubric. Select the three to five highest-impact issues; do not repeat every `not shown` row as a separate issue.
-
-### Correctness and complexity
-
-State the invariants, the termination argument, and the edge cases; give the time and space derivation with the dominant operation and the input parameter. Mark a section `conditional` when it rests on a missing metric or constraint.
+3. **Review the 10 dimensions**: use `references/rubric.md`; for each dimension record a row with columns `Dimension | Status | Evidence | Judgment | Suggestion`. Take status values from `references/rubric.md`. Evidence cites a step or line, not a general impression. A judgment only follows from the evidence; mark assumptions explicitly. A suggestion names the concrete edit: add a guard, change a data structure, tighten the invariant, split the step, or add the missing measurement. (Dimension 10 is a meta-check on the evidence claims, per the rubric.)
+4. **Check correctness and complexity**: run the rubric's correctness and complexity checklists — invariants, termination, edge cases, failure path, and the time/space derivation with the dominant operation and input parameter; a missing termination or edge case is a high-priority issue.
+5. **Report**: use the output template below, in the client's language. Keep the dimension order of the rubric. Select the highest-impact issues per the rubric's priority rule.
 
 ### Output template
 
@@ -60,21 +55,18 @@ Two sentences at most: what can be judged and the biggest correctness risk.
 
 ### Evidence and teaching
 
-- Cite pseudocode steps or lines; a finding without evidence is an opinion.
 - For each top issue, add one or two sentences on why it matters; keep it short.
 - Explain a term the first time it appears. Follow the style rules in `../osp-workflow/teaching.md`.
 - If the client asks for corrected pseudocode, give it in the chat as a short snippet; never write files or implement the algorithm.
 
 ### Done and evidence
 
-The input gate passed and the received pseudocode and problem were restated. Every rubric dimension has a status, evidence, judgment, and suggestion. Correctness and complexity sections are filled or marked `conditional`. Three to five top issues carry evidence, a short "why", and a concrete fix. Missing input is listed, not guessed.
+Done when the input gate passed and the report follows the Procedure and template above; missing metrics or constraints stay `conditional`, never guessed.
 
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- Input gate: pseudocode as text plus one line stating the problem; if either is missing, stop and ask; an image of pseudocode is not accepted.
-- Evidence gate: every finding cites a pseudocode step or line; no execution and no repository reads.
-- Rubric: `references/rubric.md` defines the 10 dimensions and their status values; a correctness or termination defect ranks first; record worst-case time and space.
+- Input, evidence, and rubric gates: Procedure and `references/rubric.md`; no execution and no repository reads.
 - Style and term explanations follow `../osp-workflow/teaching.md`.
 
 ## Stop

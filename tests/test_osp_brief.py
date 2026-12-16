@@ -5,15 +5,13 @@ import json
 from scripts import osp_brief, osp_board, osp_roles
 
 
-def write_bundle(tmp_path, root, markers=("SOUL-MARKER", "PLAYBOOK-MARKER")):
-    """The OSP bundle: roles/<id>/ is the only place role documents live."""
+def write_bundle(tmp_path, root, marker="SOUL-MARKER"):
+    """The OSP bundle: roles/<id>/SOUL.md is the only role document."""
     bundle = tmp_path / "bundle"
     role = bundle / "roles" / "engineer"
     role.mkdir(parents=True, exist_ok=True)
     (role / "SOUL.md").write_text(
-        "# Engineer\n\n## Basics\n\n%s\n" % markers[0], encoding="utf-8")
-    (role / "SKILL.md").write_text("# Engineer\n\n%s\n" % markers[1],
-                                   encoding="utf-8")
+        "# Engineer\n\n## Basics\n\n%s\n" % marker, encoding="utf-8")
     (root / ".osp" / "install.json").write_text(
         json.dumps({"osp_root": str(bundle)}), encoding="utf-8")
     return bundle
@@ -88,11 +86,10 @@ def test_brief_has_required_sections_and_only_the_context_files(tmp_path):
                     "Change:", "Constraints:", "May edit:", "Done evidence:",
                     "Placement:", "## Context",
                     "- Role package: roles/engineer/SOUL.md"
-                    " + roles/engineer/SKILL.md (from the OSP bundle at ",
-                    "## Role soul (SOUL.md)", "## Role playbook (SKILL.md)"):
+                    " (from the OSP bundle at ",
+                    "## Role soul (SOUL.md)"):
         assert section in brief
     assert "SOUL-MARKER" in brief
-    assert "PLAYBOOK-MARKER" in brief
     assert "PRIMARY-MARKER" in brief
     assert "CONTEXT-MARKER" in brief
     assert "record-7" in brief
@@ -112,11 +109,11 @@ def test_worklog_section_precedes_document_sections(tmp_path):
         < brief.index("### Context excerpt")
 
 
-def test_soul_is_embedded_before_the_playbook(tmp_path):
+def test_soul_is_embedded_before_the_report_contract(tmp_path):
     root = make_project(tmp_path)
     brief, error = build(root)
     assert error is None
-    assert brief.index("SOUL-MARKER") < brief.index("PLAYBOOK-MARKER")
+    assert brief.index("SOUL-MARKER") < brief.index("## Report contract")
 
 
 def test_refuses_a_role_without_a_worklog(tmp_path):
@@ -133,11 +130,10 @@ def test_project_roles_directories_are_never_read(tmp_path):
         decoy = parent / "engineer"
         decoy.mkdir(parents=True, exist_ok=True)
         (decoy / "SOUL.md").write_text("DECOY-SOUL\n", encoding="utf-8")
-        (decoy / "SKILL.md").write_text("DECOY-SKILL\n", encoding="utf-8")
     brief, error = build(root)
     assert error is None
-    assert "SOUL-MARKER" in brief and "PLAYBOOK-MARKER" in brief
-    assert "DECOY-SOUL" not in brief and "DECOY-SKILL" not in brief
+    assert "SOUL-MARKER" in brief
+    assert "DECOY-SOUL" not in brief
 
 
 def test_a_missing_bundle_package_does_not_refuse(tmp_path, monkeypatch):

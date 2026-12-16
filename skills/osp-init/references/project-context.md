@@ -74,8 +74,8 @@ checks. A declined check becomes the fallback line.
 
 ## Running and verifying
 - `<verify command>` — <what passes> (run <yyyy-mm-dd>).
-- Read role packages from the OSP bundle (`roles/<id>/SOUL.md` + `SKILL.md`);
-  worklogs live in `.osp/roles/<id>/`.
+- Read role personas from the OSP bundle (`roles/<id>/SOUL.md`); operating
+  procedures live in `skills/osp-*/SKILL.md`; worklogs live in `.osp/roles/<id>/`.
 
 ## Policy
 - Small runnable steps with what / what the code does / what success looks like.
@@ -86,7 +86,8 @@ checks. A declined check becomes the fallback line.
 ## Conventions
 - Durable docs follow `docs/README.md`; one living PRD/phase set, date-named TRD
   directories, single-file ADRs/Specs.
-- Roles are `roles/<id>/SOUL.md` and `SKILL.md` in the OSP bundle, plus worklogs
+- Roles are persona-only `roles/<id>/SOUL.md` in the OSP bundle (procedures
+  live in `skills/osp-*/SKILL.md`), plus worklogs
   in `.osp/roles/<id>/`; no database index.
 
 ## Pitfalls

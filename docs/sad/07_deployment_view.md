@@ -93,8 +93,7 @@ always project-level. Legacy plugin copies are detected and removed only with
 │  ├─ algorithms/                 # algorithm notes
 │  ├─ plans/                      # sequencing
 │  └─ README.md                   # document-type contract
-├─ roles/<id>/                    # role packages
-│  ├─ SKILL.md
+├─ roles/<id>/                    # role personas (OSP bundle)
 │  └─ SOUL.md
 ├─ skills/                        # process skills
 ├─ templates/                     # canonical document templates

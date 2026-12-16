@@ -29,7 +29,7 @@ Run party mode, a moderated roundtable where roles debate a topic and close with
    | Delivery pressure versus quality | `pm`, `engineer`, `reviewer` |
 
    Every id must exist as a folder under the OSP bundle's `roles/`; never invent a persona, a role id, or a fifth seat. Two roles is enough for a sharp disagreement; four is the maximum. If the user names a cast, use exactly that cast.
-3. **Activation.** List the role folders in the OSP bundle to confirm the ids exist. For each seat, read `roles/<id>/SOUL.md` then `SKILL.md` from the bundle; read the name, title, Identity, and Principles — these are the persona's voice, not decoration. Open the room: `icon` **Name** — title, one line of what they own; mention the other available roles once. Ask what they want to dig into, unless the topic is already clear. Never show the raw JSON or the mechanism. Show people.
+3. **Activation.** List the role folders in the OSP bundle to confirm the ids exist. For each seat, read `roles/<id>/SOUL.md` from the bundle; read the name, title, Identity, and Principles — these are the persona's voice, not decoration. Open the room: `icon` **Name** — title, one line of what they own; mention the other available roles once. Ask what they want to dig into, unless the topic is already clear. Never show the raw JSON or the mechanism. Show people.
 4. **Run the round.**
    - **One woven conversation.** Turns back to back as `{icon} **{Name}:** ...`, not separate answers. Add staging and connective tissue, but never paraphrase a persona in third person; let them say it.
    - **Short turns.** A persona goes long only when asked. If it reads like memos being filed, the room is dead.

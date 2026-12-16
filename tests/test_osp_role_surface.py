@@ -29,7 +29,7 @@ def test_exactly_eight_role_packages():
     names = {path.parent.name for path in ROLES.glob("*/SOUL.md")}
     assert names == EXPECTED, names ^ EXPECTED
     for name in EXPECTED:
-        assert (ROLES / name / "SKILL.md").is_file(), name
+        assert not (ROLES / name / "SKILL.md").exists(), name
         assert not (ROLES / name / "role.toml").exists(), name
 
 
@@ -40,7 +40,7 @@ def test_removed_roles_are_gone():
 
 def test_active_routes_do_not_cast_removed_roles():
     files = (
-        "roles/pm/SKILL.md",
+        "roles/pm/SOUL.md",
         "skills/osp-feature/routes/feature-agile.md",
         "skills/osp-feature/routes/feature-refactor.md",
         "skills/osp-mvp/routes/mvp-greenfield.md",

@@ -2,8 +2,7 @@
 
 The worklog is a role's receipt book: `.osp/roles/<id>/worklog.jsonl`,
 append-only JSON Lines, one record per performed unit of work. This contract
-page owns the schema, write discipline, and consumption; the route-lead
-two-commit checklist lives in the lead role packages (`roles/pm/SKILL.md`).
+page owns the schema, write discipline, and consumption.
 Writers, the injection system, and the weekly report quote this page.
 `commit` replaces the older `commit_hash`; `orca_session_id` replaces
 `session_ref` (ADR [2026-12-06](../../docs/adr/2026-12-06-worklog-schema-and-skill.md)).
@@ -83,9 +82,24 @@ dual-read helper, `scripts/osp_worklog.py`, which resolves `commit`/`commit_hash
 records are never migrated, backfilled, or reformatted — old lines stay
 byte-for-byte as written.
 
-The route-lead two-commit checklist (advisory) is owned by the lead role
-packages: `roles/pm/SKILL.md` ("Worklog two-commit checklist"); the router
-self-check points at it from `roles/am/SKILL.md`.
+### Worklog two-commit checklist (advisory)
+
+No mechanical gate blocks a commit on a missing worklog record — the commit
+gate already proves the evidence link. Delivery worklog records and kanban
+`done=` notes are auto-derived by the commit gate's post-commit hook; never
+append them by hand. The route lead self-checks at each checkpoint:
+
+- [ ] The artifact commit exists and carries the change.
+- [ ] The post-commit derivation produced a `worker-done` worklog record
+      citing that commit's hash (`osp-check` reports delivery drift if in
+      doubt).
+- [ ] Delivery records carry non-empty `evidence`; decision records carry a
+      non-empty `decision` (the writer enforces both).
+- [ ] No existing record was edited, reordered, or deleted.
+
+AM state commits (`chore(state):`) and docs-only commits stay unblocked when
+the checklist slips; catch it at the next checkpoint instead. The router's
+self-check references this checklist from the router duties in `dispatch.md`.
 
 ## Appendix — schema v2 samples
 

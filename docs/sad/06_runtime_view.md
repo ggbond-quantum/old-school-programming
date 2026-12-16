@@ -425,8 +425,9 @@ agents while its worklog stays attributed to the same `role_id`.
 Before dispatch, the dispatching lead (router for the PM handoff, PM for a
 specialist) reads files and assembles three things:
 
-1. **Role package:** `roles/<id>/SOUL.md` + `SKILL.md`, embedded
-   SOUL-first, plus the role's worklog — the default last five records, or the
+1. **Role persona:** `roles/<id>/SOUL.md` (procedures live in
+   `skills/osp-*/SKILL.md`), plus the role's worklog — the default last five
+   records, or the
    lead-selected records from `.osp/context/manifests/<id>.json` (rendered with
    evidence and capped `files` path lists).
 2. **Work-item context:** primary document path, related ADR/SAD view, and the

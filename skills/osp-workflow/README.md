@@ -48,13 +48,15 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 | Experiment checks, freeze detail, verdict enums, and Experiment child handoffs | `skills/osp-experiment/SKILL.md` + `routes/experiment-validation.md` |
 | Refactor method | `skills/osp-refactor/SKILL.md` |
 | T-large lane gates and execution | `skills/osp-feature/routes/feature-refactor.md`, `skills/osp-bug/routes/bug-refactor.md`, `osp-build` (implement-spec mode), `osp-integrated-acceptance` |
-| Router/worker-lead duty detail and the worklog two-commit checklist | `roles/am/SKILL.md`, `roles/pm/SKILL.md` |
 
 Rules with no owner outside this directory: the shared stage pipeline, merge
 and accept, writeback and close, and the done gate (`protocol.md`); the Orca
 adapter, placement self-check, stage handoff, handoff budget, lead-role
 assignment, worker order, presentation assignment, triggers/threads/channels,
-and size-history switching (`dispatch.md`); the commit request, delivery commit
-flow, commit messages, stage PR rule, state commits, branch model, and merge
-queue (`delivery-git.md`); review timing, the per-type review matrices, and
-severity and response (`review.md`); the document tiers (`doc-system.md`).
+and size-history switching, plus the router and worker-lead duty detail
+(`dispatch.md`); the worklog two-commit checklist (`worklog.md`); the commit
+request, delivery commit flow, commit messages, stage PR rule, state commits,
+branch model, and merge queue (`delivery-git.md`); review timing, the per-type
+review matrices, and severity and response (`review.md`); the document tiers
+(`doc-system.md`). Role packages are persona-only (`roles/<id>/SOUL.md`); all
+operating procedures live in `skills/osp-*/SKILL.md`.

@@ -9,7 +9,6 @@ Manage the cross-session board and sprint planning: add, move, list rows, seed f
 
 ## Trigger
 
-- Manage the cross-session board and sprint planning: add, move, list rows, seed from specs, and validate the board.
 - Board operations (add, move, list) or a sprint-planning request: readiness gate, seed tracking, status view, validate, or fix.
 
 ## Procedure

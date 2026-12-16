@@ -18,7 +18,7 @@ def read(path: str) -> str:
 
 
 def test_am_role_requires_the_working_directory_before_triage():
-    am = read("roles/am/SKILL.md")
+    am = read("skills/osp-workflow/dispatch.md")
     assert "Project dir:" in am
     assert "working directory" in am
     assert "ask the client" in am
@@ -64,15 +64,15 @@ def test_dispatch_carries_the_placement_self_check():
 
 
 def test_pm_runs_the_placement_self_check():
-    pm = read("roles/pm/SKILL.md")
-    assert "placement self-check" in pm
+    pm = read("skills/osp-workflow/dispatch.md")
+    assert "Placement self-check" in pm
     assert "orca worktree create" in pm
     assert "ask the user" in pm
     assert "Project dir:" in pm
 
 
 def test_am_runs_the_placement_self_check_as_handoff_fallback():
-    am = read("roles/am/SKILL.md")
+    am = read("skills/osp-workflow/dispatch.md")
     assert "placement self-check" in am
     assert "ask the user" in am
 
@@ -80,8 +80,6 @@ def test_am_runs_the_placement_self_check_as_handoff_fallback():
 def test_project_dir_replaces_the_work_dir_label():
     """K99: the record stores the project path, so the label says Project dir."""
     for path in (
-        "roles/am/SKILL.md",
-        "roles/pm/SKILL.md",
         "skills/osp-triage/SKILL.md",
         "skills/osp-workflow/dispatch.md",
     ):

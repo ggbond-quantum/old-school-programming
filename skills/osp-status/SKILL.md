@@ -9,7 +9,6 @@ Show status, enforcement mode, block previews, and the seven-workflow usage guid
 
 ## Trigger
 
-- Show status, enforcement mode, block previews, and the seven-workflow usage guide.
 - The user asks "where am I / what's next", or explicitly asks how to use OSP, which workflow to choose, or where to start.
 
 ## Procedure

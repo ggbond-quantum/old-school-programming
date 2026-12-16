@@ -9,7 +9,6 @@ Triage a request into a work item, then dispatch an approved brief to the PM or 
 
 ## Trigger
 
-- Triage a request into a work item, then dispatch an approved brief to the PM or a specialist.
 - A request needs a type, family, size, decision class, attention budget, links, and capabilities before any specialist starts.
 - A new request enters the router (`am`, the route lead); dispatch execution mechanics live in `../osp-workflow/dispatch.md`.
 
@@ -58,11 +57,11 @@ Feature framing is tiered: T-small 1–3, T-medium 1–5, T-large 1–10 rounds.
 | experiment | `osp-experiment` | Diagnostic reproduction or pre-registered validation; a child of Bug / Feature or standalone |
 | mvp | `osp-mvp` | A first product from an empty repository: no runnable product code and no accepted product SAD |
 
-- A non-deterministic Bug creates a diagnostic Experiment child capped at T-medium; a T-large diagnosis re-grades the Bug to its refactor lane. A Bug with no recorded failure signature returns to problem definition.
+- A non-deterministic Bug creates a diagnostic Experiment child (cap: step 5); a T-large diagnosis re-grades the Bug to its refactor lane. A Bug with no recorded failure signature returns to problem definition.
 - A Feature spike creates a validation Experiment child; the Feature does not switch type. A Bug scope change creates a Feature child; the Bug type does not change.
 - A standalone refactor request is not a work type; ask what Feature behavior or Bug defect it serves and re-triage there, or decline. A public API/schema/data/dependency change is a Feature or Bug whose delivery includes the architecture design stage.
 - A T-large Feature stays `osp-feature`; a T-large Bug stays `osp-bug`. Their refactor lanes are internal.
-- An `mvp` request requires `.osp/`, no runnable product code (a prototype branch does not count), and no accepted product SAD under `docs/sad/`; a failing check names the correct route and an MVP never re-grades below T-large.
+- An `mvp` request must pass the MVP entry checklist in `triage.md` (`.osp/`, no runnable product code, no accepted product SAD); a failing check names the correct route.
 - P0 (red mainline, data-loss risk, gate offline, security) may open `doing` immediately; framing is deferred but recorded before close.
 - A request that creates new product scope is not triaged into delivery; it needs a product decision ticket first.
 - T-small compresses ceremony, not gates: framing may be batched, merge and accept may share one checkpoint.

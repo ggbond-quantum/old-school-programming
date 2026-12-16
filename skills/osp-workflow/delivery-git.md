@@ -29,8 +29,7 @@ Every commit goes through `.osp/commit-request.json`:
   and item state, then sets `status: approved` and executes the commit. One
   request per commit; the reviewer's PASS verdict is cited in the evidence of
   the post-review batch. The producing roles never run `git commit`.
-- **State commits.** The worker lead writes `.osp/` worklog, board, and plan
-  commits with its own role id; they carry no source or document content.
+- **State commits.** Owned by `## Worker-lead state commits` below.
 - A refusal is expected behavior; never use `--no-verify`.
 
 ## Delivery commit flow (requirement first, post-review batch)
@@ -52,10 +51,8 @@ worker lead, not by each producing role:
    2. implementation documents (the finalized Spec/plan; producer `pm` or the
       named design role);
    3. code and tests (producer `engineer`);
-   4. `.osp/` worklogs, board, and plan (producer `pm`). The delivery
-      `worker-done` worklog records and kanban `done=` notes are already
-      auto-derived by the commit gate's post-commit hook; this state commit
-      only batches the derived files — nobody types them by hand.
+   4. `.osp/` worklogs, board, and plan (producer `pm`); the derived-record
+      rules are owned by `## Worklog timing` below.
 4. **Review failure.** No batch is committed; the worker lead takes the
    findings, presents any client decision if needed, and re-runs the worker
    chain. A scope change returns to framing and produces a new requirement
@@ -108,8 +105,10 @@ producing role; the reviewer's verdict is the independent check.
 - **Rule: one delivery work item = one branch = one worktree.** The router
   creates the item branch (`feat/K<n>-<slug>`, `fix/K<n>-<slug>`,
   `exp/K<n>-<slug>`, or `mvp/K<n>-<slug>` as the type dictates) and one
-  worktree; every delivery worker (PM, architect, algo-designer, engineer,
-  reviewer) works in that same worktree, serially;
+  worktree before the PM handoff, recording the `orca worktree create`
+  receipt when Orca is available; if Orca is unavailable, the host creates
+  the branch and worktree itself. Every delivery worker (PM, architect,
+  algo-designer, engineer, reviewer) works serially in that same worktree;
   per-role session child branches are retired for delivery work.
 - An MVP parent Feature has one branch; its child Feature Ks commit sequentially
   on that branch and the parent merges once at close. Do not open a branch per
@@ -130,10 +129,6 @@ producing role; the reviewer's verdict is the independent check.
   the parent verification runs after each slice, and no child branch or
   per-child merge is created — the parent merges once at close. Slice session
   rules: `../osp-tickets/SKILL.md`.
-- The router creates the item branch and worktree before the PM handoff; when
-  Orca is available it records the `orca worktree create` receipt. If Orca is
-  unavailable, the host creates the branch and worktree itself. Every role
-  works serially in the one work-item working tree.
 - Every working branch is based on `main`/`master`, never on another working
   branch.
 

@@ -44,17 +44,15 @@ def test_no_relay_mode_outside_the_prohibition():
 
 
 def test_pm_has_one_flow_and_no_relay_router_section():
-    text = read(ROLES / "pm" / "SKILL.md")
-    assert "## Delivery duties" in text
+    text = read(ADAPTER)
+    assert "### Worker-lead duties (`pm`)" in text
     assert "## Relay router duties" not in text
     assert "## Direct-mode duties" not in text
-    assert "client_interaction" not in text
 
 
 def test_am_and_dispatch_use_the_orca_handoff():
-    am = read(ROLES / "am" / "SKILL.md")
     dispatch = read(ADAPTER)
-    assert "## Orca handoff" in am
+    assert "### Handoffs" in dispatch
     assert "# OSP dispatch and handoff (shared contract)" in dispatch
     assert "direct mode" not in dispatch.lower()
 
@@ -66,8 +64,6 @@ def test_one_session_window_handles_one_item():
         return " ".join(read(path).split())
 
     surfaces = (
-        ROLES / "am" / "SKILL.md",
-        ROLES / "pm" / "SKILL.md",
         ADAPTER,
     )
     for path in surfaces:

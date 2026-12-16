@@ -2,8 +2,9 @@
 # -*- coding: utf-8 -*-
 """Resolve role documents, the role worklog, and the OSP bundle root.
 
-Role documents (SOUL.md + SKILL.md) live only in the OSP bundle's
-``roles/<id>/``; a project's ``.osp/roles/<id>/`` holds the worklog ledger and
+Role documents (SOUL.md, persona-only) live only in the OSP bundle's
+``roles/<id>/``; operating procedures live in ``skills/osp-*/SKILL.md``.
+A project's ``.osp/roles/<id>/`` holds the worklog ledger and
 never the package, and a project-level ``roles/`` directory is not part of the
 contract. The brief gates on the worklog's existence; events gate on the
 bundle package. The bundle root comes from ``.osp/install.json`` ``osp_root``
@@ -17,7 +18,7 @@ import re
 from pathlib import Path
 
 ROLE_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
-FILES = ("SOUL.md", "SKILL.md")
+FILES = ("SOUL.md",)
 
 
 def _read(path):
@@ -60,10 +61,9 @@ def package(root, role):
         return None
     directory = bundle / "roles" / role
     soul = _read(directory / "SOUL.md")
-    skill = _read(directory / "SKILL.md")
-    if not soul.strip() or not skill.strip():
+    if not soul.strip():
         return None
-    return {"id": role, "soul": soul, "skill": skill,
+    return {"id": role, "soul": soul,
             "bundle": bundle.as_posix()}
 
 

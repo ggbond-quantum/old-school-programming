@@ -35,11 +35,11 @@ def test_shared_stage_five_wakes_the_ui_designer():
         "user interfaces, 3D modeling, or game assets."
     )
     assert rule in protocol
-    assert (REPO / "roles" / "ui-designer" / "SKILL.md").is_file()
+    assert (REPO / "roles" / "ui-designer" / "SOUL.md").is_file()
 
 
 def test_am_role_is_the_router_only():
-    am = read("roles/am/SKILL.md")
+    am = read("skills/osp-workflow/dispatch.md")
     assert "router" in am
     assert "hand the whole item to the Product Manager" in am
     assert "handoff target is the PM" in am
@@ -49,7 +49,7 @@ def test_am_role_is_the_router_only():
 
 
 def test_pm_role_is_the_delivery_worker_lead():
-    pm = read("roles/pm/SKILL.md")
+    pm = read("skills/osp-workflow/dispatch.md")
     for token in (
         "worker lead",
         "single delivery-route client interface",
@@ -62,27 +62,27 @@ def test_pm_role_is_the_delivery_worker_lead():
 
 
 def test_review_roles_are_user_invoked():
-    architect = read("roles/architect/SKILL.md")
-    algo = read("roles/algo-designer/SKILL.md")
+    architect = read("skills/osp-architecture/SKILL.md")
+    algo = read("skills/osp-algorithm/SKILL.md")
     for text, skill in ((architect, "osp-architecture"), (algo, "osp-algorithm")):
         assert "review" in text.lower()
         assert skill in text
         assert "client" in text
-        assert "Delivery worker" in text
-        assert "do not commit" in text or "never commit" in text
+        assert "Teaching review only" in text
     assert "architecture diagrams" in architect
     assert "pseudocode" in algo
+    dispatch = read("skills/osp-workflow/dispatch.md")
+    assert "do not commit" in dispatch
 
 
 def test_workers_do_not_commit_and_write_worklogs():
-    engineer = read("roles/engineer/SKILL.md")
-    reviewer = read("roles/reviewer/SKILL.md")
-    assert "do not commit" in engineer
-    assert "Record your worklog" in engineer
-    assert "osp_events.py" in engineer
-    assert "never edit code" in reviewer
-    assert "never commit" in reviewer
-    assert "uncommitted worktree" in reviewer
+    dispatch = read("skills/osp-workflow/dispatch.md")
+    assert "do not commit" in dispatch
+    assert "Record your worklog" in dispatch
+    assert "osp_events.py" in dispatch
+    assert "never edits code" in dispatch
+    assert "never commits" in dispatch
+    assert "uncommitted worktree" in dispatch
 
 
 def test_delivery_commit_flow_is_requirement_then_post_review_batch():

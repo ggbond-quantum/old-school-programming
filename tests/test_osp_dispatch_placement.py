@@ -35,8 +35,8 @@ def test_workflow_core_carries_the_receipt_rule():
     assert "USERPROFILE\\orca\\workspaces" not in dispatch
 
 
-def test_am_skill_leaves_placement_to_orca():
-    am = read("roles/am/SKILL.md")
+def test_dispatch_leaves_placement_to_orca():
+    am = read("skills/osp-workflow/dispatch.md")
     assert "receipt" in am
     assert "Project dir:" in am
     assert "worktree-base-path" not in am

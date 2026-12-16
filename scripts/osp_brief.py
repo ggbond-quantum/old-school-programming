@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """osp:brief — build a bounded, self-contained worker brief.
 
-The AM reads the role package (SOUL.md + SKILL.md), the item's
+The AM reads the role persona (SOUL.md), the item's
 primary document, the role's worklog (default last five records, or the
 lead-selected records from .osp/context/manifests/<role>.json), and optional
 .osp/context/ excerpts, then emits one Markdown brief. The brief never copies
@@ -321,15 +321,14 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         tail_lines.append("- (no previous worklog records)")
 
     if package:
-        package_line = ("- Role package: roles/%s/SOUL.md + roles/%s/SKILL.md"
+        package_line = ("- Role package: roles/%s/SOUL.md"
                         " (from the OSP bundle at %s)"
-                        % (role, role, package["bundle"]))
+                        % (role, package["bundle"]))
         soul_text = package["soul"].rstrip()
-        skill_text = package["skill"].rstrip()
     else:
         package_line = ("- Role package: unavailable (the OSP bundle has no "
                         "complete roles/%s/)" % role)
-        soul_text = skill_text = (
+        soul_text = (
             "(unavailable: the OSP bundle has no complete roles/%s/)" % role)
 
     lines = [
@@ -377,10 +376,6 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "## Role soul (SOUL.md)",
         "",
         soul_text,
-        "",
-        "## Role playbook (SKILL.md)",
-        "",
-        skill_text,
         "",
         "## Report contract",
         "",

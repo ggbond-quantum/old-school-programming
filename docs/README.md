@@ -136,9 +136,10 @@ unless it changes the parent's metric/decision rule/budget/scope.
 Only a `SKILL.md` entry carries YAML front-matter (`name`, `description`);
 `references/` and `routes/` files are bodies that start with a `#` heading.
 
-Role packages in [roles/](../roles/) define each role's Persona / Skills /
-Procedure (`SOUL.md` + `SKILL.md`); the matrix below is derived from them.
-Each role's `## Skills` table names the skills it may invoke.
+Role packages in [roles/](../roles/) define each role's Persona / Skills
+(`SOUL.md` only); operating procedures live in `skills/osp-*/SKILL.md`. The
+matrix below is derived from each role's `## Skills` table, which names the
+skills it may invoke.
 
 - Router (AM) → `.osp/kanban.md` + `.osp/inbox.jsonl` + `.osp/state.md` + the PM brief; `osp-triage` / `osp-attention` / `osp-board` / `osp-pr` / `osp-integrated-acceptance`
 - Worker lead (PM) → the active PRD/Spec + the worker role packages + the item worktree; `osp-problem-definition` / `osp-prd` / `osp-spec` / `osp-feature` / `osp-bug` / `osp-experiment` / `osp-mvp` / `osp-receive-review`

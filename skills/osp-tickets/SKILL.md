@@ -25,14 +25,10 @@ Decide whether and how to decompose a work item into slices or behavior tickets 
    slice it, and whether each slice is valid. This skill decides; it never
    implements, dispatches, or re-grades size. Decision record:
    [ADR 2026-12-16](../../../docs/adr/2026-12-16-osp-tickets-decomposition-skill.md).
-   Ownership boundaries: osp-tickets owns decomposition triggers, slice
-   validity, the wide-refactor exception, coverage, skeleton fields, and slice
-   ordering; ticket-graph execution stays in the `osp-build` implement-spec
-   recipe (`../osp-build/references/implement-spec.md`); TDD, route sizing, and
-   the parent-branch execution steps stay in `osp-build`; the slice session
-   model is owned here (step 8); size rubrics and MVP child caps stay in
-   `osp-triage` and the MVP route; dispatch mechanics stay in the shared
-   dispatch contract (`../osp-workflow/dispatch.md`).
+   osp-tickets owns decomposition triggers, slice validity, the wide-refactor
+   exception, coverage, skeleton fields, slice ordering, and the slice session
+   model (step 8); the execution, size, and dispatch boundaries are listed in
+   Trigger and Stop.
 2. Apply the decomposition triggers:
    - **T-medium Feature:** slice when the acceptance criteria cluster into two
      or more independently verifiable behaviors, OR the work exceeds one fresh

@@ -40,7 +40,7 @@ Human attention is the scarce resource; this skill owns the only queue allowed t
 
 3. **Lifecycle**: `opened → answered | expired | withdrawn | superseded`. Tickets are append-only; current state is the last event for the same `id`. A **framing ticket** carries up to four question objects in `questions`; one grill round is one framing ticket and one touch, the next round supersedes the previous, so at most one framing ticket is open at a time.
 4. **Mandatory vs consultation**: **Mandatory** (`human_required=true`) covers three-domain decisions, framing, merge, acceptance, risk, scope; default `block`. **Consultation** (`human_required=false`) is a reversible choice the agent is confident about but wants a second opinion on; default `proceed_with_recommendation` after 24 hours. A reversible choice the agent is fully confident about does **not** become a ticket; record it in the worklog. External triggers never open tickets directly; the route lead drains `route=am|ticket` from `.osp/triggers.jsonl` and opens the ticket itself.
-5. **Presentation**: the owner presents in its channel; the Orca adapter supplies the transport. In a delivery item the PM worker lead is the single presenter (its own round `proxy: false`; a specialist's prepared round verbatim with `presented_by: pm`, `proxy: true`); router-level tickets (branch/workspace, merge, blocked item) are presented by the AM. The shared presentation contract is `../osp-workflow/dispatch.md`. A proxy presentation records `presented_by: <lead id>` and `proxy: true`; never silent, never rewritten.
+5. **Presentation**: in a delivery item the PM worker lead is the single presenter; router-level tickets (branch/workspace, merge, blocked item) are presented by the AM. The shared presentation contract (channels, proxy rounds, verbatim rules) is `../osp-workflow/dispatch.md`.
 6. **Slots**: limit **3**, configurable 2–5, counted per human, not per agent. An attention unit is a work item in `framing`, `awaiting_decision`, `awaiting_merge`, or `awaiting_acceptance`; batched T-small items share one slot, and agent-only execution does not hold a slot. When slots are full, the item enters `ready_for_attention`, ordered by `human_required` > deadline > age > value. When the acceptance queue exceeds **6**, stop dispatching new work. One item may have at most **3 open tickets**; consolidate beyond that. Unresponsive for **48 hours**: two-way items move to `parked`, one-way items stay `blocked`, and never infer consent.
 7. **Global ledger**: the limit is shared across projects through `~/.osp/attention.jsonl`; only scheduling metadata is stored.
 
@@ -61,7 +61,7 @@ python scripts/osp_attention.py digest --scan <project-root> --scan <project-roo
 - If the home ledger is unwritable, the script falls back to `.osp/attention.jsonl` with a warning and work continues.
 - Never put project prompts or content in the ledger; ids only.
 
-8. **Health and circuit**: `/osp-watchdog` checks the attention queue, the ledger, and the rest of the state. `degraded` (queue > 6, index drift, ledger fallback) means finish in flight and start no new dispatch; `frozen` (gate offline, one-way ticket > 48h, two bypass suspects) means stop and open a P0 ticket. Deterministic repairs are recorded; the rest go to the human.
+8. **Health and circuit**: `/osp-watchdog` owns the checks and the normal/degraded/frozen circuit (`../osp-watchdog/SKILL.md`); degraded finishes in-flight work without new dispatch, frozen stops and opens a P0 ticket.
 9. **Who may interrupt**:
 
 | Trigger | Situation | Mode |
@@ -71,8 +71,6 @@ python scripts/osp_attention.py digest --scan <project-root> --scan <project-roo
 | Worker lead (PM) | Delivery requirement, scope, review outcome | Scheduled |
 | Worker lead | Delivery decision, protocol approval | Scheduled; immediate when blocked |
 | Anyone | Consultation ticket | Queue, 24-hour default |
-
-Delivery product questions are always presented by the PM; router-level questions by the AM.
 
 10. **Checkpoint digest**:
 

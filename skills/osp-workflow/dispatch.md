@@ -6,8 +6,9 @@
 > switching, and the dispatch execution mechanics. The Orca adapter merged
 > into this file
 > ([ADR 2026-12-16](../../docs/adr/2026-12-16-osp-workflow-theme-reorganization.md)).
-> Role-duty detail lives in the role packages (`roles/am/`, `roles/pm/`), not
-> here.
+> Role packages are persona-only (`roles/<id>/SOUL.md`); the router and
+> worker-lead duty detail lives here, and every operating procedure lives in
+> `skills/osp-*/SKILL.md`.
 
 ## Orca adapter (the only multi-agent adapter)
 
@@ -28,10 +29,8 @@ same chain runs in one host session and no mode label is recorded.
 - AM -> PM: `orca handoff` with a bounded brief (goal, evidence, files, stop
   condition).
 - PM -> specialist: `orca handoff` with the same brief shape.
-- A failed handoff is not retried through a worker shell; stop and report the
-  failure.
-- If Orca is unavailable, the host runs the stage itself; this is a fallback,
-  not a mode.
+- Failed-handoff and Orca-unavailable behavior: `## Stage handoff` and
+  `### Recovery` below own it.
 
 ### Events and triggers
 
@@ -62,11 +61,10 @@ the placement self-check first, before any stage work:
    switch to the item's workspace, or ask the user when it cannot switch.
 4. Record the outcome in the role worklog.
 
-The item's workspace is an Orca worktree whose placement follows Orca's own
-project settings; the `orca worktree create` receipt is the truth, and OSP never
-validates drives or roots. The router pre-creates the item workspace before the
-PM handoff; every receiving role's self-check is the fallback. If Orca is
-unavailable, the host creates the workspace and the self-check is the only gate.
+Placement follows the `orca worktree create` receipt per the Hard rules below.
+The router pre-creates the item workspace before the PM handoff; every receiving
+role's self-check is the fallback. If Orca is unavailable, the host creates the
+workspace and the self-check is the only gate.
 
 ## Stage handoff
 
@@ -111,7 +109,7 @@ unavailable, the host creates the workspace and the self-check is the only gate.
 ## Lead roles (assignment)
 
 OSP has two lead roles. The **route lead** is whoever owns the current route's
-process; the duty detail lives in the role packages (`roles/am/`, `roles/pm/`).
+process; the duty detail is below.
 
 | Route family | **Router** | **Worker lead** |
 |---|---|---|
@@ -123,6 +121,126 @@ process; the duty detail lives in the role packages (`roles/am/`, `roles/pm/`).
 - Mechanical checks stay in `osp_commit_gate`, `osp_merge_gate`, and the
   scripts; the reviewer and the client gates stay independent. No lead accepts
   its own work; the PM cannot sign the reviewer's evidence.
+
+### Router duties (`am`)
+
+- Working directory (required): every delivery request starts with the
+  client's working directory. If the client did not name one, ask the client
+  for one before triage; never default to the current directory or the
+  repository root. Record `Project dir: <absolute path>` in `.osp/plan.md` and
+  keep it for the session.
+- Router loop: intake (`/osp-triage` for type, family, size, decision class,
+  attention budget, links, and capabilities; create `K<n>`, move it to
+  `doing`) -> one branch and one worktree (`orca worktree create`; the receipt
+  path is the placement of record; there is no per-role session branch) ->
+  hand the whole item to the Product Manager (the brief carries the item,
+  type, size, project dir, branch/worktree receipt, and primary document) ->
+  monitor (drain `route=am|ticket` triggers, watchdog at checkpoints, truthful
+  board/state) -> done signal -> merge (`/osp-pr` merge mode:
+  `scripts/osp_merge_gate.py check`, mandatory merge ticket, client approval,
+  `--no-ff`) -> close after the client's accepting result and writeback (board
+  row `done`, `.osp/state.md`, worklog via `scripts/osp_events.py`).
+- Every router handoff goes to the PM bot, never to a specialist: the handoff
+  target is the PM, with no specialist routing and no specialist dispatch. If
+  the PM bot is unreachable, record `ROUTING_GAP` and stop. The router
+  pre-creates the item workspace before the handoff; the receiving role's
+  placement self-check is the fallback.
+- Watchdog duty: run the watchdog contract (`../osp-watchdog/SKILL.md`) before
+  every handoff (light) and at every checkpoint (full). It is a duty, not a
+  daemon; the contract owns the circuit semantics, repairs, failure recording,
+  the weekly review, and cleanup/reinstall.
+- Attention: use the attention contract (`../osp-attention/SKILL.md`) for
+  ticket creation, slots, checkpoints, silence, and the router's
+  immediate-interruption conditions. Delivery product questions belong to the
+  PM; the router records only the structured router-level conclusion.
+- Prohibitions: no sourcing content (no requirement, architecture, algorithm,
+  or code decisions and no source edits); no framing, Spec, or PRD authoring;
+  no presenting on the PM's behalf; no approving one-way doors, acceptance, or
+  scope; no self-awarded `done`; no bypassing the commit, evidence, or merge
+  gates; no treating Orca state as truth (files are the truth). Architecture
+  and Algorithm requests are user-initiated with the architect or algorithm
+  designer; the router is not in that path.
+
+Router checklist (before leaving the role):
+
+- [ ] Every delivery work item has a type, family, size, account owner, and one
+      worker lead.
+- [ ] The item has one branch and one worktree; the PM handoff succeeded.
+- [ ] The PM's done signal and reviewer verdict are on file before the merge.
+- [ ] The board, state, and worklog agree on the item id.
+- [ ] The worklog two-commit checklist (`worklog.md`) ran at each checkpoint;
+      AM state commits (`chore(state):`) and docs-only commits stay unblocked
+      when it slips.
+
+### Worker-lead duties (`pm`)
+
+The PM is the worker lead for every delivery work item (`feature`, `bug`,
+`experiment`, `mvp`) and the single delivery-route client interface: it owns
+the item from framing to the done signal — the requirement artifact,
+specialist dispatch, the review loop, the commit batch, and the worklog. It
+never carries router duties. Architecture and Algorithm items are
+user-initiated with the architect or algorithm designer; they are not PM-led
+delivery items.
+
+- Placement self-check first (above): the session sits in the item worktree on
+  the item branch with `Project dir:` recorded in `.osp/plan.md`; anything
+  missing is backfilled via `/osp-triage` or created only after asking the
+  user, via `orca worktree create`, never silently.
+- Framing: run the framing conversation as the single client interface with
+  `osp-problem-definition` (batched grill rounds until the eight-category
+  census closes); a detailed request is evidence, not a substitute for client
+  confirmation. A skip request is a recorded risk and keeps the stage
+  `blocked`.
+- Requirement artifact: the PRD overview and phase document for T-large,
+  otherwise the Spec alone, with checkable `- [ ]` criteria. Commit it before
+  design starts (the requirement commit) and record the client's framing
+  confirmation as its check.
+- Worker chain order: design specialist (architect, algo-designer, ui-designer
+  as the route requires) -> `engineer` for TDD -> independent `reviewer`.
+- Completion-signal-driven chain: each stage's worker signals completion (a
+  worklog line plus a message carrying the branch head and artifact paths);
+  dispatch the next stage only on that signal, within the handoff budget
+  ("Stage convergence and handoff budget" above).
+- Do not read other roles' packages before dispatching them; each bot reads
+  its own SOUL.md before working.
+- Review loop: a failed review returns to the producing worker with the
+  batched findings and the stage re-runs; never self-review. Client decisions
+  are presented by the PM.
+- After the reviewer passes, run the post-review commit batch in the order
+  defined by `delivery-git.md`. Each `.osp/commit-request.json` names the
+  producing role; workers do not commit.
+- Worklog discipline: delivery records are derived by the commit gate (the
+  two-commit checklist in `worklog.md`); decision records go through
+  `scripts/osp_events.py`. Never hand-edit worklog files. Never self-accept;
+  the reviewer and client gates always stand.
+- Merge: submit the branch merge request to the AM under the client-approval
+  rule in `../osp-pr/references/merge.md`. After the merge, send the done
+  signal to the router (branch head, commit list, reviewer verdict, worklog
+  paths).
+- Boundaries: the AM is the only router — never schedule its merge queue,
+  create the item branch, or close the board row after merge. Never accept
+  your own work; the independent reviewer and the client gates still apply.
+
+Worker-lead checklist (before leaving the role):
+
+- [ ] The placement self-check ran; anything missing was backfilled via
+      `/osp-triage` and committed
+- [ ] At least one batched grill round (or a recorded parent framing),
+      presented by the PM; the eight-category census is closed; the client
+      confirmed the problem statement before any building
+- [ ] The requirement artifact is committed before design (requirement
+      commit); the criteria are checkable and carry the client's framing
+      confirmation
+- [ ] The worker chain ran in order: design -> engineer -> reviewer, driven by
+      per-stage completion signals within the handoff budget; a failed review
+      was batched and re-run; no other role's package was read before dispatch
+- [ ] The post-review commit batch ran per `delivery-git.md`; each request
+      names the producing role
+- [ ] Every worker worklog record exists (derived by the commit gate or
+      written via `scripts/osp_events.py`); the merge request went to the AM
+      under the client-approval rule; the done signal carries the branch head,
+      commits, and reviewer verdict
+- [ ] Scope boundaries stated explicitly (in / out)
 
 ## Worker order
 
@@ -143,6 +261,38 @@ PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM
   reviews the worktree and returns the verdict to the PM.
 - The PM is the only client interface and the only committer; the router merges
   and closes.
+
+Worker rules (every specialist):
+
+- Delivery workers (`engineer`, `reviewer`, and the design specialists) do not
+  open a client channel in a delivery item and do not commit; the PM presents
+  the client round and owns the post-review commit batch.
+- Record your worklog after each stage through `scripts/osp_events.py`
+  (delivery records are derived by the commit gate; never hand-edit the
+  JSONL).
+- The `engineer` delivers the Spec as runnable steps with real evidence; when
+  the Serena MCP is present, query or edit symbols before reading whole files
+  (`skills/serena/SKILL.md`); the fallback is file reads + grep.
+- The `reviewer` reviews the **uncommitted worktree** against the requirement
+  commit (`base:<req-sha>`), including untracked files, the Spec criteria, and
+  the evidence; it never edits code or documents and never commits. A
+  Blocker/High verdict withholds the batch and returns the findings to the
+  producing worker.
+- The `ui-designer` joins implementation work that touches user interfaces,
+  game engines, game assets, or 3D models, always inside a stated performance
+  budget. Its duties: UI design (screens, states, transitions, and interaction
+  contracts the engineer can implement directly); game-engine operation (scene
+  setup, prefabs, UI wiring, and build checks in the project's engine);
+  game-asset management (naming, folder layout, import settings, and budget
+  tracking for art and audio assets); 3D modeling (meshes, materials, and
+  rigging prepared for engine import). `osp-prd` and `osp-spec` are read-only
+  inputs; `osp-codebase-design` is the only skill that produces throwaway UI
+  work. Engine, 3D, and asset tooling are native capabilities (MCP servers,
+  CLI tools), not OSP skills: declare them in the capability list, never
+  reimplement them. Screens and states are documented before assets are
+  produced; asset budgets (poly, texture, memory) are stated and checked;
+  engine changes are verified with a build or scene check; the worklog is
+  written back with files and evidence.
 
 ## Presentation
 
@@ -191,15 +341,11 @@ PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM
 ## Dispatch execution (Orca commands)
 
 The execution mechanics for the contracts above, merged from the former
-the former `osp-triage` dispatch reference (ADR 2026-12-16 follow-up).
+`osp-triage` dispatch reference (ADR 2026-12-16 follow-up).
 
 The route lead remains the scheduler; Orca is the transport, never the truth
 source. Every Orca event is written back to `.osp/` files by the sending lead.
-
-Delivery has exactly two handoff links: **router -> PM** and **PM ->
-specialist**. The router never hands a delivery stage to a specialist. Orca is
-the only multi-agent transport; when it is unavailable, the host runs the stage
-itself without a handoff.
+The two-link handoff chain and its failure behavior: `## Stage handoff` above.
 
 ### Hard rules
 
@@ -207,9 +353,10 @@ itself without a handoff.
   gate passed and the document has checkable criteria.
 - The sending lead is correct: the router sends only to the PM; the PM sends
   only to a specialist. A specialist is never the router's target.
-- The role package exists in the OSP bundle at `roles/<id>/` (`SOUL.md` +
-  `SKILL.md`); its worklog is `.osp/roles/<id>/worklog.jsonl`. A host project
-  does not need a project-level `roles/` directory.
+- The role package exists in the OSP bundle at `roles/<id>/` (`SOUL.md`;
+  operating procedures live in `skills/osp-*/SKILL.md`); its worklog is
+  `.osp/roles/<id>/worklog.jsonl`. A host project does not need a project-level
+  `roles/` directory.
 - A slice or child Spec with `parent: K<n>` is not a separate work item: no
   own K, branch, or worktree. Each slice's engineer handoff opens a fresh
   window (`--chat new`) in the parent item's worktree per the slice session
@@ -257,8 +404,8 @@ python scripts/osp_brief.py --item K<n> --role <id> \
   --out .osp/briefs/K<n>-<id>.md
 ```
 
-The brief embeds the role package SOUL-first (SOUL.md → SKILL.md). **Prefer
-worklog entries over documents**: select records via
+The brief embeds the role persona (`SOUL.md`); operating procedures live in
+the skills. **Prefer worklog entries over documents**: select records via
 `.osp/context/manifests/<id>.json` (`role` plus optional `tail`, `items`,
 `match`; ≤20 records, zero matches refused); a selection replaces the default
 last-five tail. Records render with evidence and their `files` paths. Documents
