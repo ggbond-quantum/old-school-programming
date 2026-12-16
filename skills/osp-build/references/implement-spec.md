@@ -1,127 +1,105 @@
 # OSP Implement Spec
 
-## Overview
-
-A Spec with tickets is not a list of steps. The tickets form a **task graph**
-with blocking relationships; at any time there is a **frontier** of ready
-tickets. This skill drives that graph to a reviewed `built` state without taking
-over the review, commit, merge, or acceptance gates.
-
-`osp-build` remains the entry for one Spec or one change. This skill handles a
-Spec split into tickets and can call `osp-build` per ticket or use bounded
-implementer subagents.
+A Spec with tickets is a **task graph** (`blocked_by` edges, a **frontier** of
+ready tickets). This skill drives it to a reviewed `built` state; review,
+commit, merge, and acceptance stay separate gates. `osp-build` is the entry
+per ticket; implementers are bounded subagents.
 
 ## Inputs
 
-- The active Spec and its tickets, with `blocked_by` edges.
-- `docs/sad/05_building_block_view.md`, `08_crosscutting_concepts.md`, the
-  change TRD when present, ADRs in the area, and `docs/CONTEXT.md` if it exists.
-- The board row, `.osp/plan.md`, and `.osp/capabilities.md`.
+The active Spec and its tickets with `blocked_by` edges; SAD building-block
+and crosscutting views, change TRD, area ADRs, `docs/CONTEXT.md` when present;
+board row, `.osp/plan.md`, `.osp/capabilities.md`.
 
 ## Task graph and frontier
 
-1. Read the Spec and tickets; build the `blocked_by` graph.
-2. The frontier is every ticket whose blockers are done; order it by risk,
-   dependency, and the smallest runnable slice.
-3. After each ticket, recompute the frontier; only then start newly ready
-   tickets. Never pick work outside the graph or the Spec.
+1. Build the `blocked_by` graph; the frontier is every ticket whose blockers
+   are done, ordered by risk, dependency, and smallest runnable slice.
+2. Recompute the frontier after each ticket; no work outside the graph or
+   Spec.
 
-## Context pointers
-
-Communication to and from subagents is sparse. Carry pointers, not duplicated
-context: the Spec, ticket, research note, plan, previous commit. If a pointer can
-carry it, do not paste it.
+Subagent communication carries pointers (Spec, ticket, research note, plan,
+commit), never duplicated context.
 
 ## Execution model
 
-- Orca is the only execution transport: the item's one worktree; tickets run
-  sequentially in it; no per-ticket merge; the worker lead commits the
-  post-review batch on the item branch. If Orca is unavailable, report the
-  blocker and stop.
-- Implementers are sequential bounded subagents; one writer per workspace;
-  only the work-item branch merges to `main`, once at close.
+- Orca is the only execution transport: the item's one worktree, sequential
+  tickets, one writer per workspace; the worker lead commits the post-review
+  batch on the item branch; only that branch merges to `main`, once at close.
+  Orca unavailable: report the blocker and stop.
 - A child Spec (`parent: K<n>`) runs in the parent item's worktree on the
-  parent branch (Parent-branch mode below). One slice = one fresh engineer
-  window (`--chat new`), serial, per the `../../osp-tickets/SKILL.md` session
-  model.
-- No subagent capability: report the blocker and stop; there is no solo
-  fallback and the gates stay the same.
-- The worker lead owns the board, commit requests, and the batch; the engineer
-  reports files and evidence and records its worklog via `scripts/osp_events.py`
-  (delivery records are derived by the commit gate).
+  parent branch; one slice = one fresh engineer window (`--chat new`),
+  serial, per `../../osp-tickets/SKILL.md`.
+- No subagent capability: report the blocker and stop; no solo fallback.
+- The worker lead owns board, commit requests, and batch; the engineer
+  reports files and evidence and records its worklog via
+  `scripts/osp_events.py`.
 
 ## Parent-branch mode
 
-When the Spec or plan carries `parent: K<n>`, it is a child slice of a parent
-item (T-medium, T-large, or MVP); the execution steps are owned by `osp-build`
-("Parent-branch mode") and the slice session model by
-`../../osp-tickets/SKILL.md`. Ticket deltas:
+With `parent: K<n>` the Spec is a child slice of a parent item (T-medium,
+T-large, or MVP); execution steps are owned by `osp-build` ("Parent-branch
+mode"), the session model by `../../osp-tickets/SKILL.md`. Ticket deltas:
 
 - All tickets land on the one parent branch (`feat/K<n>-<slug>`,
-  `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`); no per-child merge and no per-ticket
+  `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`); no per-child merge, no per-ticket
   worktree.
 - Run the parent verification after each ticket; the worker lead commits the
   post-review batch and returns the parent to `review`.
 
 ## Refactor lane mode
 
-In the T-large Feature/Bug refactor lane, the lane rules are owned by `osp-build`
-("Refactor lane mode"). Ticket deltas: the tickets are expand -> migrate ->
-contract batches on the one parent branch (no child Ks, one integration branch);
-run the baseline verification after each ticket and return the parent to
-`review` after the last batch.
+Lane rules: `osp-build` ("Refactor lane mode"). Tickets are expand -> migrate
+-> contract batches on the one parent branch (no child Ks); run the baseline
+verification after each ticket; return the parent to `review` after the last
+batch.
 
 ## Implementer brief
 
-Every implementer gets a bounded brief: the ticket and Spec; files to read and
-files it may change; acceptance criteria and required evidence; the pre-agreed
-seams for TDD; forbidden actions (no new dependencies, no out-of-scope
-refactors, no other tickets, no commits); report files and evidence to the
-worker lead.
+Bounded: ticket and Spec; files to read and files it may change; acceptance
+and required evidence; pre-agreed TDD seams; forbidden: new dependencies,
+out-of-scope refactors, other tickets, commits. Report files and evidence to
+the worker lead.
 
 ## Per-ticket loop
 
 1. Pick a frontier ticket; confirm its brief and seams.
-2. Implement with the `osp-build` TDD loop (`references/tdd.md`), one
-   vertical slice at a time; in refactor lane mode, use the behavior baseline.
-3. Run typecheck and the ticket's tests; run the full suite when the ticket
-   touches shared behavior.
-4. Report the ticket's files and evidence to the worker lead; the lead writes
-   the commit request after review and executes the batch.
+2. Implement with the `osp-build` TDD loop (`references/tdd.md`), one vertical
+   slice at a time; refactor lane uses the behavior baseline.
+3. Run typecheck and the ticket's tests; full suite when shared behavior is
+   touched.
+4. Report files and evidence; the lead writes the commit request after review
+   and executes the batch.
 5. Review the ticket diff with an independent review subagent when available.
 6. Keep the ticket in the item's one worktree and re-run its verification. No
-   per-ticket merge exists; parent-branch mode applies when the Spec is a child.
+   per-ticket merge exists; parent-branch mode applies for a child Spec.
 7. Recompute the frontier; repeat until no tickets remain.
-8. Run `/osp-code-review` on the item worktree; fix in-change issues in a single
-   implementer pass.
-9. Report ticket states and evidence; close-out (board `review` / plan `built`)
-   follows `osp-build`.
+8. Run `/osp-code-review` on the item worktree; fix in-change issues in a
+   single implementer pass.
+9. Report ticket states and evidence; close-out (board `review` / plan
+   `built`) follows `osp-build`.
 
 ## Failure and stop rules
 
-- Blocked ticket: record the reason and keep it out of the frontier.
-- Stale base: refresh the worktree and re-run the ticket verification before
-  reporting.
-- Intent gap: stop and return to the Spec; do not guess.
-- Failing verification: report the failing output and cause; no workaround.
-- Shared failure rules (review loops, pre-existing bugs, step size) are owned by
-  `osp-build` and `references/execution-discipline.md`. No self-selected backlog
-  and no work outside the Spec.
+- Blocked ticket: record the reason, keep it out of the frontier. Stale base:
+  refresh the worktree, re-run verification. Intent gap: return to the Spec.
+  Failing verification: report the output and cause; no workaround.
+- Shared failure rules: `osp-build` and
+  `references/execution-discipline.md`. No self-selected backlog, no work
+  outside the Spec.
 
 ## Boundaries
 
 - No `done`, no push, no merge to `main`; acceptance is a separate gate.
 - No architecture or product decisions; return to the Spec or the architect.
-- No unbounded subagent briefs and no duplicated context.
+- No unbounded briefs, no duplicated context.
 
 ## Done and evidence
 
-- Every ticket is done or explicitly blocked with a reason; the frontier is
-  empty or fully explained.
-- The item worktree passed the full suite and the review loop.
-- In parent-branch mode, the parent verification passed and the worker lead
-  records the batch commit range.
-- The worker lead sets the board to `review` / the plan to `built`; no criterion
-  is marked done.
+- Every ticket done or explicitly blocked with a reason; frontier empty or
+  explained; full suite and review loop passed in the item worktree.
+- Parent mode: parent verification passed; the worker lead records the batch
+  commit range and sets board `review` / plan `built`; no criterion marked
+  done.
 - Evidence: ticket states, batch commit hashes, test counts, review findings,
-  deferred items, and the frontier history.
+  deferred items, frontier history.
