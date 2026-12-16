@@ -2,9 +2,9 @@
 
 This route is loaded by `osp-experiment` after triage when the question is
 "why does this happen / can we reproduce it?". It returns a cause or a
-deterministic failure signature to the parent Bug. Shared gates live in
-`../../osp-workflow/protocol.md`; the Experiment rubric lives in
-`../../osp-triage/triage.md`.
+deterministic failure signature to the parent Bug. Stage facts live only in the
+table below; shared gates live in `../../osp-workflow/protocol.md`; the
+Experiment rubric lives in `../../osp-triage/triage.md`.
 
 ## Stage table
 
@@ -14,34 +14,29 @@ deterministic failure signature to the parent Bug. Shared gates live in
 | 2 | framing | pm (worker lead) | failure signature, conditions, N, environment, what counts as a cause/signature | framing (the parent Bug already confirmed the question) | 0 |
 | 3 | protocol + commit | pm (worker lead) + engineer | N-run plan, seed/environment, instrumentation, stopping rule, compute budget; requirement commit | protocol + readiness | 0 |
 | 4 | instrument RED→GREEN | engineer (`osp-build` TDD loop) | signature detector/capture harness with a known-answer test and a determinism check | review baseline | 0 |
-| 5 | run | engineer | Run record; environment retries | run | 0 |
-| 6 | measure/analyze | engineer | failure rate, conditions, correlation, minimal repro | review baseline | 0 |
-| 7 | finding | reviewer | `cause-found` / `signature-found` / `not-reproduced` | review (evidence) | 0 |
-| 8 | commit batch | pm (worker lead) | Protocol, Run record, finding, and worklog on the parent branch | commit | 0 |
-| 9 | writeback/close | pm / reviewer; router closes | parent Bug Spec RED/root cause/signature, docs index, worklog | done | 0 |
-
-The PM owns framing and the protocol; the engineer drafts the protocol and
-executes the instrument. The protocol is committed before the first run.
+| 5 | run + measure/analyze | engineer | Run record; environment retries; failure rate, conditions, correlation, minimal repro | review baseline | 0 |
+| 6 | finding | reviewer | `cause-found` / `signature-found` / `not-reproduced` | review (evidence) | 0 |
+| 7 | commit batch | pm (worker lead) | Protocol, Run record, finding, and worklog on the parent branch | commit | 0 |
+| 8 | writeback/close | pm / reviewer; router closes | parent Bug Spec RED/root cause/signature, docs index, worklog | done | 0 |
 
 ## Lane rules
 
 - Worker order: `PM -> Engineer -> Reviewer -> PM`. The PM is the single client
   interface and the only committer; the router closes.
-- Design waiver: a diagnostic builds a measurement instrument, not an
+- The design waiver records that a diagnostic builds a measurement instrument, not an
   architecture or algorithm; no designer is dispatched, and the waiver is
   recorded in `.osp/plan.md`.
 - Human budget: 0 touches. The parent Bug already confirmed the question and
   owns acceptance; the worker lead records the protocol approval instead of
   opening a client ticket.
-- Protocol: names N, seed/environment, instrumentation, stop rule, and budget;
-  PM-approved and committed before the first run. The method belongs to the
-  protocol and the `osp-build` TDD loop.
+- Protocol: N, seed/environment, instrumentation, stop rule, and budget;
+  PM-approved and committed before the first run.
+- Instrument: the detector/capture harness gets a known-answer test (a seeded
+  failure must be detected) and a determinism check.
 - Finding: `signature-found` returns a deterministic signature when the cause
   is unknown; `cause-found` requires a causal chain with `file:line` evidence.
   A failure that cannot be reproduced is `not-reproduced`, never hidden or
   padded.
-- Instrument: the detector/capture harness gets a known-answer test (a seeded
-  failure must be detected) and a determinism check.
 - Evidence: every attempt is in the Run record; no cherry-picked runs.
 - Failure classification: environment failure -> retry from the checkpoint and
   record; code/instrument failure -> stop and fix the instrument; budget/timeout
@@ -55,18 +50,12 @@ executes the instrument. The protocol is committed before the first run.
 
 ## Route checklist
 
-- [ ] Triage recorded type `experiment`, mode `diagnostic`, parent Bug, size
-      T-small/T-medium, links, and capabilities.
-- [ ] The PM owns framing; the reproduction names the failure signature,
-      conditions, N, and environment; no new client touch.
-- [ ] The protocol (N, seed, instrumentation, stop rule, budget) is recorded,
-      PM-approved, and committed before the first run; the design waiver is
-      recorded in `.osp/plan.md`.
-- [ ] The instrument has known-answer RED/GREEN and a determinism check; every
-      run is in the Run record; no cherry-picked runs.
-- [ ] The reviewer signed the finding; the PM committed the post-review batch;
-      the parent Bug Spec has the finding and the Bug resumes.
-- [ ] No production code, no product dependency change, no server/CLI/daemon.
+- [ ] The design waiver is recorded in `.osp/plan.md`; no new client touch.
+- [ ] The protocol is committed before the first run; the instrument has
+      known-answer RED/GREEN and a determinism check; every run is in the Run
+      record with no cherry-picked runs.
+- [ ] The reviewer signed the finding and the PM committed the post-review
+      batch; no production code, product dependency change, or server/CLI/daemon.
 
 ## Refs
 

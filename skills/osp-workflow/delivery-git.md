@@ -64,8 +64,8 @@ worker lead, not by each producing role:
    branch head, the commit list, the worklog paths, and the reviewer verdict;
    the router then runs the merge queue.
 
-Decision routes keep stage-boundary document commits; they have no code, no
-requirement/batch split, and no merge.
+Teaching reviews (`osp-architecture`, `osp-algorithm`) create no commits, no
+work item, and no merge; they return advice in the conversation.
 
 ## Worklog timing
 

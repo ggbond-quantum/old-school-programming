@@ -13,7 +13,7 @@ Decide whether and how to decompose a work item into slices or behavior tickets 
   T-medium (after document convergence, before implement: slice into child
   Specs or keep one handoff); the behavior stage of feature-refactor /
   bug-refactor, after structural batches (one or more behavior tickets in the
-  parent Spec); and mvp-greenfield stage 12 decomposition (slice validity; the
+  parent Spec); and mvp-greenfield stage 8 decomposition (slice validity; the
   route keeps the child caps).
 - Not for ticket-graph execution (the `osp-build` implement-spec recipe), size grading
   (`osp-triage`), TDD and route sizing (`osp-build`), or dispatch mechanics

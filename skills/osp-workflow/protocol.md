@@ -21,9 +21,9 @@ the sibling contracts:
 | Collaboration method | `roundtable.md` |
 
 Type-owned rules keep their owner; this file only points at them: the T-large
-refactor lane gates live in `../osp-feature/routes/feature-refactor.md` and
-`../osp-bug/routes/bug-refactor.md`; Experiment checks/freeze and Experiment
-child handoffs in `../osp-experiment/SKILL.md`; P0
+refactor lane stages and gates live in `../osp-refactor/references/tlarge-lane.md` and the
+Feature/Bug refactor routes carry only their framing deltas; Experiment
+checks/freeze and Experiment child handoffs in `../osp-experiment/SKILL.md`; P0
 containment and Bug child handoffs in `../osp-bug/SKILL.md`.
 
 ## Shared stage pipeline

@@ -2,9 +2,10 @@
 
 This route is loaded by `osp-experiment` after triage when the question is
 "is the hypothesis true / which candidate is better / is the algorithm valid?".
-It returns a verdict to the parent Feature or the standalone item.
-Shared gates live in `../../osp-workflow/protocol.md`; the Experiment rubric
-lives in `../../osp-triage/triage.md`.
+It returns a verdict to the parent Feature or the standalone item. Stage facts
+live only in the table below; shared gates live in
+`../../osp-workflow/protocol.md`; the Experiment rubric lives in
+`../../osp-triage/triage.md`.
 
 ## Stage table
 
@@ -15,17 +16,12 @@ lives in `../../osp-triage/triage.md`.
 | 3 | algorithm design (conditional) | algo-designer (PM-dispatched) | Algorithm Note draft: formal problem, metric, baseline, candidate table; or a recorded design waiver for a non-algorithm validation | delta | 0 |
 | 4 | protocol + freeze | pm worker lead + client | full pre-registration; requirement commit; `frozen_at: <commit>` | protocol + readiness | 1 |
 | 5 | instrument RED→GREEN + candidate sanity | engineer (`osp-build` TDD loop) | known-answer RED/GREEN, determinism, candidate sanity | review baseline | 0 |
-| 6 | run | engineer | Run record; failure classification | run | 0 |
-| 7 | measure | engineer | raw numbers, artifacts, `evidence.json` with hashes | review baseline | 0 |
-| 8 | analyze | engineer | pre-registered analysis, decision order, exploratory labels | review baseline | 0 |
-| 9 | review | reviewer | evidence check: pre-registration, Run record, analysis, and the design artifact or waiver | review baseline | 0 |
-| 10 | verdict | client (PM presents) | `adopt` / `reject` / `iterate` / `inconclusive` | verdict | 1 |
-| 11 | commit batch | pm worker lead | Protocol, evidence, analysis, and worklog | commit | 0 |
-| 12 | writeback/close | pm / reviewer; router closes | parent doc, docs index, worklog; iterate -> new child | done | 0 |
-
-The PM owns framing, the protocol gate, the client rounds, and the commit. The
-algorithm designer is dispatched only when the experiment has algorithm
-content; otherwise the waiver is recorded in `.osp/plan.md`.
+| 6 | run + measure | engineer | Run record with failure classification; raw numbers, artifacts, `evidence.json` with hashes | review baseline | 0 |
+| 7 | analyze | engineer | pre-registered analysis, decision order, exploratory labels | review baseline | 0 |
+| 8 | review | reviewer | evidence check: pre-registration, Run record, analysis, and the design artifact or waiver | review baseline | 0 |
+| 9 | verdict | client (PM presents) | `adopt` / `reject` / `iterate` / `inconclusive` | verdict | 1 |
+| 10 | commit batch | pm worker lead | Protocol, evidence, analysis, and worklog | commit | 0 |
+| 11 | writeback/close | pm / reviewer; router closes | parent doc, docs index, worklog; iterate -> new child | done | 0 |
 
 ## Lane rules
 
@@ -50,8 +46,6 @@ content; otherwise the waiver is recorded in `.osp/plan.md`.
 - Analysis: the pre-registered decision order is applied; post-run analysis is
   exploratory and cannot change the verdict. Statistical tests are optional and
   must be pre-registered.
-- Review: the reviewer checks the pre-registration, the Run record, the
-  analysis, and the design artifact or waiver before the verdict ticket opens.
 - Verdict: the client owns `adopt` / `reject` / `iterate` / `inconclusive`; the
   PM presents the round. `iterate` closes the current experiment and creates a
   new Experiment child with a new protocol; `inconclusive` closes with evidence
@@ -71,22 +65,14 @@ content; otherwise the waiver is recorded in `.osp/plan.md`.
 
 ## Route checklist
 
-- [ ] Triage recorded type `experiment`, mode `validation`, size, parent,
-      budget, links, and capabilities.
-- [ ] The PM owns framing; the hypothesis, variables, metric owner, and decision
-      impact are recorded; the client confirmed once.
 - [ ] Algorithm content dispatched `algo-designer` before the protocol; a
       non-algorithm validation recorded the design waiver.
 - [ ] The pre-registration is complete and committed before the first run;
-      `frozen_at` cites the commit.
-- [ ] The instrument has known-answer RED/GREEN, a determinism check, and a
-      candidate sanity check; the Run record covers every attempt, and a
-      budget/timeout stop is `incomplete`, not a verdict.
-- [ ] The analysis follows the pre-registered plan; the reviewer evidence check
-      is recorded before the verdict.
-- [ ] The PM presented the verdict; `iterate` created a new child; the batch was
-      committed and the parent document updated; a standalone experiment merged
-      once; no production code or dependency change.
+      `frozen_at` cites the commit; a budget/timeout stop is `incomplete`, not a
+      verdict.
+- [ ] The reviewer evidence check is recorded before the verdict; the PM
+      presented the verdict; `iterate` created a new child; no production code
+      or dependency change.
 
 ## Refs
 
