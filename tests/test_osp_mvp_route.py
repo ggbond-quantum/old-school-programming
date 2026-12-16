@@ -58,7 +58,7 @@ def test_mvp_route_has_twelve_stages_and_four_gates():
         "problem definition",
         "MVP scope",
         "greenfield recon",
-        "architecture bootstrap",
+        "architecture cold-start",
         "algorithm design (conditional)",
         "design review",
         "architecture decision",
@@ -95,7 +95,7 @@ def test_mvp_route_documents_and_version():
 def test_mvp_route_modes_are_documented():
     assert "greenfield recon" in flat("skills/osp-mvp/routes/mvp-greenfield.md")
     assert "Blank-slate mode (MVP)" in flat("skills/osp-codebase-design/SKILL.md")
-    assert "Bootstrap mode (MVP)" in flat("skills/osp-architecture-design/SKILL.md")
+    assert "Cold-start mode (missing SAD)" in flat("skills/osp-architecture-design/SKILL.md")
     acceptance = flat("skills/osp-integrated-acceptance/SKILL.md")
     assert "MVP mode" in acceptance
     assert "clean environment" in acceptance

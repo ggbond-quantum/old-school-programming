@@ -115,7 +115,7 @@ tiers below summarize them.
   impact analysis to that discovery and records a behavior baseline
   (`osp-integrated-acceptance` baseline mode). An **MVP** uses this tier and the full
   document set; its
-  SAD is created in bootstrap mode from `templates/sad/` at the product version.
+  SAD is created in cold-start mode from `templates/sad/` at the product version.
   An MVP never re-grades below T-large.
 
 Bug severity is a separate axis from size: **P0** (red mainline/build, data loss,
@@ -346,7 +346,7 @@ living PRD, a living SAD at `0.1.0`, a full change TRD, ADR(s) with the
 plain-language summary, and a parent Spec; the parent branch is
 `mvp/K<n>-<slug>`; the route runs a greenfield recon inline,
 `osp-codebase-design` in blank-slate mode,
-`osp-architecture-design` in bootstrap mode, and `osp-integrated-acceptance` in
+`osp-architecture-design` in cold-start mode, and `osp-integrated-acceptance` in
 `mvp` mode. Its route produces one foundation child plus two to five vertical
 slices (six at most) with the foundation acceptance criteria inline. Entry
 requires `.osp/`, no runnable product code, and no accepted product SAD;

@@ -12,7 +12,7 @@ table below; shared gates: `../../osp-workflow/protocol.md`; entry checklist:
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition`; living PRD overview + phase document; TRD when a major route change appears; parent Spec skeleton; requirement commit | requirement commit + G1 | Yes (G1) |
 | 3 | MVP scope | pm (worker lead) | In/out list, success metric, demo path -> PRD phase feature list + phase table + parent Spec acceptance themes | delta + G2 | Yes (G2) |
 | 4 | greenfield recon | architect | Repository, documents, toolchain, external dependencies, reference implementations, constraints, and unknowns; every claim cites a reachable source; no invented import graph | recon | No |
-| 5 | design | pm (UX contract, conditional), architect, algo-designer (PM-dispatched) | `osp-prd` UX contract only when the MVP has a user-visible interface; `osp-codebase-design` domain-modeling recipe (`../../osp-codebase-design/references/domain-modeling.md`) -> `docs/CONTEXT.md` + SAD delta; `osp-codebase-design` blank-slate mode -> module map and seams; architecture bootstrap via `osp-architecture-design` bootstrap mode -> SAD at `0.1.0`, full change TRD, ADR(s) with plain-language summary, decision-log seed; algorithm design (conditional) -> formal problem, metric, baseline, candidate table + Algorithm Note draft, or a recorded design waiver | delta | No |
+| 5 | design | pm (UX contract, conditional), architect, algo-designer (PM-dispatched) | `osp-prd` UX contract only when the MVP has a user-visible interface; `osp-codebase-design` domain-modeling recipe (`../../osp-codebase-design/references/domain-modeling.md`) -> `docs/CONTEXT.md` + SAD delta; `osp-codebase-design` blank-slate mode -> module map and seams; architecture cold-start via `osp-architecture-design` cold-start mode -> SAD at `0.1.0`, full change TRD, ADR(s) with plain-language summary, decision-log seed; algorithm design (conditional) -> formal problem, metric, baseline, candidate table + Algorithm Note draft, or a recorded design waiver | delta | No |
 | 6 | design review | reviewer | `osp-doc-review`: SAD/PRD/TRD/ADR and Algorithm Note consistency where those documents exist; no open Blocker/High | design review | No |
 | 7 | architecture decision | client (PM presents) | One-way-door ticket referencing the ADR summary and the SAD `0.1.0` | decision (G3) | Yes |
 | 8 | decomposition | worker lead + architect | `osp-tickets` slice validity; one foundation child + 2-5 vertical-slice children, total <=6; child Spec skeletons; parent child index; board `parent` | decomposition | No |
@@ -53,7 +53,7 @@ delivery follows the same flow.
   `docs/adr/<date>-<slug>.md`; Algorithm Note `docs/algorithms/<date>-<slug>.md`
   when algorithm content exists; parent and child Specs `docs/specs/`; glossary
   `docs/CONTEXT.md`.
-- The PM is the sole living-PRD writer in bootstrap; the architect is the sole
+- The PM is the sole living-PRD writer in the MVP; the architect is the sole
   SAD/change-TRD writer; each role writes its own Spec. The parent Spec is the
   primary document: MVP scope checklist, acceptance themes, child index,
   integration criteria.

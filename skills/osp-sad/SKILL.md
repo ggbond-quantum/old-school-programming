@@ -9,8 +9,9 @@ Maintain the living SAD: the arc42 skeleton and views, the version pair tied to 
 
 ## Trigger
 
-- Create it at MVP bootstrap, or when the first architecture decision needs a
-  home; update it in the architecture or algorithm design stage, after a
+- Create it when no SAD exists yet (cold-start on any route), or when the
+  first architecture decision needs a home; update it in the architecture or
+  algorithm design stage, after a
   decision or design delta is accepted, or on client request for a consistency
   pass.
 - Not for the design method itself (`osp-architecture-design`), a change TRD,

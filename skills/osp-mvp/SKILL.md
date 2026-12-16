@@ -20,7 +20,7 @@ MVP is one of the four type workflows: the delivery workflow for a first product
 4. Documents and versioning: Living PRD and phase PRD, Living SAD at `0.1.0`, change TRD, ADRs, Algorithm Note (conditional), Parent and child Specs, glossary, and a root `VERSION` file; paths, sole-writer rules, and the parent-Spec scope contract live in `routes/mvp-greenfield.md` ("Documents and versioning") and `../osp-workflow/doc-system.md`.
 5. Decomposition and foundation: `osp-tickets` owns slice validity; the foundation-plus-slices caps, child sizes, foundation acceptance, and the single `mvp/K<n>-<slug>` parent branch live in `routes/mvp-greenfield.md` ("Decomposition and foundation").
 6. Done definition: the parent closes only when the route's done checklist passes (`routes/mvp-greenfield.md`, "Done definition"): walking skeleton, clean-environment quickstart, SAD/PRD agreement, no open Blocker/High, and the client's personal demo acceptance.
-7. Lane skills: `osp-codebase-design` blank-slate mode, `osp-architecture-design` bootstrap mode, and `osp-integrated-acceptance` mvp mode; `algo-designer` is dispatched only when the MVP has algorithm content. `osp-problem-definition`, the `osp-codebase-design` domain-modeling recipe (`../osp-codebase-design/references/domain-modeling.md`), `osp-prd`, `osp-doc-review`, `osp-build`, `osp-propagate`, and the `osp-pr` merge recipe (`../osp-pr/references/merge.md`) are reused unchanged.
+7. Lane skills: `osp-codebase-design` blank-slate mode, `osp-architecture-design` cold-start mode, and `osp-integrated-acceptance` mvp mode; `algo-designer` is dispatched only when the MVP has algorithm content. `osp-problem-definition`, the `osp-codebase-design` domain-modeling recipe (`../osp-codebase-design/references/domain-modeling.md`), `osp-prd`, `osp-doc-review`, `osp-build`, `osp-propagate`, and the `osp-pr` merge recipe (`../osp-pr/references/merge.md`) are reused unchanged.
 
 ## Recipes
 
@@ -28,7 +28,7 @@ MVP is one of the four type workflows: the delivery workflow for a first product
 |---|---|
 | `routes/mvp-greenfield.md` | The twelve-stage route, stage table, client gates and budget, decomposition, done definition, and route checklist |
 | `../osp-problem-definition/SKILL.md` | Problem definition at stage 2 |
-| `../osp-architecture-design/SKILL.md` | Architecture bootstrap mode and greenfield recon design |
+| `../osp-architecture-design/SKILL.md` | Architecture cold-start mode and greenfield recon design |
 | `../osp-tickets/SKILL.md` | Decomposition slice validity at stage 8 |
 | `../osp-integrated-acceptance/SKILL.md` | Integrated acceptance MVP mode at stage 11 |
 
@@ -43,7 +43,6 @@ MVP is one of the four type workflows: the delivery workflow for a first product
 
 - A failing entry check refuses `mvp`; triage names the correct route (`../osp-triage/triage.md`). `.osp/` missing: run `/osp-init` first.
 - Route stop conditions (deployment requests, oversized children, missing subagent capability, SAD version source, client silence, SAD/code disagreement, quickstart failure): `routes/mvp-greenfield.md` ("Stop rules").
-- No brownfield SAD bootstrap; that is a separate future work item.
 - No deployment, hosting, monitoring, or production launch inside the MVP.
 - No new document type, size rubric, server, database, console, or terminal CLI.
 - No direct execution by the MVP skill; the route hands each stage to its specialist role.

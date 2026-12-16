@@ -11,6 +11,7 @@ Produce an architecture spine: the minimal consistency contract that keeps indep
 
 - Produce the architecture spine: paradigm, invariants, NFR coverage, component boundaries, and ADRs.
 - Two units could be built incompatibly, or a feature touches an existing architecture and needs its invariants stated.
+- No SAD exists yet (`docs/sad/index.md` missing): cold-start mode creates the full SAD from `templates/sad/` on any route, not only MVP.
 - Not for module-interface design, domain vocabulary, UX flows, or code changes; skip for one small fix with no cross-unit choice.
 
 ## Procedure
@@ -25,9 +26,9 @@ The spine is a short consistency contract fixing only the invariants that keep i
 - The living PRD overview and current phase document, if a PRD exists; an existing change TRD and the affected SAD views to extend.
 - Read what you are given and inherit what is settled without re-deciding it; mark real gaps as open questions and never invent answers.
 
-### Bootstrap mode (MVP)
+### Cold-start mode (missing SAD)
 
-When the board row's type is `mvp`, there is no existing SAD to extend. Use the canonical `templates/sad/` skeleton to create all twelve sections, `index.md`, and `views/data-and-state.md` at the product version (`0.1.0`). Seed `09_architecture_decisions.md` with the MVP architecture-baseline ADR and mark every section known / assumed / unknown. Do not invent facts the greenfield recon did not establish; an unknown stays an unknown with what would settle it. After this first version, the normal delta and update rules resume.
+Whenever there is no SAD to extend (no `docs/sad/index.md`, on any route and including every MVP), use the canonical `templates/sad/` skeleton to create all twelve sections, `index.md`, and `views/data-and-state.md` at the product version (`VERSION` when present; `0.1.0` for a new MVP). Seed `09_architecture_decisions.md` with the architecture-baseline ADR and mark every section known / assumed / unknown. Do not invent facts the available recon or repo scan did not establish; an unknown stays an unknown with what would settle it. After this first version, the normal delta and update rules resume.
 
 ### The decision test
 
@@ -35,10 +36,10 @@ Before writing any invariant ask: if two units one level down built this indepen
 
 ### Output paths
 
-- `docs/sad/05_building_block_view.md` — the spine; `docs/sad/08_crosscutting_concepts.md` — code rules engineers and reviewers treat as the baseline; `docs/sad/index.md` — navigation entry (in bootstrap mode `docs/sad/` holds the full twelve-section skeleton).
+- `docs/sad/05_building_block_view.md` — the spine; `docs/sad/08_crosscutting_concepts.md` — code rules engineers and reviewers treat as the baseline; `docs/sad/index.md` — navigation entry (in cold-start mode `docs/sad/` holds the full twelve-section skeleton).
 - `docs/trd/<yyyy-mm-dd>-<change>.md` — a change-level technical requirement when the change needs one.
 - `docs/adr/<yyyy-mm-dd>-<slug>.md` — one four-section ADR per non-obvious decision.
-- Scaffold the SAD with `osp-sad` (one living directory; full SAD from `templates/sad/` in bootstrap mode), the change TRD with `osp-trd`, and each ADR with `osp-adr`.
+- Scaffold the SAD with `osp-sad` (one living directory; full SAD from `templates/sad/` in cold-start mode), the change TRD with `osp-trd`, and each ADR with `osp-adr`.
 
 ### Steps
 
@@ -47,7 +48,7 @@ Before writing any invariant ask: if two units one level down built this indepen
 3. **Elicit and show the load-bearing calls**: use open questions ("how are you thinking about X?"), not a quiz; reserve a crisp either/or for a binary fork. The paradigm, stack or starter, and major boundaries are **shown, not silently made**: lay out the alternatives, say why you lean one way, then let the client choose. The rationale goes to the ADR, never the terse spine.
 4. **Merge the incoming deltas**: take the UX, domain, and codebase-design SAD/change-TRD deltas; merge each into the right section; if a delta is incomplete or conflicts with another, record it as an open question. Never silently drop a delta.
 5. **Record each surviving decision**: give it a stable `AD-n` id in adoption order; write `Binds` (what it constrains), `Prevents` (the divergence it stops), and `Rule` (one imperative sentence); write rationale, alternatives, and consequences into an ADR with exactly the template sections Context / Decision / Alternatives considered / Consequences. A decision that lives only in a diagram still gets an `AD-n` and an ADR. `[ADOPTED]` marks a decision the client or existing reality already settled.
-6. **Write the SAD building-block view delta**: only the affected SAD sections; the SAD is a synthesis, not a competing architecture document. In bootstrap mode create the full SAD from the template; in update mode write only the affected sections. Carry shape in diagrams, not prose; include only diagrams that convey structure, in valid mermaid. Sweep the whole breadth the altitude owns: every structural dimension must be decided, deferred, or an open question; a silent dimension (deployment and environments, infrastructure strategy, operations) is the failure, not a clean spine.
+6. **Write the SAD building-block view delta**: only the affected SAD sections; the SAD is a synthesis, not a competing architecture document. In cold-start mode (no SAD yet) create the full SAD from the template; in update mode write only the affected sections. Carry shape in diagrams, not prose; include only diagrams that convey structure, in valid mermaid. Sweep the whole breadth the altitude owns: every structural dimension must be decided, deferred, or an open question; a silent dimension (deployment and environments, infrastructure strategy, operations) is the failure, not a clean spine.
 
 ```markdown
 ### SAD view delta — <change title>
@@ -87,7 +88,7 @@ Resume from the existing change TRD, the affected SAD views, and their ADRs — 
 
 ### Done and evidence
 
-The change-level TRD and affected SAD view deltas exist at the scaffolded paths; in bootstrap mode the full SAD skeleton exists at `0.1.0` with every section marked known / assumed / unknown; every invariant is adopted, deferred, or open; every NFR and structural dimension is swept; every delta is merged; every non-obvious decision has a four-section ADR and the mandatory plain-language summary; the reviewer lens ran with findings resolved. Show the file paths, ADR list, NFR table, component map, and reviewer findings with their resolution.
+The change-level TRD and affected SAD view deltas exist at the scaffolded paths; in cold-start mode the full SAD skeleton exists at the product version (`0.1.0` for a new MVP) with every section marked known / assumed / unknown; every invariant is adopted, deferred, or open; every NFR and structural dimension is swept; every delta is merged; every non-obvious decision has a four-section ADR and the mandatory plain-language summary; the reviewer lens ran with findings resolved. Show the file paths, ADR list, NFR table, component map, and reviewer findings with their resolution.
 
 ## Gates
 
@@ -95,7 +96,7 @@ The change-level TRD and affected SAD view deltas exist at the scaffolded paths;
 - Decision test: fix an invariant here only when two units could choose incompatibly, the call is non-obvious, and it is a real trade-off; otherwise record it under Deferred.
 - Completeness sweep: every structural dimension and every PRD-named NFR is decided (`AD-n`), `deferred`, or `open`; no silent dimension.
 - Review gate: reviewer package (`roles/reviewer/`) lens run; every `[ASSUMPTION]` resolved, every delta merged, no inherited invariant contradicted.
-- Output: TRD, SAD view deltas, full SAD at `0.1.0` in bootstrap mode, four-section ADR with plain-language summary per non-obvious decision.
+- Output: TRD, SAD view deltas, full SAD at the product version in cold-start mode, four-section ADR with plain-language summary per non-obvious decision.
 
 ## Stop
 
