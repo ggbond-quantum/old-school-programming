@@ -1,32 +1,56 @@
-# Project architecture (L0 structural analysis · 2026-12-06T20:00:11)
+# Project architecture (L0 structural analysis · 2026-12-16T11:58:10)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. For an import-level graph, use the external TopoCodology CLI (`topo graph --root .`).
 
 ```mermaid
 graph TD
   ROOT["old-school-programming"]
+  ROOT --> _agents[".agents (1 items)"]
+  ROOT --> _claude_plugin[".claude-plugin (2 items)"]
+  ROOT --> _codebuddy_plugin[".codebuddy-plugin (1 items)"]
+  ROOT --> _codex_plugin[".codex-plugin (1 items)"]
+  ROOT --> _cursor_plugin[".cursor-plugin (1 items)"]
+  ROOT --> _dsh[".dsh (1 items)"]
+  ROOT --> _factory_plugin[".factory-plugin (1 items)"]
+  ROOT --> _hermes_plugin[".hermes-plugin (1 items)"]
+  ROOT --> _kimi_plugin[".kimi-plugin (1 items)"]
+  ROOT --> _opencode[".opencode (4 items)"]
   ROOT --> _screenshots[".screenshots (1 items)"]
   ROOT --> _trae[".trae (5 items)"]
-  ROOT --> docs["docs (10 items)"]
+  ROOT --> _trae_plugin[".trae-plugin (1 items)"]
+  ROOT --> docs["docs (11 items)"]
   ROOT --> evals["evals (4 items)"]
-  ROOT --> roles["roles (11 items)"]
+  ROOT --> hooks["hooks (1 items)"]
+  ROOT --> roles["roles (8 items)"]
   ROOT --> rules["rules (1 items)"]
-  ROOT --> scripts["scripts (21 items)"]
-  ROOT --> skills["skills (58 items)"]
-  ROOT --> templates["templates (10 items)"]
-  ROOT --> tests["tests (31 items)"]
+  ROOT --> scripts["scripts (23 items)"]
+  ROOT --> skills["skills (38 items)"]
+  ROOT --> templates["templates (9 items)"]
+  ROOT --> tests["tests (49 items)"]
 ```
 
 ## Directory details (evidence inventory)
 
-- Root files (6): .gitignore, README.md, package-lock.json, projects.json, pyproject.toml, uv.lock
+- Root files (8): .gitignore, README.md, gemini-extension.json, plugin.json, projects.json, pyproject.toml, qwen-extension.json, uv.lock
+- `.agents/` (1 entries): plugins/
+- `.claude-plugin/` (2 entries): marketplace.json, plugin.json
+- `.codebuddy-plugin/` (1 entries): marketplace.json
+- `.codex-plugin/` (1 entries): plugin.json
+- `.cursor-plugin/` (1 entries): plugin.json
+- `.dsh/` (1 entries): INSTALL.md
+- `.factory-plugin/` (1 entries): plugin.json
+- `.hermes-plugin/` (1 entries): plugin.yaml
+- `.kimi-plugin/` (1 entries): plugin.json
+- `.opencode/` (4 entries): .gitignore, INSTALL.md, package-lock.json, package.json
 - `.screenshots/` (1 entries): .tmp/
-- `.trae/` (5 entries): documents/, hooks.json, hooks.json.bak-20261201220049, runtime-reinstall/, trae-sandbox-hardening/
-- `docs/` (10 entries): README.md, adr/, handoff/, intent/, plans/, prd/, research/, sad/, specs/, trd/
+- `.trae/` (5 entries): documents/, hooks.json, rules/, runtime-reinstall/, trae-sandbox-hardening/
+- `.trae-plugin/` (1 entries): plugin.json
+- `docs/` (11 entries): CONTEXT.md, README.md, adr/, handoff/, intent/, plans/, prd/, research/, sad/, specs/, trd/
 - `evals/` (4 entries): README.md, cases/, run_evals.py, test_osp_board.py
+- `hooks/` (1 entries): hooks.json
 - `roles/` (8 entries): algo-designer/, am/, architect/, builder/, engineer/, pm/, reviewer/, ui-designer/
 - `rules/` (1 entries): osp-core.md
-- `scripts/` (21 entries): __init__.py, osp_attention.py, osp_board.py, osp_bootstrap.py, osp_brief.py, osp_capabilities.py, osp_check.py, osp_cleanup.py, osp_commit_gate.py, osp_docs_index.py, osp_events.py, osp_hook.py…
-- `skills/` (31 entries): old-school-programming/, osp-algorithm/, osp-architecture/, osp-arm/, osp-attention/, osp-board/, osp-bug/, osp-build/, osp-code-review/, osp-codebase-design/, osp-correct-course/, osp-decompose/, osp-doc/, osp-experiment/, osp-feature/, osp-init/, osp-integrated-acceptance/, osp-mvp/, osp-party-mode/, osp-pr/, osp-prd/, osp-problem-definition/, osp-refactor/, osp-retrospective/, osp-status/, osp-tdd/, osp-triage/, osp-watchdog/, osp-why/, osp-wizard/, serena/
-- `templates/` (10 entries): adr/, archive/, context/, plan/, prd/, process/, sad/, spec/, trd/, trd-change.md
-- `tests/` (31 entries): test_commit_gate.py, test_eval_runner.py, test_hook_errors.py, test_install.py, test_osp_architecture_lane.py, test_osp_attention.py, test_osp_board.py, test_osp_brief.py, test_osp_bug_route.py, test_osp_check.py, test_osp_cleanup.py, test_osp_docs_index.py…
+- `scripts/` (23 entries): __init__.py, osp_attention.py, osp_board.py, osp_bootstrap.py, osp_brief.py, osp_capabilities.py, osp_check.py, osp_cleanup.py, osp_commit_gate.py, osp_docs_index.py, osp_events.py, osp_hook.py…
+- `skills/` (38 entries): osp-adr/, osp-algorithm/, osp-architecture/, osp-architecture-design/, osp-arm/, osp-attention/, osp-board/, osp-bug/, osp-bug-framing/, osp-build/, osp-code-review/, osp-codebase-design/…
+- `templates/` (9 entries): adr/, archive/, context/, prd/, process/, sad/, spec/, trd/, trd-change.md
+- `tests/` (49 entries): test_commit_gate.py, test_eval_runner.py, test_hook_errors.py, test_host_manifests.py, test_install.py, test_install_migration.py, test_install_scopes.py, test_osp_agent_scan.py, test_osp_architecture_lane.py, test_osp_attention.py, test_osp_board.py, test_osp_brief.py…

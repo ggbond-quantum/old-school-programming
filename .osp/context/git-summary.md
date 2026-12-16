@@ -1,24 +1,24 @@
 # git history digest (latest 20; use git log for the full history)
 
-- `5e7ee42` (2026-12-06) feat(init): add safe paths and honest degradation
-- `20a811b` (2026-12-06) feat(check): add a read-only .osp integrity checker
-- `b6765b6` (2026-12-06) docs(spec): pin the osp-init v2 acceptance criteria
-- `0581834` (2026-12-06) docs(adr): record the osp-init v2 decision
-- `61336a9` (2026-12-06) chore(worklog): close K72
-- `b1064bf` (2026-12-06) fix(board): accept the refactor work type
-- `f285e11` (2026-12-06) chore(worklog): close K71 and record the MVP workflow
-- `14faad5` (2026-12-06) feat(workflow): add the seventh MVP workflow
-- `cfed4ac` (2026-12-06) docs(worklog): record K70 osp-help beginner guide
-- `7ded345` (2026-12-06) feat(osp-help): replace the orientation catalog with the six-workflow beginner g
-- `aecb60c` (2026-12-06) role: am - K67/K68 done, worklog schema v2 records, board and context refresh
-- `fb2dab3` (2026-12-06) docs(trd): complete the TRD archive moves (K67 follow-up)
-- `a2995f1` (2026-12-06) docs(readme): document-type table, worklog section, decision log rows (K67/K68)
-- `411394e` (2026-12-06) docs(worklog): osp-worklog skill and SAD crosscutting contract (K68)
-- `68c8ed4` (2026-12-06) feat(worklog): schema v2 writer, dual-read helper, consumer adoption (K68)
-- `0107835` (2026-12-06) docs(system): living PRD skeleton, revision history, legacy archive with redirec
-- `f9317f3` (2026-12-06) docs(templates): group templates by document type; add 15-chapter TRD template (
-- `4856fef` (2026-12-06) docs(k67,k68): accept document-management and worklog-schema ADRs with specs
-- `6c64329` (2026-12-06) role: am — fix K65 id collision: renumber the refactor decision ADR to K69
-- `37f4736` (2026-12-05) role: am — move K65 to done; first engineer injection manifest
+- `ee629a9` (2026-12-16) chore(board): mark K125 done
+- `38e8119` (2026-12-16) fix(workflow): state one session window per work item and pin --chat new (K125)
+- `a8379c8` (2026-12-15) chore(board): mark K124 done
+- `93de8d4` (2026-12-15) test(k124): drop extension tests and align the doc-review contract
+- `8bd1d21` (2026-12-15) refactor(k124): retire the extension interface
+- `2ed0a1d` (2026-12-15) fix(pr): allow sign-off without review and use the primary document
+- `89d64f8` (2026-12-15) fix(acceptance): scope acceptance and propagation to documents in use
+- `d94a816` (2026-12-15) fix(workflow): scope review gates to what the project uses
+- `e4115fd` (2026-12-15) fix(roles): read role packages from the OSP bundle
+- `d0278bd` (2026-12-15) fix(review): scope reviews to opted-in conventions
+- `bd6a262` (2026-12-14) docs(release): move the SAD and PRD to 0.5.1
+- `888ea73` (2026-12-14) chore(release): bump the shipped version to 0.5.1
+- `7239f2b` (2026-12-14) fix(checks): scope automatic checks to opted-in conventions
+- `0be5b7b` (2026-12-14) fix(roles): resolve role packages from the OSP bundle
+- `6e70434` (2026-12-13) chore(board): mark K123 done
+- `3efe64a` (2026-12-13) docs(release): move the SAD and PRD to 0.5.0
+- `4443dbb` (2026-12-13) chore(release): bump the shipped version to 0.5.0
+- `cbe0f34` (2026-12-13) chore(board): mark K122 done
+- `4d9f6e7` (2026-12-13) refactor(k122): drop YAML front matter from skill references
+- `750d30b` (2026-12-13) chore(board): mark K121 done
 
-> Total commits: 295. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 565. This file is a pointer-style digest; it does not replace git itself.
