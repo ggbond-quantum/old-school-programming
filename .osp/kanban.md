@@ -147,3 +147,4 @@
 | K138 | Prune prose rules along the enforcement ladder (dead rules, unenforced rules, single-incident rules) | feature | done | docs/adr/2026-12-16-rule-pruning-enforcement-ladder.md | 2026-12-16T21:33:20 | done=9020730 |  |
 | K139 | Open Serena's full toolset except memory writes and sync the skill, docs, and tests | feature | done | .osp/plan.md | 2026-12-16T22:34:37 | done=e34a292 |  |
 | K140 | Unify slice dispatch: one session per slice in the parent worktree, osp-tickets owns the rule | architecture | done | docs/adr/2026-12-16-unified-slice-dispatch.md | 2026-12-16T22:52:40 | done=8154d6b |  |
+| K141 | Retire the bootstrap contract mechanism (skill recipe, script, evals, docs, tests) | feature | done | .osp/plan.md | 2026-12-16T23:15:13 | done=db88d05 |  |
