@@ -140,3 +140,4 @@
 | K131 | Single-writer delivery records: ban hand edits, validate event writes, auto-derive worklog at post-commit, drift report, doc closure | feature | done | docs/specs/2026-12-16-single-writer-delivery-records.md | 2026-12-16T16:41:35 | done=df369a1 |  |
 | K132 | Remove retired-role worklogs (dev, ux-designer, b-analyst) | feature | done | .osp/plan.md | 2026-12-16T16:49:44 | done=32b7a52 |  |
 | K133 | osp-why term lookup: triage industry-general vs project terms before proposing a glossary delta | feature | done | docs/specs/2026-12-16-osp-why-term-triage.md | 2026-12-16T17:06:34 | done=03dff7d |  |
+| K134 | osp-init provisions idempotent .gitignore ignore lines for volatile .osp state | feature | done | .osp/plan.md | 2026-12-16T17:44:18 | done=13babcf |  |
