@@ -29,7 +29,8 @@ Bug and Feature share the evidence chain and lane skills in
 `osp-propagate` writeback, `osp-integrated-acceptance` refactor mode, and
 `osp_sad_check.py` when the SAD version pair moves. Bug-specific gates are the
 marked defect path in the baseline, fix-ticket RED/root-cause/GREEN, and P0
-containment before the normal lane resumes.
+containment before the normal lane resumes. Structural batches keep the
+baseline green except the marked defect path.
 
 ## Route checklist
 
