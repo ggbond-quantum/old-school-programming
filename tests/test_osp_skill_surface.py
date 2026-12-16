@@ -1,4 +1,4 @@
-"""Skill surface: 36 registered skills, phase labels, merged references, contracts."""
+"""Skill surface: 38 registered skills, phase labels, merged references, contracts."""
 
 from pathlib import Path
 
@@ -28,6 +28,7 @@ PHASES = {
         "osp-retrospective",
         "osp-party-mode",
         "osp-wizard",
+        "osp-tickets",
     ),
     "Design & refactoring": (
         "osp-architecture",
@@ -103,6 +104,7 @@ TRIGGERS = {
     "osp-receive-review": ("review", "respond"),
     "osp-retrospective": ("retrospective",),
     "osp-status": ("status", "usage guide"),
+    "osp-tickets": ("decompose", "slice", "tickets"),
     "osp-triage": ("triage", "dispatch"),
     "osp-watchdog": ("watchdog", "gate health", "circuit"),
     "osp-why": ("explain", "block"),
@@ -119,7 +121,7 @@ def description(name):
     raise AssertionError(f"{name}: no description")
 
 
-def test_exactly_the_37_expected_skills_are_registered():
+def test_exactly_the_38_expected_skills_are_registered():
     names = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
     expected = {name for names in PHASES.values() for name in names}
     assert names == expected, names ^ expected

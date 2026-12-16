@@ -35,6 +35,7 @@ DOMAIN_SKILLS = {
     "osp-pr": "skills/osp-pr/SKILL.md",
     "osp-prd": "skills/osp-prd/SKILL.md",
     "osp-brainstorming": "skills/osp-problem-definition/references/osp-brainstorming.md",
+    "osp-tickets": "skills/osp-tickets/SKILL.md",
 }
 
 
