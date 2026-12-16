@@ -1,11 +1,9 @@
 # OSP review contract (shared contract)
 
-> Shared contract, not a skill. Owns the per-type review matrices, review
-> timing and depth, severity and response, and the reviewer's gate artifacts.
-> Split from `protocol.md`
-> ([ADR 2026-12-16](../../docs/adr/2026-12-16-osp-workflow-theme-reorganization.md)).
-> Review lenses and depth detail: `skills/osp-code-review/SKILL.md`; the
-> review-response protocol: `skills/osp-receive-review/SKILL.md`.
+> Shared contract, not a skill. Owns the per-type review matrices, timing,
+> severity and response, and the reviewer's gate artifacts. Lenses and depth
+> detail: `skills/osp-code-review/SKILL.md`; response protocol:
+> `skills/osp-receive-review/SKILL.md`.
 
 ## Review matrix (Feature)
 
@@ -17,16 +15,16 @@
 
 - The client may request a review at any time; the route lead dispatches the
   reviewer and records the verdict.
-- Reviewer scope: code and documents. Give mandatory attention to module
-  coupling and data pipelines only when the change touches modules, public
-  interfaces, or data flow. The reviewer does not edit code; findings return to
-  the producing role, then are re-checked.
+- Reviewer scope: code and documents, with mandatory attention to module
+  coupling and data pipelines when the change touches modules, public
+  interfaces, or data flow. The reviewer never edits; findings return to the
+  producing role and are re-checked.
 - The verdict lives in the Spec's `## Review` section and the reviewer's
-  worklog. A separate report is created only when the client asks or the
-  findings are too large to read in the Spec section.
-- The route lead's evidence sign-off is recorded in the SAD runtime view when
-  the project has one, otherwise in the worklog; one-way doors and T-large never
-  skip review.
+  worklog; a separate report only when the client asks or the findings outgrow
+  the Spec section.
+- The route lead's evidence sign-off goes to the SAD runtime view when the
+  project has one, otherwise the worklog; one-way doors and T-large never skip
+  review.
 
 ## Review matrix (Bug)
 

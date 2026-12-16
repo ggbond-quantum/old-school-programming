@@ -15,13 +15,13 @@ documents and the internal contract, `worklog.md`.
 
 | File | Owns | Read by |
 |---|---|---|
-| `README.md` | This index: the file table and the ownership map | Anyone navigating the directory |
-| `protocol.md` | The shared stage pipeline (0-15), merge and accept, writeback and close, the done gate and parent rule; pointers to the sibling theme files and the type owners | The four workflow SKILL.md files and every `routes/*.md` |
-| `dispatch.md` | Task handoff and dispatch: the Orca adapter (placement self-check, AM -> PM and PM -> specialist handoffs, events/triggers, prohibitions), stage handoff, stage convergence and handoff budget, the lead-role assignment table, worker order, presentation assignment, triggers/threads/channels, size-history route switching, and the dispatch execution mechanics (brief builder, Orca command shapes, worker writeback, monitoring, parallel limits, recovery) | The AM, PM, triage/dispatch, attention, and every route that hands off a stage |
-| `delivery-git.md` | The git commit gate and commit norms: commit request, delivery commit flow, worklog timing, commit messages, the stage PR artifact, worker-lead state commits, the branch model, the merge queue | The PM, AM, `osp-pr`, `osp-build`, and every route that commits or merges |
-| `review.md` | The review contract: review timing and depth, the Feature/Bug/Experiment review matrices, severity and response, reviewer gate artifacts | The reviewer, PM, routes, `osp-code-review`, `osp-receive-review` |
-| `doc-system.md` | The document-system contract: type table, location, naming, front-matter, the per-type document tiers, living vs frozen, revision history, archive, docs index, one writer, and the ownership map | The document-type skills (`osp-prd`, `osp-trd`, `osp-sad`, `osp-adr`, `osp-spec`), `osp-doc-review`, `osp-propagate`, design skills, and the roles |
-| `worklog.md` | Worklog schema v2, three-way write discipline, consumers, never-rewrite rule | `scripts/osp_events.py`, role packages, `osp-status` |
+| `README.md` | This index and the ownership map | Anyone navigating the directory |
+| `protocol.md` | Shared stage pipeline, merge/accept, writeback/close, done gate and parent | The four workflow SKILL.md files and every `routes/*.md` |
+| `dispatch.md` | Orca adapter, placement, stage handoff and budget, lead roles, worker order, presentation, triggers/threads/channels, size-history switching, dispatch mechanics | The AM, PM, triage/dispatch, attention, and every route that hands off a stage |
+| `delivery-git.md` | Commit request and flow, commit messages, stage PR, state commits, branch model, merge queue | The PM, AM, `osp-pr`, `osp-build`, and every route that commits or merges |
+| `review.md` | Review timing, the Feature/Bug/Experiment matrices, severity and response | The reviewer, PM, routes, `osp-code-review`, `osp-receive-review` |
+| `doc-system.md` | Type table, tiers, living vs frozen, front-matter, naming, archive, docs index, one writer | The document-type skills, `osp-doc-review`, `osp-propagate`, design skills, and the roles |
+| `worklog.md` | Worklog schema v2, script-only writers, consumers, two-commit checklist | `scripts/osp_events.py`, role packages, `osp-status` |
 | `teaching.md` | Style rules for client-facing text, the re-pitch protocol, checkpoint explanations | `osp-why`, `osp-architecture`, `osp-algorithm` |
 | `roundtable.md` | Roundtable trigger contract (when to propose a room), evidence discipline, write-back rules | `osp-party-mode`, feature/bug routes |
 
@@ -44,19 +44,10 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 | Bug child rules (diagnostic/scope-change/duplicate) and P0 containment | `skills/osp-bug/SKILL.md` |
 | Bug framing method | `skills/osp-bug-framing/SKILL.md` |
 | Architecture spine method | `skills/osp-architecture-design/SKILL.md` |
-| Refactor discovery and execution | `skills/osp-refactor/SKILL.md` |
+| Refactor discovery, method, and execution | `skills/osp-refactor/SKILL.md` |
 | Experiment checks, freeze detail, verdict enums, and Experiment child handoffs | `skills/osp-experiment/SKILL.md` + `routes/experiment-validation.md` |
-| Refactor method | `skills/osp-refactor/SKILL.md` |
 | T-large lane gates and execution | `skills/osp-feature/routes/feature-refactor.md`, `skills/osp-bug/routes/bug-refactor.md`, `osp-build` (implement-spec mode), `osp-integrated-acceptance` |
 
-Rules with no owner outside this directory: the shared stage pipeline, merge
-and accept, writeback and close, and the done gate (`protocol.md`); the Orca
-adapter, placement self-check, stage handoff, handoff budget, lead-role
-assignment, worker order, presentation assignment, triggers/threads/channels,
-and size-history switching, plus the router and worker-lead duty detail
-(`dispatch.md`); the worklog two-commit checklist (`worklog.md`); the commit
-request, delivery commit flow, commit messages, stage PR rule, state commits,
-branch model, and merge queue (`delivery-git.md`); review timing, the per-type
-review matrices, and severity and response (`review.md`); the document tiers
-(`doc-system.md`). Role packages are persona-only (`roles/<id>/SOUL.md`); all
-operating procedures live in `skills/osp-*/SKILL.md`.
+Rules with no owner outside this directory live in the file named by the table
+above (one theme per file). Role packages are persona-only
+(`roles/<id>/SOUL.md`); all operating procedures live in `skills/osp-*/SKILL.md`.

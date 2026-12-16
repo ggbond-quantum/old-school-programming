@@ -75,16 +75,12 @@ work item, and no merge; they return advice in the conversation.
 
 ## Commit messages
 
-- Conventional Commits in English: `type(scope): subject`; imperative, <=72
-  characters, no period.
-- Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `build`,
-  `ci`.
-- Body explains what and why, not how; footer `Refs: K<n>`; a one-way door adds
-  `BREAKING CHANGE:`.
-- No emoji or AI attribution; one module per commit.
-- `osp_commit_gate.check_commit_message` enforces this rule at the commit-msg
-  hook, including the `Refs:` footer when the request carries an item. State
-  commits use `chore(state): ...`; there is no `role:` message exception.
+Conventional Commits in English: `type(scope): subject`, imperative, <=72
+characters, no period; body explains what and why; footer `Refs: K<n>`; a
+one-way door adds `BREAKING CHANGE:`; no emoji or AI attribution; one module
+per commit. `osp_commit_gate.check_commit_message` enforces the types, header,
+and footer mechanically at the commit-msg hook. State commits use
+`chore(state): ...`; there is no `role:` message exception.
 
 ## Stage PR (review artifact)
 
@@ -106,13 +102,10 @@ producing role; the reviewer's verdict is the independent check.
   creates the item branch (`feat/K<n>-<slug>`, `fix/K<n>-<slug>`,
   `exp/K<n>-<slug>`, or `mvp/K<n>-<slug>` as the type dictates) and one
   worktree before the PM handoff, recording the `orca worktree create`
-  receipt when Orca is available; if Orca is unavailable, the host creates
-  the branch and worktree itself. Every delivery worker (PM, architect,
-  algo-designer, engineer, reviewer) works serially in that same worktree;
-  per-role session child branches are retired for delivery work.
-- An MVP parent Feature has one branch; its child Feature Ks commit sequentially
-  on that branch and the parent merges once at close. Do not open a branch per
-  child.
+  receipt. If Orca is unavailable the item stays `blocked` (`dispatch.md`,
+  Recovery); there is no host fallback. Every delivery worker works serially
+  in that same worktree; per-role session child branches are retired for
+  delivery work.
 - Two writers must not touch the same file on the branch at the same time; the
   worker lead serializes the worker chain.
 - One Bug has one branch; a T-large Bug keeps one branch with sequential
@@ -124,11 +117,10 @@ producing role; the reviewer's verdict is the independent check.
 - A standalone Experiment uses `exp/K<n>-<slug>` and merges once at close,
   folded into the verdict/writeback; the verdict ticket authorizes the merge.
   A child Experiment never opens its own branch.
-- Parent-branch mode: any child Spec/plan carrying `parent: K<n>` (T-medium,
-  T-large, or MVP) delivers on the parent branch; delivery commits land there,
-  the parent verification runs after each slice, and no child branch or
-  per-child merge is created — the parent merges once at close. Slice session
-  rules: `../osp-tickets/SKILL.md`.
+- Parent-branch mode: any child Spec/plan carrying `parent: K<n>` delivers on
+  the parent branch — no child branch, no per-child merge, the parent merges
+  once at close. Execution detail: `../osp-build/references/implement-spec.md`
+  and `../osp-tickets/SKILL.md`.
 - Every working branch is based on `main`/`master`, never on another working
   branch.
 

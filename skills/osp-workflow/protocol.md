@@ -1,128 +1,76 @@
-# OSP Workflow Protocol
+# OSP shared stage contract
 
-Shared contracts for every OSP route. This directory is a shared-contract
-document directory, not a registered skill; the four workflow skills load it by
-path ([ADR 2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
-Route files define the stages; this file defines the shared pipeline and the
-merge/writeback/done gates.
-
-One theme per file
-([ADR 2026-12-16](../../docs/adr/2026-12-16-osp-workflow-theme-reorganization.md));
-the sibling contracts:
-
-| Theme | File |
-|---|---|
-| Document system and the per-type document tiers | `doc-system.md` |
-| Task handoff and dispatch: Orca adapter, placement self-check, stage handoff, handoff budget, worker order, presentation, triggers, size-history switching | `dispatch.md` |
-| Git commit gate and commit norms: commit request/flow, worklog timing, commit messages, stage PR, state commits, branch model, merge queue | `delivery-git.md` |
-| Review contract: timing and depth, per-type review matrices, severity, reviewer artifacts | `review.md` |
-| Worklog record contract | `worklog.md` |
-| Teaching norms | `teaching.md` |
-| Collaboration method | `roundtable.md` |
-
-Type-owned rules keep their owner; this file only points at them: the T-large
-refactor lane stages and gates live in `../osp-refactor/references/tlarge-lane.md` and the
-Feature/Bug refactor routes carry only their framing deltas; Experiment
-checks/freeze and Experiment child handoffs in `../osp-experiment/SKILL.md`; P0
-containment and Bug child handoffs in `../osp-bug/SKILL.md`.
+> Shared contract, not a skill. Owns the stage pipeline every delivery route
+> follows; routes declare only their stage-specific gates. The chain is
+> **router -> PM**, then **PM -> specialist**.
 
 ## Shared stage pipeline
 
-The four type workflows (`osp-feature`, `osp-bug`, `osp-experiment`, `osp-mvp`)
-run this pipeline. Every workflow starts with `/osp-triage`; the type -> workflow
-table and size rubrics live in `osp-triage`. Route files own the type-specific
-stage tables; the numbered gates below are shared.
+Every delivery route (Feature, Bug, Experiment, MVP) runs these steps unless it
+explicitly opts out:
 
-0. **Load the route lead** — read the lead's `SOUL.md` persona; operating
-   procedures live in the skills (`skills/osp-*/SKILL.md`). The router (`am`)
-   runs intake and hands the item to the worker lead (`pm`). The Orca adapter
-   (`dispatch.md`) is the only multi-agent transport.
-0a. **Watchdog** — `/osp-watchdog` before dispatch and at each checkpoint.
-0b. **Triggers** — drain `route=am|ticket` from `.osp/triggers.jsonl` with
-    `osp_trigger.py list`; route each one before new work.
-1. **Intake** — triage records type, family, size, decision class, attention
-    budget, links, and capabilities; create `K<n>` and move it to `doing`.
-2. **Framing** — the client confirms problem, boundaries, and acceptance at the
-    framing gate: at least one recorded grill round (or an inherited parent
-    framing `D<n>`) and a closed eight-category census. Delivery specialists do
-    not open a client channel; their questions go through the PM.
-3. **Specify** — the worker lead writes the requirement artifact (PRD overview
-    and current phase document for T-large; the Spec at every other tier) with
-    checkable `- [ ]` criteria.
-4. **Session checklist and board** — refresh `.osp/plan.md` with Task / Spec /
-    Board / Stage / Type / Owner / Attention budget, mirror the
-    criteria, and keep `.osp/state.md` and the board row in step.
-5. **Role cast** — read `roles/<id>/SOUL.md` from the OSP bundle for every
-    specialist under consideration; the role's procedures live in its
-    `## Skills` rows (`skills/osp-*/SKILL.md`). Never dispatch a role you have
-    not read. During implementation, wake `ui-designer` when the request touches
-    user interfaces, 3D modeling, or game assets.
-6. **Capability routing** — read `.osp/capabilities.md` and match the task by
-    name/description, preferring an MCP, then a functionally non-overlapping
-    plugin or skill, then the OSP fallback; record the choice in `.osp/plan.md`.
-    A missing required capability is `BLOCKED: missing <capability>`. The query
-    command and the `capability`/`tool`/`fallback`/`required|optional` fields are
-    owned by `skills/osp-triage/SKILL.md` step 6; Serena is optional
-    (`skills/serena/SKILL.md`, fallback: file reads + grep).
-7. **Dispatch** — Orca handoff with exactly two links (router -> PM,
-    PM -> specialist); one delivery work item = one branch = one worktree; a
-    failed handoff stops the item; the sender must never start a worker.
-8. **Execute** — architecture or algorithm designer -> `engineer` (TDD, RED ->
-    GREEN) -> independent `reviewer`; a T-large Feature/Bug uses the behavior
-    baseline for its structural batches, and the final behavior/fix tickets use
-    RED/GREEN. The decomposition decision belongs to `osp-tickets`
-    (`../osp-tickets/SKILL.md`): the PM runs it before the implement dispatch.
-    Workers produce files and evidence; they never commit.
-9. **Review** — the reviewer verifies the worktree against the requirement
-    commit, the Spec criteria, and the evidence; the worker lead does no
-    self-review.
-10. **Commit batch** — requirement commit first, then the worker lead's
-    post-review batch; the commit flow, ordering, and derived-record rules:
-    `delivery-git.md`.
-11. **Merge** — the `osp-pr` merge recipe (`../osp-pr/references/merge.md`):
-    gate check, mandatory merge ticket, client
-    approval, local `--no-ff` merge.
-12. **Accept** — reviewer evidence gate plus the client acceptance gate, per the
-    type matrix.
-13. **Writeback and close** — update the primary document and the docs index;
-    delivery worklog records are already derived by the commit gate (decision
-    records go through `scripts/osp_events.py`); check off every criterion.
-14. **Report** — item, commit hashes, worklog paths, attention touches used
-    versus budget, remaining risks.
-15. **Never argue with the evidence gate** — finish the unchecked criteria or
-    mark stale ones updated; never bypass.
+1. **Intake and placement** — triage records type/size/owner, the framing gate
+   and capability routing pass, and the router pre-creates the item branch
+   (`feat/K<n>-<slug>`) and one worktree before the PM handoff; every delivery
+   worker works in that same worktree (one delivery work item = one branch =
+   one worktree). Mechanics: `dispatch.md`.
+2. **Problem definition** — the worker lead runs `osp-problem-definition` as
+   the single client interface (batched grill rounds, eight-category census);
+   a detailed request is evidence, not client confirmation. If the client asks
+   to skip framing, record the risk and keep the stage `blocked`.
+3. **Design** — the design specialist produces the artifact the route requires
+   (TRD/SAD, algorithm note, or protocol); the requirement commit lands before
+   design starts (`delivery-git.md`).
+4. **Implementation** — the engineer delivers runnable steps with real
+   evidence, TDD where the route requires it. During implementation, wake
+   `ui-designer` when the request touches user interfaces, 3D modeling, or game
+   assets.
+5. **Review** — an independent reviewer reviews the uncommitted worktree
+   against the requirement commit; Blocker/High returns batched findings to
+   the producing worker. No self-review (`review.md`).
+6. **Commit batch** — after the reviewer passes, the PM runs the post-review
+   batch in `delivery-git.md` order; one request per commit, each naming its
+   producing role. Workers do not commit.
+7. **Merge and accept** — the router merges after the client approves the
+   merge ticket (`## Merge and accept` below); the PM never merges.
+8. **Writeback** — board, state, worklog, and docs index are reconciled
+   (`## Writeback and close` below).
+9. **Close** — the done gate and parent reconciliation run
+   (`## Done gate and parent` below).
+
+## Capability routing
+
+Before dispatch, the router reads `.osp/capabilities.md` (generated by
+`scripts/osp_capabilities.py`; entries carry name/description and a
+`required|optional` mark) and matches the stage's capabilities. A missing
+required capability is `BLOCKED: missing` — the item stays blocked until the
+capability is installed or the route records a waiver. Serena is
+optional: when present, symbol queries precede whole-file reads
+(`skills/serena/SKILL.md`); the fallback is file reads + grep.
 
 ## Merge and accept
 
-Order: review gate -> commit batch -> worker-lead done signal -> merge+accept
-ticket -> merge -> writeback -> close. One merge+accept ticket; the client
-approves both in one checkpoint, then the router merges the parent branch.
-Preconditions and gate commands: `skills/osp-pr/references/merge.md`.
-T-small may batch framing into the same checkpoint; T-medium/T-large keep
-framing separate. A Bug shares merge and acceptance in one ticket at every tier;
-T-small Bugs may batch framing, merge, and acceptance. Never auto-merge; silence
-blocks.
+- The router is the only merger; the worker lead signaled done with branch
+  head, commit list, and reviewer verdict before the merge request.
+- The client approves the merge ticket; the router runs
+  `scripts/osp_merge_gate.py check`, then merges `--no-ff` locally. No
+  self-merge, no merge without the approved ticket.
+- After any merge, other active branches targeting the same integration branch
+  are stale and refresh onto the new head before their first pass.
 
 ## Writeback and close
 
-The writeback set (change TRD links, SAD views/decision log, CONTEXT,
-README/module map, docs index rebuild, stale-reference sweep) is owned by
-`osp-propagate`; a new decision becomes an ADR first, never an in-place rewrite
-of a decided document. Close only after merge + acceptance + writeback, with no
-open High/Medium; the done-gate wording below owns the board move.
+- The commit gate derives the delivery worklog records and board done notes;
+  decision records go through `scripts/osp_events.py`.
+- The docs index is refreshed on merge (`osp_events.py merge`); the router
+  runs `osp_docs_index.py check` at checkpoints.
+- The router closes the board row only after the client's accepting result and
+  the writeback; `.osp/state.md` and the worklog agree with the board.
 
 ## Done gate and parent
 
-- Type-aware: a Feature checks its Spec criteria (a T-large Feature also checks
-  the behavior baseline, the structure goal, the ticket set, and integrated
-  acceptance); a Bug checks RED reproduction, GREEN regression, root cause, and
-  no unrelated changes (a T-large Bug also checks the behavior baseline, the
-  ticket set, the refactor lens, and integrated acceptance); an Experiment
-  checks the frozen pre-registration, instrument evidence, a reproducible
-  result, and the recorded verdict/finding (a child also updates its parent
-  document); legacy keeps the old rule.
-- Parent done = all children done + parent Spec's integration criteria checked +
-  living PRD/SAD/ADR updated (plus a change TRD when a major technical route
-  changed) + docs index rebuilt + client integrated acceptance + writeback. The
-  router moves the row to `done` only when the gates pass. Never hand-edit the
-  board.
+- A child item (`parent: K<n>`) closes only after the parent verifies its
+  slice; the parent's criteria stay authoritative. Slice dispatch and session
+  rules: `../osp-tickets/SKILL.md`.
+- The parent closes only when every child is done and its own `- [ ]` criteria
+  are checked; unfinished children block the parent's done gate.

@@ -1,11 +1,11 @@
 # OSP document system (shared contract)
 
-> Shared contract, not a skill. Document skills, design skills, and roles load it
-> by path, effective from K110 when the type skills replace `osp-doc`. The
-> decision is [ADR 2026-12-12](../../docs/adr/2026-12-12-document-system-type-skills.md).
->
+> Shared contract, not a skill; loaded by path
+> ([ADR 2026-12-12](../../docs/adr/2026-12-12-document-system-type-skills.md)).
 > One rule, one owner: container rules live here, type rules live in the type
-> skill, field lists and word budgets live in `templates/<type>/`.
+> skill, field lists and word budgets live in `templates/<type>/`. Content
+> requirements, design methods, review lenses, and write-back steps belong to
+> the type/design skills, `osp-doc-review`, and `osp-propagate`.
 
 ## Type table
 
@@ -47,8 +47,6 @@ Stop hook and `osp-status`; it is state, never a committed document.
 
 - The PRD and SAD are **project-level living documents**; a TRD is per change.
   Never create per-feature copies of the PRD or SAD.
-- Document formats and authoring procedures belong to the separate document
-  skill. This route only names artifacts and minimum contracts.
 - If a project has no PRD or SAD, create the canonical baseline once (six PRD
   files + the SAD skeleton) through the document skill; do not invent a
   lightweight variant.
@@ -130,11 +128,9 @@ assigned, never changes. Never rename a document to "latest" or add a second
 
 ## Docs index
 
-- `.osp/docs/index.jsonl` is a derived cache, derived from document
-  front-matter. After any document change run
-  `python scripts/osp_docs_index.py rebuild` then `check`.
-- A conflict between the index and a document resolves in favour of the document;
-  the index is rebuilt, never trusted over the file.
+`.osp/docs/index.jsonl` is a derived cache of document front-matter; rebuild
+and check rules live in `worklog.md`. A conflict resolves in favour of the
+document; the index is rebuilt, never trusted over the file.
 
 ## One writer
 
@@ -143,9 +139,3 @@ assigned, never changes. Never rename a document to "latest" or add a second
   lead that convened the roundtable.
 - `osp-propagate` updates the living documents after the producing role accepts
   the delta; the reviewer checks the result and never writes it.
-
-## Boundaries
-
-This contract does not own content requirements, design methods, review lenses,
-write-back steps, or role duties. Those live in the type skill, the design skill,
-`osp-doc-review`, `osp-propagate`, and the role packages.
