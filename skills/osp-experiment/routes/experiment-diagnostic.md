@@ -1,10 +1,9 @@
 # Experiment Diagnostic Lane
 
-This route is loaded by `osp-experiment` after triage when the question is
-"why does this happen / can we reproduce it?". It returns a cause or a
-deterministic failure signature to the parent Bug. Stage facts live only in the
-table below; shared gates: `../../osp-workflow/protocol.md`; Experiment rubric:
-`../../osp-triage/triage.md`.
+Route loaded by `osp-experiment` after triage for cause or reproduction; it
+returns a cause or a deterministic failure signature to the parent Bug. Stage
+facts live only in the table; shared gates: `../../osp-workflow/protocol.md`;
+rubric: `../../osp-triage/triage.md`.
 
 ## Stage table
 
@@ -23,28 +22,24 @@ table below; shared gates: `../../osp-workflow/protocol.md`; Experiment rubric:
 
 - Worker order: `PM -> Engineer -> Reviewer -> PM`; the PM presents and
   commits, the router closes.
-- Design waiver: a diagnostic builds a measurement instrument, not an
-  architecture or algorithm; no designer is dispatched; record the waiver in
+- Design waiver: a diagnostic builds a measurement instrument, not
+  architecture/algorithm; no designer dispatched; record the waiver in
   `.osp/plan.md`.
-- Human budget: 0 touches. The parent Bug already confirmed the question and
-  owns acceptance; the worker lead records the protocol approval instead of
-  opening a client ticket.
-- Protocol: N, seed/environment, instrumentation, stop rule, and budget;
-  PM-approved and committed before the first run.
-- Instrument: the detector/capture harness gets a known-answer test (a seeded
-  failure must be detected) and a determinism check.
+- Human budget: 0 touches; the parent Bug confirmed the question and owns
+  acceptance; the worker lead records protocol approval, no client ticket.
+- The protocol is PM-approved and committed before the first run; the harness
+  gets a known-answer test (a seeded failure must be detected) and a
+  determinism check.
 - Finding: `signature-found` returns a deterministic signature when the cause
-  is unknown; `cause-found` requires a causal chain with `file:line` evidence.
-  A failure that cannot be reproduced is `not-reproduced`, never hidden or
-  padded.
-- Evidence: every attempt is in the Run record; no cherry-picked runs.
-- Failure classification: environment failure -> retry from the checkpoint and
-  record; code/instrument failure -> stop and fix the instrument; budget/timeout
-  -> stop, report incomplete, no finding.
-- Scope change: a finding that implies a behavior change follows the parent
-  Bug's scope-change -> Feature child rule; the diagnostic does not fix the
-  defect. A diagnosis that needs T-large re-grades the parent Bug to T-large and
-  enters its refactor lane; the diagnostic may remain a child.
+  is unknown; `cause-found` requires a causal chain with `file:line` evidence;
+  `not-reproduced` is never hidden or padded. Every attempt is in the Run
+  record; no cherry-picked runs.
+- Environment failure -> retry from the checkpoint; code/instrument failure ->
+  stop and fix the instrument; budget/timeout -> stop, report incomplete, no
+  finding.
+- A finding implying a behavior change follows the parent Bug's scope-change
+  -> Feature child rule; the diagnostic does not fix the defect. A T-large
+  diagnosis re-grades the parent Bug to T-large and enters its refactor lane.
 - No product code: the detector and scripts live in
   `experiments/K<n>-<slug>/`; the product dependency manifest is unchanged.
 
@@ -52,15 +47,13 @@ table below; shared gates: `../../osp-workflow/protocol.md`; Experiment rubric:
 
 - [ ] The design waiver is recorded in `.osp/plan.md`; no new client touch.
 - [ ] The protocol is committed before the first run; the instrument has
-      known-answer RED/GREEN and a determinism check; every run is in the Run
-      record with no cherry-picked runs.
+      known-answer RED/GREEN and a determinism check; no cherry-picked runs.
 - [ ] The reviewer signed the finding and the PM committed the post-review
       batch; no production code, product dependency change, or server/CLI/daemon.
 
 ## Refs
 
-- Entry: `../SKILL.md`
-- Protocol: `../../osp-workflow/protocol.md`
-- Rubric: `../../osp-triage/triage.md`
-- Bug route: `../../osp-bug/routes/bug-agile.md`
-- Validation lane: `experiment-validation.md`
+- Entry: `../SKILL.md`; protocol: `../../osp-workflow/protocol.md`; rubric:
+  `../../osp-triage/triage.md`
+- Bug route: `../../osp-bug/routes/bug-agile.md`; validation lane:
+  `experiment-validation.md`

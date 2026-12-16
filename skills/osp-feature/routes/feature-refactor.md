@@ -20,7 +20,7 @@ only the Feature deltas.
 
 Shared evidence chain, lane skills (`osp-refactor`, `osp-doc-review`,
 `osp-propagate`, `osp-integrated-acceptance`, `osp_sad_check.py`), order, and
-gates: `../../osp-refactor/references/tlarge-lane.md`. Feature-specific gates:
+gates: `../../osp-refactor/references/tlarge-lane.md`. Feature-specific:
 one-writer target design, behavior-ticket review, and client acceptance of the
 target and the result.
 

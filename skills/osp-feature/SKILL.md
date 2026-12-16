@@ -5,8 +5,8 @@ description: '[Requirements & product] Run a Feature work item: add, build, chan
 
 # OSP Feature
 
-The delivery workflow for new or changed product behavior and one of the
-four type workflows.
+One of the four type workflows: the delivery route for new or changed
+product behavior.
 
 ## Trigger
 
@@ -15,25 +15,21 @@ four type workflows.
 
 ## Procedure
 
-1. Run `/osp-triage` to record type `feature`, family, size, decision class,
-   attention budget, links, and capabilities, and to create `K<n>`. Grade the
-   size with the rubric in `../osp-triage/triage.md`, then pick the lane:
+1. Run `/osp-triage` (type `feature`; size per `../osp-triage/triage.md`) to
+   create `K<n>`, then pick the lane:
    - T-small — `routes/feature-agile.md`: framing → implement → evidence
      review → merge+accept.
    - T-medium — `routes/feature-agile.md`: framing → design deltas → one
      convergence pass → implement → review → merge+accept.
    - T-large — `routes/feature-refactor.md`: the shared T-large refactor lane.
-2. T-large uses the refactor method without switching type; the
-   one-parent/no-child-K contract, behavior-last batching, and lane deltas
-   live in `routes/feature-refactor.md`.
-3. Artifacts follow the route stage tables and the Feature document tiers in
-   `../osp-workflow/doc-system.md`.
-4. Slice the work with `osp-tickets` (`../osp-tickets/SKILL.md`) as the routes
-   direct; ticket RED/GREEN and acceptance come from the Spec.
-5. A Feature spike creates a validation Experiment child (`osp-experiment`,
-   `--parent K<feature>`, `blocked_by` the spike decision); the result returns
-   to the Feature's decision, and a scope change follows the Feature's size
-   path.
+2. T-large keeps the Feature type; the one-parent/no-child-K contract,
+   behavior-last batching, and lane deltas live in `routes/feature-refactor.md`.
+3. Artifacts follow the route stage tables and the Feature tiers in
+   `../osp-workflow/doc-system.md`; slice with `osp-tickets` as the routes
+   direct.
+4. A Feature spike creates a validation Experiment child (`osp-experiment`,
+   `--parent K<feature>`, `blocked_by` the spike decision); its result feeds
+   the Feature's decision; a scope change follows the Feature's size path.
 
 ## Recipes
 
@@ -42,7 +38,7 @@ four type workflows.
 | `routes/feature-agile.md` | T-small or T-medium lane |
 | `routes/feature-refactor.md` | T-large lane |
 | `../osp-refactor/SKILL.md` | T-large refactor method |
-| `../osp-integrated-acceptance/references/baseline.md` | `osp-integrated-acceptance` baseline mode: record and verify the behavior baseline |
+| `../osp-integrated-acceptance/references/baseline.md` | Baseline mode: record and verify the behavior baseline |
 | `../osp-problem-definition/SKILL.md` | Framing method |
 | `../osp-codebase-design/SKILL.md` | Design method (deep modules, domain model) |
 | `../osp-architecture-design/SKILL.md` | Design method (architecture spine, ADR) |
@@ -52,19 +48,17 @@ T-large lane skills: `osp-refactor`, `osp-doc-review`, `osp-propagate`, and
 
 ## Gates
 
-- Framing gate: `osp-problem-definition` runs before any durable document
-  (`../osp-problem-definition/SKILL.md`).
-- T-large baseline, target, and behavior gates: `routes/feature-refactor.md`
-  (Route checklist) and `../osp-refactor/references/tlarge-lane.md`.
-- Review, commit, merge+accept, and done gates: the Feature review matrix in
-  `../osp-workflow/review.md` and the shared gates in
-  `../osp-workflow/protocol.md`.
+- Framing gate: `osp-problem-definition` before any durable document.
+- T-large gates: `routes/feature-refactor.md` (Route checklist) and
+  `../osp-refactor/references/tlarge-lane.md`.
+- Review, commit, merge+accept, done: the Feature review matrix in
+  `../osp-workflow/review.md`; shared gates in `../osp-workflow/protocol.md`.
 
 ## Stop
 
 - No product decision without the client's framing and acceptance gate.
-- No standalone architecture decision; architecture design is a stage inside
-  the item and uses `osp-architecture-design`.
+- No standalone architecture decision; use `osp-architecture-design` as a
+  stage inside the item.
 - No bug repro workflow; use `osp-bug` when existing behavior is wrong.
 - No execution; the route dispatches to the specialist roles.
 - Never self-accept.

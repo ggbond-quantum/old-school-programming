@@ -21,7 +21,7 @@ Turn a reported defect into a confirmed Bug framing and a parent Bug Spec.
 5. Write the parent Bug Spec from the template. Fill Observed vs Expected, Impact, Acceptance, Severity, and Expectation source. Leave Reproduction, Root cause, Fix scope, and Regression to RED/GREEN.
 6. Confirm with the client once; at most one clarification round. Record open questions and the size history. Hand off to impact analysis for T-large or RED for T-medium.
 7. Outputs: `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; front-matter `parent` for a child; severity, size, and size history; a framing record in the worklog.
-8. The framing gate requires all six items complete, the expectation source cited, severity set, and one client confirmation. No reproduction is required at this gate. Show the parent Spec path, six items, expectation source, severity, client confirmation, and open questions.
+8. Show the parent Spec path, six items, expectation source, severity, client confirmation, and open questions.
 
 ## Gates
 
