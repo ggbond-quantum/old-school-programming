@@ -137,3 +137,4 @@
 | K128 | Untrack the stale bootstrap contract and ignore .osp/bootstrap/ | feature | done | none — T-small, stale derived-cache untracking + client decision | 2026-12-16T15:40:19 | check-ignore verified; cleanup+init tests 26 passed, 1 skipped |  |
 | K129 | Fix the retired /osp-bootstrap command name in the SAD deployment view | bug | done | .osp/plan.md | 2026-12-16T15:45:08 | sad check OK (15 files, 0.5.1); no stale command name left |  |
 | K130 | Refresh derived context digests after K128/K129 | feature | done | none — T-small, derived-digest refresh | 2026-12-16T15:48:23 | diffs reviewed; CRLF phantom cleared; tree clean |  |
+| K131 | Single-writer delivery records: ban hand edits, validate event writes, auto-derive worklog at post-commit, drift report, doc closure | feature | done | docs/specs/2026-12-16-single-writer-delivery-records.md | 2026-12-16T16:41:35 | done=656dd2d |  |

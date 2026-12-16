@@ -2,7 +2,7 @@
 id: spec-2026-12-16-single-writer-delivery-records
 type: spec
 work_item: K131
-status: draft
+status: satisfied
 supersedes: null
 owner: am
 created: 2026-12-16
@@ -11,7 +11,7 @@ created: 2026-12-16
 # Spec: single-writer delivery records — one fact, one derivation
 
 - Date: 2026-12-16
-- Status: draft
+- Status: satisfied
 - Work item: K131
 - Size: T-medium — five focused script/doc changes, no route or skill surface change.
 
@@ -150,22 +150,22 @@ Counts land under `result["drift"]["delivery"]`.
 
 ## Acceptance criteria
 
-- [ ] Step 2: the hook denies agent Write/Edit-family tools targeting
+- [x] Step 2: the hook denies agent Write/Edit-family tools targeting
       `.osp/kanban.md` or `.osp/roles/*/worklog.jsonl` with
       `OSP_STATE_HAND_EDIT` (ledger in OBSERVING, deny in ARMED); hook tests
       green.
-- [ ] Step 3: `_append_worklog` validates files/commit/evidence and writes
+- [x] Step 3: `_append_worklog` validates files/commit/evidence and writes
       the `event` field; `osp_worklog` normalizes it; dedup and `recover`
       match new field or legacy prefix; refusal tests green.
-- [ ] Step 1: post-commit derives the worker-done worklog record and the
+- [x] Step 1: post-commit derives the worker-done worklog record and the
       kanban done note, idempotent per (item, commit), best-effort, files
       capped at 8 with the archive authoritative; gate tests green.
-- [ ] Step 5: `osp-check` reports delivery drift as warnings with counts
+- [x] Step 5: `osp-check` reports delivery drift as warnings with counts
       under `drift.delivery`, exit code unchanged; check tests green.
-- [ ] Step 4: worklog contract, delivery-git timing, retrospective step 11,
+- [x] Step 4: worklog contract, delivery-git timing, retrospective step 11,
       and any stale PM/protocol wording updated; no doc teaches manual
       worklog JSON append anymore.
-- [ ] Full pytest suite green; no legacy worklog record rewritten.
+- [x] Full pytest suite green; no legacy worklog record rewritten.
 
 ## Out of scope
 
@@ -176,4 +176,21 @@ Counts land under `result["drift"]["delivery"]`.
 
 ## Review
 
-(pending — reviewer verdict recorded here once, after implementation)
+PASS (am, 2026-12-16). All six acceptance criteria verified against the
+implementation:
+
+- Step 2: `tests/test_hook_errors.py` 24 passed — OBSERVING records
+  `would_block`, ARMED returns `permissionDecision: deny` with
+  `OSP_STATE_HAND_EDIT`; non-edit tools and unrelated paths unaffected.
+- Step 3: `tests/test_osp_events.py` + `tests/test_osp_worklog.py` 33 passed —
+  `event` normalized, dedup/recover match new field or legacy prefix,
+  malformed files/commit/evidence refused with `REFUSED:`.
+- Step 1: gate + merge tests 32 passed — post-commit derives one worker-done
+  record + done note, idempotent per (item, commit), best-effort, files
+  capped at 8 with the archive authoritative.
+- Step 5: `tests/test_osp_check.py` 21 passed — delivery drift warnings under
+  `drift.delivery`, exit code stays 0.
+- Step 4: 12 skill/role docs carry the single-writer contract; no doc teaches
+  manual worklog JSON append; `tests/test_osp_super_agent_layer.py` 12 passed.
+- Full suite: `.venv\Scripts\python -m pytest tests/ -q` -> 489 passed,
+  2 skipped (476.95s). No legacy worklog record rewritten.
