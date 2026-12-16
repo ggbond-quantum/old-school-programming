@@ -1,11 +1,11 @@
 ---
 name: osp-tickets
-description: '[Process & team] Decide whether and how to decompose a work item into slices or behavior tickets before implementation; owns slice validity, coverage, and ordering. Not for ticket execution, sizing, or dispatch.'
+description: '[Process & team] Decide whether and how to decompose a work item into slices or behavior tickets before implementation; owns slice validity, coverage, ordering, and the slice session model. Not for ticket execution, sizing, or dispatch mechanics.'
 ---
 
 # OSP Tickets
 
-Decide whether and how to decompose a work item into slices or behavior tickets before implementation; owns slice validity, coverage, and ordering.
+Decide whether and how to decompose a work item into slices or behavior tickets before implementation; owns slice validity, coverage, ordering, and the slice session model.
 
 ## Trigger
 
@@ -28,10 +28,11 @@ Decide whether and how to decompose a work item into slices or behavior tickets 
    Ownership boundaries: osp-tickets owns decomposition triggers, slice
    validity, the wide-refactor exception, coverage, skeleton fields, and slice
    ordering; ticket-graph execution stays in the `osp-build` implement-spec
-   recipe (`../osp-build/references/implement-spec.md`); TDD, route sizing, and parent-branch mode stay in
-   `osp-build`; size rubrics and MVP child caps stay in `osp-triage` and the MVP
-   route; dispatch mechanics stay in the shared dispatch contract
-   (`../osp-workflow/dispatch.md`).
+   recipe (`../osp-build/references/implement-spec.md`); TDD, route sizing, and
+   the parent-branch execution steps stay in `osp-build`; the slice session
+   model is owned here (step 8); size rubrics and MVP child caps stay in
+   `osp-triage` and the MVP route; dispatch mechanics stay in the shared
+   dispatch contract (`../osp-workflow/dispatch.md`).
 2. Apply the decomposition triggers:
    - **T-medium Feature:** slice when the acceptance criteria cluster into two
      or more independently verifiable behaviors, OR the work exceeds one fresh
@@ -87,10 +88,13 @@ Decide whether and how to decompose a work item into slices or behavior tickets 
    - Lifecycle: the skeleton stays `status: draft` until the PM completes it
      into an executable Spec through `osp-spec` (`../osp-spec/SKILL.md`), before
      that slice's implement dispatch; it freezes at acceptance like every Spec.
-8. Session model: a slice is a ticket or child Spec within one item; it never
-   gets its own K number, branch, or worktree. Each slice's engineer handoff
-   opens its own fresh window (`--chat new`) in the item worktree. Slices run
-   sequentially; one writer per worktree.
+8. Session model (T-medium, T-large, and MVP alike): a slice is a ticket or
+   child Spec within one item; it never gets its own K number, branch, or
+   worktree. One slice = one session: each slice's engineer handoff opens its
+   own fresh window (`--chat new`) in the item worktree on the parent branch.
+   Slices run sequentially; one writer per worktree; the parent's verification
+   runs after each slice, and the parent merges once at close. Ordered batches
+   (expand -> migrate -> contract) change the order, not this dispatch shape.
 
 ## Gates
 
