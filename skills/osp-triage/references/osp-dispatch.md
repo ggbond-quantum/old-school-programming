@@ -22,6 +22,9 @@ itself without a handoff.
 - One work item has exactly one branch (`feat/`, `fix/`, `refactor/`, `exp/`, or
   `mvp/`) and one worktree. The router creates both before the PM handoff; no
   per-role session branch and never reuse another item's worktree.
+- One session window handles one work item: every handoff opens its own window
+  with `--chat new` and `--item K<n>`; never deliver a second item into an
+  existing window or continue another item's chat.
 - `Project dir:` (the project path) is recorded in `.osp/plan.md` as the repo
   ground truth; a dispatch without it is refused, never inferred from the cwd or
   the repository root. Worktree placement follows Orca's own project settings:
@@ -38,7 +41,8 @@ itself without a handoff.
 - Validate the installed Orca surface with `orca orchestration --help` before
   the first dispatch of a session; the command shapes below are pinned to
   1.4.x.
-- Prohibited: dispatch without a brief; router-to-specialist handoff; dispatch
+- Prohibited: dispatch without a brief; router-to-specialist handoff; a second
+  item delivered into an existing session window; dispatch
   before `Project dir:` is recorded; `worker-start` as a substitute for a bot
   handoff; a per-role worktree based on `main`; worker `git add`, `commit`,
   `push`, `reset`, `checkout`, or `--no-verify`; merging here (`/osp-merge` owns

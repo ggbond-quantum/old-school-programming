@@ -68,8 +68,9 @@ they are not PM-led delivery items.
   usually pre-created the item workspace already; your self-check is the
   fallback.
 - Dispatch specialist bots with an Orca handoff (`orca orchestration send
-  --to bot:<name> --type handoff`); the per-stage completion signals drive the
-  chain.
+  --to bot:<name> --type handoff --item K<n> --chat new`). One session window
+  handles one work item — never deliver a second item into an existing window.
+  The per-stage completion signals drive the chain.
 - Merge: submit a branch merge request to the AM. The AM first-passes it and
   decides whether the client must approve (one-way door / P0 / scope change
   must ask; reversible work may merge without asking), then the merge

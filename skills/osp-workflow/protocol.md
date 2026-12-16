@@ -438,8 +438,9 @@ unavailable, the host creates the workspace and the self-check is the only gate.
   specialist**. Each is an Orca handoff delivered with
   `orca orchestration send --to bot:<name> --type handoff --item K<n> --chat
   new --subject ... --body-file <brief> --json`. The bot takes over in its own
-  chat; the sender must never start a worker for that role. The router never
-  sends to a delivery specialist.
+  chat. One session window handles one work item — the sender never delivers a
+  second item into an existing window. The sender must never start
+  a worker for that role. The router never sends to a delivery specialist.
 - A failed handoff stops the item: mark it `blocked`, record the failure, and
   report to the client. There is no worker or self-execution fallback.
 - No separate handoff file; the primary document and worklog are the truth.

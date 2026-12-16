@@ -17,6 +17,9 @@ same chain runs in one host session and no mode label is recorded.
 - AM -> PM: `orca handoff` with a bounded brief (goal, evidence, files, stop
   condition).
 - PM -> specialist: `orca handoff` with the same brief shape.
+- One session window handles one work item: every handoff opens its own window
+  (`--chat new`) with the item id; never deliver a second item into an existing
+  window.
 - A failed handoff is not retried through a worker shell; stop and report the
   failure.
 - If Orca is unavailable, the host runs the stage itself; this is a fallback,

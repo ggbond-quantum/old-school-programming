@@ -59,6 +59,26 @@ def test_am_and_dispatch_use_the_orca_handoff():
     assert "direct mode" not in dispatch.lower()
 
 
+def test_one_session_window_handles_one_item():
+    """Every handoff opens a fresh window; a window never carries a second item."""
+
+    def norm(path: Path) -> str:
+        return " ".join(read(path).split())
+
+    surfaces = (
+        ROLES / "am" / "SKILL.md",
+        ROLES / "pm" / "SKILL.md",
+        SKILLS / "osp-triage" / "references" / "osp-dispatch.md",
+        SKILLS / "osp-workflow" / "protocol.md",
+        ADAPTER,
+    )
+    for path in surfaces:
+        text = norm(path)
+        assert "One session window handles one work item" in text, path
+        assert "second item" in text, path
+        assert "--chat new" in text, path
+
+
 def test_relay_tests_are_gone():
     assert not (REPO / "tests" / "test_osp_pm_mode_split.py").exists()
     assert not (REPO / "tests" / "test_osp_am_direct_bot_handoff.py").exists()

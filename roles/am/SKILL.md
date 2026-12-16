@@ -64,9 +64,10 @@ orca orchestration send --to bot:<name> --type handoff --item K<n> \
 ```
 
 `<name>` is the PM bot resolved by `orca bot list`. `--type handoff` makes the
-bot take over; `--chat new` opens the session window. Record the chat and
-message ids in the worklog. If the PM bot is unreachable, record `ROUTING_GAP`
-and stop.
+bot take over; `--chat new` opens the session window. One session window
+handles one work item — never deliver a second item into an existing window.
+Record the chat and message ids in the worklog. If the PM bot is unreachable,
+record `ROUTING_GAP` and stop.
 
 Before handing off, the AM pre-creates the item workspace with `orca worktree create`
 (workspace name `K<n>-<slug>`, explicit branch name); the receiving role's
