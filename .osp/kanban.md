@@ -132,3 +132,4 @@
 | K123 | Bump the shipped version to 0.5.0 and sync version surfaces | bug | done | .osp/plan.md | 2026-12-13T14:43:27 |  |  |
 | K124 | Retire the declarative extension interface | architecture | done | docs/adr/2026-12-15-retire-extension-interface.md | 2026-12-15T16:37:24 |  |  |
 | K125 | State one session window per work item and pin --chat new in handoffs | bug | done | .osp/plan.md | 2026-12-16T10:54 |  |  |
+| K126 | Make Orca the only execution transport and remove L0/L1 mode wording | architecture | doing | docs/adr/2026-12-16-orca-only-transport.md | 2026-12-16T14:42:22 |  |  |

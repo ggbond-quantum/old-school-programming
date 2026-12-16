@@ -21,7 +21,7 @@ flowchart LR
     Router -->|one item, one worktree| PM[Worker lead: Product Manager]
     PM -->|framing, review outcome| Human
     PM -->|briefs, dispatch| Specialists[Specialists: architect, algo-designer, ui-designer, builder]
-    PM -->|briefs, dispatch| Orca[Orca L1]
+    PM -->|briefs, dispatch| Orca[Orca]
     DL -->|framing, decisions| Human
     Orca -->|runs, tasks, events| Workers[Engineer / Reviewer]
     Workers -->|worktree changes, evidence| Git[(Git)]

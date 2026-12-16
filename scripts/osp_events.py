@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""osp:events — map Orca events to the exact file writes (Phase 3, L1).
+"""osp:events — map Orca events to the exact file writes.
 
 Orca events are triggers; files are the truth. The AM is the only writer:
 
@@ -12,8 +12,8 @@ Orca events are triggers; files are the truth. The AM is the only writer:
 
 Re-running the same event is idempotent. An unknown event is a refusal
 (non-zero exit). The `recover` command rehydrates slots, Orca session ids,
-and orphans after an AM restart, and records an L0 fallback when Orca is
-down. Worklog records are schema v2 (see skills/osp-workflow/osp-worklog.md); older
+and orphans after an AM restart. Orca is the only execution transport; when
+it is unavailable the agent reports the blocker and stops. Worklog records are schema v2 (see skills/osp-workflow/osp-worklog.md); older
 generations on disk are read through scripts/osp_worklog.py, never rewritten.
 
 Usage:
@@ -28,7 +28,7 @@ Usage:
       --summary "blocked on credentials"
   python scripts/osp_events.py merge --item K41 --branch feat/x \
       --merge-commit abc1234 --ticket D3
-  python scripts/osp_events.py recover [--orca-unavailable] [--note "..."]
+  python scripts/osp_events.py recover
 """
 
 import argparse
@@ -503,7 +503,7 @@ def apply(root, event, item="", role="am", run="", dispatch="",
                   % (event, " | ".join(EVENTS)))
 
 
-def recover(root, orca_unavailable=False, note=""):
+def recover(root):
     """Rehydrate slots, Orca session ids, and orphans after an AM restart."""
     root = Path(root).resolve()
     refs = []
@@ -531,15 +531,7 @@ def recover(root, orca_unavailable=False, note=""):
                    for record in records)
         if started and not done:
             orphans.append(ref)
-    mode = "L0" if orca_unavailable else "L1"
-    if orca_unavailable:
-        _append_worklog(
-            root, "am", "-", "L0 fallback: Orca unavailable",
-            evidence=note or "Orca unavailable; running sequentially in L0",
-            decision="L0",
-        )
     return {
-        "mode": mode,
         "slots": {"used": len(open_tickets), "open_tickets": open_tickets},
         "orca_session_ids": refs,
         "orphans": orphans,
@@ -574,14 +566,11 @@ def main(argv=None):
     parser.add_argument("--main", default="main")
     parser.add_argument("--merge-commit", default="")
     parser.add_argument("--ticket", default="")
-    parser.add_argument("--orca-unavailable", action="store_true")
-    parser.add_argument("--note", default="")
     parser.add_argument("--root", default=os.environ.get("TRAE_PROJECT_DIR") or ".")
     args = parser.parse_args(argv)
 
     if args.event == "recover":
-        result = recover(args.root, orca_unavailable=args.orca_unavailable,
-                         note=args.note)
+        result = recover(args.root)
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return 0
     if args.event not in EVENTS:

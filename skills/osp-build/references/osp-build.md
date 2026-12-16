@@ -195,11 +195,11 @@ table.
 
 ## Execution model
 
-- L0 with subagents: exploration and independent review use subagents; a
-  bounded implementation subagent may implement one sequential step, one writer
-  per workspace.
-- L0 without subagents: the main engineer implements; the gates stay the same.
-- L1: the item owns one worktree; no per-ticket merge and no per-role branch.
+- Orca is the only execution transport: the item owns one worktree; no
+  per-ticket merge and no per-role branch. If Orca is unavailable, report the
+  blocker and stop.
+- Exploration and independent review use subagents; a bounded implementation
+  subagent may implement one sequential step, one writer per workspace.
 - Subagent briefs are bounded: what to read, what to change, the acceptance, and
   the forbidden actions. Communicate through pointers to the Spec, plan, and
   commits.

@@ -306,13 +306,8 @@ def test_recover_rehydrates_refs_tickets_and_orphans(tmp_path):
                      question="Which scope?", authority="outside",
                      options=["core", "docs"])
     result = osp_events.recover(root)
-    assert result["mode"] == "L1"
+    assert "mode" not in result
     assert result["orca_session_ids"] == [{
         "item": "K41", "orca_session_id": "orca:run/R1/dispatch/w1"}]
     assert result["slots"] == {"used": 1, "open_tickets": ["D1"]}
     assert result["orphans"] == result["orca_session_ids"]
-
-    degraded = osp_events.recover(root, orca_unavailable=True,
-                                  note="Orca stopped")
-    assert degraded["mode"] == "L0"
-    assert records(root, "am")[-1]["decision"] == "L0"

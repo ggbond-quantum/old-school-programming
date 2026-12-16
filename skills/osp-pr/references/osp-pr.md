@@ -16,8 +16,8 @@ separate integration check.
 
 | Context | Form |
 |---|---|
-| L0 (default) | Local PR package: branch, base/head SHA, PR body, router review request |
-| L1 / remote | Real PR from the working branch to `main` / `master`, same contract |
+| Local (default) | Local PR package: branch, base/head SHA, PR body, router review request |
+| Remote | Real PR from the working branch to `main` / `master`, same contract |
 
 The local package is not a remote PR; state the form in the body so nobody
 mistakes it for a hosted review.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""osp:merge-gate — the local branch merge gate (Phase 3, L1).
+"""osp:merge-gate — the local branch merge gate.
 
 The worker's branch must already pass the commit gate. This gate checks the
 branch, the AM first pass (scope, files, worklog evidence, conflicts, clean

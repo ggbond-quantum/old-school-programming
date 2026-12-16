@@ -537,19 +537,12 @@ reference only.
 The merge ticket is mandatory; silence blocks; never auto-merge. PR-hosted merge
 is out of scope for this project.
 
-### Single-host degradation without Orca
+### Execution transport
 
-| Capability | Orca mode | Single-host mode |
-|---|---|---|
-| Execution | Worker + worktree | Sequential sub-agents or the same agent |
-| Parallelism | Multiple worktrees | Serial or limited parallelism |
-| Merge gate | Local branch + router first pass + human approval | Local branch + PM first pass + human approval (sequential) |
-| Counsel channel | Separate bot chat | Role hat / skill |
-| Attention protocol | Inbox | **Exactly the same** |
-| Truth source | Files | **Files** |
-
-Degradation changes only the execution transport, not the protocol. This is
-where the "zero-dependency, works out of the box" constraint lands.
+Orca is the only execution transport (worker + worktree). There is no
+sequential single-host path: when Orca is unavailable, the agent reports the
+blocker and stops ([ADR 2026-12-16](../adr/2026-12-16-orca-only-transport.md)).
+The attention protocol and the files-as-truth rule are unchanged.
 
 ### Prohibitions
 
@@ -585,7 +578,7 @@ where the "zero-dependency, works out of the box" constraint lands.
 | State | Missing front-matter | Mark legacy or backfill | Producing specialist |
 | State | Orphan work item | Park or close with a reason | route lead |
 | State | Circular `blocked_by` | Reject the link; human adjudicates | route lead |
-| Infrastructure | Orca unavailable | Degrade to single-host; record; reconcile on return | route lead |
+| Infrastructure | Orca unavailable | Report the blocker to the user and stop; mark affected items blocked; reconcile on return | route lead |
 | Infrastructure | Route-lead crash | New lead recovers from files | New lead |
 | Infrastructure | Gate offline | P0; no merges until restored | route lead |
 | Infrastructure | Global ledger unwritable | Project-local ledger + warning | route lead |
@@ -599,7 +592,7 @@ the route lead. It runs:
 - before every dispatch (light check);
 - at every checkpoint (full check);
 - on optional Orca automation ticks (30–60 minutes);
-- on SessionStart and human interaction in single-host mode.
+- on SessionStart and human interaction.
 
 Full checklist:
 
@@ -636,11 +629,10 @@ recorded; non-deterministic repairs (overreach, gate bypass) must open a ticket.
 
 **Orca unavailable**
 
-1. Mark `L0` in `state.md`.
-2. Stop new dispatches; move in-flight tasks to sequential execution.
-3. Record the degradation in the worklog.
-4. When Orca returns: list runs/workers, adopt or close orphans, correct
-   `session_refs`, switch back to `L1`.
+1. Report the blocker to the user and stop; there is no sequential fallback.
+2. Stop new dispatches; mark affected items `blocked` in `state.md`.
+3. When Orca returns: list runs/workers, adopt or close orphans, correct
+   `session_refs`, resume.
 
 **Gate offline**
 

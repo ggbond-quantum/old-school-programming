@@ -34,19 +34,18 @@ carry it, do not paste it.
 
 ## Execution model
 
-| Context | Implementers | Integration |
-|---|---|---|
-| L0, subagents available | Sequential bounded implementer subagents; one writer per workspace | The worker lead integrates the batch; one writer at a time |
-| L0, no subagents | Main engineer implements sequentially | The worker lead commits the post-review batch |
-| L1 (Orca) | The item's one worktree; tickets run sequentially in it | No per-ticket merge; the worker lead commits the post-review batch on the item branch |
-
+- Orca is the only execution transport: the item's one worktree; tickets run
+  sequentially in it; no per-ticket merge; the worker lead commits the
+  post-review batch on the item branch. If Orca is unavailable, report the
+  blocker and stop.
+- Implementers are sequential bounded subagents; one writer per workspace.
 - No parallel writes in one workspace; only the work-item branch merges to
   `main`, once at close.
-- A child Spec (`parent: K<n>`) never uses this L1 path; parent-branch mode
+- A child Spec (`parent: K<n>`) never uses the worktree path; parent-branch mode
   overrides with the worker lead's post-review batch on the parent branch and no
   worktree.
-- No subagent capability: degrade to the main engineer; the gates stay the same
-  and the run records `no subagent capability`.
+- No subagent capability: report the blocker and stop; there is no solo
+  fallback and the gates stay the same.
 - The worker lead owns the board, commit requests, and the batch; the engineer
   reports files and evidence and appends its own worklog.
 

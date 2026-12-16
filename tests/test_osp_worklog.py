@@ -78,7 +78,7 @@ def test_worker_done_writes_a_schema_v2_record(tmp_path):
     assert done["commit"] == "abc1234"
     assert done["evidence"] == "pytest -q -> 84 passed"
     assert done["orca_session_id"] == "orca:run/R1/dispatch/w1"
-    assert done["worktree_id"] == ""  # empty on L0; no worktree in context
+    assert done["worktree_id"] == ""  # no worktree in context
     assert done["spec"] == ""
     assert done["session"] == ""
     assert done["decision"] is None

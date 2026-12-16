@@ -14,7 +14,7 @@ applies_to: 0.5.1
 |---|---|---|---|---|---|
 | R1 | **Router capability** — intake and the PM handoff are judgment-light, but a missed type or size still costs. | Wrong routing, missed one-way doors, attention waste. | Medium | Start with a mid-tier model; watch override and rework rates; tighten the triage rubric. | route lead / human |
 | R2 | **Human discipline** — the human can bypass the route lead and talk to workers. | Protocol erosion; decisions outside the inbox. | Medium | Worker prompts forbid unmediated contact; all decisions still go to the inbox; the right path is easier than the bypass. | Human / route lead |
-| R3 | **Orca coupling** — the CLI and event shapes will change. | Dispatch/merge adapters break; write-back gaps. | High | Files are the insulation layer; adapters are small and tested; L0 always works. | route lead / engineer |
+| R3 | **Orca coupling** — the CLI and event shapes will change. | Dispatch/merge adapters break; write-back gaps. | High | Files are the insulation layer; adapters are small and tested; when Orca is unavailable the agent reports the blocker and stops. | route lead / engineer |
 | R4 | **Multiple machines** — the global ledger does not sync. | Two machines can double-book slots. | Medium | Machine-local ledger; manual reconciliation short term; redesign later. | route lead |
 | R5 | **Role count** — eight active roles after K106. | Unused roles, stale skills, confusion. | Low | Review usage after three months; retire rarely used roles by frequency. | Human / builder |
 | R6 | **Slot count 3 may be too low** (or too high). | Overload or underuse of human attention. | Medium | Run two weeks; adjust with touch data, not intuition. | Human / route lead |

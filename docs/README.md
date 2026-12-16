@@ -358,25 +358,26 @@ Review uses `osp-code-review` (Standards/Structure lenses, quick/thorough,
 Blocker/High/Medium/Low) and `osp-receive-review`; T-large design review uses
 `osp-doc-review` before the decision and after propagation. `osp-pr` opens one
 stage PR per parent K from the working branch to `main`/`master` as a review
-artifact (a local package in L0, a hosted PR in L1); the router first-passes it and
+artifact (a local package by default, a hosted PR on a remote host); the router first-passes it and
 escalates one-way doors. The merge itself stays local. Commits use Conventional
 Commits in English; message lint is reserved in `osp_commit_gate`.
 
-## Execution transport — L1 and L0
+## Execution transport — Orca only
 
-**L1** dispatches the Orca handoff chain: the router hands the item to
-the PM bot, and the PM hands stages to specialist bots (or Orca workers). A
-delivery item has **one branch and one worktree** created with
-`orca worktree create`; every delivery worker uses that worktree serially. The
-per-role session child branch is retired; the work-item branch merges to
-`main` once at close. The client's working directory is recorded in
-`.osp/plan.md` before triage; worktree placement follows Orca's own project
-settings and the `orca worktree create` receipt. The brief is bounded to the
-role package, the primary document, the last five worklog records, and an
-optional `.osp/context/` excerpt. The route lead records `worker-start`,
-`worker-done`, `ask`, `escalation`, and `merge` in `.osp/`; Orca history is
-reference only. **L0** runs the same protocol sequentially without Orca
-(sub-agent or the same agent) and records the degradation. Merge is always a
+Orca is the only execution transport; when it is unavailable, the agent reports
+the blocker to the user and stops (no sequential fallback,
+[ADR 2026-12-16](adr/2026-12-16-orca-only-transport.md)). Orca dispatches the
+handoff chain: the router hands the item to the PM bot, and the PM hands stages
+to specialist bots (or Orca workers). A delivery item has **one branch and one
+worktree** created with `orca worktree create`; every delivery worker uses that
+worktree serially. The per-role session child branch is retired; the
+work-item branch merges to `main` once at close. The client's working directory
+is recorded in `.osp/plan.md` before triage; worktree placement follows Orca's
+own project settings and the `orca worktree create` receipt. The brief is
+bounded to the role package, the primary document, the last five worklog
+records, and an optional `.osp/context/` excerpt. The route lead records
+`worker-start`, `worker-done`, `ask`, `escalation`, and `merge` in `.osp/`;
+Orca history is reference only. Merge is always a
 local branch: router first pass, mandatory human ticket, `--no-ff` merge; there
 is no PR-hosted merge path and no auto-merge. A stage PR is a review artifact,
 not a merge path. All merges are serialized through the router; before a merge

@@ -28,7 +28,7 @@ flowchart TB
 | QS2 | The acceptance queue reaches 6. | Stop dispatching; clear the queue; park or defer new work. | Queue depth ≤ 6; oldest ticket ≤ 48h. |
 | QS3 | A one-way-door decision is about to be executed and the human is silent. | Block; never auto-execute. | Zero irreversible actions without a human decision. |
 | QS4 | A commit is attempted without a request or evidence. | The commit gate refuses; the branch cannot merge. | Zero commits/merges without evidence; gate-bypass count 0. |
-| QS5 | Orca becomes unavailable mid-flight. | Mark L0, stop new dispatches, finish sequentially, reconcile on return. | No truth loss; worklog records the degradation. |
+| QS5 | Orca becomes unavailable mid-flight. | Report the blocker to the user, stop new dispatches, mark affected items blocked; reconcile on return. | No truth loss; no silent degraded mode. |
 | QS6 | The docs index disagrees with a document. | The document wins; rebuild the index; record the repair. | Index drift count 0 after rebuild. |
 | QS7 | A new maintainer opens the SAD. | The index reading paths answer what the system is made of, how a change flows, and where the gates are. | All three questions answerable from `docs/sad/index.md` and two linked views. |
 | QS8 | A release is prepared. | `scripts/version.py`, `pyproject.toml`, `uv.lock`, and every SAD file carry the same version; the SAD check passes. | 0 version mismatches. |

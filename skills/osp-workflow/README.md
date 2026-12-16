@@ -36,7 +36,7 @@ truth; the other copy is a summary or pointer. Owners not in this directory:
 | Document container rules (type list, location, naming, front-matter, living vs frozen) | `skills/osp-workflow/doc-system.md` |
 | Capability routing detail (inventory, `--find`, fields) | `skills/osp-triage/SKILL.md` step 6 |
 | Five-signal size rubrics and re-grade boundaries | `skills/osp-triage/triage.md` |
-| Stage-PR form, L0/L1, body fields, branch rules, first-pass checklist | `skills/osp-pr/SKILL.md` |
+| Stage-PR form, body fields, branch rules, first-pass checklist | `skills/osp-pr/SKILL.md` |
 | Merge gate and queue: ordering, preconditions, commands, refusals | `skills/osp-pr/references/osp-merge.md` |
 | Review lenses, depths (quick/thorough/refactor) | `skills/osp-code-review/SKILL.md` |
 | Review-response protocol | `skills/osp-receive-review/SKILL.md` |

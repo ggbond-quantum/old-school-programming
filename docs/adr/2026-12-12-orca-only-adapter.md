@@ -10,6 +10,12 @@ created: 2026-12-12
 
 # ADR: Remove the direct/relay modes and keep Orca as the only multi-agent adapter
 
+> **Fallback clause superseded 2026-12-16 (K126):** the no-Orca sequential
+> execution path is removed; Orca unavailability is reported and the item
+> blocks — see
+> [ADR 2026-12-16 Orca-only transport](2026-12-16-orca-only-transport.md).
+> The mode removal and role decisions stand.
+
 - Date: 2026-12-12
 - Status: accepted (client decision)
 - Reverses: the `direct`/`relay` interaction-mode parts of [ADR 2026-12-08 direct client Q&A](2026-12-08-direct-client-qa.md), [ADR 2026-12-09 PM front relay](2026-12-09-pm-front-relay.md), and the mode split they introduced. Every other decision stands.

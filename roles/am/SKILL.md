@@ -78,8 +78,7 @@ must ask the user when anything is missing — never create silently.
 A failed handoff — a non-zero exit, no delivered receipt, or an unreachable bot
 after at most one transient retry — stops the work item: mark it `blocked`,
 record the failure in the worklog and board note, and report to the client. The
-AM must never start a worker, must never fall back to L0, and must not run the
-stage itself.
+AM must never start a worker and must not run the stage itself.
 
 ## Reads (on demand)
 

@@ -42,7 +42,7 @@ critique a diagram or pseudocode and create no work item.
 | Q1 | **Truth recoverability** | A fresh route-lead session can rebuild the active state from `docs/**`, worklogs, the board, and the inbox. Orca history is reference only. |
 | Q2 | **Attention economy** | Human attention is the scarce resource. Tickets, three global slots, checkpoints, and touch budgets bound its use. |
 | Q3 | **Gate integrity** | No commit, merge, or done move without evidence. No irreversible action without a human decision. |
-| Q4 | **Execution portability** | The same protocol runs with Orca workers (L1) or sequentially on one host (L0). Degradation changes transport, not truth. |
+| Q4 | **Execution transport** | Orca is the only execution transport (workers in the item worktree). When Orca is unavailable, the agent reports the blocker and stops. Transport never changes truth. |
 | Q5 | **Document navigability** | A maintainer can answer "what is the system made of", "how does a change flow", and "where are the gates" from this SAD and its reading paths. |
 | Q6 | **Deterministic tooling** | Index rebuilds, gate checks, and the SAD version check are reproducible and testable. |
 

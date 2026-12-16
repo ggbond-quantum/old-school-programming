@@ -53,7 +53,7 @@ flowchart TB
         DocTemplates[canonical document templates]
     end
     Git[(Git)]
-    Orca[(Orca L1)]
+    Orca[(Orca)]
     Home[(~/.osp/attention.jsonl)]
 
     Manager --> Kanban

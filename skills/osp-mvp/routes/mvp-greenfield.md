@@ -118,7 +118,7 @@ The parent row moves to `done` only when all hold:
 | `.osp/` is missing | Run `/osp-init` first. |
 | The client wants deployment or hosting inside the MVP | Keep it out; create a Feature after acceptance. |
 | A child grows to T-large | Decomposition failed; split it again. |
-| No subagent for the greenfield recon | The main agent runs read-only and records the degradation. |
+| No subagent for the greenfield recon | Report the blocker and stop; there is no solo fallback. |
 | The SAD version cannot be read | Block and resolve the project version source before G3. |
 | The client is silent at G2, G3, or G4 | Block; never auto-approve. |
 | The SAD and the code disagree at acceptance | Block; the architect corrects the SAD first. |

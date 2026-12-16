@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""osp:brief — build a bounded, self-contained worker brief (Phase 3, L1).
+"""osp:brief — build a bounded, self-contained worker brief.
 
 The AM reads the role package (SOUL.md + SKILL.md), the item's
 primary document, the role's worklog (default last five records, or the

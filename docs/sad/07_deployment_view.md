@@ -76,7 +76,7 @@ always project-level. Legacy plugin copies are detected and removed only with
 | Templates | `templates/` + generated plugin `templates/` | Canonical document stubs. |
 | Runtime state | Project `.osp/` | Mostly gitignored; worklogs and board committed. |
 | Global attention ledger | `~/.osp/attention.jsonl` | Machine-local; never project content. |
-| Orca | Optional external runtime | L1 only; L0 runs without it. |
+| Orca | Required external runtime | The only execution transport; when unavailable the agent reports the blocker and stops. |
 
 ## Infrastructure level 2
 
@@ -135,15 +135,15 @@ always project-level. Legacy plugin copies are detected and removed only with
    `.osp/` layout and the context digests. It never overwrites customized roles
    on install.
 
-### Execution modes
+### Execution transport
 
-| Mode | Transport | Requirements | Truth |
-|---|---|---|---|
-| L1 | Orca worker + worktree | Orca CLI reachable | Files; Orca is reference |
-| L0 | Sequential sub-agent or same agent | No Orca | Files |
+| Transport | Requirements | Truth |
+|---|---|---|
+| Orca worker + worktree | Orca CLI reachable | Files; Orca is reference |
 
-L0 is the fallback and the baseline. Degradation is recorded in `.osp/state.md`
-and the worklog; the attention protocol is identical.
+Orca is the only execution transport. When the CLI is unreachable the agent
+reports the blocker to the user and stops; the item stays `blocked` until Orca
+returns ([ADR 2026-12-16](../adr/2026-12-16-orca-only-transport.md)).
 
 ### Platform and runtime
 
@@ -151,7 +151,7 @@ and the worklog; the attention protocol is identical.
 - Git with hooks enabled; commit gate fails closed.
 - Windows is the primary host (PowerShell 5 compatible), with macOS/Linux
   expected to work.
-- Orca is optional. TopoCodology, when used, is an external CLI.
+- Orca is required. TopoCodology, when used, is an external CLI.
 - The plugin host supplies the chat UI, model access, and skill loader.
 
 ### Release procedure

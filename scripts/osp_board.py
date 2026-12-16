@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """osp:board — cross-session task pool in one markdown file.
 
-Phase 4 L0: .osp/kanban.md is a durable, committed record (contract.md
+.osp/kanban.md is a durable, committed record (contract.md
 precedent). The kanban manages task lifecycle across sessions; .osp/plan.md
 keeps the session-checklist role; state.md's Current task mirrors the doing
 row. Updates go through /osp-board — never hand-edit statuses. A move to

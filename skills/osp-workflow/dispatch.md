@@ -365,10 +365,9 @@ commits after review, so a worker-done carries the evidence, not a new commit.
 - On route-lead restart run `python scripts/osp_events.py recover`, then
   `orca orchestration run-list` / `worker-list`; adopt or close every orphan and
   correct the recorded Orca session ids and slots from files.
-- If Orca is unavailable run
-  `python scripts/osp_events.py recover --orca-unavailable --note "<reason>"`,
-  record the fallback in `.osp/state.md`, run sequentially, and reconcile when
-  Orca returns. The attention protocol is unchanged.
+- If Orca is unavailable, report the blocker to the user and stop; the item
+  stays `blocked` until Orca returns. There is no sequential fallback
+  ([ADR 2026-12-16](../../docs/adr/2026-12-16-orca-only-transport.md)).
 - A failed bot handoff stops the item (`blocked`) and reports; never start a
   worker in its place.
 

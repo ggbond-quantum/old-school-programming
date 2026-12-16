@@ -47,9 +47,7 @@ terms.
 | **Touch** | One human message that resolves one or more tickets. The only attention unit. |
 | **Digest** | The route lead's checkpoint summary of open tickets, recommendations, and deadlines. |
 | **Global attention ledger** | `~/.osp/attention.jsonl`; machine-local `reserve`/`release`/`expire` events for slots, no project content. |
-| **L0** | Single-host execution: sequential sub-agents or the same agent, no Orca. |
-| **L1** | Orca execution: workers in the item worktree, dispatched by the router (PM handoff) or the worker lead (specialist stage). |
-| **Orca** | The optional external execution platform. Runs and tasks are triggers; files are truth. |
+| **Orca** | The external execution platform and the only execution transport. Workers run in the item worktree, dispatched by the router (PM handoff) or the worker lead (specialist stage). Runs and tasks are triggers; files are truth. |
 | **Worktree** | An Orca execution workspace; one writer per worktree. |
 | **Worklog** | `.osp/roles/<id>/worklog.jsonl`, append-only, committed. The activity and decision ledger. |
 | **Kanban** | `.osp/kanban.md`, the committed coarse-status board with `id / task / type / status / primary_doc / updated / note / parent`. |

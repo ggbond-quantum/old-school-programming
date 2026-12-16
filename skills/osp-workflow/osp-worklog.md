@@ -23,8 +23,8 @@ Every record carries exactly these fields:
 | `evidence` | delivery | test command + result |
 | `session` | no | referenced primary document path (Spec/PRD/ADR/Note) |
 | `spec` | no | acceptance document path; may equal `session` |
-| `orca_session_id` | no | Orca session id; empty on L0 (replaces `session_ref`) *(machine auto-filled — never hand-fill)* |
-| `worktree_id` | no | `<repoId>::<path>` or `folder:<id>`; empty on L0 *(machine auto-filled — never hand-fill)* |
+| `orca_session_id` | no | Orca session id (replaces `session_ref`) *(machine auto-filled — never hand-fill)* |
+| `worktree_id` | no | `<repoId>::<path>` or `folder:<id>` *(machine auto-filled — never hand-fill)* |
 | `decision` | no | decision records only; a non-empty `decision` marks a decision record |
 
 The writer (`scripts/osp_events.py _append_worklog`) fills the machine fields
@@ -38,8 +38,8 @@ context; there is no manual entry path for them.
   appends one batch record whose `commit` cites the artifact commit hashes.
 - **Reviewer conclusions** are recorded per `skills/osp-workflow/review.md`
   (verdict and scope in the worklog, gate artifacts in the commit request).
-- **Route-lead state changes** (dispatch, escalation, merge, L0 fallback,
-  acceptance) are recorded as decision records.
+- **Route-lead state changes** (dispatch, escalation, merge, acceptance) are
+  recorded as decision records.
 
 The three-way rule: `summary` = what was produced (≤ 3 sentences, no process
 narration), `evidence` = the proof (the real command and its result), `files` =
