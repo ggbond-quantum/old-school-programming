@@ -131,6 +131,10 @@ Inside a delivery item the worker order is:
 PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM
 ```
 
+- The PM is the only task dispatcher in the worker layer: every specialist
+  dispatch (design, implementation, review, revision) is sent by the PM;
+  specialists never dispatch each other, and the router never dispatches a
+  delivery specialist.
 - The PM chooses the design specialist: `architect` for architecture content,
   `algo-designer` for algorithm content. An item with no design content records
   the designer waiver in `.osp/plan.md`.

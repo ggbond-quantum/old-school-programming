@@ -84,6 +84,7 @@ def test_dispatch_owns_handoff_and_the_orca_adapter():
         "## Stage convergence and handoff budget",
         "## Placement self-check",
         "## Worker order",
+        "The PM is the only task dispatcher in the worker layer",
         "## Presentation",
         "## Triggers, threads, and channels",
         "## Size history and route switching",
