@@ -5,44 +5,58 @@ description: '[Process & team] The attention protocol: create decision tickets, 
 
 # OSP Attention
 
-The attention protocol: create decision tickets, apply mandatory vs consultation rules, schedule the three attention slots, present checkpoint digests, and enforce the silence defaults.
-
 ## Trigger
 
-- Open, answer, expire, withdraw, or supersede an attention ticket.
-- Present a checkpoint digest, or apply a ticket's deadline and default action.
+- Open, answer, expire, withdraw, or supersede an attention ticket; present a
+  checkpoint digest; apply a ticket's deadline and default action.
 - Not for board-only state changes; use `osp-board`.
 
 ## Procedure
 
-Human attention is the scarce resource; this skill owns the only queue allowed to consume it.
+This skill owns the only queue allowed to consume human attention.
 
-1. **Files**: `.osp/inbox.jsonl` — append-only ticket events; **one writer per ticket id**: the requester writes `opened` / `answered` / `superseded`, and the route lead writes `reserved` / `released` / `expired` scheduling events and its own tickets. `.osp/triggers.jsonl` — external event intake; `route=ticket` triggers become inbox tickets when the route lead drains them. `~/.osp/attention.jsonl` — cross-project slot ledger (metadata only). `.osp/state.md` — `Enforcement` and `Health` rows. `.osp/plan.md` — the active session checklist.
-2. **Ticket schema**:
+1. **Files**: `.osp/inbox.jsonl` — append-only ticket events, one writer per id
+   (requester: `opened`/`answered`/`superseded`; route lead:
+   `reserved`/`released`/`expired` + its own tickets). `.osp/triggers.jsonl` —
+   external intake (`route=ticket` drained into inbox). `~/.osp/attention.jsonl`
+   — cross-project slot ledger (metadata only). `.osp/state.md` —
+   `Enforcement`/`Health`; `.osp/plan.md` — session checklist.
+2. **Ticket schema** (`D<n>` / `K<n>`):
 
 | Field | Meaning |
 |---|---|
-| `id` / `item` | `D<n>` / `K<n>` |
 | `type` | product / architecture / algorithm / acceptance / merge / risk / scope / framing |
 | `human_required` | true → default action must be `block` |
 | `reversibility` | two-way / one-way |
-| `question` | one sentence |
-| `options` | label / summary / consequence |
-| `questions` | for a framing ticket: up to four objects with `id` / `question` / `options` / `recommendation` / `blocking` |
+| `question` / `options` | one sentence; label / summary / consequence |
+| `questions` | framing ticket: up to four objects (`id`/`question`/`options`/`recommendation`/`blocking`) |
 | `recommendation` / `why` | recommendation and rationale, at most two lines |
-| `evidence` | docs, commits, test output |
-| `blast_radius` | what is affected if the call is wrong |
+| `evidence` / `blast_radius` | docs, commits, test output; what a wrong call affects |
 | `deadline` / `default_action` | deadline; what happens on silence |
 | `requester` / `channel` | who opened it; where the conversation happens |
-| `presented_by` | who presented the question: the PM for a delivery item, or the route lead in a fallback |
-| `proxy` | true when the presenter is not the question owner |
+| `presented_by` / `proxy` | presenter (PM for a delivery item, route lead in fallback); true when not the question owner |
 | `status` | open / answered / expired / withdrawn / superseded |
 
-3. **Lifecycle**: `opened → answered | expired | withdrawn | superseded`. Tickets are append-only; current state is the last event for the same `id`. A **framing ticket** carries up to four question objects in `questions`; one grill round is one framing ticket and one touch, the next round supersedes the previous, so at most one framing ticket is open at a time.
-4. **Mandatory vs consultation**: **Mandatory** (`human_required=true`) covers three-domain decisions, framing, merge, acceptance, risk, scope; default `block`. **Consultation** (`human_required=false`) is a reversible choice the agent is confident about but wants a second opinion on; default `proceed_with_recommendation` after 24 hours. A reversible choice the agent is fully confident about does **not** become a ticket; record it in the worklog. External triggers never open tickets directly; the route lead drains `route=am|ticket` from `.osp/triggers.jsonl` and opens the ticket itself.
-5. **Presentation**: in a delivery item the PM worker lead is the single presenter; router-level tickets (branch/workspace, merge, blocked item) are presented by the AM. The shared presentation contract (channels, proxy rounds, verbatim rules) is `../osp-workflow/dispatch.md`.
-6. **Slots**: limit **3**, configurable 2–5, counted per human, not per agent. An attention unit is a work item in `framing`, `awaiting_decision`, `awaiting_merge`, or `awaiting_acceptance`; batched T-small items share one slot, and agent-only execution does not hold a slot. When slots are full, the item enters `ready_for_attention`, ordered by `human_required` > deadline > age > value. When the acceptance queue exceeds **6**, stop dispatching new work. One item may have at most **3 open tickets**; consolidate beyond that. Unresponsive for **48 hours**: two-way items move to `parked`, one-way items stay `blocked`, and never infer consent.
-7. **Global ledger**: the limit is shared across projects through `~/.osp/attention.jsonl`; only scheduling metadata is stored.
+3. **Lifecycle**: `opened → answered | expired | withdrawn | superseded`;
+   append-only, last event wins. One grill round = one framing ticket (≤4
+   question objects) = one touch; the next round supersedes, so ≤1 framing open.
+4. **Mandatory vs consultation**: mandatory (`human_required=true`) covers
+   three-domain decisions, framing, merge, acceptance, risk, scope; default
+   `block`. Consultation (`human_required=false`) is a reversible choice needing
+   a second opinion; default `proceed_with_recommendation` after 24h. A fully
+   confident reversible choice is worklog-only, not a ticket. External triggers
+   never open tickets directly; the route lead drains `route=am|ticket`.
+5. **Presentation**: the PM worker lead is the single presenter in a delivery
+   item; router-level tickets (branch/workspace, merge, blocked item) go to the
+   AM. Shared presentation contract (channels, proxy rounds, verbatim rules):
+   `../osp-workflow/dispatch.md`.
+6. **Slots**: limit **3** (configurable 2–5), per human not per agent. A unit is
+   an item in `framing`/`awaiting_decision`/`awaiting_merge`/`awaiting_acceptance`;
+   batched T-small share one slot, agent-only holds none. When full, items queue
+   in `ready_for_attention` by `human_required` > deadline > age > value.
+   Acceptance queue over **6** stops dispatch; one item holds ≤**3 open tickets**.
+   Unresponsive **48h**: two-way → `parked`, one-way `blocked`; never infer consent.
+7. **Global ledger** (`~/.osp/attention.jsonl`, shared across projects):
 
 ```
 python scripts/osp_attention.py reserve --project <id> --item K<n> --ticket D<n>
@@ -53,15 +67,16 @@ python scripts/osp_attention.py rebuild --scan <project-root> --scan <project-ro
 python scripts/osp_attention.py digest --scan <project-root> --scan <project-root>
 ```
 
-- `reserve` refuses at 3 active slots; the item is queued/parked, never overbooked; it is idempotent for the same project + item + ticket.
-- `release` is idempotent; release when the ticket is answered, accepted, parked, or the item closes.
-- `expire` frees reservations past their `expires_at` (default 48h).
-- `rebuild` folds the ledger events; with `--scan` it reconstructs one unit per project + item from open inbox tickets and reports overflow as queued.
-- `digest` renders `project_id/D<n>` (for example `proj-a/D12`), at most five items; ticket ids stay project-local.
-- If the home ledger is unwritable, the script falls back to `.osp/attention.jsonl` with a warning and work continues.
-- Never put project prompts or content in the ledger; ids only.
+`reserve` refuses at 3 active slots (queued/parked, never overbooked),
+idempotent per project+item+ticket; `release` idempotent; `expire` frees past
+`expires_at` (default 48h); `rebuild --scan` reconstructs one unit per
+project+item from open inbox tickets; `digest` renders `project_id/D<n>`, ≤5
+items, ids project-local. Unwritable home ledger falls back to
+`.osp/attention.jsonl` (warning).
 
-8. **Health and circuit**: `/osp-watchdog` owns the checks and the normal/degraded/frozen circuit (`../osp-watchdog/SKILL.md`); degraded finishes in-flight work without new dispatch, frozen stops and opens a P0 ticket.
+8. **Health and circuit**: `/osp-watchdog` owns the normal/degraded/frozen
+   circuit (`../osp-watchdog/SKILL.md`); degraded finishes in-flight work without
+   new dispatch, frozen stops and opens a P0 ticket.
 9. **Who may interrupt**:
 
 | Trigger | Situation | Mode |
@@ -72,34 +87,32 @@ python scripts/osp_attention.py digest --scan <project-root> --scan <project-roo
 | Worker lead | Delivery decision, protocol approval | Scheduled; immediate when blocked |
 | Anyone | Consultation ticket | Queue, 24-hour default |
 
-10. **Checkpoint digest**:
+10. **Checkpoint digest**: ≤5 items (the rest "N more not shown"); batch answers
+    and "all recommendations except D13" are supported.
 
 ```
 Checkpoint 17:30 · 3 slots full · 2 items queued
 1. K37 requirement framing (D12) — recommend narrowing scope to X; about 5 minutes
 2. K38 architecture one-way door (D13) — recommend option B; irreversible; due today 20:00
-3. K39 Bug acceptance (D14) — evidence green; recommend accept
-Reply: D12 agree, D13 choose B, D14 accept
+Reply: D12 agree, D13 choose B
 ```
 
-Show at most 5 items; the rest are "N more not shown". Batch answers and "all recommendations except D13" are supported.
-
-11. **Silence**: **Reversible work proceeds on silence; irreversible work blocks on silence.** A two-way consultation executes its recommendation at the deadline and records the assumption; one-way mandatory, acceptance, and merge tickets block indefinitely and never auto-execute.
-12. **Failure handling**: Ambiguous answer → open a clarification ticket; do not guess. Stale ticket → `withdrawn` with a reason; release the slot if no other open ticket remains. Specialist floods → throttle and consolidate. Route-lead restart → rebuild slots from the board, inbox, and worklogs; no chat history is required.
+11. **Silence**: reversible work proceeds on silence; irreversible blocks. A
+    two-way consultation runs its recommendation at the deadline, recording the
+    assumption; one-way tickets block indefinitely.
+12. **Failure handling**: ambiguous answer → clarification ticket, no guess;
+    stale ticket → `withdrawn` + reason, release slot if none other open; floods →
+    throttle/consolidate; restart → rebuild slots from board/inbox/worklogs.
 
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- Every ticket has a reversibility and a default action.
-- Mandatory tickets never auto-execute.
-- The slot count matches the global ledger.
-- Every ticket records `presented_by` and `proxy`.
-- The checkpoint digest is at most 5 items and supports batch answers.
+- Every ticket has a reversibility, default action, `presented_by`, and `proxy`;
+  mandatory tickets never auto-execute; slot count matches the global ledger; the
+  digest is ≤5 items and supports batch answers.
 - Teaching and explanation rules: `../osp-workflow/teaching.md`.
 
 ## Stop
 
 - Stop when the ticket is answered, expired, withdrawn, or superseded.
-- Never infer consent from silence; irreversible work blocks.
-- No guess on an ambiguous answer; no ticket direct from external triggers; no writing project content to the ledger.
-- Never self-accept.
+- No guess on an ambiguous answer. Never self-accept.

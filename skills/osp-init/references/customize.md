@@ -1,70 +1,50 @@
 # OSP Customize
 
-Translate a request into the smallest edit to one role package, show the diff,
-write it only after approval, then prove it by re-reading the files. The package
-files are canonical; there is no role server, database index, or `role.toml`.
+The smallest edit to one role package; show the diff, write only after
+approval, verify by re-reading. Package files are canonical: no role server,
+database index, or `role.toml`. Packages under `roles/` are persona-only
+(`SOUL.md`); procedures live in `skills/osp-*/SKILL.md`.
 
-## When to use / when not
-
-Use for persona and skills-table changes to one role package in the
-OSP bundle under `roles/`. A host project does not need a project-level `roles/`
-directory. Role packages are persona-only (`SOUL.md`); operating procedures
-live in `skills/osp-*/SKILL.md`.
-
-Do not use to change a role id
-(an explicit manual migration, never implicit), or to edit shared skills under
-`skills/osp-*/` as a side effect of a persona edit. If the behavior lives in a shared skill, say so and retarget a
-`## Skills` row instead. To scaffold a new role, use the Role factory procedure
-below (the `builder` role).
-
-## Preflight
-
-List the role folders in the OSP bundle (each is a role); read
-`roles/<id>/SOUL.md` in full. The folder name is the role id;
-there is no index to reconcile. Confirm the target package exists.
+Preflight: list the role folders (folder name = role id), read
+`roles/<id>/SOUL.md` in full, confirm the target exists.
 
 ## Step 1: Classify the intent
 
 | Intent | Signal | Go to |
 |---|---|---|
-| Directed | one role, one named change | Step 4 |
-| Exploratory | "what can I customize?" | Step 2, then Step 4 |
-| Audit | review an existing deviation | Step 2; read the current value first |
-| Cross-cutting | persona, skills table, or procedure | Step 3 with the user |
+| Directed | one role, one named change | Step 3 |
+| Exploratory | "what can I customize?" | list packages, then Step 3 |
+| Audit | review an existing deviation | quote the current line first |
+| Cross-cutting | persona, skills table, or procedure | Step 2 with the user |
 
-## Step 2: Discovery
+For audit or exploration, list each package's name, title, and `## Skills`
+rows.
 
-List each role package in the bundle and its name, title, and current
-`## Skills` rows from `SOUL.md`. For an audit, lead with the named role and
-quote the current line before proposing anything.
+## Step 2: Choose the surface
 
-## Step 3: Choose the surface
+| Surface | File | Use for |
+|---|---|---|
+| Persona | `roles/<id>/SOUL.md` (Identity, Principles) | A rule that must hold in every capability |
+| Skills | `roles/<id>/SOUL.md` `## Skills` row | Entry points and responsibilities |
+| Procedure | the owning `skills/osp-*/SKILL.md` | One step, one place; never in the role package |
+| New role | `roles/<new-id>/` | No existing role fits (Role factory below) |
 
-| Surface | File | Fields | Use for |
-|---|---|---|---|
-| Persona | `roles/<id>/SOUL.md` | Identity, Principles | A rule that must hold in every capability |
-| Skills | `roles/<id>/SOUL.md` `## Skills` | one row: skill, use-when, menu code | Entry points and responsibilities |
-| Procedure | the owning `skills/osp-*/SKILL.md` | the skill's sections | One step, one place; never in the role package |
-| New role | `roles/<new-id>/` | scaffold then fill (Role factory below) | No existing role fits |
+- Each `## Skills` row names exactly one existing `skills/osp-*/SKILL.md`.
+  Menu codes are optional, unique, and only on the six user-facing entries
+  (`FT`, `BG`, `EX`, `MV`, `CA`, `AL`).
+- Changing `name`/`title` keeps work logs attached by `role_id`; never change
+  the id or delete/recreate the folder as a rename. A deliberate id change is
+  a manual migration (folder + `worklog.jsonl`) documented in a migration
+  Spec.
+- The skills table extends responsibility, not a tool whitelist; never
+  remove a row to restrict a capability. Shared-skill behavior is retargeted
+  via a `## Skills` row, not edited in place.
 
-- Every `## Skills` row names exactly one existing `skills/osp-*/SKILL.md` path.
-- A menu code is optional; only the six user-facing entries carry one (`FT`,
-  `BG`, `EX`, `MV`, `CA`, `AL`), and codes are unique.
-- The folder name is the role id. Changing `name` or `title` keeps work logs
-  attached by `role_id`; never change the id or delete/recreate the folder as a
-  rename. A deliberate id change is an explicit manual migration (folder and
-  `worklog.jsonl` together) documented in a migration Spec.
-- The skills table is a responsibility extension, not a tool whitelist; never
-  remove a row to restrict a capability. Never reintroduce `role.toml`.
+## Step 3: Compose the smallest change
 
-## Step 4: Compose the smallest change
-
-- Persona: replace the named Identity or Principle line; keep the rest
-  byte-identical.
-- Skills: edit one table row; add or remove one row at a time; retarget by
-  changing only the skill path.
-- Procedure: edit one section of the owning `skills/osp-*/SKILL.md`; do not
-  rewrite a working section to change one line.
+Persona: replace the named Identity/Principle line, keep the rest
+byte-identical. Skills: one row at a time; retarget by changing only the
+skill path. Procedure: edit one section of the owning skill.
 
 Example — add one skill row to the reviewer:
 
@@ -73,75 +53,37 @@ Example — add one skill row to the reviewer:
 +| `osp-doc-review` | Check the durable documents as one system | DR |
 ```
 
-## Step 5: Show, confirm, write
+## Step 4: Show, confirm, write, verify
 
-Show the exact row or section and a diff when the file exists
-(`git diff -- roles/<id>/SOUL.md` in the OSP bundle checkout). Wait for an
-explicit yes; never overwrite silently. Edit only the chosen surface: a persona
-edit does not retarget a skill, and a skill edit does not rewrite the persona.
-
-## Step 6: Verify and summarize
-
-Re-read `SOUL.md` (changed row present, table well-formed), or the owning
-skill for a procedure change. Check that the folder name matches the role id, menu codes are
-unique, and no `role.toml` exists. If the change is missing, the wrong package
-was edited or the row is malformed: re-enter Step 4; never create a second source
-of truth. State what changed, the file path, the verify output, and how to
-revert.
-
-## Done and evidence
-
-- The diff was shown and approved.
-- The re-read file shows the new row, line, or section.
-- The summary names the file and the verification output.
+Show the exact row/section and a diff (`git diff -- roles/<id>/SOUL.md`);
+wait for an explicit yes. Edit only the chosen surface, then re-read
+`SOUL.md` (changed row present, table well-formed) or the owning skill;
+check folder name = role id, unique menu codes, no `role.toml`. If malformed,
+re-enter Step 3. Done evidence: approved diff, re-read file, and a summary
+naming the file, the verify output, and how to revert.
 
 ## Role factory (builder)
 
-The `builder` role turns a rough vision of an agent into a lean,
-outcome-driven role package. It is a role factory, not a delivery worker.
+`builder` turns a rough agent vision into a lean, outcome-driven package; it
+is not a delivery worker. The gradient branches only at emit
+time: **Stateless** (whole identity in one persona file, isolated sessions),
+**Memory** (lean bootloader plus append-only `worklog.jsonl`),
+**Autonomous** (a memory role plus a default wake behavior).
 
-The three-type gradient — type is not chosen upfront; it emerges from
-discovery and branches only at emit time:
+Activation: detect Create / Edit / Analyze (an existing package with no
+stated intent gets the three-way choice). Open the floor: who the agent is,
+the core outcome, examples, ideas, paths to existing agents; one soft
+"anything else?". Create emits or rebuilds from core outcomes and
+persona; Edit preserves the design (steps above); Analyze runs the quality
+lenses and reports.
 
-- **Stateless** ships its whole identity in one persona file and handles
-  isolated sessions.
-- **Memory** ships a lean bootloader plus an append-only `worklog.jsonl`.
-- **Autonomous** is a memory role plus a default wake behavior.
-
-Activation:
-
-1. **Detect intent.** Read the invocation for Create, Edit, or Analyze. When an
-   existing package is handed over without an intent, present the three-way
-   choice and route on the answer.
-2. **Open the floor (interactive only).** Invite everything the user has in
-   mind: who the agent is, how it should make them feel, the core outcome,
-   examples, half-formed ideas, paths to existing agents. One soft "anything
-   else?" surfaces what they almost forgot.
-3. **Greet.** Greet the user by name.
-4. **Route.** Create emits a new package, or rebuilds an existing one from its
-   core outcomes and persona; Edit changes specific behavior while preserving
-   the design (the customize steps above); Analyze runs the quality lenses over
-   the package and produces a report. For Create, reframe the gradient
-   questions when they change the outcome.
-
-Emitting a package:
-
-- Write `roles/<id>/SOUL.md` with Basics (operating procedures live in the
-  skills table, adopt the persona), a `## Skills` table (`Skill`,
-  `Use when`, `Menu`), and the Identity and Principles sections. A role with no
-  OSP skill says so in one line instead of an empty table.
-- The package is persona-only: operating procedures belong in
-  `skills/osp-*/SKILL.md`, never in the role package. No machine config, no
-  `role.toml`, no per-role `SKILL.md`.
-- Keep each `## Skills` row to one skill and one responsibility; menu codes
-  follow the Step 3 rule.
-- Validate before declaring done: re-read `SOUL.md`; the package must pass
-  without a `role.toml`.
+Emit: `roles/<id>/SOUL.md` with Basics, a `## Skills` table (`Skill`,
+`Use when`, `Menu`), Identity and Principles; a role with no OSP skill says
+so in one line instead of an empty table. Persona-only; one skill and one
+responsibility per row. Validate by re-reading `SOUL.md` before done.
 
 ## Boundaries
 
-- No config layer and no override file; the package is the source of truth.
-- No invented skills, menu codes, or table columns.
-- No wholesale rewrite and no rename without cause; personal taste belongs in a
-  new role, not a shared package.
-- Never commit unless the user asks.
+- No config layer or override file; no invented skills, menu codes, or
+  columns. No wholesale rewrite or rename without cause; personal taste
+  belongs in a new role. Never commit unless the user asks.

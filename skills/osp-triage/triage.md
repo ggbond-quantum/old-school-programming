@@ -1,35 +1,26 @@
 # OSP Triage — Size Rubrics and Lanes
 
-Run `/osp-triage` first for the type, family, decision class, attention budget,
-links, and capabilities. This file owns the per-type **size rubrics** and the
-**lane choice**; it does not duplicate the generic triage.
+Run `/osp-triage` first for type, family, decision class, attention budget,
+links, and capabilities. This file owns the size rubrics and lane choice.
 
 ## Common rules
 
-- Take the highest signal: any T-large signal makes the item T-large; otherwise
-  any T-medium signal makes it T-medium; otherwise T-small. When in doubt, grade
-  up — a wrong T-small costs more than an extra document.
-- Any role may raise a size signal; the worker lead re-grades with this file and
-  records `size_history` in the primary document front-matter and the worklog:
+- Highest signal wins: any T-large signal makes the item T-large; else any
+  T-medium makes it T-medium; else T-small. In doubt, grade up.
+- Any role may raise a signal; the worker lead re-grades here and records
+  `size_history` in the primary document front-matter and worklog:
   `size_history: T-small -> T-medium @ <boundary> (reason)`.
-- Upgrade preserves committed artifacts and switches at the next stage boundary;
-  downgrade is allowed only before the type's freeze point below.
-- A child cannot exceed its type cap; re-decompose the parent or follow the
-  type's child rule.
+- Upgrade keeps committed artifacts, switching at the next stage boundary;
+  downgrade only before the type's freeze point. A child cannot exceed its cap.
 
 ## MVP entry checklist
 
-`mvp` is always T-large; there is no MVP five-signal rubric. Before creating
-the work item, confirm all three checks:
-
-- `.osp/` exists; otherwise run `/osp-init` first.
-- The repository has no runnable product code; a `prototype/<K>-<slug>` branch
-  does not count as product code.
-- No accepted product SAD exists under `docs/sad/`.
-
-A failing check refuses `mvp` and names the correct route: existing code is a
-Feature, and an existing SAD is a Feature or Bug. An MVP never re-grades below
-T-large.
+`mvp` is always T-large; no five-signal rubric. Confirm all three: `.osp/`
+exists (else run `/osp-init`); the repository has no runnable product code (a
+`prototype/<K>-<slug>` branch does not count); no accepted product SAD exists
+under `docs/sad/`. A failing check refuses `mvp`
+and names the correct route: existing code is a Feature; an existing SAD is a
+Feature or Bug. An MVP never re-grades below T-large.
 
 ## Feature rubric
 
@@ -47,11 +38,10 @@ T-large.
 | T-medium | `../osp-feature/routes/feature-agile.md` |
 | T-large | `../osp-feature/routes/feature-refactor.md` |
 
-Re-grade only at intake, after product definition, after architecture design,
-and at child decomposition. T-small -> T-medium adds the missing PRD/TRD work;
-T-medium -> T-large stops before implementation and enters the refactor lane on
-the same work item. Downgrade only before architecture design starts. A child
-Feature cannot be T-large.
+Re-grade at intake, after product definition, after architecture design, and at
+child decomposition. T-small -> T-medium adds the missing PRD/TRD work;
+T-medium -> T-large stops before implementation and enters the refactor lane.
+Downgrade only before architecture design; a child Feature cannot be T-large.
 
 ## Bug rubric
 
@@ -65,13 +55,12 @@ Feature cannot be T-large.
 
 Classification (before sizing):
 
-- **Documented expectation** (PRD/TRD/Spec/contract) — a Bug.
-- **Undocumented but client-confirmed expectation** — still a Bug; writeback adds
-  the missing PRD/TRD clarification (an ADR when public and one-way).
-- **New capability or scope** — not a Bug; create a Feature child
-  (`parent=K<bug>`, `blocked_by` the scope-change framing decision). The Bug
-  type never changes in place.
-- **No recorded failure signature** — not a Bug; return to problem definition or
+- Documented expectation (PRD/TRD/Spec/contract) — a Bug.
+- Undocumented but client-confirmed expectation — a Bug; writeback adds the
+  missing PRD/TRD clarification (an ADR when public and one-way).
+- New capability or scope — a Feature child (`parent=K<bug>`, `blocked_by`
+  the scope-change framing decision); the Bug type never changes in place.
+- No recorded failure signature — not a Bug; return to problem definition or
   triage it as a Feature.
 
 | Size | Lane |
@@ -80,12 +69,11 @@ Classification (before sizing):
 | T-medium | `../osp-bug/routes/bug-agile.md` |
 | T-large | `../osp-bug/routes/bug-refactor.md` |
 
-Re-grade only at intake, after framing, after the RED root cause (and after
-impact analysis for T-large), and at child decomposition. A root cause that
-points at an invariant or a module boundary triggers the re-grade at the
-root-cause boundary. T-small -> T-medium adds the framing/Spec work; T-medium ->
-T-large stops before the fix. Downgrade only before architecture design starts.
-A child Bug cannot be T-large.
+Re-grade at intake, after framing, after the RED root cause (impact analysis
+for T-large), and at child decomposition; an invariant or module-boundary root
+cause re-grades at that boundary. T-small -> T-medium adds framing/Spec work;
+T-medium -> T-large stops before the fix. Downgrade only before architecture
+design; a child Bug cannot be T-large.
 
 ## Experiment rubric
 
@@ -102,12 +90,10 @@ A child Bug cannot be T-large.
 | Why does this happen / can we reproduce it? | `../osp-experiment/routes/experiment-diagnostic.md` |
 | Is the hypothesis true / which candidate is better / is the algorithm valid? | `../osp-experiment/routes/experiment-validation.md` |
 
-Re-grade only at intake, after protocol, after instrument GREEN, and at child
-decomposition. A Bug diagnostic child cannot be T-large; a T-large diagnosis
-re-grades the parent Bug to T-large and enters its refactor lane. Feature and
-standalone experiments may be T-large; a T-large validation adds a reviewer
-protocol design review before the run (agent-side, not a human touch).
-T-small -> T-medium adds the full pre-registration; T-medium -> T-large adds the
-protocol design review and the full analysis plan. Downgrade only before the
-protocol is frozen. A child Experiment cannot exceed its parent's cap (a Bug
-diagnostic child is T-medium at most).
+Re-grade at intake, after protocol, after instrument GREEN, and at child
+decomposition. A Bug diagnostic child is T-medium at most; a T-large diagnosis
+re-grades the parent Bug into its refactor lane. Feature and
+standalone experiments may be T-large; a T-large validation adds an agent-side
+protocol design review before the run (not a human touch). T-small -> T-medium
+adds full pre-registration; T-medium -> T-large adds the design review and full
+analysis plan. Downgrade only before the protocol freezes.
