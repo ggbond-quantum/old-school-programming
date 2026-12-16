@@ -1,9 +1,9 @@
 """K96: the optional Serena code-intelligence skill and its pointers.
 
 The skill must summarize the official tool catalog and every official special
-guide, not merely link to them, and it must keep the read-only OSP posture. The
-references are split into a core contract, the tool/API catalog, and one
-document per language guide.
+guide, not merely link to them, and it must keep the OSP posture: the full
+toolset is usable, only memory writes stay closed. The references are split
+into a core contract, the tool/API catalog, and one document per language guide.
 """
 
 from pathlib import Path
@@ -31,19 +31,21 @@ def frontmatter(text: str) -> dict:
     return fields
 
 
-def test_serena_skill_is_optional_read_only_and_agent_invoked():
+def test_serena_skill_is_optional_full_access_and_agent_invoked():
     entry = (REPO / "skills/serena/SKILL.md").read_text(encoding="utf-8")
     fields = frontmatter(entry)
     assert fields["name"] == "serena"
     description = fields["description"].lower()
     assert "optional" in description
-    assert "read-only" in description
+    assert "read-only" not in description
     assert "not a workflow" in description
     assert "grep" in description
     body = read_all().lower()
     assert "agent-invoked" in body
     assert "never `blocked`" in body
-    assert "no serena writes" in body
+    assert "full access except memories" in body
+    assert "memory writes" in body
+    assert "onboarding" in body
     assert "file reads + grep" in body
 
 
@@ -135,20 +137,27 @@ def test_serena_skill_catalogs_every_other_tool_group():
         assert token in body, token
 
 
-def test_serena_skill_marks_mutations_out_of_bounds():
+def test_serena_skill_opens_mutations_but_closes_memory_writes():
     body = read_all()
+    for phrase in (
+        "edit under the route's edit discipline",
+        "never call the memory write tools",
+        "memory writes and `onboarding` stay closed",
+        "lsp.rename_symbol",
+        "lsp.safe_delete_symbol",
+        "debug_eval",
+        "execute_shell_command",
+        "jet_brains_debug",
+        "create_text_file",
+    ):
+        assert phrase in body, phrase
     for phrase in (
         "OSP never calls it",
         "Out — mutation",
         "Out (writes)",
-        "normal file editor",
-        "never call the mutation tools",
         "Execution and mutations are out",
-        "lsp.rename_symbol",
-        "lsp.safe_delete_symbol",
-        "debug_eval",
     ):
-        assert phrase in body, phrase
+        assert phrase not in body, phrase
 
 
 def test_serena_skill_maps_the_osp_stages():

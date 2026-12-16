@@ -1,7 +1,7 @@
 # Integrations: Custom Agents, External Language Servers, Remote Exposure
 
 Environment integrations around Serena. None of them is work-item work, and
-none of them changes the read-only OSP rule.
+none of them changes the memory boundary or the OSP role and edit rules.
 
 ## Custom agents
 
@@ -17,7 +17,7 @@ can execute arbitrary code; tools must be disabled in the project configuration
 for anything but a trusted local run.
 
 OSP does not build custom agents: the host is already the agent, and this skill
-keeps the read-only tool set.
+keeps the memory boundary and the normal OSP tool rules.
 
 ## External language servers
 
@@ -35,7 +35,7 @@ example = "myls:register_myls"
 
 The registered key then appears in `language_servers` in `project.yml` like any
 built-in language server. Registration is environment setup, not work-item work;
-once registered, the read-only tool rules still apply.
+once registered, the normal OSP tool rules still apply.
 
 ## ChatGPT via MCPO and Cloudflare Tunnel
 

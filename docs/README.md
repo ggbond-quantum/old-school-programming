@@ -259,8 +259,9 @@ Recipes / Gates / Stop, [ADR 2026-12-16](adr/2026-12-16-inline-skill-procedures.
 optional method and route documents live under `references/` and `routes/` with
 filenames that carry no `osp-` prefix.
 `skills/serena` is the optional code-intelligence advisory: with the Serena MCP
-installed, query symbols and references before broad file reads; the fallback is
-file reads + grep, and a missing Serena never blocks a work item.
+installed, query, edit, and diagnose symbols through its full toolset (memory
+writes stay closed); the fallback is file reads + grep, and a missing Serena
+never blocks a work item.
 `scripts/osp_hook.py` handles SessionStart,
 PreToolUse, PostToolUse, and Stop without a server import. OBSERVING/ARMED,
 reason codes, boundary/deps/hash checks, and the evidence gate are unchanged.

@@ -1,15 +1,15 @@
 ---
 name: serena
-description: '[Design & refactoring] Optional read-only code intelligence: query symbols and references before reading files; fall back to grep. Not a workflow or gate.'
+description: '[Design & refactoring] Optional code intelligence: query and edit code through symbols, references, and diagnostics; fall back to grep. Not a workflow or gate.'
 ---
 
 # Serena Code Intelligence
 
-Optional read-only code intelligence: query symbols and references before reading files; fall back to grep. Not a workflow or gate.
+Optional code intelligence: query and edit code through symbols, references, and diagnostics; fall back to grep. Not a workflow or gate.
 
 ## Trigger
 
-- Optional read-only code intelligence: query symbols and references before reading files; fall back to grep. Not a workflow or gate
+- Optional code intelligence: query and edit code through symbols, references, and diagnostics; fall back to grep. Not a workflow or gate
 - Not a workflow or gate.
 
 ## Modes

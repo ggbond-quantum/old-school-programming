@@ -9,8 +9,9 @@ global configuration:
 
 In both interfaces only a subset is enabled in a given configuration, and
 optional operations are off by default. This page catalogs the official surface
-and marks what OSP may call. "Use" means allowed and read-only; "Out" means the
-operation exists but OSP never calls it.
+and marks how OSP uses it. Everything is usable under OSP's normal role and edit
+rules; the only closed group is memory writes (memory reads stay available).
+`Use` entries are usage hints, not permission gates.
 
 ## Symbol tools (LSP backend)
 
@@ -23,50 +24,53 @@ operation exists but OSP never calls it.
 | `find_referencing_symbols` | Symbols that reference a symbol | Use for impact and blast radius |
 | `get_diagnostics_for_file` | Diagnostics grouped by symbol | Use after edits and for root cause |
 | `get_diagnostics_for_symbol` (optional) | Diagnostics for a symbol and optionally its referrers | Use when enabled |
-| `insert_after_symbol`, `insert_before_symbol` | Insert content around a symbol | Out — mutation |
-| `replace_symbol_body` | Replace a symbol's definition | Out — mutation |
-| `rename_symbol` | Rename across the codebase | Out — mutation |
-| `safe_delete_symbol` | Delete when unreferenced | Out — mutation |
-| `restart_language_server` (optional) | Restart the backend | Out — environment recovery, not work-item work |
+| `insert_after_symbol`, `insert_before_symbol` | Insert content around a symbol | Use — edit under the route's edit discipline |
+| `replace_symbol_body` | Replace a symbol's definition | Use — edit under the route's edit discipline |
+| `rename_symbol` | Rename across the codebase | Use — verify the diff and tests |
+| `safe_delete_symbol` | Delete when unreferenced | Use — check callers first |
+| `restart_language_server` (optional) | Restart the backend | Use — environment recovery |
 
 ## JetBrains tools (optional, JetBrains backend only)
 
 Available only when Serena runs against a JetBrains IDE; the `lsp` tools are the
-default elsewhere. Read-only members: `jet_brains_find_symbol`,
+default elsewhere. Query members: `jet_brains_find_symbol`,
 `jet_brains_find_declaration`, `jet_brains_find_implementations`,
 `jet_brains_find_referencing_symbols`, `jet_brains_get_symbols_overview`,
 `jet_brains_type_hierarchy`, `jet_brains_list_inspections`,
 `jet_brains_run_inspections`.
 
-Execution and mutations are out: `jet_brains_debug` (run configs, breakpoints,
-stepping, evaluation), `jet_brains_inline_symbol`, `jet_brains_move`,
-`jet_brains_rename`, `jet_brains_safe_delete`.
+Execution and mutations are usable under the same edit discipline:
+`jet_brains_debug` (run configs, breakpoints, stepping, evaluation),
+`jet_brains_inline_symbol`, `jet_brains_move`, `jet_brains_rename`,
+`jet_brains_safe_delete`.
 
 ## Command tools
 
-`execute_shell_command` — out. OSP has its own shell discipline; Serena must not
-run commands.
+`execute_shell_command` — usable like any shell tool; the route's shell
+discipline applies.
 
 ## Config tools
 
 `activate_project` and `get_current_config` are used at session start.
-`open_dashboard` and `remove_project` are environment operations and stay out of
-a work item.
+`open_dashboard` and `remove_project` are environment operations; use them when
+the environment needs them.
 
 ## File tools
 
-Read-only: `read_file`, `search_for_pattern`, `find_file`, `list_dir`.
+Read: `read_file`, `search_for_pattern`, `find_file`, `list_dir`.
 
-Out (writes): `create_text_file`, `replace_content`, `replace_in_files`,
+Writes: `create_text_file`, `replace_content`, `replace_in_files`,
 `replace_lines` (optional), `insert_at_line` (optional), `delete_lines`
-(optional). All edits use the normal file editor.
+(optional) — usable under the route's edit discipline, same as the normal file
+editor.
 
 ## Memory tools
 
-Read-only: `list_memories`, `read_memory`.
+Read: `list_memories`, `read_memory` — optional context; the repository
+documents are the truth.
 
-Out (writes): `write_memory`, `edit_memory`, `rename_memory`, `delete_memory`.
-Memories are optional context; the repository documents are the truth.
+Writes are closed (memory boundary): `write_memory`, `edit_memory`,
+`rename_memory`, `delete_memory`.
 
 ## Project-query tools (optional)
 
@@ -81,14 +85,14 @@ entrypoint. Facades:
 
 | Facade | Domain | OSP boundary |
 |---|---|---|
-| `lsp` | Symbol operations on the language-server backend | Read operations only; `lsp.rename_symbol` and `lsp.safe_delete_symbol` are out |
-| `jb` | JetBrains-backed equivalents | Reads only; rename, move, inline, safe-delete, and `jb.debug_eval` are out |
-| `ide` | Oraios IDE-backed equivalents | Reads only; rename, move, inline, safe-delete, and `ide.debug_eval` are out |
-| `cfg` | Configuration and dashboard | Session-start reads; dashboard is environment setup |
-| `fs` | Project files as units: read, find, list, search | Read operations only |
-| `edit` | Mutations inside existing files | Out — mutation |
-| `mem` | Project memories | `list_memories`, `read_memory` allowed; writes and `mem.onboarding` out |
-| `shell` | `shell.execute_shell_command` | Out |
+| `lsp` | Symbol operations on the language-server backend | Allowed, including `lsp.rename_symbol` and `lsp.safe_delete_symbol` |
+| `jb` | JetBrains-backed equivalents | Allowed, including rename, move, inline, safe-delete, and `jb.debug_eval` |
+| `ide` | Oraios IDE-backed equivalents | Allowed, including rename, move, inline, safe-delete, and `ide.debug_eval` |
+| `cfg` | Configuration and dashboard | Session-start reads; environment operations allowed |
+| `fs` | Project files as units: read, find, list, search | Allowed; writes go through edit discipline |
+| `edit` | Mutations inside existing files | Allowed — edit discipline |
+| `mem` | Project memories | `list_memories`, `read_memory` allowed; writes and `mem.onboarding` closed |
+| `shell` | `shell.execute_shell_command` | Allowed |
 | `ext` | External projects: `list_projects`, `project_context`, `read_project_context` | Use only for a named external project |
 
 Compose "find the symbol, inspect members, list references" into one call and
@@ -101,7 +105,7 @@ disabled.
 ## Workflow tools
 
 `initial_instructions` — read once at session start.
-`onboarding` — environment setup only, never in a work item.
+`onboarding` — writes memories, so closed during a work item.
 `serena_info` (optional) — advanced topics on demand; use it instead of loading
 a full manual.
 

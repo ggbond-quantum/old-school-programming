@@ -17,7 +17,7 @@ Provide a behavior-preserving refactor method for a T-large Feature or Bug.
 1. Scope: this method is not a work type; there is no standalone refactor item and no `refactor` board type. Use inside `../osp-feature/routes/feature-refactor.md` and `../osp-bug/routes/bug-refactor.md` when the structural work needs its content clarified before implementation. Do not use for a T-small/T-medium Feature or Bug, a standalone refactor request, or a behavior change outside a T-large lane.
 2. Step 1 — Clarify the refactor content. Inputs: the parent Spec and its behavior contract, the target area, and the repository at HEAD.
 3. Map the target area: modules, callers, data flow, tests, and the impact radius. Every load-bearing claim carries `file:line` evidence; record unknowns and never invent an import edge.
-4. If the Serena MCP is installed, load `../serena/SKILL.md` and query symbols, definitions, and references before broad file reads. The fallback is file reads + grep. Record the path used: `tool: serena` or `fallback: file reads + grep`.
+4. If the Serena MCP is installed, load `../serena/SKILL.md` and query symbols, definitions, and references before broad file reads; symbol-level edits and diagnostics are available too. The fallback is file reads + grep. Record the path used: `tool: serena` or `fallback: file reads + grep`.
 5. Judge the 12 dimensions as **keep**, **change**, or **N/A + reason**, then write `## Refactor brief` in the parent Spec.
 
 | # | Dimension | Question | Brief entry |

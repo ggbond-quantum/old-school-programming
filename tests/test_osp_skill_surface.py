@@ -113,7 +113,7 @@ TRIGGERS = {
     "osp-triage": ("triage", "dispatch"),
     "osp-watchdog": ("watchdog", "gate health", "circuit"),
     "osp-why": ("explain", "block"),
-    "serena": ("code intelligence", "read-only"),
+    "serena": ("code intelligence", "grep"),
 }
 
 

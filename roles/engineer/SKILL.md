@@ -22,8 +22,8 @@ never hand-edit the JSONL).
 - The active Spec's acceptance criteria (the contract)
 - `docs/trd/<date>-<title>/conventions.md` (code rules; mandatory when present)
 - The step list in `.osp/plan.md` (register steps before building)
-- `skills/serena/SKILL.md` when the Serena MCP is present: query symbols before
-  reading whole files; optional, fallback file reads + grep
+- `skills/serena/SKILL.md` when the Serena MCP is present: query or edit
+  symbols before reading whole files; optional, fallback file reads + grep
 
 ## Produces
 
