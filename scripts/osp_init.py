@@ -13,6 +13,11 @@ Outputs (written under .osp/):
 - kanban.md                 cross-session task pool (created only when missing;
                             an existing board is never overwritten)
 
+Outside .osp/ the only touched file is the project-root .gitignore: the OSP
+volatile-state ignore lines are provisioned idempotently (created when
+missing, missing lines appended, no write at all when already complete).
+User-authored lines are never modified.
+
 The L1 enhancement layer (archex: AST dependency graph / blast radius /
 context bundles) is a separate, optional integration; when absent we degrade
 silently to this L0 — init never fails because a tool is missing.
@@ -51,6 +56,34 @@ DEFAULT_CONTRACT = {
     "hash": "ask",
     "_note": "mode: OBSERVING record-only / ARMED machine-enforced; files_scope: null=unrestricted or whitelist; deps/hash: ask=confirm-first allow=pass-through. Modify via /osp-arm.",
 }
+
+# OSP volatile-state ignore lines provisioned into the project-root
+# .gitignore. Only these lines are managed; user lines are never touched.
+GITIGNORE_HEADER = "# OSP volatile state (managed by osp-init)"
+GITIGNORE_LINES = [
+    ".osp/state.md",
+    ".osp/ledger.jsonl",
+    ".osp/plan.md",
+    ".osp/bootstrap/",
+    ".osp/context/graphs/",
+    ".osp/context/metrics/",
+    ".osp/capabilities.md",
+    ".osp/capabilities-full.json",
+    ".osp/inbox.jsonl",
+    ".osp/inbox.archive.jsonl",
+    ".osp/triggers.jsonl",
+    ".osp/triggers.lock",
+    ".osp/docs/index.jsonl",
+    ".osp/failures.jsonl",
+    ".osp/attention.jsonl",
+    ".osp/attention.lock",
+    ".osp/roles/**/worklog.lock",
+    ".osp/kanban.lock",
+    ".osp/commit-history/",
+    ".osp/migrations/",
+    ".osp/config.json",
+    ".osp/install.json",
+]
 
 STATE_TEXT = (
     "# OSP state (machine-maintained; do not edit by hand; view via /osp-status)\n\n"
@@ -421,6 +454,34 @@ def main(argv=None):
     except Exception as exc:
         print(f"- capability scan warning: {exc}")
         skipped.append("capabilities.md (scan failed)")
+
+    # 7. .gitignore provisioning (idempotent; only OSP lines are managed).
+    #    Missing file -> create; missing lines -> append under one managed
+    #    header; all present -> no write at all (bytes and mtime unchanged).
+    gitignore_path = os.path.join(root, ".gitignore")
+    try:
+        if os.path.exists(gitignore_path):
+            with open(gitignore_path, encoding="utf-8-sig") as handle:
+                existing_text = handle.read()
+            present = {line.strip() for line in existing_text.splitlines()}
+            missing = [line for line in GITIGNORE_LINES if line not in present]
+            if missing:
+                separator = ""
+                if existing_text:
+                    separator = ("" if existing_text.endswith("\n") else "\n") + "\n"
+                with open(gitignore_path, "a", encoding="utf-8", newline="") as handle:
+                    handle.write(separator + GITIGNORE_HEADER + "\n"
+                                 + "\n".join(missing) + "\n")
+                written.append(".gitignore (project root)")
+            else:
+                preserved.append(".gitignore (project root)")
+        else:
+            with open(gitignore_path, "w", encoding="utf-8", newline="") as handle:
+                handle.write(GITIGNORE_HEADER + "\n"
+                             + "\n".join(GITIGNORE_LINES) + "\n")
+            written.append(".gitignore (project root)")
+    except Exception as exc:
+        failures.append(f".gitignore: {exc}")
 
     # stdout digest (relayed by the /osp-init command)
     print(f"OSP L0 initialization complete: {repo_name}")

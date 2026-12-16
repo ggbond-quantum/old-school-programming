@@ -38,7 +38,9 @@ into another project.
    `python "<resolved>/osp_init.py" --root "<project root>"`.
 2. Do not hand-edit generated files. The script is idempotent: it preserves
    `contract.json`, `state.md`, and `kanban.md`; it rewrites the context
-   digests and rescans capabilities on every run.
+   digests and rescans capabilities on every run. It also provisions the
+   project-root `.gitignore`: created when missing, missing OSP volatile-state
+   ignore lines appended, and left byte-for-byte untouched when complete.
 3. If the script reports failed writes, report them exactly. Do not retry with
    a destructive workaround.
 4. The script prints its own `Check:` line from the read-only
@@ -49,8 +51,9 @@ into another project.
 Render these seven fields in the user's language, in at most ten lines:
 
 - **scenario**: first init / partial completion / refresh;
-- **written**: files created or refreshed;
-- **preserved**: files left untouched;
+- **written**: files created or refreshed (may include the project-root
+  `.gitignore` when it was created or appended);
+- **preserved**: files left untouched (a complete `.gitignore` is preserved);
 - **skipped**: files not written and why;
 - **structure**: N directories / M files; git: yes (X commits) / no;
 - **boundary and check**: directory-level only, no dependency analysis, no
@@ -73,7 +76,10 @@ summary when git is absent or has no commits; a zero-directory project reads
 ## Never
 
 - Do not create source files, documents, a README, or a git repository; only
-  `.osp/`.
+  `.osp/` and the OSP ignore lines in the project-root `.gitignore`.
+- Do not ignore the whole `.osp/` directory (kanban and worklogs are
+  committed state), and do not modify, reorder, or delete user-authored
+  `.gitignore` lines; only append missing OSP lines.
 - Do not overwrite existing `contract.json`, `state.md`, or `kanban.md`, and do
   not change the enforcement mode.
 - Do not auto-install hooks, auto-arm, or auto-triage.

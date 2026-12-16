@@ -350,3 +350,52 @@ def test_skill_documents_the_six_sections_and_never_rules():
     assert "osp_root" in text
     assert "../../scripts/osp_init.py" in text
     assert "--root" in text
+
+
+def test_gitignore_is_created_with_all_osp_lines(tmp_path, monkeypatch):
+    project, home, appdata = _tree(tmp_path)
+    gitignore = project / ".gitignore"
+    assert not gitignore.exists()
+
+    output, code = _run_main(monkeypatch, project, home, appdata)
+
+    assert code == 0
+    lines = {line.strip()
+             for line in gitignore.read_text(encoding="utf-8").splitlines()}
+    assert set(osp_init.GITIGNORE_LINES) <= lines
+    written_line = next(line for line in output.splitlines()
+                        if line.startswith("- Written: "))
+    assert ".gitignore (project root)" in written_line
+
+
+def test_gitignore_appends_missing_lines_and_preserves_user_content(
+        tmp_path, monkeypatch):
+    project, home, appdata = _tree(tmp_path)
+    gitignore = project / ".gitignore"
+    # Whitespace-padded line counts as present (exact match after strip).
+    gitignore.write_text(".venv/\n  .osp/state.md  \n", encoding="utf-8")
+
+    _run_main(monkeypatch, project, home, appdata)
+
+    text = gitignore.read_text(encoding="utf-8")
+    assert text.startswith(".venv/\n  .osp/state.md  \n")
+    lines = [line.strip() for line in text.splitlines()]
+    for line in osp_init.GITIGNORE_LINES:
+        assert lines.count(line) == 1
+
+
+def test_complete_gitignore_is_a_byte_identical_noop(tmp_path, monkeypatch):
+    project, home, appdata = _tree(tmp_path)
+    _run_main(monkeypatch, project, home, appdata)
+    gitignore = project / ".gitignore"
+    before = gitignore.read_bytes()
+    mtime = gitignore.stat().st_mtime_ns
+
+    output, code = _run_main(monkeypatch, project, home, appdata)
+
+    assert code == 0
+    assert gitignore.read_bytes() == before
+    assert gitignore.stat().st_mtime_ns == mtime
+    preserved_line = next(line for line in output.splitlines()
+                          if line.startswith("- Preserved: "))
+    assert ".gitignore (project root)" in preserved_line
