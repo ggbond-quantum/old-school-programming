@@ -138,4 +138,4 @@
 | K129 | Fix the retired /osp-bootstrap command name in the SAD deployment view | bug | done | .osp/plan.md | 2026-12-16T15:45:08 | sad check OK (15 files, 0.5.1); no stale command name left |  |
 | K130 | Refresh derived context digests after K128/K129 | feature | done | none — T-small, derived-digest refresh | 2026-12-16T15:48:23 | diffs reviewed; CRLF phantom cleared; tree clean |  |
 | K131 | Single-writer delivery records: ban hand edits, validate event writes, auto-derive worklog at post-commit, drift report, doc closure | feature | done | docs/specs/2026-12-16-single-writer-delivery-records.md | 2026-12-16T16:41:35 | done=bf2b145 |  |
-| K132 | Remove retired-role worklogs (dev, ux-designer, b-analyst) | feature | done | .osp/plan.md | 2026-12-16T16:49:44 | done=6be4748 |  |
+| K132 | Remove retired-role worklogs (dev, ux-designer, b-analyst) | feature | done | .osp/plan.md | 2026-12-16T16:49:44 | done=32b7a52 |  |
