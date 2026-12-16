@@ -11,7 +11,7 @@ No PR-hosted merge: this project merges local branches only.
 
 Usage:
   python scripts/osp_merge_gate.py check --item K41 --branch feat/x \
-      --commit abc1234 --ticket D3 --message "merge: K41 ..." \
+      --commit abc1234 --ticket D3 --message "chore(merge): land K41 ..." \
       --scope scripts/ --scope tests/
   python scripts/osp_merge_gate.py merge ... (same arguments)
 

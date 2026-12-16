@@ -78,7 +78,10 @@ merge ticket; use `am`/`am_chat`):
 ```
 
 The ticket records the exact branch and merge message. A missing ticket, a
-different message, or a different branch is a refusal at merge time.
+different message, or a different branch is a refusal at merge time. The
+message must pass the commit-msg convention
+(`skills/osp-workflow/delivery-git.md`): a `chore(merge): land K<n> <scope>`
+header with a `Refs: K<n>` footer.
 
 ## 3. Human approval
 

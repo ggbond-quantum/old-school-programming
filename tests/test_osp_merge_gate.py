@@ -6,8 +6,8 @@ from pathlib import Path
 
 from scripts import osp_merge_gate as gate
 
-MESSAGE = "merge: K41 Phase 3"
-CONFLICT_MESSAGE = "merge: K41 conflict"
+MESSAGE = "chore(merge): land K41 Phase 3\n\nRefs: K41"
+CONFLICT_MESSAGE = "chore(merge): land K41 conflict\n\nRefs: K41"
 REAL_GATE = (Path(__file__).resolve().parents[1] / "scripts"
              / "osp_commit_gate.py").as_posix()
 
@@ -212,7 +212,8 @@ def test_merge_no_ff_and_records_the_event(tmp_path):
                                MESSAGE, ["a.py"])
     assert error is None
     merge_commit = report["merge_commit"]
-    assert git(root, "log", "-1", "--format=%s").stdout.strip() == MESSAGE
+    assert (git(root, "log", "-1", "--format=%s").stdout.strip()
+            == MESSAGE.splitlines()[0])
     parents = git(root, "show", "-s", "--format=%P", "HEAD").stdout.split()
     assert len(parents) == 2
     worklog = root / ".osp" / "roles" / "am" / "worklog.jsonl"

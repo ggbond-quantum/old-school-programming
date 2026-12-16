@@ -222,9 +222,52 @@ def test_request_paths_must_be_relative(tmp_path, capsys):
     assert "project-relative" in output
 
 
-def test_check_commit_message_reserved_interface():
-    assert gate.check_commit_message("feat(gate): reserve message check") == []
-    assert gate.check_commit_message("not a conventional message") == []
+def test_check_commit_message_accepts_conventional_headers():
+    assert gate.check_commit_message("feat(gate): enforce message convention") == []
+    assert gate.check_commit_message("chore(state): close K138") == []
+    assert gate.check_commit_message(
+        "fix: example\n\nBody.\n\nRefs: K138", item="K138") == []
+
+
+def test_check_commit_message_rejects_historical_role_am_shape():
+    # Real regression: commits 257f98a / 14a466a used this header shape.
+    bad = ("role: am — record K96-K99 closure and K100/K101 intake "
+           "(kanban + worklog)")
+    findings = gate.check_commit_message(bad)
+    assert any("type" in f for f in findings)
+    assert any("72" in f for f in findings)
+
+
+def test_check_commit_message_rejects_long_period_emoji_and_attribution():
+    long_header = "feat: " + "x" * 67  # 73 characters
+    assert any("72" in f for f in gate.check_commit_message(long_header))
+    assert any("period" in f
+               for f in gate.check_commit_message("fix: end with period."))
+    assert any("emoji" in f for f in gate.check_commit_message("feat: ship it 🤖"))
+    assert any("attribution" in f for f in gate.check_commit_message(
+        "feat: x\n\nCo-Authored-By: Claude <noreply@anthropic.com>"))
+    assert any("attribution" in f for f in gate.check_commit_message(
+        "feat: x\n\nGenerated with Claude Code"))
+
+
+def test_check_commit_message_requires_refs_footer_for_item():
+    findings = gate.check_commit_message("feat: x", item="K138")
+    assert any("Refs: K138" in f for f in findings)
+    assert gate.check_commit_message("feat: x\n\nRefs: K138", item="K138") == []
+    assert gate.check_commit_message("feat: x\n\nRefs: K999", item="K138")
+
+
+def test_commit_msg_hook_enforces_convention_and_refs(tmp_path, capsys):
+    root = make_repo(tmp_path)
+    write_request(root, message="feat: x\n\nRefs: K7", item="K7")
+    bad = root / "bad.txt"
+    bad.write_text("feat: x\n", encoding="utf-8")
+    code, output = run(root, "commit-msg", bad, capsys)
+    assert code == 1
+    assert "Refs: K7" in output
+    good = root / "good.txt"
+    good.write_text("feat: x\n\nRefs: K7\n", encoding="utf-8")
+    assert run(root, "commit-msg", good, capsys)[0] == 0
 
 
 def test_hook_calls_gate_ignores_comments_and_echo():

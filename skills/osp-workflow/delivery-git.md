@@ -69,15 +69,12 @@ requirement/batch split, and no merge.
 
 ## Worklog timing
 
-- Delivery worklog records are derived, not authored: `osp_commit_gate.py`
-  post-commit appends one `worker-done` record per gated commit (item,
-  message, files capped at 8, commit hash, evidence from the request) and sets
-  the kanban `done=<hash>` note, idempotent per (item, commit). The full files
-  list stays authoritative in `.osp/commit-history/`.
-- The derived records ride in the post-review `.osp/` batch; the batch's
-  evidence cites the artifact commits. Decision records (dispatch, ask,
-  escalation, merge) are written by `osp_events.py` at event time, never by
-  hand — see `skills/osp-workflow/worklog.md`.
+- Delivery worklog records and kanban `done=` notes are derived by the commit
+  gate's post-commit hook, never typed by hand; the derivation contract is
+  `skills/osp-workflow/worklog.md` (Write discipline). The derived records ride
+  in the post-review `.osp/` batch.
+- Decision records (dispatch, ask, escalation, merge) are written by
+  `osp_events.py` at event time, never deferred to a commit.
 
 ## Commit messages
 
@@ -88,8 +85,9 @@ requirement/batch split, and no merge.
 - Body explains what and why, not how; footer `Refs: K<n>`; a one-way door adds
   `BREAKING CHANGE:`.
 - No emoji or AI attribution; one module per commit.
-- `osp_commit_gate.check_commit_message` is reserved for this rule. Enforcement
-  is deferred to the hook change; the deferral is recorded in the review/PR ADR.
+- `osp_commit_gate.check_commit_message` enforces this rule at the commit-msg
+  hook, including the `Refs:` footer when the request carries an item. State
+  commits use `chore(state): ...`; there is no `role:` message exception.
 
 ## Stage PR (review artifact)
 

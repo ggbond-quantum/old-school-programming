@@ -7,7 +7,8 @@ A role writes ``.osp/commit-request.json`` and the main agent sets
 
 - pre-commit: require an approved request, non-empty evidence, and staged files
   exactly matching the request;
-- commit-msg: require the commit message to match the request message;
+- commit-msg: require the message to match the request and pass the
+  Conventional Commits check (a ``Refs:`` footer when the request has an item);
 - post-commit: archive the request under ``.osp/commit-history/`` and derive
   the delivery worklog record + kanban done note (best-effort, idempotent).
 
@@ -17,6 +18,7 @@ Standard library only. The gate fails closed for a missing or invalid request.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -127,16 +129,43 @@ def pre_commit(root):
     validate_request(data, staged_files(root))
 
 
-def check_commit_message(message):
-    """Reserved Conventional Commits check; returns no findings today.
+HEADER_RE = re.compile(
+    r"^(feat|fix|refactor|docs|test|chore|perf|build|ci)(\([^)]+\))?!?: .+")
+AI_ATTRIBUTION_RE = re.compile(
+    r"(?i)(co-authored-by:.*(claude|anthropic|copilot|chatgpt|openai|\bai\b)"
+    r"|generated with .*(claude|ai|copilot))")
+EMOJI_RANGES = ((0x1F000, 0x1FAFF), (0x2600, 0x27BF), (0x2B00, 0x2BFF),
+                (0xFE0F, 0xFE0F))
 
-    The future commit-msg rule will check: an English ``type(scope): subject``
-    header, an imperative subject of at most 72 characters with no period, a
-    known type (feat/fix/refactor/docs/test/chore/perf/build/ci), and a
-    ``Refs: K<n>`` footer. Enforcement is intentionally deferred so the hook
-    change can land separately; this interface keeps the seam stable.
+
+def check_commit_message(message, item=None):
+    """Enforce the Conventional Commits convention (delivery-git.md).
+
+    Returns a list of findings; empty means the message passes. ``item``
+    (a kanban id like ``K138``) additionally requires a ``Refs:`` footer
+    citing that item. Regression evidence: commits 257f98a / 14a466a used
+    ``role: am — ...`` headers, which this check rejects.
     """
-    return []
+    text = str(message)
+    findings = []
+    lines = text.strip().splitlines()
+    header = lines[0].strip() if lines else ""
+    if not HEADER_RE.match(header):
+        findings.append(
+            "header must be 'type(scope): subject' with type in "
+            "feat/fix/refactor/docs/test/chore/perf/build/ci")
+    if len(header) > 72:
+        findings.append(f"header is {len(header)} characters; max 72")
+    if header.endswith("."):
+        findings.append("header must not end with a period")
+    if any(lo <= ord(ch) <= hi for ch in text for lo, hi in EMOJI_RANGES):
+        findings.append("no emoji allowed")
+    if AI_ATTRIBUTION_RE.search(text):
+        findings.append("no AI attribution (Co-Authored-By / Generated with)")
+    item = str(item or "").strip()
+    if item and not re.search(rf"^Refs: .*\b{re.escape(item)}\b", text, re.M):
+        findings.append(f"footer 'Refs: {item}' is required for item {item}")
+    return findings
 
 
 def commit_msg(root, message_file):
@@ -150,7 +179,7 @@ def commit_msg(root, message_file):
         raise GateError(
             "OSP_COMMIT_GATE: commit message does not match the request.\n"
             f"  request: {expected}\n  actual:  {actual}")
-    findings = check_commit_message(actual)
+    findings = check_commit_message(actual, data.get("item"))
     if findings:
         raise GateError(
             "OSP_COMMIT_GATE: commit message does not meet the convention:\n  "
