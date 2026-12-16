@@ -42,10 +42,8 @@ or a product behavior change.
 4. `record`: write the exact commands, expected results, current observed
    result, commit, and timestamp into `## Mainline baseline` (Bug) or
    `## Behavior baseline` (refactor).
-5. Run the baseline once. If it is already red, record the failure. For a Bug,
-   the P0 containment option applies; for a T-large structural change, a red
-   baseline blocks the structural batches and is fixed through a Bug first.
-   Never record a false green.
+5. Run the baseline once. If it is already red, record the failure and apply
+   the failure rules below; never record a false green.
 6. `verify`: run the exact recorded commands, compare the results, and append
    the result with commit and timestamp. A batch that breaks the baseline is not
    done.

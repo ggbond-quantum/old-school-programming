@@ -5,8 +5,6 @@ description: '[Process & team] Triage a request into a work item, then dispatch 
 
 # OSP Triage
 
-Triage a request into a work item, then dispatch an approved brief to the PM or a specialist.
-
 ## Trigger
 
 - A request needs a type, family, size, decision class, attention budget, links, and capabilities before any specialist starts.
@@ -14,7 +12,7 @@ Triage a request into a work item, then dispatch an approved brief to the PM or 
 
 ## Procedure
 
-The route lead runs triage before any specialist starts. It answers one question: **what kind of work item is this, who owns the next stage, and what does the client have to decide?** The route lead is the router (`am`). Inputs: the request verbatim; `.osp/kanban.md`, `.osp/inbox.jsonl`, `.osp/state.md`; `.osp/capabilities.md`; existing primary documents and links.
+The route lead runs triage before any specialist starts. It answers one question: **what kind of work item is this, who owns the next stage, and what does the client have to decide?** Inputs: the request verbatim; `.osp/kanban.md`, `.osp/inbox.jsonl`, `.osp/state.md`; `.osp/capabilities.md`; existing primary documents and links.
 
 0. **Project directory** — read `Project dir:` from `.osp/plan.md`. If it is missing, ask the client and stop; do not create `K<n>` until the absolute path is recorded. Record it in the triage worklog line.
 1. **Classify the type** (one of four):

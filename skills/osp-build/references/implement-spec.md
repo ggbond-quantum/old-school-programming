@@ -38,13 +38,12 @@ carry it, do not paste it.
   sequentially in it; no per-ticket merge; the worker lead commits the
   post-review batch on the item branch. If Orca is unavailable, report the
   blocker and stop.
-- Implementers are sequential bounded subagents; one writer per workspace.
-- No parallel writes in one workspace; only the work-item branch merges to
-  `main`, once at close.
+- Implementers are sequential bounded subagents; one writer per workspace;
+  only the work-item branch merges to `main`, once at close.
 - A child Spec (`parent: K<n>`) runs in the parent item's worktree on the
-  parent branch; parent-branch mode keeps the worker lead's post-review batch
-  and creates no child worktree. One slice = one fresh engineer window
-  (`--chat new`), serial, per the `../../osp-tickets/SKILL.md` session model.
+  parent branch (Parent-branch mode below). One slice = one fresh engineer
+  window (`--chat new`), serial, per the `../../osp-tickets/SKILL.md` session
+  model.
 - No subagent capability: report the blocker and stop; there is no solo
   fallback and the gates stay the same.
 - The worker lead owns the board, commit requests, and the batch; the engineer
@@ -61,9 +60,8 @@ item (T-medium, T-large, or MVP); the execution steps are owned by `osp-build`
 - All tickets land on the one parent branch (`feat/K<n>-<slug>`,
   `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`); no per-child merge and no per-ticket
   worktree.
-- Run the parent verification after each ticket; report files and evidence, and
-  let the worker lead commit the post-review batch and return the parent to
-  `review`.
+- Run the parent verification after each ticket; the worker lead commits the
+  post-review batch and returns the parent to `review`.
 
 ## Refactor lane mode
 
@@ -92,8 +90,7 @@ worker lead.
    the commit request after review and executes the batch.
 5. Review the ticket diff with an independent review subagent when available.
 6. Keep the ticket in the item's one worktree and re-run its verification. No
-   per-ticket merge exists; the item branch is the only integration branch.
-   Parent-branch mode applies when the Spec is a child.
+   per-ticket merge exists; parent-branch mode applies when the Spec is a child.
 7. Recompute the frontier; repeat until no tickets remain.
 8. Run `/osp-code-review` on the item worktree; fix in-change issues in a single
    implementer pass.
@@ -104,7 +101,7 @@ worker lead.
 
 - Blocked ticket: record the reason and keep it out of the frontier.
 - Stale base: refresh the worktree and re-run the ticket verification before
-  reporting; there is no per-ticket merge.
+  reporting.
 - Intent gap: stop and return to the Spec; do not guess.
 - Failing verification: report the failing output and cause; no workaround.
 - Shared failure rules (review loops, pre-existing bugs, step size) are owned by

@@ -64,8 +64,7 @@ quote the current line before proposing anything.
 - Skills: edit one table row; add or remove one row at a time; retarget by
   changing only the skill path.
 - Procedure: edit one section of the owning `skills/osp-*/SKILL.md`; do not
-  rewrite a working section to change one line. The role package stays
-  persona-only.
+  rewrite a working section to change one line.
 
 Example — add one skill row to the reviewer:
 
@@ -119,16 +118,11 @@ Activation:
    examples, half-formed ideas, paths to existing agents. One soft "anything
    else?" surfaces what they almost forgot.
 3. **Greet.** Greet the user by name.
-4. **Route.** Create emits a new package; Edit changes specific behavior while
-   preserving the design (the customize steps above); Analyze runs the quality
-   lenses over the package and produces a report. For Create, reframe the
-   gradient questions when they change the outcome.
-
-| Intent | What it does |
-| --- | --- |
-| Create | Build a new role package, or rebuild an existing one from its core outcomes and persona |
-| Edit | Change specific behavior while preserving the existing design |
-| Analyze | Run the quality lenses over the package and produce a report |
+4. **Route.** Create emits a new package, or rebuilds an existing one from its
+   core outcomes and persona; Edit changes specific behavior while preserving
+   the design (the customize steps above); Analyze runs the quality lenses over
+   the package and produces a report. For Create, reframe the gradient
+   questions when they change the outcome.
 
 Emitting a package:
 
@@ -139,8 +133,8 @@ Emitting a package:
 - The package is persona-only: operating procedures belong in
   `skills/osp-*/SKILL.md`, never in the role package. No machine config, no
   `role.toml`, no per-role `SKILL.md`.
-- Keep each `## Skills` row to one skill and one responsibility; use a menu
-  code only for the six user-facing entries (`FT`, `BG`, `EX`, `MV`, `CA`, `AL`).
+- Keep each `## Skills` row to one skill and one responsibility; menu codes
+  follow the Step 3 rule.
 - Validate before declaring done: re-read `SOUL.md`; the package must pass
   without a `role.toml`.
 
