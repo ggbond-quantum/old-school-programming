@@ -20,7 +20,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 9 | algorithm design (conditional) | algo-designer (PM-dispatched) | When the MVP has algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note draft; otherwise a recorded design waiver | delta | No |
 | 10 | design review | reviewer | `osp-doc-review`: SAD/PRD/TRD/ADR and Algorithm Note consistency where those documents exist; no open Blocker/High | design review | No |
 | 11 | architecture decision | client (PM presents) | One-way-door ticket referencing the ADR summary and the SAD `0.1.0` | decision (G3) | Yes |
-| 12 | decomposition | worker lead + architect | One foundation child + 2-5 vertical-slice children, total <=6; child Spec skeletons; parent child index; board `parent` | decomposition | No |
+| 12 | decomposition | worker lead + architect | `osp-tickets` slice validity; one foundation child + 2-5 vertical-slice children, total <=6; child Spec skeletons; parent child index; board `parent` | decomposition | No |
 | 13 | child delivery | each child's roles (PM-dispatched) | `feature-agile.md` + `osp-build`/`osp-implement-spec` parent-branch mode; foundation first; verification stays green | per child | No |
 | 14 | propagation | architect or algo-designer | `osp-propagate`: SAD views/decision log, PRD, TRD, ADR links, docs index, module map; stale-reference sweep | propagation | No |
 | 15 | post-propagation review | reviewer | `osp-doc-review` second verdict | design review | No |
@@ -78,6 +78,8 @@ unchanged.
 
 ## Decomposition and foundation
 
+- `osp-tickets` (`../../osp-tickets/SKILL.md`) owns slice validity at stage 12;
+  the caps below stay with this route.
 - Exactly one foundation child, created first; Two to five vertical-slice
   children after it; six children in total at most.
 - Every child is a Feature and T-small or T-medium; a child that grows to
@@ -152,6 +154,7 @@ The parent row moves to `done` only when all hold:
 - Teaching rules: `../../osp-workflow/teaching.md`
 - Size rubric: `../../osp-triage/triage.md`
 - Agile child lane: `../../osp-feature/routes/feature-agile.md`
+- Decomposition: `../../osp-tickets/SKILL.md`
 - Lane skills: `osp-codebase-design`, `osp-architecture-design`,
   `osp-domain-modeling`, `osp-prd`, `osp-doc-review`, `osp-propagate`,
   `osp-integrated-acceptance`

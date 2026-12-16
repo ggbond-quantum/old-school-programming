@@ -3,7 +3,8 @@
 This route is loaded by `osp-feature` after triage. A T-large Feature delivers
 its behavior through the refactor method: clarify the refactor content, record
 the existing behavior, reach a structural target in batches, then land the
-Feature's behavior as the final batch. Shared gates live in
+Feature's behavior as one or more final behavior tickets (`osp-tickets`).
+Shared gates live in
 `../../osp-workflow/protocol.md`.
 
 ## Stage table
@@ -18,9 +19,9 @@ Feature's behavior as the final batch. Shared gates live in
 | 6 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD or Algorithm Note consistency where those documents exist) | design review | No |
 | 7 | target decision | client (PM presents) | One-way target ticket; ADR or Algorithm Note accepted; plain-language summary referenced | decision | Yes |
 | 8 | structural batches | engineer | `osp-implement-spec` refactor mode: expand -> migrate -> contract tickets on the parent branch; baseline green after every batch | per batch | No |
-| 9 | behavior batch | engineer | The Feature's behavior change as one final batch: `osp-build` TDD RED -> GREEN plus the Spec acceptance criteria; never hidden inside a structural ticket | behavior review | No |
+| 9 | behavior tickets | engineer | The Feature's behavior change as one or more final behavior tickets planned by `osp-tickets`: each runs `osp-build` TDD RED -> GREEN plus its Spec acceptance criteria, baseline green after every ticket; never hidden inside a structural ticket | behavior review | No |
 | 10 | verify | engineer | Baseline verify + behavior evidence | verify | No |
-| 11 | review | reviewer | `osp-code-review` refactor lens for structural batches; full review for the behavior batch | review | No |
+| 11 | review | reviewer | `osp-code-review` refactor lens for structural batches; full review for the behavior tickets | review | No |
 | 12 | propagation | architect or algo-designer | `osp-propagate`: change TRD / SAD views + decision log / ADR links / docs index / module map updated | propagation | No |
 | 13 | post-propagation review | reviewer | `osp-doc-review`: second `## Document review` verdict | design review | No |
 | 14 | integrated acceptance | router + client (PM presents) | `osp-integrated-acceptance` refactor mode + `osp-merge`: tickets done, baseline verify, structure goal, behavior acceptance, one merge+accept ticket | integrated acceptance + merge | Yes |
@@ -48,8 +49,10 @@ rules:
   summary, or the SAD/change-TRD deltas are absent; one writer.
 - `## Behavior baseline` is recorded after discovery and target design, stays
   green per structural batch, and is verified before acceptance.
-- The behavior batch is the only batch that changes observable behavior;
-  structural batches stay behavior-preserving.
+- Only the behavior tickets change observable behavior; structural batches
+  stay behavior-preserving. `osp-tickets` (`../../osp-tickets/SKILL.md`) plans
+  one or more behavior tickets when criteria cluster independently; a single
+  cluster stays one ticket.
 - No child Ks: one parent Spec, one parent branch (`feat/K<n>-<slug>`), one
   merge. A scope change returns to problem definition.
 - When two or more viable targets remain at target design, the worker lead
@@ -69,7 +72,8 @@ rules:
 - [ ] `## Behavior baseline` is green before the first structural change;
       `osp-doc-review` has no open Blocker/High before the target decision.
 - [ ] The client decided the one-way target; structural batches follow
-      expand/migrate/contract; the behavior change is one final RED/GREEN batch.
+      expand/migrate/contract; the behavior change lands as the `osp-tickets`
+      behavior tickets, each RED/GREEN with the baseline green.
 - [ ] Verify evidence and the reviewer verdict are recorded; propagation and the
       post-propagation review completed; integrated acceptance recorded one
       merge+accept ticket; no child Ks or per-batch merge.
@@ -82,4 +86,5 @@ rules:
 - Refactor method: `../../osp-refactor/SKILL.md`
 - Baseline: `../../osp-integrated-acceptance/references/osp-baseline.md`
 - Integrated acceptance: `../../osp-integrated-acceptance/SKILL.md`
+- Decomposition: `../../osp-tickets/SKILL.md`
 - Attention tickets: `/osp-attention`

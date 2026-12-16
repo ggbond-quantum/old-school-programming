@@ -47,8 +47,10 @@ stage tables; the numbered gates below are shared.
     failed handoff stops the item; the sender must never start a worker.
 8. **Execute** — architecture or algorithm designer -> `engineer` (TDD, RED ->
     GREEN) -> independent `reviewer`; a T-large Feature/Bug uses the behavior
-    baseline for its structural batches, and the final behavior/fix batch uses
-    RED/GREEN. Workers produce files and evidence; they never commit.
+    baseline for its structural batches, and the final behavior/fix tickets use
+    RED/GREEN. The decomposition decision belongs to `osp-tickets`
+    (`../osp-tickets/SKILL.md`): the PM runs it before the implement dispatch.
+    Workers produce files and evidence; they never commit.
 9. **Review** — the reviewer verifies the worktree against the requirement
     commit, the Spec criteria, and the evidence; the worker lead does no
     self-review.
@@ -120,7 +122,7 @@ stage tables; the numbered gates below are shared.
 |---|---|---|---|
 | T-small | No review | Client request | Route lead signs the evidence gate (reversible only; the router signs after the worker lead's evidence report) |
 | T-medium | Worker-lead judgment | Code crosses >1 module or changes a public interface | Route lead signs (reversible only; same rule) |
-| T-large | Review | Every structural batch + the final behavior batch; every ADR/change TRD via `osp-doc-review` when those documents exist; SAD-vs-decision consistency when the project uses a SAD | Never skipped |
+| T-large | Review | Every structural batch + every behavior ticket; every ADR/change TRD via `osp-doc-review` when those documents exist; SAD-vs-decision consistency when the project uses a SAD | Never skipped |
 
 - The client may request a review at any time; the route lead dispatches the
   reviewer and records the verdict.
@@ -141,7 +143,7 @@ stage tables; the numbered gates below are shared.
 |---|---|---|---|
 | T-small | Reviewer evidence check | Always | Never skipped |
 | T-medium | Reviewer evidence check | Always; deep code review when cross-module, public interface, security, or data loss | Never skipped |
-| T-large | Reviewer evidence check + design review | Always; every structural batch, the fix batch, and every ADR/change TRD via `osp-doc-review` when those documents exist; SAD-vs-decision consistency when the project uses a SAD | Never skipped |
+| T-large | Reviewer evidence check + design review | Always; every structural batch, every fix ticket, and every ADR/change TRD via `osp-doc-review` when those documents exist; SAD-vs-decision consistency when the project uses a SAD | Never skipped |
 
 - The evidence check verifies RED failed before, GREEN passes, the regression
   test exercises the root cause, and the diff contains only root-cause files,
@@ -336,7 +338,7 @@ Feature and Bug T-large use the same evidence chain:
 ```text
 framing -> behavior baseline -> scan -> target design -> design review
      -> target decision -> structural batches (expand/migrate/contract)
-     -> behavior/fix batch -> verify + review -> propagation
+     -> behavior/fix tickets -> verify + review -> propagation
      -> post-propagation review -> integrated acceptance -> merge -> writeback -> close
 ```
 
@@ -354,9 +356,10 @@ framing -> behavior baseline -> scan -> target design -> design review
 - **Structural batches**: `osp-implement-spec` refactor mode; expand -> migrate
   -> contract on one parent branch; no child Ks; the baseline stays green after
   every batch.
-- **Behavior/fix batch**: the final batch uses the `osp-build` TDD loop
-  (RED/GREEN); a Bug regression stays; no structural batch hides a behavior
-  change.
+- **Behavior/fix tickets**: `osp-tickets` plans one or more final behavior
+  tickets (a single-root-cause Bug fix stays one batch); each uses the
+  `osp-build` TDD loop (RED/GREEN) with the baseline green after every ticket;
+  a Bug regression stays; no structural batch hides a behavior change.
 - **Propagation**: `osp-propagate` updates the change TRD, SAD views/decision
   log, ADR links, docs index, and module map; run
   `python scripts/osp_sad_check.py` only when the SAD version pair moves.

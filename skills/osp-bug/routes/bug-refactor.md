@@ -3,7 +3,8 @@
 This route is loaded by `osp-bug` after triage. A T-large Bug uses the refactor
 method: clarify the refactor content, record the behavior contract and the
 failing signature, reach a structural target in batches, then land the defect
-fix as the final batch. Shared gates live in `../../osp-workflow/protocol.md`.
+fix as the final fix tickets (`osp-tickets`). Shared gates live in
+`../../osp-workflow/protocol.md`.
 
 ## Stage table
 
@@ -17,9 +18,9 @@ fix as the final batch. Shared gates live in `../../osp-workflow/protocol.md`.
 | 6 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD or Algorithm Note consistency where those documents exist) | design review | No |
 | 7 | target decision | client (PM presents) | One-way target ticket; ADR or Algorithm Note accepted; plain-language summary referenced | decision | Yes |
 | 8 | structural batches | engineer | `osp-implement-spec` refactor mode: expand -> migrate -> contract tickets on the parent branch; the baseline stays green except the known defect path | per batch | No |
-| 9 | fix batch | engineer | `osp-build` TDD RED -> root cause -> fix -> GREEN regression; the regression stays; the fix is the final batch | fix review | No |
+| 9 | fix tickets | engineer | `osp-tickets` plans the fix: a single-root-cause fix stays one batch; independently clustering criteria become multiple fix tickets, each `osp-build` TDD RED -> root cause -> fix -> GREEN regression; the regressions stay; the fix lands last | fix review | No |
 | 10 | verify | engineer | Baseline verify + regression evidence | verify | No |
-| 11 | review | reviewer | `osp-code-review` refactor lens for structural batches; full review for the fix batch | review | No |
+| 11 | review | reviewer | `osp-code-review` refactor lens for structural batches; full review for the fix tickets | review | No |
 | 12 | propagation | architect or algo-designer | `osp-propagate`: change TRD / SAD views + decision log / ADR links / docs index / module map updated | propagation | No |
 | 13 | post-propagation review | reviewer | `osp-doc-review`: second `## Document review` verdict | design review | No |
 | 14 | integrated acceptance | router + client (PM presents) | `osp-integrated-acceptance` refactor mode + `osp-merge`: tickets done, baseline verify, structure goal, observed behavior gone, regression retained, one merge+accept ticket | integrated acceptance + merge | Yes |
@@ -45,8 +46,9 @@ rules:
   is recorded.
 - The known defect path is marked in `## Behavior baseline`; the baseline stays
   green except that path.
-- The fix batch lands last and is reviewed as a behavior change; the regression
-  stays.
+- The fix tickets land last and are reviewed as behavior changes; the
+  regressions stay. `osp-tickets` (`../../osp-tickets/SKILL.md`) decides the
+  ticket count; a single-root-cause fix stays one batch.
 - P0 containment: when `main` is already red, a containment revert or
   fix-forward may merge without RED for the revert itself; re-landing requires
   RED -> GREEN, and review/acceptance are never skipped
@@ -71,8 +73,9 @@ rules:
 - [ ] `## Behavior baseline` records the known defect path;
       `osp-doc-review` has no open Blocker/High before the target decision.
 - [ ] The client decided the one-way target; structural batches keep the
-      baseline green except the defect path; the fix batch has RED, root cause,
-      GREEN, and the retained regression.
+      baseline green except the defect path; each fix ticket has RED, root
+      cause, GREEN, and the retained regression; a single-root-cause fix stayed
+      one batch.
 - [ ] Verify evidence and the reviewer verdict are recorded; propagation and the
       post-propagation review completed; integrated acceptance recorded one
       merge+accept ticket; no child Ks or per-batch merge.
@@ -85,4 +88,5 @@ rules:
 - Refactor method: `../../osp-refactor/SKILL.md`
 - Baseline: `../../osp-integrated-acceptance/references/osp-baseline.md`
 - Integrated acceptance: `../../osp-integrated-acceptance/SKILL.md`
+- Decomposition: `../../osp-tickets/SKILL.md`
 - Attention tickets: `/osp-attention`

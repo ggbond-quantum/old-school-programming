@@ -24,10 +24,11 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 | 2 | problem definition | pm (worker lead) | `osp-problem-definition`; PRD, TRD when a major route change appears, and Spec (framing baseline); requirement commit | requirement commit + framing tickets | Yes |
 | 3 | design deltas | pm (PRD phase via osp-prd), then architect or algo-designer (PM-dispatched) | Architecture content: `osp-domain-modeling` -> `osp-codebase-design` -> `osp-architecture-design` + SAD/change-TRD deltas; downstream consequences go to the change TRD `## Downstream deltas`. Algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note. | design deltas recorded | One-way doors only |
 | 4 | document convergence | PM; architect or algo-designer finalizes | One pass per document: one Spec pass, one PRD pass, one TRD/SAD or Algorithm Note finalization; one review covers all | convergence | No |
-| 5 | implement | engineer (PM-dispatched) | `osp-build` (full plan if over the threshold, TDD loop); files and evidence reported to the PM | review baseline | No |
-| 6 | review | reviewer (conditional) | `## Review` section + worklog; reviews the worktree before commit | review | No |
-| 7 | commit + merge + accept | pm commit batch; router + client (PM presents) merge | Post-review batch; one combined merge+accept ticket | commit + merge+accept | Yes, once |
-| 8 | writeback + close | pm / reviewer; router closes | Docs index, worklog, board `done` | done | No |
+| 5 | decomposition | pm (worker lead) | `osp-tickets`: slice into sequential child Specs (Child delivery, `parent: K<n>`) or record "no slice"; decision recorded in `.osp/plan.md` | decomposition recorded | No |
+| 6 | implement | engineer (PM-dispatched) | `osp-build` (full plan if over the threshold, TDD loop); one handoff per slice; files and evidence reported to the PM | review baseline | No |
+| 7 | review | reviewer (conditional) | `## Review` section + worklog; reviews the worktree before commit | review | No |
+| 8 | commit + merge + accept | pm commit batch; router + client (PM presents) merge | Post-review batch; one combined merge+accept ticket | commit + merge+accept | Yes, once |
+| 9 | writeback + close | pm / reviewer; router closes | Docs index, worklog, board `done` | done | No |
 
 ## Lane rules
 
@@ -38,6 +39,9 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
   flow, merge+accept, and the done gate follow
   `../../osp-workflow/protocol.md`; the Feature review matrix there decides
   depth.
+- T-medium: the PM runs `osp-tickets` (`../../osp-tickets/SKILL.md`) between
+  document convergence and implement; sliced work uses the Child delivery
+  section below, never a new branch, worktree, or merge rule.
 - Roundtable: when framing or design surfaces a real requirement or scope
   conflict, the worker lead proposes one (`../../osp-workflow/roundtable.md`);
   the user decides, and it is never a gate.
@@ -63,6 +67,8 @@ returns to `review`.
       T-medium Spec/PRD is the framing baseline.
 - [ ] T-medium ran one convergence pass per document and stayed within the
       per-stage dispatch budget; review followed the Feature matrix.
+- [ ] T-medium ran `osp-tickets` before implement; the slice-or-no-slice
+      decision is recorded in `.osp/plan.md`.
 - [ ] Merge+accept, writeback, docs index, worklog, and the type-aware done gate
       passed per protocol; no server, database, console, or CLI was started.
 
@@ -71,4 +77,5 @@ returns to `review`.
 - Entry: `../SKILL.md`
 - Protocol: `../../osp-workflow/protocol.md`
 - Size rubric: `../../osp-triage/triage.md`
+- Decomposition: `../../osp-tickets/SKILL.md`
 - Attention tickets: `/osp-attention`

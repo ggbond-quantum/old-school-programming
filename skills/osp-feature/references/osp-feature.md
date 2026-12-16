@@ -17,7 +17,7 @@ size rubric in `../osp-triage/triage.md` and choose the lane.
 |---|---|---|
 | T-small | `routes/feature-agile.md` | Framing -> implement -> evidence review -> merge+accept |
 | T-medium | `routes/feature-agile.md` | Framing -> design deltas -> one convergence pass -> implement -> review -> merge+accept |
-| T-large | `routes/feature-refactor.md` | Framing -> behavior baseline -> scan -> target design -> decision -> structural batches -> behavior batch -> propagation -> integrated acceptance |
+| T-large | `routes/feature-refactor.md` | Framing -> behavior baseline -> scan -> target design -> decision -> structural batches -> behavior tickets -> propagation -> integrated acceptance |
 
 A T-large Feature uses the refactor method; it does not switch type. It is one
 parent Spec, one parent branch, and one merge, with no child Ks. The structural
@@ -41,8 +41,10 @@ batch.
   structural change; a red baseline blocks the structural batches.
 - Target gate: T-large designs the target before batches; a one-way target
   needs an ADR and the client decision.
-- Behavior gate: the Feature behavior change is one final batch with RED/GREEN
-  and the Spec acceptance criteria; no structural batch hides a behavior change.
+- Behavior gate: the Feature behavior change lands as the final behavior
+  tickets planned by `osp-tickets` (`../../osp-tickets/SKILL.md`), each with
+  RED/GREEN and its Spec acceptance criteria; no structural batch hides a
+  behavior change.
 - Review, commit, merge+accept, and done gates: the Feature review matrix and
   the shared gates in `../osp-workflow/protocol.md`.
 
