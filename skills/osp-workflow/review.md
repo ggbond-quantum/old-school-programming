@@ -83,5 +83,6 @@ or deferred with an owner.
 
 ## Reviewer artifacts
 
-Reviewer conclusions record the verdict and scope in the reviewer's worklog;
+Reviewer conclusions record the verdict and scope in the reviewer's worklog
+through `scripts/osp_events.py` (single writer — no manual JSON append);
 gate artifacts are cited in the commit request evidence (`delivery-git.md`).

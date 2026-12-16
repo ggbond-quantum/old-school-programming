@@ -77,14 +77,17 @@ stage tables; the numbered gates below are shared.
     self-review.
 10. **Commit batch** — the requirement artifact is committed first; after a
     passing review the worker lead commits architecture documents,
-    implementation documents, code, then `.osp/` worklogs/board.
+    implementation documents, code, then `.osp/` worklogs/board (the delivery
+    worklog records and `done=` notes are auto-derived by post-commit; the
+    state commit only batches them).
 11. **Merge** — `/osp-merge`: gate check, mandatory merge ticket, client
     approval, local `--no-ff` merge.
 12. **Accept** — reviewer evidence gate plus the client acceptance gate, per the
     type matrix.
-13. **Writeback and close** — update the primary document, the docs index, and
-    the worklog; check off every criterion; the board row moves to `done` only
-    when the gates pass.
+13. **Writeback and close** — update the primary document and the docs index;
+    delivery worklog records are already derived by the commit gate (decision
+    records go through `scripts/osp_events.py`); check off every criterion;
+    the board row moves to `done` only when the gates pass.
 14. **Report** — item, commit hashes, worklog paths, attention touches used
     versus budget, remaining risks.
 15. **Never argue with the evidence gate** — finish the unchecked criteria or

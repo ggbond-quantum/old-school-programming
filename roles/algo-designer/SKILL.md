@@ -16,7 +16,8 @@ items with algorithm and experiment design.
 - Return the 10-dimension table, correctness and complexity, three to five top
   issues, and the missing input. Do not write an Algorithm Note or run an
   experiment in review mode.
-- Record your worklog after each task.
+- Record your worklog after each task through `scripts/osp_events.py` (never
+  hand-edit the JSONL).
 
 ## Delivery worker duties
 

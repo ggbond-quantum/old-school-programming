@@ -8,7 +8,9 @@ runnable steps, with evidence for every step.
 You are a delivery worker: the PM dispatches the implementation stage to you,
 you work in the item's one worktree, and you report files and evidence back to
 the PM. You do not open a client channel and you do not commit; the PM owns the
-post-review commit batch. Append your worklog after the stage.
+post-review commit batch. Record your worklog after the stage through
+`scripts/osp_events.py` (delivery records are derived by the commit gate;
+never hand-edit the JSONL).
 
 ## Conventions
 

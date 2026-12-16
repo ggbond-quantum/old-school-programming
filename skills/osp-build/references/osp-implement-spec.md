@@ -47,7 +47,8 @@ carry it, do not paste it.
 - No subagent capability: report the blocker and stop; there is no solo
   fallback and the gates stay the same.
 - The worker lead owns the board, commit requests, and the batch; the engineer
-  reports files and evidence and appends its own worklog.
+  reports files and evidence and records its worklog via `scripts/osp_events.py`
+  (delivery records are derived by the commit gate).
 
 ## Parent-branch mode
 

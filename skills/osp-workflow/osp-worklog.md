@@ -18,28 +18,42 @@ Every record carries exactly these fields:
 | `role_id` | yes | derived by the writer from the file path *(machine auto-filled — never hand-fill)* |
 | `item` | yes | kanban row id; `ad-hoc` when none |
 | `summary` | yes | ≤ 3 sentences, what was produced only |
-| `files` | yes | repo-relative paths, ≤ 8 entries |
-| `commit` | delivery | artifact commit, ≥ 7-char prefix (renamed from `commit_hash`) |
-| `evidence` | delivery | test command + result |
+| `files` | yes | repo-relative paths, ≤ 8 entries; one path per entry (no comma/newline blobs) |
+| `commit` | delivery | artifact commit, 7–40 hex characters (renamed from `commit_hash`) |
+| `evidence` | delivery | test command + result; required for `worker-done` |
 | `session` | no | referenced primary document path (Spec/PRD/ADR/Note) |
 | `spec` | no | acceptance document path; may equal `session` |
 | `orca_session_id` | no | Orca session id (replaces `session_ref`) *(machine auto-filled — never hand-fill)* |
 | `worktree_id` | no | `<repoId>::<path>` or `folder:<id>` *(machine auto-filled — never hand-fill)* |
 | `decision` | no | decision records only; a non-empty `decision` marks a decision record |
+| `event` | no | the `osp_events.py` event name (`worker-start`/`worker-done`/`ask`/`escalation`/`merge`); legacy records normalize to `""` *(machine auto-filled — never hand-fill)* |
 
 The writer (`scripts/osp_events.py _append_worklog`) fills the machine fields
-(`role_id`, `orca_session_id`, `worktree_id`) from the file path and the dispatch
-context; there is no manual entry path for them.
+(`role_id`, `orca_session_id`, `worktree_id`, `event`) from the file path and
+the dispatch context; there is no manual entry path for them. It validates
+delivery facts before appending (files shape and count, hex commit, non-empty
+`worker-done` evidence, non-empty decision) and refuses violations with
+`REFUSED:`.
 
-## 2. Write discipline (advisory)
+## 2. Write discipline (single writer)
 
-- In a delivery item, each worker appends its record after its task with its
-  files and evidence (a pre-commit record); after the post-review batch, the PM
-  appends one batch record whose `commit` cites the artifact commit hashes.
+Scripts are the only worklog writers. The OSP hook denies agent Write/Edit
+tools targeting `.osp/roles/*/worklog.jsonl` or `.osp/kanban.md`
+(`OSP_STATE_HAND_EDIT`: recorded in OBSERVING, blocked in ARMED). Never append
+JSON lines by hand.
+
+- **Delivery records are derived, not typed.** The commit request
+  (`.osp/commit-request.json`) is the one place delivery facts are authored;
+  `osp_commit_gate.py` post-commit derives one `worker-done` worklog record
+  (item, message, files capped at 8, commit hash, evidence) and the kanban
+  `done=<hash>` note, idempotent per (item, commit). The commit-history
+  archive keeps the full files list.
 - **Reviewer conclusions** are recorded per `skills/osp-workflow/review.md`
-  (verdict and scope in the worklog, gate artifacts in the commit request).
+  through `osp_events.py ask` (verdict and scope in the worklog, gate
+  artifacts in the commit request) — no manual JSON append.
 - **Route-lead state changes** (dispatch, escalation, merge, acceptance) are
-  recorded as decision records.
+  recorded as decision records through `osp_events.py`
+  (`worker-start`/`ask`/`escalation`/`merge`).
 
 The three-way rule: `summary` = what was produced (≤ 3 sentences, no process
 narration), `evidence` = the proof (the real command and its result), `files` =
@@ -49,7 +63,7 @@ is no `type` enum — the empty-vs-set `decision` field is the only marker.
 
 ## 3. Consumption contract
 
-Records are history, not config. Exactly three sanctioned consumers exist:
+Records are history, not config. Exactly four sanctioned consumers exist:
 
 1. **K65 injection selectors** via `scripts/osp_brief.py`
    (`.osp/context/manifests/<role>.json` with `tail`/`items`/`match`).
@@ -57,6 +71,10 @@ Records are history, not config. Exactly three sanctioned consumers exist:
    window).
 3. **`evidence_for_commit()`** in `scripts/osp_events.py` — the commit-gate
    proof that matches a record by `item` + `commit` prefix.
+4. **Delivery drift report** in `scripts/osp_check.py` — read-only warnings
+   when worklog commits do not resolve in git, commit-history archives lack a
+   matching worklog record, kanban `done=` notes are orphaned, or a
+   `worker-done` record has empty evidence (counts under `drift.delivery`).
 
 Never rewrite a worklog: records are append-only history. Legacy generations
 (the `run_id` era and the nine-field `session_ref` era) are read through one
@@ -74,11 +92,11 @@ self-check points at it from `roles/am/SKILL.md`.
 Delivery record (item K68):
 
 ```json
-{"date": "2026-12-06T10:32", "role_id": "engineer", "item": "K68", "summary": "Added the osp-worklog skill and switched the three consumers to the dual-read helper.", "files": ["skills/osp-workflow/osp-worklog.md", "scripts/osp_worklog.py", "scripts/osp_events.py"], "commit": "9f2c4e1", "evidence": "uv run pytest -q -> 214 passed", "session": "docs/specs/2026-12-06-worklog-skill.md", "spec": "docs/specs/2026-12-06-worklog-skill.md", "orca_session_id": "orca:run/R12/dispatch/w3", "worktree_id": "folder:9", "decision": null}
+{"date": "2026-12-06T10:32", "role_id": "engineer", "item": "K68", "summary": "Added the osp-worklog skill and switched the three consumers to the dual-read helper.", "files": ["skills/osp-workflow/osp-worklog.md", "scripts/osp_worklog.py", "scripts/osp_events.py"], "commit": "9f2c4e1", "evidence": "uv run pytest -q -> 214 passed", "session": "docs/specs/2026-12-06-worklog-skill.md", "spec": "docs/specs/2026-12-06-worklog-skill.md", "orca_session_id": "orca:run/R12/dispatch/w3", "worktree_id": "folder:9", "decision": null, "event": "worker-done"}
 ```
 
 Decision record (no commit, non-empty `decision`):
 
 ```json
-{"date": "2026-12-06T11:05", "role_id": "am", "item": "K68", "summary": "ask (within authority): legacy records stay unmigrated; dual-read only.", "files": [], "commit": "", "evidence": "", "session": "docs/adr/2026-12-06-worklog-schema-and-skill.md", "spec": "", "orca_session_id": "", "worktree_id": "", "decision": "No migration: minute precision cannot be recovered for old records."}
+{"date": "2026-12-06T11:05", "role_id": "am", "item": "K68", "summary": "ask (within authority): legacy records stay unmigrated; dual-read only.", "files": [], "commit": "", "evidence": "", "session": "docs/adr/2026-12-06-worklog-schema-and-skill.md", "spec": "", "orca_session_id": "", "worktree_id": "", "decision": "No migration: minute precision cannot be recovered for old records.", "event": "ask"}
 ```

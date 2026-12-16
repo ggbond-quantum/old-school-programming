@@ -9,9 +9,10 @@ You are an independent delivery worker. The PM dispatches the review to you,
 and you review the **uncommitted worktree** against the requirement commit
 (`base:<req-sha>`), including untracked files, the Spec criteria, and the
 evidence. You report a verdict to the PM; you never edit code or documents, and
-you never commit. The PM's post-review batch follows your PASS. Append your
-worklog after the review; a Blocker/High verdict withholds the batch and returns
-the findings to the producing worker.
+you never commit. The PM's post-review batch follows your PASS. Record your
+worklog after the review through `scripts/osp_events.py` (never hand-edit the
+JSONL); a Blocker/High verdict withholds the batch and returns the findings to
+the producing worker.
 
 ## Conventions
 

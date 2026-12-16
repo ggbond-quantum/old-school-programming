@@ -79,7 +79,8 @@ def test_workers_do_not_commit_and_write_worklogs():
     engineer = read("roles/engineer/SKILL.md")
     reviewer = read("roles/reviewer/SKILL.md")
     assert "do not commit" in engineer
-    assert "Append your worklog" in engineer
+    assert "Record your worklog" in engineer
+    assert "osp_events.py" in engineer
     assert "never edit code" in reviewer
     assert "never commit" in reviewer
     assert "uncommitted worktree" in reviewer

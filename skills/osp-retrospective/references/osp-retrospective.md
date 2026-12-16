@@ -74,10 +74,14 @@ immediately — this skill proposes, it does not implement.
 10. **Close the session record.** Update the Write-back items in `.osp/plan.md`
     if live. Set the board row to `done` only when every Spec criterion is
     checked; never bypass the gate.
-11. **Append a work log.** Append one JSON line to
-    `.osp/roles/reviewer/worklog.jsonl` with `date`, `summary`, `files`,
-    `commit_hash`, and `session`. If the append fails, report
-    `work log not written: <reason>` and include the intended JSON.
+11. **Record the work log.** Write one decision record through the single
+    writer, e.g. `python scripts/osp_events.py ask --item K<n> --role reviewer
+    --authority within --question "retrospective verdict" --answer "<verdict>"`
+    (machine fields are auto-filled; delivery records with a commit are
+    derived by the commit gate, never typed). Never append JSON lines by hand
+    to `.osp/roles/*/worklog.jsonl` — the hook refuses hand edits. If the
+    write fails, report `work log not written: <reason>` and include the
+    intended record.
 12. **Report on one screen.** Spec path, evidence gaps, verdict and its rule,
     the findings table, persisted paths, and the work-log status.
 
@@ -86,7 +90,8 @@ immediately — this skill proposes, it does not implement.
 - Unfinished criteria: stop, or proceed only with an explicit recorded override.
 - Missing evidence: narrow the scope; never substitute inference for a source.
 - Behavior not observable: mark unverifiable, do not claim a pass.
-- Work-log append unavailable: report it as not written; never fabricate a file.
+- Work-log write unavailable: report it as not written; never fabricate a file
+  or hand-append JSON.
 - A real decision becomes an ADR; a working habit stays in the Spec section.
 
 ## Done and evidence
@@ -94,7 +99,7 @@ immediately — this skill proposes, it does not implement.
 - Every finding cites a reachable source; one verdict is stated with its rule.
 - The Spec carries the retrospective section; any ADR or TRD update is written.
 - The board row is done through the gate, or the refusal is reported.
-- The work log succeeded, or the failure and intended JSON are reported.
+- The work log succeeded, or the failure and intended record are reported.
 - No file was created outside the named paths.
 
 ## Quality checklist

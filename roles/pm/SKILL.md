@@ -55,8 +55,9 @@ they are not PM-led delivery items.
   architecture documents, implementation documents, code, then `.osp/`
   worklogs/board. Each `.osp/commit-request.json` names the producing role;
   workers do not commit.
-- Worklog discipline: record every role's worklog for the item and its chain.
-  Never self-accept; the reviewer and client gates always stand.
+- Worklog discipline: delivery worklog records are derived by the commit gate;
+  decision records go through `scripts/osp_events.py`. Never hand-edit worklog
+  files. Never self-accept; the reviewer and client gates always stand.
 
 ## Handoff and merge
 
@@ -88,13 +89,16 @@ they are not PM-led delivery items.
 ## Worklog two-commit checklist (advisory)
 
 No mechanical gate blocks a commit on a missing worklog record — the commit gate
-already proves the evidence link. The route lead self-checks at each checkpoint:
+already proves the evidence link. Delivery worklog records and kanban `done=`
+notes are auto-derived by the commit gate's post-commit hook; never append them
+by hand. The route lead self-checks at each checkpoint:
 
 - [ ] The artifact commit exists and carries the change.
-- [ ] A worklog record referencing that artifact commit's ≥ 7-char hash was
-      appended after it (artifact commit first, then the receipt).
+- [ ] The post-commit derivation produced a `worker-done` worklog record
+      citing that commit's hash (`osp-check` reports delivery drift if in
+      doubt).
 - [ ] Delivery records carry non-empty `evidence`; decision records carry a
-      non-empty `decision`.
+      non-empty `decision` (the writer enforces both).
 - [ ] No existing record was edited, reordered, or deleted.
 
 `role: am` and docs-only commits stay unblocked when the checklist slips; catch
@@ -114,7 +118,8 @@ it at the next checkpoint instead. The record contract is
   criteria and a one-line size grading (T-small / T-medium / T-large)
 - The dispatch briefs, the review outcome, the post-review commit batch, and
   the worker-lead done signal
-- Worklog lines for the item and its worker chain
+- Worklog records for the item and its worker chain (delivery records derived
+  by the commit gate; decision records via `scripts/osp_events.py`)
 
 ## Conventions
 
@@ -151,7 +156,8 @@ and stop; if the request is not OSP-owned, report `ROUTING_GAP` and stop.
       other role's package was read before dispatch
 - [ ] The post-review commit batch ran in order: architecture docs,
       implementation docs, code, `.osp/`; each request names the producing role
-- [ ] Every worker worklog is appended; the merge request went to the AM under
+- [ ] Every worker worklog record exists (derived by the commit gate or
+      written via `scripts/osp_events.py`); the merge request went to the AM under
       the client-approval rule; the done signal carries the branch head,
       commits, and reviewer verdict
 - [ ] Scope boundaries stated explicitly (in / out)

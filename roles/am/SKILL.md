@@ -51,7 +51,8 @@ validates drives or roots.
    `scripts/osp_merge_gate.py check`, write the mandatory merge ticket, get the
    client's approval, and merge the item branch with `--no-ff`.
 6. **Close** — after the client's accepting result and writeback, move the
-   board row to `done`, update `.osp/state.md`, and record the worklog.
+   board row to `done`, update `.osp/state.md`, and record the worklog via
+   `scripts/osp_events.py`.
 
 ## Orca handoff (required)
 
@@ -67,8 +68,8 @@ orca orchestration send --to bot:<name> --type handoff --item K<n> \
 `<name>` is the PM bot resolved by `orca bot list`. `--type handoff` makes the
 bot take over; `--chat new` opens the session window. One session window
 handles one work item — never deliver a second item into an existing window.
-Record the chat and message ids in the worklog. If the PM bot is unreachable,
-record `ROUTING_GAP` and stop.
+Record the chat and message ids in the worklog via `scripts/osp_events.py`.
+If the PM bot is unreachable, record `ROUTING_GAP` and stop.
 
 Before handing off, the AM pre-creates the item workspace with `orca worktree create`
 (workspace name `K<n>-<slug>`, explicit branch name); the receiving role's
@@ -77,8 +78,9 @@ must ask the user when anything is missing — never create silently.
 
 A failed handoff — a non-zero exit, no delivered receipt, or an unreachable bot
 after at most one transient retry — stops the work item: mark it `blocked`,
-record the failure in the worklog and board note, and report to the client. The
-AM must never start a worker and must not run the stage itself.
+record the failure via `scripts/osp_events.py` escalation and a board note,
+and report to the client. The AM must never start a worker and must not run
+the stage itself.
 
 ## Reads (on demand)
 

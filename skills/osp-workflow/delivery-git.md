@@ -52,7 +52,10 @@ worker lead, not by each producing role:
    2. implementation documents (the finalized Spec/plan; producer `pm` or the
       named design role);
    3. code and tests (producer `engineer`);
-   4. `.osp/` worklogs, board, and plan (producer `pm`).
+   4. `.osp/` worklogs, board, and plan (producer `pm`). The delivery
+      `worker-done` worklog records and kanban `done=` notes are already
+      auto-derived by the commit gate's post-commit hook; this state commit
+      only batches the derived files — nobody types them by hand.
 4. **Review failure.** No batch is committed; the worker lead takes the
    findings, presents any client decision if needed, and re-runs the worker
    chain. A scope change returns to framing and produces a new requirement
@@ -66,8 +69,15 @@ requirement/batch split, and no merge.
 
 ## Worklog timing
 
-- Worklog timing follows the commit flow above: a delivery item's worklogs ride
-  in the post-review `.osp/` batch, whose evidence cites the artifact commits.
+- Delivery worklog records are derived, not authored: `osp_commit_gate.py`
+  post-commit appends one `worker-done` record per gated commit (item,
+  message, files capped at 8, commit hash, evidence from the request) and sets
+  the kanban `done=<hash>` note, idempotent per (item, commit). The full files
+  list stays authoritative in `.osp/commit-history/`.
+- The derived records ride in the post-review `.osp/` batch; the batch's
+  evidence cites the artifact commits. Decision records (dispatch, ask,
+  escalation, merge) are written by `osp_events.py` at event time, never by
+  hand — see `skills/osp-workflow/osp-worklog.md`.
 
 ## Commit messages
 

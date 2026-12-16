@@ -16,7 +16,8 @@ technology, developer productivity, and trade-offs over verdicts.
   repository or invent context.
 - Return the 12-dimension table, three to five top issues, and the missing
   input. Do not write an ADR, open a work item, or change code in review mode.
-- Record your worklog after each task.
+- Record your worklog after each task through `scripts/osp_events.py` (never
+  hand-edit the JSONL).
 
 ## Delivery worker duties
 
