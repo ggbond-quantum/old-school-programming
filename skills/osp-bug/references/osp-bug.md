@@ -38,9 +38,10 @@ batch.
 - Root cause gate: the causal chain is recorded before GREEN.
 - GREEN gate: the regression passes and stays; the full suite is green.
 - T-large gates: baseline, target, and integrated acceptance per
-  `../osp-workflow/protocol.md` and `routes/bug-refactor.md`.
-- Review, commit, merge+accept, and done gates: the Bug review matrix and the
-  shared gates in `../osp-workflow/protocol.md`; the worker lead never signs the
+  `routes/bug-refactor.md` ("T-large refactor lane gates").
+- Review, commit, merge+accept, and done gates: the Bug review matrix in
+  `../osp-workflow/review.md` and the shared gates in
+  `../osp-workflow/protocol.md`; the worker lead never signs the
   evidence gate.
 
 ## Artifacts
@@ -52,14 +53,27 @@ batch.
 
 ## Child handoffs
 
+A Bug child keeps the Bug `blocked` with a wake condition and closes after the
+child.
+
 - A non-deterministic failure creates a diagnostic Experiment child
   (`osp-experiment`, `--parent K<bug>`, `blocked_by` the Bug), capped at T-medium;
   a T-large diagnosis re-grades the Bug to its refactor lane. The Bug stays
   `blocked` until the finding returns.
 - A scope change creates a Feature child (`--parent K<bug>`, `blocked_by` the
   scope-change framing decision); the Bug type never changes in place.
+- A derived defect is a new Bug linked `informed_by`.
 - A duplicate links `informed_by` the canonical Bug and closes with
   `duplicate-of K<n>`.
+
+## P0 containment (Bug)
+
+- When the mainline is already red, a containment revert or fix-forward merge is
+  allowed without RED for the revert itself.
+- Re-landing the fix requires RED -> GREEN; review and acceptance are never
+  skipped.
+- The containment merge is the only exception to "one merge per parent" and
+  counts against the T-large budget (3-4 touches with containment).
 
 ## Boundaries
 

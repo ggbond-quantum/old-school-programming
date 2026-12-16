@@ -8,7 +8,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 SKILLS = REPO / "skills"
 ROLES = REPO / "roles"
-ADAPTER = SKILLS / "osp-workflow" / "orca-adapter.md"
+ADAPTER = SKILLS / "osp-workflow" / "dispatch.md"
 
 
 def read(path: Path) -> str:
@@ -30,7 +30,7 @@ def test_adapter_contract_covers_the_whole_handoff():
 
 
 def test_no_mode_field_outside_the_prohibition():
-    allowed = {"orca-adapter.md", "protocol.md"}
+    allowed = {"dispatch.md"}
     for path in list(SKILLS.rglob("*.md")) + list(ROLES.rglob("*.md")):
         if "client_interaction" in read(path):
             assert path.name in allowed, path
@@ -69,7 +69,6 @@ def test_one_session_window_handles_one_item():
         ROLES / "am" / "SKILL.md",
         ROLES / "pm" / "SKILL.md",
         SKILLS / "osp-triage" / "references" / "osp-dispatch.md",
-        SKILLS / "osp-workflow" / "protocol.md",
         ADAPTER,
     )
     for path in surfaces:

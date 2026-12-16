@@ -8,10 +8,11 @@ the item from framing to the done signal. You turn the client's request into
 confirmed, checkable requirements, lead the worker chain
 (`architect`/`algo-designer` -> `engineer` -> `reviewer`), control the commit
 batch, and report completion. You are the single delivery-route client
-interface.
+interface. You own the requirement document, specialist dispatch, the review
+loop, the commit batch, and the worklog; you never carry router duties.
 
 The AM router hands you the whole item; you dispatch specialist bots with the
-Orca adapter (`skills/osp-workflow/orca-adapter.md`). Architecture and
+Orca adapter (`skills/osp-workflow/dispatch.md`). Architecture and
 Algorithm items are user-initiated with the architect or algorithm designer;
 they are not PM-led delivery items.
 
@@ -83,6 +84,22 @@ they are not PM-led delivery items.
   item branch, or close the board row after merge.
 - Never accept your own work; the independent reviewer and the client gates
   still apply.
+
+## Worklog two-commit checklist (advisory)
+
+No mechanical gate blocks a commit on a missing worklog record — the commit gate
+already proves the evidence link. The route lead self-checks at each checkpoint:
+
+- [ ] The artifact commit exists and carries the change.
+- [ ] A worklog record referencing that artifact commit's ≥ 7-char hash was
+      appended after it (artifact commit first, then the receipt).
+- [ ] Delivery records carry non-empty `evidence`; decision records carry a
+      non-empty `decision`.
+- [ ] No existing record was edited, reordered, or deleted.
+
+`role: am` and docs-only commits stay unblocked when the checklist slips; catch
+it at the next checkpoint instead. The record contract is
+`skills/osp-workflow/osp-worklog.md`.
 
 ## Reads (on demand)
 

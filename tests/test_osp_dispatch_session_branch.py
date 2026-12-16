@@ -51,15 +51,16 @@ def test_dispatch_creates_the_session_branch_explicitly():
 def test_protocol_binds_one_branch_and_worktree_to_one_item():
     protocol = read("skills/osp-workflow/protocol.md")
     assert "one delivery work item = one branch = one worktree" in protocol
-    assert "per-role session child branches are retired" in protocol
     assert "one worktree" in protocol
+    git = read("skills/osp-workflow/delivery-git.md")
+    assert "per-role session child branches are retired" in git
 
 
-def test_protocol_carries_the_placement_self_check():
-    protocol = read("skills/osp-workflow/protocol.md")
-    assert "Placement self-check" in protocol
-    assert "ask the user" in protocol
-    assert "orca worktree create" in protocol
+def test_dispatch_carries_the_placement_self_check():
+    dispatch = read("skills/osp-workflow/dispatch.md")
+    assert "Placement self-check" in dispatch
+    assert "ask the user" in dispatch
+    assert "orca worktree create" in dispatch
 
 
 def test_pm_runs_the_placement_self_check():

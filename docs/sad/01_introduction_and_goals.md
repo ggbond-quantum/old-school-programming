@@ -30,7 +30,8 @@ The system supports four work types, all delivery or evidence:
 
 Four user-facing workflows route these types: `osp-feature`, `osp-bug`,
 `osp-experiment`, and `osp-mvp`; the shared contracts live in
-`skills/osp-workflow/protocol.md` (a document directory, not a skill).
+`skills/osp-workflow/` (a document directory, not a skill; `protocol.md` plus
+one theme per sibling file).
 `osp-architecture` and `osp-algorithm` are teaching reviews beside them: they
 critique a diagram or pseudocode and create no work item.
 

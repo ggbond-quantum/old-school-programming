@@ -85,7 +85,8 @@ logs.
   inventory, and the receipt.
 - The workflow skills select roles by reading `roles/<id>/SOUL.md` and
   `SKILL.md`, write `.osp/plan.md`, and record the session; the shared
-  contracts live in `skills/osp-workflow/protocol.md`.
+  contracts live in `skills/osp-workflow/` (`protocol.md` and its sibling
+  theme files).
 - Work is committed only through `.osp/commit-request.json` plus the Git hooks.
 - After the commit, append one JSON line to `.osp/roles/<id>/worklog.jsonl`.
 

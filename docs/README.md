@@ -244,7 +244,8 @@ through the commit gate.
 The four type workflows (`osp-feature`, `osp-bug`, `osp-experiment`,
 `osp-mvp`) are the route entry points; delivery starts with the router/PM.
 `osp-architecture` and `osp-algorithm` are teaching reviews, not workflows.
-The shared contracts live in `skills/osp-workflow/protocol.md` — a document
+The shared contracts live in `skills/osp-workflow/` (`protocol.md` plus one
+theme per sibling file) — a document
 directory, not a skill ([ADR 2026-12-11](adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)).
 `/osp-triage` classifies a request and `/osp-attention` owns
 the ticket queue, slots, and checkpoints.`/osp-triage` in dispatch mode builds a bounded brief (`scripts/osp_brief.py`) and writes Orca

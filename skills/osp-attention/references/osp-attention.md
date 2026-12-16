@@ -61,7 +61,7 @@ previous, so at most one framing ticket is open at a time.
   `proxy: false`; a specialist's prepared round verbatim with `presented_by: pm`,
   `proxy: true`); router-level tickets (branch/workspace, merge, blocked item)
   are presented by the AM. The shared presentation contract is
-  `../osp-workflow/protocol.md`.
+  `../osp-workflow/dispatch.md`.
 - A proxy presentation records `presented_by: <lead id>` and `proxy: true`;
   never silent, never rewritten.
 

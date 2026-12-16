@@ -45,8 +45,9 @@ batch.
   tickets planned by `osp-tickets` (`../../osp-tickets/SKILL.md`), each with
   RED/GREEN and its Spec acceptance criteria; no structural batch hides a
   behavior change.
-- Review, commit, merge+accept, and done gates: the Feature review matrix and
-  the shared gates in `../osp-workflow/protocol.md`.
+- Review, commit, merge+accept, and done gates: the Feature review matrix in
+  `../osp-workflow/review.md` and the shared gates in
+  `../osp-workflow/protocol.md`.
 
 ## Experiment spike
 

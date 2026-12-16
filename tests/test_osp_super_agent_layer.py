@@ -16,7 +16,7 @@ def read(path: str) -> str:
 
 
 def test_protocol_defines_the_two_lead_roles():
-    protocol = read("skills/osp-workflow/protocol.md")
+    dispatch = read("skills/osp-workflow/dispatch.md")
     for token in (
         "## Lead roles",
         "**Router**",
@@ -25,7 +25,7 @@ def test_protocol_defines_the_two_lead_roles():
         "**Architecture and Algorithm**",
         "teaching-review skills, not routes",
     ):
-        assert token in protocol, token
+        assert token in dispatch, token
 
 
 def test_shared_stage_five_wakes_the_ui_designer():
@@ -86,7 +86,7 @@ def test_workers_do_not_commit_and_write_worklogs():
 
 
 def test_delivery_commit_flow_is_requirement_then_post_review_batch():
-    protocol = read("skills/osp-workflow/protocol.md")
+    git = read("skills/osp-workflow/delivery-git.md")
     for token in (
         "Requirement commit",
         "Post-review batch",
@@ -96,14 +96,15 @@ def test_delivery_commit_flow_is_requirement_then_post_review_batch():
         "`.osp/` worklogs, board, and plan",
         "One request per commit",
     ):
-        assert token in protocol, token
+        assert token in git, token
 
 
 def test_one_work_item_uses_one_branch_and_one_worktree():
     protocol = read("skills/osp-workflow/protocol.md")
     dispatch = read("skills/osp-triage/references/osp-dispatch.md")
+    git = read("skills/osp-workflow/delivery-git.md")
     assert "one delivery work item = one branch = one worktree" in protocol
-    assert "per-role session child branches are retired" in protocol
+    assert "per-role session child branches are retired" in git
     assert "per-role session branch" in dispatch
     assert "one worktree" in dispatch
 
@@ -145,9 +146,9 @@ def test_delivery_routes_have_no_am_checklist():
 
 
 def test_delivery_routes_follow_the_worker_order():
-    protocol = read("skills/osp-workflow/protocol.md")
-    assert "## Worker order" in protocol
-    assert "PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM" in protocol
+    dispatch_contract = read("skills/osp-workflow/dispatch.md")
+    assert "## Worker order" in dispatch_contract
+    assert "PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM" in dispatch_contract
 
     routes = [
         "skills/osp-feature/routes/feature-agile.md",

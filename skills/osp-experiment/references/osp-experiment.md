@@ -49,6 +49,20 @@ parent Bug to T-large and enters its refactor lane.
 - Merge gate: a child Experiment never merges separately; a standalone
   Experiment's merge is folded into the verdict/writeback.
 
+## Experiment checks
+
+The reviewer evidence check verifies the frozen pre-registration commit,
+instrument RED/GREEN, candidate sanity, a reproducible run record, analysis
+adherence, no cherry-picked runs, and no product code (details below).
+
+## Experiment freeze and evidence
+
+The Spec's `## Pre-registration` is committed before the first run and its
+front-matter records `frozen_at: <commit>`; the three instrument-evidence
+layers, the `experiments/K<n>-<slug>/` layout, the product-build exclusion, and
+the verdict/finding enums are owned by `skills/osp-experiment/SKILL.md` and its
+routes.
+
 ## Budget
 
 A standalone/own-verdict validation uses 3 human touches (framing, protocol,
@@ -61,9 +75,13 @@ touch). The child Spec records `protocol_source: K<parent>`.
 
 - A non-deterministic Bug creates a diagnostic child (`parent=K<bug>`,
   `blocked_by=K<bug>`); the Bug stays `blocked` until the finding returns.
+  The diagnostic finding is reviewer-signed; the Bug acceptance is the human
+  gate.
 - A Feature spike creates a validation child (`parent=K<feature>`); the result
-  returns to the Feature's decision.
-- A standalone hypothesis is its own `K<n>` on an `exp/` branch.
+  returns to the Feature's decision; a scope change follows the Feature's
+  size/refactor path.
+- A standalone hypothesis is its own `K<n>` on an `exp/K<n>-<slug>` branch; it
+  is its own parent and carries its own 2–3 touches.
 
 ## Boundaries
 

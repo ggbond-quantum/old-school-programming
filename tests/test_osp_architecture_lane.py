@@ -186,17 +186,22 @@ def test_parent_branch_mode_is_in_both_delivery_skills():
 
 
 def test_protocol_and_entry_skills_name_the_lane_skills():
-    protocol = read("skills/osp-workflow/protocol.md")
-    for token in (
-        "## T-large refactor lane gates",
-        "osp-refactor",
-        "osp-doc-review",
-        "osp-propagate",
-        "osp-integrated-acceptance",
-        "Parent-branch mode",
-        "osp_sad_check.py",
+    for rel in (
+        "skills/osp-feature/routes/feature-refactor.md",
+        "skills/osp-bug/routes/bug-refactor.md",
     ):
-        assert token in protocol, token
+        text = read(rel)
+        for token in (
+            "## T-large refactor lane gates",
+            "osp-refactor",
+            "osp-doc-review",
+            "osp-propagate",
+            "osp-integrated-acceptance",
+            "osp_sad_check.py",
+        ):
+            assert token in text, (rel, token)
+    git = read("skills/osp-workflow/delivery-git.md")
+    assert "Parent-branch mode" in git
 
     for rel in ("skills/osp-feature/references/osp-feature.md", "skills/osp-bug/references/osp-bug.md"):
         text = read(rel)

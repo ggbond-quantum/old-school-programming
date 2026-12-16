@@ -57,7 +57,8 @@ A slice is valid only when all hold:
 Structural work never slices into vertical behavior slices. It slices as
 expand -> migrate batches -> contract, with the baseline/CI green after every
 batch. Behavior tickets land after the structural batches, per the T-large
-lane gates in `../../osp-workflow/protocol.md`.
+lane gates in `../../osp-feature/routes/feature-refactor.md` and
+`../../osp-bug/routes/bug-refactor.md`.
 
 ## Coverage check and ordering
 

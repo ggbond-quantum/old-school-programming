@@ -110,17 +110,22 @@ def test_triage_has_the_bug_rubric_and_budget():
 
 
 def test_protocol_has_bug_contracts():
-    text = read("skills/osp-workflow/protocol.md")
+    doc_system = read("skills/osp-workflow/doc-system.md")
+    review = read("skills/osp-workflow/review.md")
+    git = read("skills/osp-workflow/delivery-git.md")
+    bug = read("skills/osp-bug/references/osp-bug.md")
+    assert "Document tiers (Bug)" in doc_system
+    assert "Review matrix (Bug)" in review
+    assert "fix/K<n>" in git
     for token in (
-        "Document tiers (Bug)",
-        "Review matrix (Bug)",
-        "Handoffs (Bug children)",
+        "## Child handoffs",
+        "wake condition",
         "P0 containment (Bug)",
-        "fix/K<n>",
         "duplicate-of",
     ):
-        assert token in text, token
-    assert "## Generic gate sequence" not in text
+        assert token in bug, token
+    protocol = read("skills/osp-workflow/protocol.md")
+    assert "## Generic gate sequence" not in protocol
 
 
 def test_t_small_batch_and_merge_queue_contracts():
@@ -134,7 +139,7 @@ def test_t_small_batch_and_merge_queue_contracts():
     ):
         assert token in bug, token
 
-    protocol = " ".join(read("skills/osp-workflow/protocol.md").split())
+    git = " ".join(read("skills/osp-workflow/delivery-git.md").split())
     for token in (
         "## Merge queue and cross-work-item refresh",
         "single merge queue",
@@ -142,7 +147,7 @@ def test_t_small_batch_and_merge_queue_contracts():
         "stale",
         "T-small Bug batch merges one branch at a time",
     ):
-        assert token in protocol, token
+        assert token in git, token
 
     merge = " ".join(read("skills/osp-pr/references/osp-merge.md").split())
     for token in (

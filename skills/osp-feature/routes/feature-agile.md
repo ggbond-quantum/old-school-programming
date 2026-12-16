@@ -35,10 +35,11 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 - Worker order: PM -> architect or algo-designer (T-medium) -> engineer ->
   reviewer -> PM. The PM chooses by content; T-small and a no-design T-medium
   record the designer waiver in `.osp/plan.md`.
-- Framing, review depth, dispatch budget, the requirement-then-batch commit
-  flow, merge+accept, and the done gate follow
-  `../../osp-workflow/protocol.md`; the Feature review matrix there decides
-  depth.
+- Framing, merge+accept, and the done gate follow
+  `../../osp-workflow/protocol.md`; review depth follows
+  `../../osp-workflow/review.md` (the Feature review matrix there decides
+  depth); the dispatch budget follows `../../osp-workflow/dispatch.md`; the
+  requirement-then-batch commit flow follows `../../osp-workflow/delivery-git.md`.
 - T-medium: the PM runs `osp-tickets` (`../../osp-tickets/SKILL.md`) between
   document convergence and implement; sliced work uses the Child delivery
   section below, never a new branch, worktree, or merge rule.
@@ -49,7 +50,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 ## Child delivery (parent: K<n>)
 
 A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
-`osp-implement-spec` in parent-branch mode (`../../osp-workflow/protocol.md`):
+`osp-implement-spec` in parent-branch mode (`../../osp-workflow/delivery-git.md`):
 commits land on the parent branch in sequence, the Feature's project verification
 runs after the child, and no per-child branch or merge is created. The parent
 returns to `review`.

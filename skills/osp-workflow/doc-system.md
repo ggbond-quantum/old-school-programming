@@ -37,6 +37,53 @@ Stop hook and `osp-status`; it is state, never a committed document.
 | Write-back order | `osp-propagate` |
 | Field list and word budget | `templates/<type>/` |
 
+## Document tiers (Feature)
+
+| Tier | Durable artifact | Living project docs | Session mirror |
+|---|---|---|---|
+| T-small | `docs/specs/<date>-<slug>.md` (canonical Spec template, aim <= 400 words) | Change only when a real decision is made -> ADR | `.osp/plan.md` mirrors the `- [ ]` criteria |
+| T-medium | `docs/specs/<date>-<slug>.md` | Update the PRD overview and the current phase document; update the affected SAD views and decision log; add a change TRD only when a major technical route changes | Mirror |
+| T-large | Parent Spec + ADR(s) | Update the PRD overview and phase document and the SAD; add ADRs; add a change TRD only when a major technical route changes | Mirror |
+
+- The PRD and SAD are **project-level living documents**; a TRD is per change.
+  Never create per-feature copies of the PRD or SAD.
+- Document formats and authoring procedures belong to the separate document
+  skill. This route only names artifacts and minimum contracts.
+- If a project has no PRD or SAD, create the canonical baseline once (six PRD
+  files + the SAD skeleton) through the document skill; do not invent a
+  lightweight variant.
+- A T-medium Spec and PRD written at framing are a baseline; the route's
+  document-convergence pass owns the final sync.
+- Bug / Experiment T-small document policy belongs to their routes.
+
+## Document tiers (Bug)
+
+| Tier | Durable artifact | Living project docs | Session mirror |
+|---|---|---|---|
+| T-small | `.osp/plan.md` (primary document; RED evidence and one-line root cause) | Change only when the defect exposes a real decision -> ADR | `.osp/plan.md` |
+| T-medium | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md` | Update the PRD/SAD only when the expectation is undocumented or the root cause changes a convention; add a change TRD only when a major technical route changes | Mirror |
+| T-large | Parent Bug Spec + ADR(s) | Update the PRD overview and phase document and the SAD; add ADRs; add a change TRD only when a major technical route changes | Mirror |
+
+- A Bug Spec is a Spec variant (`type: spec`); it is not a new artifact type.
+- Root cause is written before GREEN; the regression test stays.
+
+## Document tiers (Experiment)
+
+| Tier | Durable artifact | Evidence | Session mirror |
+|---|---|---|---|
+| T-small | `docs/specs/<date>-<slug>.md` (a diagnostic aims <=500 words) | `experiments/K<n>-<slug>/` plus `evidence.json` | `.osp/plan.md` mirrors the criteria |
+| T-medium | `docs/specs/<date>-<slug>.md` from `templates/spec/experiment-spec.md` | Same | Mirror |
+| T-large | Full Spec plus a reviewer protocol design review before the run | Same | Mirror |
+
+- Every size gets a durable Spec; `.osp/plan.md` is never the Experiment's
+  primary document because the frozen pre-registration must be committed.
+- The Spec is `type: spec`; additive front-matter keys are `mode`, `frozen_at`,
+  and `protocol_source`.
+- The `## Pre-registration` section is committed before the first run; a later
+  change is a new Experiment child.
+- A standalone Experiment uses `docs/specs/`; a child Experiment uses the same
+  location and records `protocol_source: K<parent>`.
+
 ## Living and frozen
 
 - **Living**: the PRD overview and the SAD. Update in place, never a second dated
@@ -83,7 +130,8 @@ assigned, never changes. Never rename a document to "latest" or add a second
 
 ## Docs index
 
-- `.osp/docs/index.jsonl` is a derived cache. After any document change run
+- `.osp/docs/index.jsonl` is a derived cache, derived from document
+  front-matter. After any document change run
   `python scripts/osp_docs_index.py rebuild` then `check`.
 - A conflict between the index and a document resolves in favour of the document;
   the index is rebuilt, never trusted over the file.

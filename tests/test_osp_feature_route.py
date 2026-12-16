@@ -35,7 +35,7 @@ def test_t_medium_has_a_single_document_convergence_stage():
 
 
 def test_protocol_has_the_stage_handoff_budget():
-    protocol = flat("skills/osp-workflow/protocol.md")
+    dispatch = flat("skills/osp-workflow/dispatch.md")
     for token in (
         "Stage convergence and handoff budget",
         "at most twice per stage",
@@ -43,7 +43,7 @@ def test_protocol_has_the_stage_handoff_budget():
         "third dispatch requires a named new decision or a client ticket",
         "separate budgets",
     ):
-        assert token in protocol, token
+        assert token in dispatch, token
 
 
 def test_problem_definition_marks_the_t_medium_baseline():

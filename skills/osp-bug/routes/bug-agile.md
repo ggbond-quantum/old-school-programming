@@ -47,6 +47,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
   writeback. An adjacent defect becomes a new Bug linked `informed_by`; a
   refactor becomes a Feature item.
 - Review, commit flow, merge+accept, and the done gate follow
+  `../../osp-workflow/review.md`, `../../osp-workflow/delivery-git.md`, and
   `../../osp-workflow/protocol.md`; the worker lead never signs the reviewer's
   evidence and commits the batch only after the verdict.
 - Branches: each Bug uses its own `fix/K<n>-<slug>` branch. Up to three T-small
@@ -67,7 +68,7 @@ stage owner, the artifact, the gate, and the human touch. Shared gates live in
 ## Child delivery (parent: K<n>)
 
 A child Spec or plan carries `parent: K<n>`. Delivery runs `osp-build` or
-`osp-implement-spec` in parent-branch mode (`../../osp-workflow/protocol.md`):
+`osp-implement-spec` in parent-branch mode (`../../osp-workflow/delivery-git.md`):
 commits land on the parent branch in sequence, the Bug baseline `verify` runs
 after the child, and no per-child branch or merge is created. The parent returns
 to `review`.

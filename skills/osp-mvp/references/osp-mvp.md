@@ -54,8 +54,10 @@ A failing check refuses `mvp` and names the correct route.
 
 ## Shared gates
 
-- `../osp-workflow/protocol.md` — commit requests, worklog timing, review
-  matrix, merge/accept, stage handoff.
+- `../osp-workflow/delivery-git.md` — commit requests and worklog timing;
+  `../osp-workflow/review.md` — the review matrix;
+  `../osp-workflow/protocol.md` — merge/accept;
+  `../osp-workflow/dispatch.md` — stage handoff.
 - `../osp-triage/triage.md` — the entry checklist; no MVP size rubric.
 - The route file's stage table defines the order; the shared protocol defines
   the gates.

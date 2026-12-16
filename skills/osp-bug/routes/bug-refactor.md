@@ -35,11 +35,49 @@ The parent Bug Spec is the requirement commit at stage 2. The architecture
 documents stay uncommitted in the item worktree and join the delivery
 post-review batch after the final code review, before merge.
 
+## T-large refactor lane gates
+
+Feature and Bug T-large use the same evidence chain:
+
+```text
+framing -> behavior baseline -> scan -> target design -> design review
+     -> target decision -> structural batches (expand/migrate/contract)
+     -> behavior/fix tickets -> verify + review -> propagation
+     -> post-propagation review -> integrated acceptance -> merge -> writeback -> close
+```
+
+- **Baseline**: `osp-baseline` mode `refactor` records the behavior contract
+  before the first structural change; a Bug lane marks the known defect path.
+- **Discovery**: `osp-refactor` Step 1 maps the target area, callers, data
+  pipelines, tests, and impact radius with `file:line`; it writes
+  `## Refactor brief` and records the Serena path or the file-read fallback.
+  No discovery, no target design.
+- **Target design**: `osp-codebase-design` + `osp-architecture-design`; a
+  one-way target gets an ADR and the client decision.
+- **Design review**: `osp-doc-review` checks the durable documents in scope; when
+  the project uses SAD/ADR, it also checks SAD-vs-latest-decision consistency and
+  the ADR plain-language summary; no open Blocker/High.
+- **Structural batches**: `osp-implement-spec` refactor mode; expand -> migrate
+  -> contract on one parent branch; no child Ks; the baseline stays green after
+  every batch.
+- **Behavior/fix tickets**: `osp-tickets` plans one or more final behavior
+  tickets (a single-root-cause Bug fix stays one batch); each uses the
+  `osp-build` TDD loop (RED/GREEN) with the baseline green after every ticket;
+  a Bug regression stays; no structural batch hides a behavior change.
+- **Propagation**: `osp-propagate` updates the change TRD, SAD views/decision
+  log, ADR links, docs index, and module map; run
+  `python scripts/osp_sad_check.py` only when the SAD version pair moves.
+- **Post-propagation review**: `osp-doc-review` again; no open Blocker/High.
+- **Integrated acceptance**: `osp-integrated-acceptance` refactor mode checks
+  the ticket set, baseline verify, structure goal, and the final behavior/fix
+  evidence, then prepares the merge+accept ticket; `osp-merge` merges.
+- A standalone behavior-preserving refactor is not a work type; it is absorbed
+  by the T-large Feature/Bug refactor lane. A public API/schema/data change is
+  a Feature or Bug whose delivery includes the architecture design stage.
+
 ## Lane rules
 
-The T-large evidence chain and lane gates are owned by
-`../../osp-workflow/protocol.md` ("T-large refactor lane gates"). Bug-specific
-rules:
+Bug-specific rules:
 
 - `## Refactor brief` records the impact analysis and all 12 dimensions with
   `file:line` evidence and no load-bearing unknown; the Serena path or fallback
@@ -49,10 +87,9 @@ rules:
 - The fix tickets land last and are reviewed as behavior changes; the
   regressions stay. `osp-tickets` (`../../osp-tickets/SKILL.md`) decides the
   ticket count; a single-root-cause fix stays one batch.
-- P0 containment: when `main` is already red, a containment revert or
-  fix-forward may merge without RED for the revert itself; re-landing requires
-  RED -> GREEN, and review/acceptance are never skipped
-  (`../../osp-workflow/protocol.md`).
+- P0 containment: the containment revert/fix-forward exception and the
+  re-landing rule are owned by `../references/osp-bug.md`
+  ("P0 containment (Bug)").
 - New user-visible behavior is a `Feature child` (`parent=K<bug>`, `blocked_by`
   the scope-change framing decision), not a child Bug. A root cause that
   reveals a different invariant or module boundary returns to target design.

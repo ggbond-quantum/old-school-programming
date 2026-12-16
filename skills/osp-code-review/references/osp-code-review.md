@@ -113,7 +113,7 @@ any severity a layer assigned. Render exactly one verdict per finding after chec
 cited location and enough surrounding code to answer yes or no.
 
 - The severity ladder (`blocker`, `high`, `medium`, `low`) and its gate meanings are
-  owned by `../../osp-workflow/protocol.md` ("Severity and response").
+  owned by `../../osp-workflow/review.md` ("Severity and response").
 - `false` — the bad outcome does not happen at the cited location. Write what disproves
   this specific claim.
 - `maybe-false` — the code leaves it genuinely open. Write what would settle it.

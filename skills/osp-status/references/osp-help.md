@@ -11,8 +11,8 @@ skills.
 
 OSP has four user-facing workflows. All four start with `/osp-triage`, which
 classifies the request and creates a work item. The shared contracts behind
-them live in `skills/osp-workflow/protocol.md`; that directory is the engine's
-documentation, not a separate choice.
+them live in `skills/osp-workflow/` (`protocol.md` and its sibling theme
+files); that directory is the engine's documentation, not a separate choice.
 
 Two teaching reviews sit beside the workflows: Architecture and Algorithm.
 They do not create work items. They review one artifact and return advice with

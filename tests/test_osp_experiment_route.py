@@ -68,15 +68,20 @@ def test_triage_rubric_and_budget():
 
 
 def test_protocol_experiment_contracts():
-    text = _read(SKILLS / "osp-workflow" / "protocol.md")
+    doc_system = _read(SKILLS / "osp-workflow" / "doc-system.md")
+    review = _read(SKILLS / "osp-workflow" / "review.md")
+    experiment = _read(SKILLS / "osp-experiment" / "references" / "osp-experiment.md")
+    assert "## Document tiers (Experiment)" in doc_system
+    assert "## Review matrix (Experiment)" in review
     for needle in (
-        "## Document tiers (Experiment)", "## Review matrix (Experiment)",
-        "## Handoffs (Experiment children)", "## Experiment freeze and evidence",
+        "## Parent links", "diagnostic child", "validation child",
+        "## Experiment freeze and evidence",
         "frozen_at", "experiments/K<n>-<slug>/", "exp/K<n>-<slug>",
         "Experiment checks",
     ):
-        assert needle in text
-    assert "Experiment / Architecture / Algorithm" not in text
+        assert needle in experiment, needle
+    protocol = _read(SKILLS / "osp-workflow" / "protocol.md")
+    assert "Experiment / Architecture / Algorithm" not in protocol
 
 
 def test_parent_handoff_lines():

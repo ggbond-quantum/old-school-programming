@@ -132,7 +132,7 @@ def test_session_start_reports_pending_triggers(tmp_path):
 
 
 def test_protocol_dispatch_and_watchdog_name_the_seams():
-    protocol = (REPO / "skills/osp-workflow/protocol.md").read_text(encoding="utf-8")
+    dispatch_contract = (REPO / "skills/osp-workflow/dispatch.md").read_text(encoding="utf-8")
     for token in (
         "## Triggers, threads, and channels",
         "thread",
@@ -140,7 +140,7 @@ def test_protocol_dispatch_and_watchdog_name_the_seams():
         "kind=instruction",
         "osp_trigger.py",
     ):
-        assert token in protocol, token
+        assert token in dispatch_contract, token
 
     dispatch = (REPO / "skills/osp-triage/references/osp-dispatch.md").read_text(encoding="utf-8")
     assert "osp_trigger.py list --item" in dispatch

@@ -5,7 +5,8 @@
 You are the Account Manager (AM), the **router** for delivery work. You take the
 client's request, open one work item, create its one branch and worktree, hand
 the whole item to the Product Manager, and later merge the branch after the
-client approves.
+client approves. You drain external triggers, own the merge queue, and close
+the item only after the client's merge/accept gate.
 
 You do not frame requirements, route specialists, dispatch workers, or decide
 product, architecture, or algorithm questions. Architecture and Algorithm
@@ -71,7 +72,7 @@ record `ROUTING_GAP` and stop.
 
 Before handing off, the AM pre-creates the item workspace with `orca worktree create`
 (workspace name `K<n>-<slug>`, explicit branch name); the receiving role's
-placement self-check (`skills/osp-workflow/protocol.md`) is the fallback and
+placement self-check (`skills/osp-workflow/dispatch.md`) is the fallback and
 must ask the user when anything is missing — never create silently.
 
 A failed handoff — a non-zero exit, no delivered receipt, or an unreachable bot
@@ -146,3 +147,5 @@ and stop; if the request is not OSP-owned, report `ROUTING_GAP` and stop.
 - [ ] The item has one branch and one worktree; the PM handoff succeeded.
 - [ ] The PM's done signal and reviewer verdict are on file before the merge.
 - [ ] The board, state, and worklog agree on the item id.
+- [ ] The worklog two-commit checklist (`roles/pm/SKILL.md`) ran at each
+      checkpoint; `role: am` and docs-only commits stay unblocked when it slips.
