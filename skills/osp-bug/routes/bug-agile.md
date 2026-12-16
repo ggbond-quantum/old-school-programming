@@ -2,9 +2,9 @@
 
 This route is loaded by `osp-bug` after triage. Stage facts live only in the
 table below; T-small and T-medium differ only where a cell notes it. Shared
-gates, Worker order, review depth, and the commit flow are owned by
-`../../osp-workflow/protocol.md`, `dispatch.md`, `review.md`, and
-`delivery-git.md`. The Bug size rubric lives in `../../osp-triage/triage.md`.
+gates, worker order, review depth, and commit flow:
+`../../osp-workflow/protocol.md`, `dispatch.md`, `review.md`, `delivery-git.md`;
+Bug size rubric: `../../osp-triage/triage.md`.
 
 ## Stage table
 
@@ -37,9 +37,9 @@ gates, Worker order, review depth, and the commit flow are owned by
   keeps its own commits and regression test.
 - Batch merge order: dependency order, then regression risk (highest first),
   then item id. Merge one branch at a time; after each merge, `refresh` the
-  next branch onto the updated integration head and re-run its regression and
-  the suite. A refresh conflict or a `shared file/test surface` splits the
-  batch. The batch ticket lists the order and the `base:<sha>` for each branch.
+  next branch onto the updated head and re-run its regression and the suite.
+  A refresh conflict or a `shared file/test surface` splits the batch; the
+  batch ticket lists the order and each branch's `base:<sha>`.
 - Scope change: creates a Feature child (`parent=K<bug>`, `blocked_by` the
   scope-change framing decision); the Bug type does not change.
 - Duplicate: links `informed_by` the canonical Bug and closes with

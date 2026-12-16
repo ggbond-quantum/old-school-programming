@@ -3,9 +3,8 @@
 This route is loaded by `osp-experiment` after triage when the question is
 "is the hypothesis true / which candidate is better / is the algorithm valid?".
 It returns a verdict to the parent Feature or the standalone item. Stage facts
-live only in the table below; shared gates live in
-`../../osp-workflow/protocol.md`; the Experiment rubric lives in
-`../../osp-triage/triage.md`.
+live only in the table below; shared gates: `../../osp-workflow/protocol.md`;
+Experiment rubric: `../../osp-triage/triage.md`.
 
 ## Stage table
 
@@ -26,11 +25,9 @@ live only in the table below; shared gates live in
 ## Lane rules
 
 - Worker order: `PM -> Algorithm Designer (when algorithm content) -> Engineer
-  -> Reviewer -> PM`. The PM is the single client interface and the only
-  committer; the router closes.
-- Design: an algorithm validation dispatches `algo-designer` for the formal
-  problem, metric, baseline, and candidate table before the protocol; a
-  non-algorithm validation records the design waiver.
+  -> Reviewer -> PM`; the PM presents and commits, the router closes.
+- Design: stage 3 dispatches `algo-designer` before the protocol, or records
+  the design waiver for a non-algorithm validation.
 - Pre-registration: the full protocol is written from
   `templates/spec/experiment-spec.md` and committed before the first run; the
   front-matter records `frozen_at: <commit>`. A post-run change is a new

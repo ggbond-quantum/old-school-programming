@@ -1,10 +1,9 @@
 # Feature Agile Lane — T-small and T-medium
 
 This route is loaded by `osp-feature` after triage. Stage facts live only in
-the tables below; shared gates, Worker order, review depth, dispatch budget,
-and the requirement-then-batch commit flow are owned by
-`../../osp-workflow/protocol.md`, `dispatch.md`, `review.md`, and
-`delivery-git.md`. The size rubric lives in `../../osp-triage/triage.md`.
+the tables below; shared gates, worker order, review depth, dispatch budget,
+and commit flow: `../../osp-workflow/protocol.md`, `dispatch.md`, `review.md`,
+`delivery-git.md`; size rubric: `../../osp-triage/triage.md`.
 
 ## T-small
 
@@ -36,9 +35,9 @@ and the requirement-then-batch commit flow are owned by
   The PM chooses by content; T-small and a no-design T-medium record the
   designer waiver in `.osp/plan.md`, and a product-scope or architecture touch
   re-grades at the next boundary.
-- Decomposition: the PM runs `osp-tickets` (`../../osp-tickets/SKILL.md`)
-  between design convergence and implement; sliced work uses Child delivery,
-  never a new branch, worktree, or merge rule.
+- Decomposition: `osp-tickets` (`../../osp-tickets/SKILL.md`) runs between
+  design convergence and implement; sliced work uses Child delivery, never a
+  new branch, worktree, or merge rule.
 - Roundtable: when framing or design surfaces a real requirement or scope
   conflict, the worker lead proposes one (`../../osp-workflow/roundtable.md`);
   the user decides, and it is never a gate.

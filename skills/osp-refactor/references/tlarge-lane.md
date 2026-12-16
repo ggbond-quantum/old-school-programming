@@ -25,15 +25,14 @@ a target with no design content records the designer waiver in `.osp/plan.md`.
 | 12 | integrated acceptance | router + client (PM presents) | `osp-integrated-acceptance` refactor mode + `osp-pr` merge recipe (`../../osp-pr/references/merge.md`): ticket set, baseline verify, structure goal, behavior/fix evidence, one merge+accept ticket | integrated acceptance + merge | Yes |
 | 13 | writeback + close | pm / reviewer; router closes | Parent done gate | done | No |
 
-The requirement artifact is committed at stage 2. Architecture documents stay
-uncommitted in the item worktree and join the delivery post-review batch after
-the final code review, before merge.
+Commit flow per `../../osp-workflow/delivery-git.md`: the requirement artifact
+is committed at stage 2; architecture documents join the post-review batch
+before merge.
 
 ## Lane invariants
 
-- **Discovery gate**: `## Refactor brief` maps the target area, callers, data
-  pipelines, tests, and impact radius with `file:line`; the Serena path or the
-  file-read fallback is recorded. No discovery, no target design.
+- **Discovery gate**: no discovery, no target design; the `## Refactor brief`
+  (stage 3) records the Serena path or the file-read fallback.
 - **One parent branch**: no child Ks; one parent Spec, one branch
   (`feat/K<n>-<slug>` or `fix/K<n>-<slug>`), one merge. A scope change returns
   to problem definition.

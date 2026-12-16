@@ -22,9 +22,7 @@ four type workflows.
      review → merge+accept.
    - T-medium — `routes/feature-agile.md`: framing → design deltas → one
      convergence pass → implement → review → merge+accept.
-   - T-large — `routes/feature-refactor.md`: framing → behavior baseline →
-     scan → target design → decision → structural batches → behavior tickets →
-     propagation → integrated acceptance.
+   - T-large — `routes/feature-refactor.md`: the shared T-large refactor lane.
 2. T-large uses the refactor method without switching type; the
    one-parent/no-child-K contract, behavior-last batching, and lane deltas
    live in `routes/feature-refactor.md`.

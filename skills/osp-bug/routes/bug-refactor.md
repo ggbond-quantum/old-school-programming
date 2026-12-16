@@ -9,8 +9,7 @@ Bug deltas.
 
 - Stage 2 is `osp-bug-framing`; the parent Bug Spec comes from
   `templates/spec/bug-spec.md` and is the requirement commit.
-- `## Behavior baseline` marks the known defect path; structural batches keep
-  the baseline green except that path.
+- `## Behavior baseline` marks the known defect path.
 - Fix tickets land last and are reviewed as behavior changes; a single-root-cause
   fix stays one batch; the regressions stay.
 - P0 containment: the containment revert/fix-forward exception and the
@@ -23,10 +22,9 @@ Bug deltas.
 
 ## T-large refactor lane gates
 
-Bug and Feature share the evidence chain and lane skills (`osp-refactor`,
-`osp-doc-review`, `osp-propagate`, `osp-integrated-acceptance`,
-`osp_sad_check.py`); their order and gates are owned by
-`../../osp-refactor/references/tlarge-lane.md`. Bug-specific gates are the
+Shared evidence chain, lane skills (`osp-refactor`, `osp-doc-review`,
+`osp-propagate`, `osp-integrated-acceptance`, `osp_sad_check.py`), order, and
+gates: `../../osp-refactor/references/tlarge-lane.md`. Bug-specific gates: the
 marked defect path in the baseline, fix-ticket RED/root-cause/GREEN, and P0
 containment before the normal lane resumes. Structural batches keep the
 baseline green except the marked defect path.

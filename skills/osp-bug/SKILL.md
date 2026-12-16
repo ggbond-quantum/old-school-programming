@@ -15,7 +15,7 @@ The delivery/evidence workflow for existing behavior that is wrong.
 
 ## Procedure
 
-1. Entry: run `/osp-triage` to record type `bug`, severity (P0/P1/P2), family, size, decision class, attention budget, links, capabilities, and `--parent` when the item is a child; create `K<n>` and move it to `doing`. Use the Bug rubric in `../osp-triage/triage.md` to choose the lane. Lifecycle: intake -> framing -> RED reproduce -> fix -> GREEN regression -> review -> accept -> writeback -> close.
+1. Entry: run `/osp-triage` to record type `bug`, severity (P0/P1/P2), family, size, decision class, attention budget, links, capabilities, and `--parent` when the item is a child; create `K<n>` and move it to `doing`. Use the Bug rubric in `../osp-triage/triage.md` to choose the lane; the route stage table owns the lifecycle.
 2. Size route: T-small and T-medium use `routes/bug-agile.md`; T-large uses `routes/bug-refactor.md`. Lane documents, client confirmations, and stage facts live in the route files and the Bug document tiers in `../osp-workflow/doc-system.md`.
 3. A T-large Bug uses the refactor method without switching type; the one-parent/no-child-K contract and fix-last batching live in `routes/bug-refactor.md`.
 4. Framing: `osp-bug-framing` records the defect framing and the client confirms per the lane rules in `routes/bug-agile.md`; an item with no recorded failure signature returns to problem definition or triage as a Feature.

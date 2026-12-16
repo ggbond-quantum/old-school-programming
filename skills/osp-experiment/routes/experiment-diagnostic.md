@@ -3,8 +3,8 @@
 This route is loaded by `osp-experiment` after triage when the question is
 "why does this happen / can we reproduce it?". It returns a cause or a
 deterministic failure signature to the parent Bug. Stage facts live only in the
-table below; shared gates live in `../../osp-workflow/protocol.md`; the
-Experiment rubric lives in `../../osp-triage/triage.md`.
+table below; shared gates: `../../osp-workflow/protocol.md`; Experiment rubric:
+`../../osp-triage/triage.md`.
 
 ## Stage table
 
@@ -21,11 +21,11 @@ Experiment rubric lives in `../../osp-triage/triage.md`.
 
 ## Lane rules
 
-- Worker order: `PM -> Engineer -> Reviewer -> PM`. The PM is the single client
-  interface and the only committer; the router closes.
-- The design waiver records that a diagnostic builds a measurement instrument, not an
-  architecture or algorithm; no designer is dispatched, and the waiver is
-  recorded in `.osp/plan.md`.
+- Worker order: `PM -> Engineer -> Reviewer -> PM`; the PM presents and
+  commits, the router closes.
+- Design waiver: a diagnostic builds a measurement instrument, not an
+  architecture or algorithm; no designer is dispatched; record the waiver in
+  `.osp/plan.md`.
 - Human budget: 0 touches. The parent Bug already confirmed the question and
   owns acceptance; the worker lead records the protocol approval instead of
   opening a client ticket.

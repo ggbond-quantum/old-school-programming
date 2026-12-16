@@ -15,7 +15,7 @@ Review architecture diagrams against a 12-dimension rubric and return concrete i
 
 ## Procedure
 
-Review one or more architecture diagrams as a teaching exercise; the output is a dimension-by-dimension critique with concrete improvements, not an ADR, a work item, or a code change. Do not use it to make a binding decision (`osp-adr`), design a module interface (`osp-codebase-design`), or change code (`osp-build`).
+The output is a dimension-by-dimension critique of the supplied diagrams, with concrete improvements, not an ADR, a work item, or a code change. Do not use it to make a binding decision (`osp-adr`), design a module interface (`osp-codebase-design`), or change code (`osp-build`).
 
 ### Input gate
 

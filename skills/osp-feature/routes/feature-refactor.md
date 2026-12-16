@@ -18,12 +18,11 @@ only the Feature deltas.
 
 ## T-large refactor lane gates
 
-Feature and Bug share the evidence chain and lane skills (`osp-refactor`,
-`osp-doc-review`, `osp-propagate`, `osp-integrated-acceptance`,
-`osp_sad_check.py`); their order and gates are owned by
-`../../osp-refactor/references/tlarge-lane.md`. Feature-specific gates are the
-one-writer target design, the behavior-ticket review, and client acceptance of
-the target and the result.
+Shared evidence chain, lane skills (`osp-refactor`, `osp-doc-review`,
+`osp-propagate`, `osp-integrated-acceptance`, `osp_sad_check.py`), order, and
+gates: `../../osp-refactor/references/tlarge-lane.md`. Feature-specific gates:
+one-writer target design, behavior-ticket review, and client acceptance of the
+target and the result.
 
 ## Route checklist
 

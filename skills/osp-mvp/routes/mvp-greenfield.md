@@ -1,9 +1,8 @@
 # MVP Greenfield Route — always T-large
 
 This route is loaded by `osp-mvp` after triage. Stage facts live only in the
-table below; shared gates live in `../../osp-workflow/protocol.md`; the entry
-checklist lives in `../../osp-triage/triage.md`; the document contract lives in
-`../../osp-workflow/doc-system.md`.
+table below; shared gates: `../../osp-workflow/protocol.md`; entry checklist:
+`../../osp-triage/triage.md`; document contract: `../../osp-workflow/doc-system.md`.
 
 ## Stage table
 
@@ -26,10 +25,10 @@ Worker order: `PM -> architect or algo-designer -> engineer -> reviewer -> PM`.
 The PM chooses the designer by content: architecture uses `architect`, algorithm
 uses `algo-designer`; an MVP with no algorithm content records the waiver.
 
-The parent Spec/PRD at stage 2 is the requirement commit. The architecture
-documents stay uncommitted in the item worktree and join the delivery
-post-review batch after the final code review, before merge; the G3 decision
-reads the ADR from the worktree. Child delivery follows the same flow.
+Commit flow per `../../osp-workflow/delivery-git.md`: the parent Spec/PRD at
+stage 2 is the requirement commit; architecture documents join the post-review
+batch before merge; the G3 decision reads the ADR from the worktree. Child
+delivery follows the same flow.
 
 ## Client gates and budget
 
@@ -93,9 +92,7 @@ The parent row moves to `done` only when all hold:
 
 ## Stop rules
 
-Routes and skills stop or block on the proven conditions; these MVP-specific
-ones stay here while the shared entry checks live in
-`../../osp-triage/triage.md`:
+MVP-specific stop conditions; shared entry checks: `../../osp-triage/triage.md`.
 
 | Condition | Response |
 |---|---|

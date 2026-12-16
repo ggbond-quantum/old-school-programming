@@ -15,7 +15,7 @@ Review algorithm pseudocode against a 10-dimension rubric and return concrete im
 
 ## Procedure
 
-Review algorithm pseudocode as a teaching exercise; the output is a dimension-by-dimension critique with concrete improvements, not an experiment, an implementation, or an Algorithm Note. Do not use it to run an experiment (`osp-experiment`), write production code (`osp-build`), or make a metric/protocol decision.
+The output is a dimension-by-dimension critique of the supplied pseudocode, with concrete improvements, not an experiment, an implementation, or an Algorithm Note. Do not use it to run an experiment (`osp-experiment`), write production code (`osp-build`), or make a metric/protocol decision.
 
 ### Input gate
 
