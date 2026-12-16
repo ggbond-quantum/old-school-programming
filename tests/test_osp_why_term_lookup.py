@@ -22,7 +22,7 @@ def test_entry_names_term_lookup_and_the_mode():
     assert "docs/context.md" in description
     assert "term lookup" in entry.lower()
     assert "glossary delta" in entry.lower()
-    assert "| term | `references/term-lookup.md` |" in entry
+    assert "references/term-lookup.md" in entry
 
 
 def test_term_reference_uses_the_glossary_and_proposes_a_delta():

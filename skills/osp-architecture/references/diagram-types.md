@@ -1,7 +1,7 @@
 # Architecture Diagram Types
 
 What each diagram family should show, and what to check before judging it.
-Use this with `references/osp-architecture.md`.
+Use this with `../SKILL.md`.
 
 ## C4
 

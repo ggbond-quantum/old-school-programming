@@ -227,14 +227,14 @@ def test_serena_skill_records_the_language_setup_caveats():
 def test_routing_and_worker_skills_point_to_serena():
     workflow = " ".join((REPO / "skills/osp-workflow/protocol.md").read_text(encoding="utf-8").split())
     triage = " ".join(
-        (REPO / "skills/osp-triage/references/osp-triage.md").read_text(encoding="utf-8").split()
+        (REPO / "skills/osp-triage/SKILL.md").read_text(encoding="utf-8").split()
     )
     for text in (workflow, triage):
         assert "skills/serena/SKILL.md" in text
         assert "Serena is optional" in text
     for path in (
-        "skills/osp-build/references/osp-build.md",
-        "skills/osp-refactor/references/osp-refactor.md",
+        "skills/osp-build/SKILL.md",
+        "skills/osp-refactor/SKILL.md",
         "roles/engineer/SKILL.md",
     ):
         text = " ".join((REPO / path).read_text(encoding="utf-8").split()).lower()

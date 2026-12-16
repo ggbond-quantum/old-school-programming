@@ -103,7 +103,7 @@ by hand. The route lead self-checks at each checkpoint:
 
 `role: am` and docs-only commits stay unblocked when the checklist slips; catch
 it at the next checkpoint instead. The record contract is
-`skills/osp-workflow/osp-worklog.md`.
+`skills/osp-workflow/worklog.md`.
 
 ## Reads (on demand)
 

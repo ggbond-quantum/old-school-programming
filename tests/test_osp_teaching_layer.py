@@ -30,7 +30,7 @@ def test_teaching_contract_has_no_gate_of_its_own():
 
 def test_osp_why_gains_repitch_and_defers_style_to_the_contract():
     entry = _read("skills", "osp-why", "SKILL.md")
-    text = entry + "\n" + _read("skills", "osp-why", "references", "osp-why.md")
+    text = entry
     fields = parse_front_matter(entry)
     assert fields["name"] == "osp-why"
     assert "re-pitch" in fields["description"].lower()
@@ -43,8 +43,7 @@ def test_osp_why_gains_repitch_and_defers_style_to_the_contract():
 
 def test_osp_architecture_is_a_review_skill():
     entry = _read("skills", "osp-architecture", "SKILL.md")
-    skill = entry + "\n" + _read(
-        "skills", "osp-architecture", "references", "osp-architecture.md")
+    skill = entry
     fields = parse_front_matter(entry)
     assert fields["name"] == "osp-architecture"
     assert "review" in fields["description"].lower()
@@ -72,8 +71,7 @@ def test_review_skills_have_no_decision_routes():
 
 def test_osp_algorithm_is_a_review_skill():
     entry = _read("skills", "osp-algorithm", "SKILL.md")
-    text = entry + "\n" + _read(
-        "skills", "osp-algorithm", "references", "osp-algorithm.md")
+    text = entry
     fields = parse_front_matter(entry)
     assert fields["name"] == "osp-algorithm"
     assert "review" in fields["description"].lower()

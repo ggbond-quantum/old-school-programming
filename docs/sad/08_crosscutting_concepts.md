@@ -169,7 +169,7 @@ detail stays in the document
   `session`, `spec`, `orca_session_id`, `worktree_id`, `decision`. The
   machine fields `role_id`, `orca_session_id`, and `worktree_id` are
   auto-filled by the writer; humans never hand-fill them. The full schema,
-  write discipline, and consumers live in `skills/osp-workflow/osp-worklog.md`.
+  write discipline, and consumers live in `skills/osp-workflow/worklog.md`.
 - Readers tolerate every record generation through one dual-read helper
   (`scripts/osp_worklog.py`): legacy `commit_hash` resolves to `commit`,
   `session_ref` to `orca_session_id`, and date-only vs minute-stamp `date`

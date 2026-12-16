@@ -5,13 +5,19 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 LANE_SKILLS = {
-    "osp-refactor": "skills/osp-refactor/references/osp-refactor.md",
-    "osp-baseline": "skills/osp-integrated-acceptance/references/osp-baseline.md",
-    "osp-doc-review": "skills/osp-doc-review/references/osp-doc-review.md",
-    "osp-bug-framing": "skills/osp-bug-framing/references/osp-bug-framing.md",
-    "osp-propagate": "skills/osp-propagate/references/osp-propagate.md",
-    "osp-integrated-acceptance": "skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md",
+    "osp-refactor": "skills/osp-refactor/SKILL.md",
+    "osp-doc-review": "skills/osp-doc-review/SKILL.md",
+    "osp-bug-framing": "skills/osp-bug-framing/SKILL.md",
+    "osp-propagate": "skills/osp-propagate/SKILL.md",
+    "osp-integrated-acceptance": "skills/osp-integrated-acceptance/SKILL.md",
 }
+
+ENTRY_SECTIONS = (
+    "## Trigger",
+    "## Procedure",
+    "## Gates",
+    "## Stop",
+)
 
 REQUIRED_SECTIONS = (
     "## Purpose",
@@ -49,12 +55,15 @@ def test_lane_skills_have_the_contract_shape():
         text = read(rel)
         assert "## Handoff" not in text, name
         assert "## Stage handoff" not in text, name
-        for heading in REQUIRED_SECTIONS:
+        for heading in ENTRY_SECTIONS:
             assert heading in text, f"{name}: {heading}"
+    baseline = read("skills/osp-integrated-acceptance/references/baseline.md")
+    for heading in REQUIRED_SECTIONS:
+        assert heading in baseline, f"baseline: {heading}"
 
 
 def test_refactor_method_has_two_steps_and_serena():
-    text = read("skills/osp-refactor/references/osp-refactor.md")
+    text = read("skills/osp-refactor/SKILL.md")
     for token in (
         "Step 1",
         "Step 2",
@@ -69,7 +78,7 @@ def test_refactor_method_has_two_steps_and_serena():
 
 
 def test_baseline_contract_has_record_verify_and_p0():
-    text = read("skills/osp-integrated-acceptance/references/osp-baseline.md")
+    text = read("skills/osp-integrated-acceptance/references/baseline.md")
     for token in (
         "`record`",
         "`verify`",
@@ -80,7 +89,7 @@ def test_baseline_contract_has_record_verify_and_p0():
 
 
 def test_doc_review_contract_checks_sad_and_plain_language():
-    text = read("skills/osp-doc-review/references/osp-doc-review.md")
+    text = read("skills/osp-doc-review/SKILL.md")
     for token in (
         "SAD",
         "change TRD",
@@ -93,7 +102,7 @@ def test_doc_review_contract_checks_sad_and_plain_language():
 
 
 def test_bug_framing_contract_has_six_items_and_parent_spec():
-    text = read("skills/osp-bug-framing/references/osp-bug-framing.md")
+    text = read("skills/osp-bug-framing/SKILL.md")
     for token in (
         "six framing items",
         "expectation source",
@@ -112,7 +121,7 @@ def test_no_decompose_or_scan_skill_remains():
 
 
 def test_propagate_contract_updates_sad_and_docs_index():
-    text = read("skills/osp-propagate/references/osp-propagate.md")
+    text = read("skills/osp-propagate/SKILL.md")
     for token in (
         "change-level TRD",
         "SAD views",
@@ -125,10 +134,10 @@ def test_propagate_contract_updates_sad_and_docs_index():
 
 
 def test_integrated_acceptance_contract_leaves_merge_to_osp_merge():
-    text = read("skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md")
+    text = read("skills/osp-integrated-acceptance/SKILL.md")
     for token in (
         "evidence table",
-        "osp-baseline",
+        "baseline mode",
         "`verify`",
         "SAD/change-TRD",
         "merge+accept ticket",
@@ -143,7 +152,7 @@ def test_feature_route_uses_the_lane_skills_and_per_k_scan():
         "osp-refactor",
         "## Refactor brief",
         "Serena",
-        "osp-baseline",
+        "baseline mode",
         "osp-doc-review",
         "osp-propagate",
         "osp-integrated-acceptance",
@@ -163,7 +172,7 @@ def test_bug_route_uses_the_lane_skills_and_baseline():
         "osp-refactor",
         "## Refactor brief",
         "Serena",
-        "osp-baseline",
+        "baseline mode",
         "## Behavior baseline",
         "osp-doc-review",
         "osp-propagate",
@@ -176,7 +185,7 @@ def test_bug_route_uses_the_lane_skills_and_baseline():
 
 
 def test_parent_branch_mode_is_in_both_delivery_skills():
-    for rel in ("skills/osp-build/references/osp-build.md", "skills/osp-build/references/osp-implement-spec.md"):
+    for rel in ("skills/osp-build/SKILL.md", "skills/osp-build/references/implement-spec.md"):
         text = read(rel)
         assert "## Parent-branch mode" in text, rel
         assert "parent: K<n>" in text, rel
@@ -203,7 +212,7 @@ def test_protocol_and_entry_skills_name_the_lane_skills():
     git = read("skills/osp-workflow/delivery-git.md")
     assert "Parent-branch mode" in git
 
-    for rel in ("skills/osp-feature/references/osp-feature.md", "skills/osp-bug/references/osp-bug.md"):
+    for rel in ("skills/osp-feature/SKILL.md", "skills/osp-bug/SKILL.md"):
         text = read(rel)
         for name in LANE_SKILLS:
             if "osp-feature" in rel and name in (
@@ -211,11 +220,13 @@ def test_protocol_and_entry_skills_name_the_lane_skills():
             ):
                 continue
             assert name in text, f"{rel}: {name}"
+        assert "baseline mode" in text, rel
 
     readme = read("docs/README.md")
     for name in LANE_SKILLS:
         assert name in readme, name
+    assert "baseline mode" in readme
 
-    help_text = read("skills/osp-status/references/osp-help.md")
+    help_text = read("skills/osp-status/references/help.md")
     assert "**Architecture** [CA]" in help_text
     assert "skills/osp-architecture/SKILL.md" in help_text

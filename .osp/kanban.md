@@ -142,3 +142,4 @@
 | K133 | osp-why term lookup: triage industry-general vs project terms before proposing a glossary delta | feature | done | docs/specs/2026-12-16-osp-why-term-triage.md | 2026-12-16T17:06:34 | done=03dff7d |  |
 | K134 | osp-init provisions idempotent .gitignore ignore lines for volatile .osp state | feature | done | .osp/plan.md | 2026-12-16T17:44:18 | done=13babcf |  |
 | K135 | Bump the shipped version to 0.6.0 and sync SAD/PRD version surfaces | feature | done | .osp/plan.md | 2026-12-16T19:15:36 | done=1e47b21 |  |
+| K136 | Inline skill procedures into each SKILL.md and drop osp- prefixes from reference filenames | architecture | backlog |  | 2026-12-16T20:41:35 |  |  |

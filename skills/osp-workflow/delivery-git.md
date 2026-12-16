@@ -5,7 +5,7 @@
 > branch model, and the merge queue. Split from `protocol.md`
 > ([ADR 2026-12-16](../../docs/adr/2026-12-16-osp-workflow-theme-reorganization.md)).
 > Merge-gate ordering detail, preconditions, commands, and refusals:
-> `skills/osp-pr/references/osp-merge.md`.
+> `skills/osp-pr/references/merge.md`.
 
 ## Commit request
 
@@ -77,7 +77,7 @@ requirement/batch split, and no merge.
 - The derived records ride in the post-review `.osp/` batch; the batch's
   evidence cites the artifact commits. Decision records (dispatch, ask,
   escalation, merge) are written by `osp_events.py` at event time, never by
-  hand — see `skills/osp-workflow/osp-worklog.md`.
+  hand — see `skills/osp-workflow/worklog.md`.
 
 ## Commit messages
 
@@ -149,4 +149,4 @@ producing role; the reviewer's verdict is the independent check.
   regression risk, then item id; same-file or same-test-surface Bugs do not
   share a checkpoint. Stale-base handling, batch ordering detail,
   preconditions, gate commands, and the refusal table:
-  `skills/osp-pr/references/osp-merge.md`.
+  `skills/osp-pr/references/merge.md`.

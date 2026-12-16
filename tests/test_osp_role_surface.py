@@ -44,7 +44,7 @@ def test_active_routes_do_not_cast_removed_roles():
         "skills/osp-feature/routes/feature-agile.md",
         "skills/osp-feature/routes/feature-refactor.md",
         "skills/osp-mvp/routes/mvp-greenfield.md",
-        "skills/osp-architecture/references/osp-architecture.md",
+        "skills/osp-architecture/SKILL.md",
         "skills/osp-workflow/roundtable.md",
     )
     for rel in files:
@@ -55,8 +55,8 @@ def test_active_routes_do_not_cast_removed_roles():
 
 
 def test_party_mode_casting_only_names_existing_roles():
-    text = read("skills/osp-party-mode/references/osp-party-mode.md")
-    section = text.split("## Cast the room", 1)[1].split("## Activation", 1)[0]
+    text = read("skills/osp-party-mode/SKILL.md")
+    section = text.split("**Cast the room.**", 1)[1].split("**Activation.**", 1)[0]
     cast = set(re.findall(r"`([a-z][a-z0-9-]+)`", section))
     assert cast, "no casting roles found"
     assert cast <= EXPECTED, cast - EXPECTED

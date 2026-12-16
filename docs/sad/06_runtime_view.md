@@ -77,8 +77,8 @@ intake -> problem definition / Bug framing -> behavior baseline -> scan
 
 - `osp-refactor` Step 1 maps the target area with `file:line`, records the
   Serena path or file-read fallback, and writes `## Refactor brief`.
-- `osp-baseline` mode `refactor` records the behavior baseline; a Bug lane
-  marks the known defect path.
+- `osp-integrated-acceptance` baseline mode (`refactor`) records the behavior
+  baseline; a Bug lane marks the known defect path.
 - `osp-architecture-design` is the sole change-TRD/SAD writer; ADRs carry the
   mandatory plain-language summary.
 - `osp-doc-review` checks the SAD against the latest accepted decision before

@@ -1,6 +1,6 @@
 # Algorithm Review Rubric — 10 Dimensions
 
-Use this table with `references/osp-algorithm.md`. The dimension names follow
+Use this table with `../SKILL.md`. The dimension names follow
 `docs/intent/algorithm.md`; the report renders them in the client's language.
 
 | # | Dimension | Core question | Evidence to look for | Typical defects | Suggestion pattern |

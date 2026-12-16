@@ -20,7 +20,7 @@ THEME_FILES = {
     "delivery-git.md",
     "review.md",
     "doc-system.md",
-    "osp-worklog.md",
+    "worklog.md",
     "teaching.md",
     "roundtable.md",
 }

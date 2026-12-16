@@ -28,7 +28,7 @@ def frontmatter(text):
 
 def test_mvp_entry_is_a_full_workflow():
     entry = read("skills/osp-mvp/SKILL.md")
-    text = entry + "\n" + read("skills/osp-mvp/references/osp-mvp.md")
+    text = entry
     fields = frontmatter(entry)
     assert fields["name"] == "osp-mvp"
     assert "Not for" in fields["description"]
@@ -94,9 +94,9 @@ def test_mvp_route_documents_and_version():
 
 def test_mvp_route_modes_are_documented():
     assert "greenfield recon" in flat("skills/osp-mvp/routes/mvp-greenfield.md")
-    assert "Blank-slate mode (MVP)" in flat("skills/osp-codebase-design/references/osp-codebase-design.md")
-    assert "Bootstrap mode (MVP)" in flat("skills/osp-architecture-design/references/osp-architecture-design.md")
-    acceptance = flat("skills/osp-integrated-acceptance/references/osp-integrated-acceptance.md")
+    assert "Blank-slate mode (MVP)" in flat("skills/osp-codebase-design/SKILL.md")
+    assert "Bootstrap mode (MVP)" in flat("skills/osp-architecture-design/SKILL.md")
+    acceptance = flat("skills/osp-integrated-acceptance/SKILL.md")
     assert "MVP mode" in acceptance
     assert "clean environment" in acceptance
 
@@ -129,7 +129,7 @@ def test_mvp_done_definition():
 
 
 def test_triage_has_the_mvp_type_and_entry_checks():
-    body = flat("skills/osp-triage/references/osp-triage.md")
+    body = flat("skills/osp-triage/SKILL.md")
     for token in (
         "one of four",
         "| mvp | delivery |",
@@ -155,7 +155,7 @@ def test_mvp_is_in_the_pm_skills():
 
 
 def test_help_and_sad_record_four_workflows():
-    help_text = flat("skills/osp-status/references/osp-help.md")
+    help_text = flat("skills/osp-status/references/help.md")
     assert "four user-facing workflows" in help_text
     assert "[MV]" in help_text
     assert "skills/osp-mvp/SKILL.md" in help_text

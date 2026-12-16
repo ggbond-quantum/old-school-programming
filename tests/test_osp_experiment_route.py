@@ -15,8 +15,7 @@ def _read(path):
 
 def test_experiment_entry_is_the_full_workflow():
     entry = _read(SKILLS / "osp-experiment" / "SKILL.md")
-    text = entry + "\n" + _read(
-        SKILLS / "osp-experiment" / "references" / "osp-experiment.md")
+    text = entry
     fields = parse_front_matter(entry)
     assert fields["name"] == "osp-experiment"
     assert "Not for" in fields["description"]
@@ -61,7 +60,7 @@ def test_triage_rubric_and_budget():
         "experiment-diagnostic.md", "experiment-validation.md", "size_history",
     ):
         assert needle in rubric
-    triage = _read(SKILLS / "osp-triage" / "references" / "osp-triage.md")
+    triage = _read(SKILLS / "osp-triage" / "SKILL.md")
     assert "experiment (standalone)" in triage
     assert "protocol_source" in triage
     assert "T-medium" in triage
@@ -70,7 +69,7 @@ def test_triage_rubric_and_budget():
 def test_protocol_experiment_contracts():
     doc_system = _read(SKILLS / "osp-workflow" / "doc-system.md")
     review = _read(SKILLS / "osp-workflow" / "review.md")
-    experiment = _read(SKILLS / "osp-experiment" / "references" / "osp-experiment.md")
+    experiment = _read(SKILLS / "osp-experiment" / "SKILL.md")
     assert "## Document tiers (Experiment)" in doc_system
     assert "## Review matrix (Experiment)" in review
     for needle in (
@@ -85,11 +84,11 @@ def test_protocol_experiment_contracts():
 
 
 def test_parent_handoff_lines():
-    bug = _read(SKILLS / "osp-bug" / "references" / "osp-bug.md")
+    bug = _read(SKILLS / "osp-bug" / "SKILL.md")
     assert "capped at T-medium" in bug
-    feature = _read(SKILLS / "osp-feature" / "references" / "osp-feature.md")
+    feature = _read(SKILLS / "osp-feature" / "SKILL.md")
     assert "Feature spike" in feature and "osp-experiment" in feature
-    experiment = _read(SKILLS / "osp-experiment" / "references" / "osp-experiment.md")
+    experiment = _read(SKILLS / "osp-experiment" / "SKILL.md")
     assert "standalone hypothesis" in experiment
 
 
@@ -107,7 +106,7 @@ def test_docs_and_help_name_the_two_lanes():
     assert "diagnostic" in readme and "validation" in readme
     assert "frozen_at" in readme
     assert "experiments/K<n>-<slug>/" in readme
-    help_text = _read(SKILLS / "osp-status" / "references" / "osp-help.md")
+    help_text = _read(SKILLS / "osp-status" / "references" / "help.md")
     assert "**Experiment** [EX]" in help_text
     assert "diagnose" in help_text
     assert "validation" in help_text

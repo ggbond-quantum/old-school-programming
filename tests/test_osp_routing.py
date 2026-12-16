@@ -9,12 +9,12 @@ REPO = Path(__file__).resolve().parents[1]
 
 DOMAIN_SKILLS = {
     "osp-code-review": "skills/osp-code-review/SKILL.md",
-    "osp-qa-generate-e2e-tests": "skills/osp-build/references/osp-qa-generate-e2e-tests.md",
+    "osp-qa-generate-e2e-tests": "skills/osp-build/references/qa-generate-e2e-tests.md",
     "osp-architecture-design": "skills/osp-architecture-design/SKILL.md",
     "osp-codebase-design": "skills/osp-codebase-design/SKILL.md",
-    "osp-domain-modeling": "skills/osp-codebase-design/references/osp-domain-modeling.md",
-    "osp-prototype": "skills/osp-codebase-design/references/osp-prototype.md",
-    "osp-implement-spec": "skills/osp-build/references/osp-implement-spec.md",
+    "osp-domain-modeling": "skills/osp-codebase-design/references/domain-modeling.md",
+    "osp-prototype": "skills/osp-codebase-design/references/prototype.md",
+    "osp-implement-spec": "skills/osp-build/references/implement-spec.md",
     "osp-wizard": "skills/osp-wizard/SKILL.md",
     "osp-feature": "skills/osp-feature/SKILL.md",
     "osp-bug": "skills/osp-bug/SKILL.md",
@@ -22,19 +22,19 @@ DOMAIN_SKILLS = {
     "osp-experiment": "skills/osp-experiment/SKILL.md",
     "osp-architecture": "skills/osp-architecture/SKILL.md",
     "osp-algorithm": "skills/osp-algorithm/SKILL.md",
-    "osp-baseline": "skills/osp-integrated-acceptance/references/osp-baseline.md",
-    "osp-doc-review": "skills/osp-doc-review/references/osp-doc-review.md",
-    "osp-trd": "skills/osp-trd/references/osp-trd.md",
-    "osp-sad": "skills/osp-sad/references/osp-sad.md",
-    "osp-adr": "skills/osp-adr/references/osp-adr.md",
-    "osp-spec": "skills/osp-spec/references/osp-spec.md",
+    "baseline": "skills/osp-integrated-acceptance/references/baseline.md",
+    "osp-doc-review": "skills/osp-doc-review/SKILL.md",
+    "osp-trd": "skills/osp-trd/SKILL.md",
+    "osp-sad": "skills/osp-sad/SKILL.md",
+    "osp-adr": "skills/osp-adr/SKILL.md",
+    "osp-spec": "skills/osp-spec/SKILL.md",
     "osp-bug-framing": "skills/osp-bug-framing/SKILL.md",
-    "osp-propagate": "skills/osp-propagate/references/osp-propagate.md",
+    "osp-propagate": "skills/osp-propagate/SKILL.md",
     "osp-integrated-acceptance": "skills/osp-integrated-acceptance/SKILL.md",
-    "osp-receive-review": "skills/osp-receive-review/references/osp-receive-review.md",
+    "osp-receive-review": "skills/osp-receive-review/SKILL.md",
     "osp-pr": "skills/osp-pr/SKILL.md",
     "osp-prd": "skills/osp-prd/SKILL.md",
-    "osp-brainstorming": "skills/osp-problem-definition/references/osp-brainstorming.md",
+    "osp-brainstorming": "skills/osp-problem-definition/references/brainstorming.md",
     "osp-tickets": "skills/osp-tickets/SKILL.md",
 }
 
@@ -255,7 +255,8 @@ def test_workflow_type_count_is_four():
         assert "six type workflows" not in text, path
         assert "seven type workflows" not in text, path
     for name in ("osp-feature", "osp-bug"):
-        text = (REPO / "skills" / name / "references" / f"{name}.md").read_text(encoding="utf-8")
+        path = REPO / "skills" / name / "SKILL.md"
+        text = path.read_text(encoding="utf-8")
         assert "four type workflows" in text, name
 
 

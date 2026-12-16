@@ -30,7 +30,7 @@ def test_refactor_is_a_method_not_a_work_type():
 
 
 def test_refactor_method_keeps_the_behavior_baseline_and_batch_contract():
-    text = read("skills/osp-refactor/references/osp-refactor.md")
+    text = read("skills/osp-refactor/SKILL.md")
     for token in (
         "Behavior baseline",
         "expand -> migrate -> contract",
@@ -48,7 +48,7 @@ def test_refactor_method_keeps_the_behavior_baseline_and_batch_contract():
 
 
 def test_triage_has_no_refactor_type_or_lane():
-    triage = read("skills/osp-triage/references/osp-triage.md")
+    triage = read("skills/osp-triage/SKILL.md")
     assert "| refactor |" not in triage
     assert "osp-refactor" not in triage
     rubric = read("skills/osp-triage/triage.md")

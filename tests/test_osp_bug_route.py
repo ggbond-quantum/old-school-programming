@@ -23,7 +23,7 @@ def frontmatter(text):
 
 def test_bug_entry_is_the_full_workflow():
     entry = read("skills/osp-bug/SKILL.md")
-    text = entry + "\n" + read("skills/osp-bug/references/osp-bug.md")
+    text = entry
     assert "Interface only" not in text
     assert "routes/bug-agile.md" in text
     assert "routes/bug-refactor.md" in text
@@ -78,7 +78,7 @@ def test_bug_refactor_lane_uses_the_lane_skills():
     for token in (
         "osp-bug-framing",
         "osp-refactor",
-        "osp-baseline",
+        "baseline mode",
         "osp-doc-review",
         "osp-propagate",
         "osp-integrated-acceptance",
@@ -102,7 +102,7 @@ def test_triage_has_the_bug_rubric_and_budget():
         "bug-refactor.md",
     ):
         assert token in rubric, token
-    skill = read("skills/osp-triage/references/osp-triage.md")
+    skill = read("skills/osp-triage/SKILL.md")
     assert "bug (T-small / T-medium)" in skill
     assert "bug (T-large)" in skill
     assert "3–4" in skill
@@ -113,7 +113,7 @@ def test_protocol_has_bug_contracts():
     doc_system = read("skills/osp-workflow/doc-system.md")
     review = read("skills/osp-workflow/review.md")
     git = read("skills/osp-workflow/delivery-git.md")
-    bug = read("skills/osp-bug/references/osp-bug.md")
+    bug = read("skills/osp-bug/SKILL.md")
     assert "Document tiers (Bug)" in doc_system
     assert "Review matrix (Bug)" in review
     assert "fix/K<n>" in git
@@ -149,7 +149,7 @@ def test_t_small_batch_and_merge_queue_contracts():
     ):
         assert token in git, token
 
-    merge = " ".join(read("skills/osp-pr/references/osp-merge.md").split())
+    merge = " ".join(read("skills/osp-pr/references/merge.md").split())
     for token in (
         "## Merge queue",
         "one merge lands on an integration branch at a time",
@@ -163,7 +163,7 @@ def test_t_small_batch_and_merge_queue_contracts():
     assert "same-file rule is a pre-check" in dispatch
     assert "refresh it onto the new head before its first pass" in dispatch
 
-    implement = " ".join(read("skills/osp-build/references/osp-implement-spec.md").split())
+    implement = " ".join(read("skills/osp-build/references/implement-spec.md").split())
     assert "Keep the ticket in the item's one worktree" in implement
     assert "No per-ticket merge exists" in implement
     assert "the worker lead commits the post-review batch" in implement
@@ -191,7 +191,7 @@ def test_bug_spec_template_has_required_sections_and_frontmatter():
 
 
 def test_help_and_readme_reference_the_bug_routes():
-    help_text = read("skills/osp-status/references/osp-help.md")
+    help_text = read("skills/osp-status/references/help.md")
     assert "**Bug** [BG]" in help_text
     assert "reproduction" in help_text
     assert "Bug workflow interface" not in help_text

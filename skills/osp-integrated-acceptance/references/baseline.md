@@ -1,4 +1,4 @@
-# OSP Baseline
+# OSP Integrated Acceptance — Baseline
 
 ## Purpose
 

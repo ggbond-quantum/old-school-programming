@@ -7,7 +7,7 @@ supersedes: null
 owner: <role-id>
 created: <yyyy-mm-dd>
 # Optional child keys (child Spec / osp-tickets skeleton only; work_item
-# stays the parent K; see skills/osp-tickets/references/osp-tickets.md):
+# stays the parent K; see skills/osp-tickets/SKILL.md):
 # parent: <K<n>>
 # size: <T-small | T-medium>
 # covers: <parent criterion / ADR / SAD view IDs>

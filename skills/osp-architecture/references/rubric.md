@@ -1,6 +1,6 @@
 # Architecture Review Rubric — 12 Dimensions
 
-Use this table with `references/osp-architecture.md`. The dimension names follow
+Use this table with `../SKILL.md`. The dimension names follow
 `docs/intent/architecture.md`; the report renders them in the client's language.
 
 | # | Dimension | Core question | Evidence to look for | Typical defects | Suggestion pattern |

@@ -113,7 +113,7 @@ tiers below summarize them.
   ADR(s) and a parent Spec; no child Specs. The T-large refactor lane runs
   `osp-refactor` Step 1 discovery before target design; a T-large Bug adds the
   impact analysis to that discovery and records a behavior baseline
-  (`osp-baseline` mode `refactor`). An **MVP** uses this tier and the full
+  (`osp-integrated-acceptance` baseline mode). An **MVP** uses this tier and the full
   document set; its
   SAD is created in bootstrap mode from `templates/sad/` at the product version.
   An MVP never re-grades below T-large.
@@ -211,7 +211,7 @@ A missing hook means the gate is offline; `python scripts/osp_install.py
 ## Work logs
 
 Canonical ledger: `.osp/roles/<id>/worklog.jsonl`, append-only. Schema v2
-(contract: [`skills/osp-workflow/osp-worklog.md`](../skills/osp-workflow/osp-worklog.md)):
+(contract: [`skills/osp-workflow/worklog.md`](../skills/osp-workflow/worklog.md)):
 `date` is a minute-stamp (`YYYY-MM-DDTHH:MM`), `role_id`/`orca_session_id`/
 `worktree_id` are auto-filled by the writer, `commit` carries the artifact
 commit prefix, `evidence` carries the proof, and a non-empty `decision` marks a
@@ -254,9 +254,10 @@ branch merge gate (`scripts/osp_merge_gate.py`). `osp-architecture` reviews
 architecture diagrams and `osp-algorithm` reviews algorithm pseudocode; both
 stop at advice. The other
 `osp-*` skills cover documents, research, review, and role work. Every
-registered `SKILL.md` is a five-section entry (Trigger / Modes / Gates / Stop /
-References); its authoritative full body starts at `references/<owner>.md` and
-may split by topic into further reference documents.
+registered `SKILL.md` carries its own procedure (Trigger / Procedure / optional
+Recipes / Gates / Stop, [ADR 2026-12-16](adr/2026-12-16-inline-skill-procedures.md));
+optional method and route documents live under `references/` and `routes/` with
+filenames that carry no `osp-` prefix.
 `skills/serena` is the optional code-intelligence advisory: with the Serena MCP
 installed, query symbols and references before broad file reads; the fallback is
 file reads + grep, and a missing Serena never blocks a work item.
@@ -323,8 +324,8 @@ SAD/change-TRD writer and merges each skill's delta; `docs/CONTEXT.md` holds the
 domain glossary.
 
 The T-large refactor lane adds `osp-refactor` discovery and execution,
-`osp-baseline` mode `refactor`, `osp-doc-review`, `osp-bug-framing`,
-`osp-propagate`, and `osp-integrated-acceptance`. The lane writes per-K scan
+`osp-integrated-acceptance` (baseline mode and acceptance), `osp-doc-review`,
+`osp-bug-framing`, and `osp-propagate`. The lane writes per-K scan
 artifacts under `.osp/context/scans/`, a change-level TRD, ADR(s) with the
 plain-language summary, and SAD view deltas; structural batches execute on the
 parent branch, the Feature/Bug behavior or fix lands as the final batch, and

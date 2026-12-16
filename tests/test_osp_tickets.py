@@ -3,7 +3,7 @@
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-REF = "skills/osp-tickets/references/osp-tickets.md"
+REF = "skills/osp-tickets/SKILL.md"
 
 
 def read(rel):
@@ -14,9 +14,9 @@ def flat(rel):
     return " ".join(read(rel).split())
 
 
-def test_entry_has_five_sections_and_budgets():
+def test_entry_has_four_sections_and_budgets():
     text = read("skills/osp-tickets/SKILL.md")
-    headings = ["## Trigger", "## Modes", "## Gates", "## Stop", "## References"]
+    headings = ["## Trigger", "## Procedure", "## Gates", "## Stop"]
     positions = [text.find(h) for h in headings]
     assert all(p >= 0 for p in positions), positions
     assert positions == sorted(positions)
@@ -25,8 +25,6 @@ def test_entry_has_five_sections_and_budgets():
         line for line in text.splitlines() if line.startswith("description:")
     )
     assert len(desc.split(":", 1)[1].strip().strip("'").split()) <= 40
-    ref_lines = len(read(REF).splitlines())
-    assert 0 < ref_lines <= 300
 
 
 def test_triggers_cover_the_three_lanes():

@@ -188,7 +188,7 @@ PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM
 ## Dispatch execution (Orca commands)
 
 The execution mechanics for the contracts above, merged from the former
-`osp-triage/references/osp-dispatch.md` (ADR 2026-12-16 follow-up).
+the former `osp-triage` dispatch reference (ADR 2026-12-16 follow-up).
 
 The route lead remains the scheduler; Orca is the transport, never the truth
 source. Every Orca event is written back to `.osp/` files by the sending lead.

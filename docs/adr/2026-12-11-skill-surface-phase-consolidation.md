@@ -12,6 +12,7 @@ created: 2026-12-11
 
 - Date: 2026-12-11
 - Status: accepted (client decision)
+- Amended: decision 2 is superseded by [ADR 2026-12-16 inline skill procedures](2026-12-16-inline-skill-procedures.md); every other decision stands.
 - Amends: [ADR 2026-12-07 skill surface and external tool boundary](2026-12-07-skill-surface-and-external-tool-boundary.md) — decision 1 ("keep every skill") is replaced; every other decision stands. The [2026-12-11 osp-workflow demotion](2026-12-11-demote-osp-workflow-to-contract-directory.md) stands, and its contract directory is reused.
 
 ## Context

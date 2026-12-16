@@ -1,4 +1,4 @@
-"""K104 surface budgets: five sections, line/word limits, references, no duplicate rules."""
+"""Skill surface budgets: entry sections, line/word limits, references, no duplicate rules."""
 
 from __future__ import annotations
 
@@ -10,18 +10,13 @@ REPO = Path(__file__).resolve().parents[1]
 SKILLS = REPO / "skills"
 
 ATOM = {"osp-arm", "osp-board", "osp-status", "osp-why"}
-STEPS_ENTRY = {"osp-problem-definition"}
-HEADINGS = ("## Trigger", "## Modes", "## Gates", "## Stop", "## References")
 # Structural pointers are one shared skeleton, not duplicated rules.
 ALLOW = (
     "## ",
     "|",
     "- shared stage, evidence, review, and commit gates:",
     "- shared stage and gate contract:",
-    "- the full contract (",
-    "- stop at the boundary defined in",
     "- full contract:",
-    "- see boundaries in the full contract.",
     "- teaching and explanation rules:",
     "- document-system contract:",
 )
@@ -47,14 +42,16 @@ def normalized(sentence: str) -> str:
     return " ".join(sentence.split())
 
 
-def test_every_entry_has_the_five_sections_in_order():
+def test_every_entry_has_the_sections_in_order():
     for name, text in entries().items():
-        headings = list(HEADINGS)
-        if name in STEPS_ENTRY:
-            headings[1] = "## Steps"
-        positions = [text.find(heading) for heading in headings]
-        assert all(pos >= 0 for pos in positions), (name, positions)
-        assert positions == sorted(positions), name
+        if name == "serena":
+            continue
+        headings = [line.strip() for line in text.splitlines() if line.startswith("## ")]
+        expected = ["## Trigger", "## Procedure"]
+        if "## Recipes" in headings:
+            expected.append("## Recipes")
+        expected += ["## Gates", "## Stop"]
+        assert headings == expected, (name, headings)
 
 
 def test_entry_line_budgets():
@@ -70,18 +67,27 @@ def test_description_word_budget():
         assert words <= 40, f"{name}: {words} words"
 
 
-def test_body_reference_exists_and_is_bounded():
-    for name in entries():
-        ref = SKILLS / name / "references" / f"{name}.md"
-        assert ref.is_file(), name
-        lines = len(ref.read_text(encoding="utf-8").splitlines())
-        assert lines > 0, name
-        assert lines <= 300, f"{name}: {lines} reference lines"
+def test_no_owner_body_reference_files_remain():
+    for path in SKILLS.glob("*/references/*.md"):
+        assert not path.name.startswith("osp-"), path
+
+
+def test_no_osp_prefixed_reference_names():
+    for path in SKILLS.rglob("*.md"):
+        if path.name == "SKILL.md":
+            continue
+        assert not path.name.startswith("osp-"), path
+
+
+def test_kept_reference_files_are_bounded():
+    for path in SKILLS.glob("*/references/**/*.md"):
+        lines = len(path.read_text(encoding="utf-8").splitlines())
+        assert 0 < lines <= 300, f"{path}: {lines} lines"
 
 
 def test_only_skill_entries_carry_yaml_front_matter():
     for path in list(SKILLS.glob("*/references/**/*.md")) + list(
-            SKILLS.glob("*/routes/**/*.md")):
+            SKILLS.glob("*/routes/**/*.md")) + list(SKILLS.glob("*/triage.md")):
         first = path.read_text(encoding="utf-8").splitlines()[0].strip()
         assert first != "---", path
 
@@ -90,6 +96,11 @@ def test_every_referenced_path_exists():
     for name, text in entries().items():
         for rel in re.findall(r"`((?:\.\./|references/|routes/)[^`]+\.md)`", text):
             assert (SKILLS / name / rel).resolve().is_file(), f"{name}: {rel}"
+        for rel in re.findall(r"`((?:[a-z0-9-]+\.md))`", text):
+            candidate = SKILLS / name / rel
+            if candidate.exists():
+                continue
+            assert not rel.startswith("osp-"), f"{name}: {rel}"
 
 
 def test_no_duplicated_rules_across_entries():

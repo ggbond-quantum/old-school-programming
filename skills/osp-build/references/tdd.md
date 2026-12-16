@@ -2,7 +2,7 @@
 
 TDD is the red → green loop at the core of `osp-build`; this reference makes the
 loop produce tests worth keeping: what a good test is, where tests go, and the
-anti-patterns. `references/osp-build.md` owns the step procedure and loop rules.
+anti-patterns. `../SKILL.md` owns the step procedure and loop rules.
 
 Read `docs/CONTEXT.md` if it exists so test names and interface vocabulary match
 the project's domain language, and respect the ADRs in the area you touch.

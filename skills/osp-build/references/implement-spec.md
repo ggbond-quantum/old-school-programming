@@ -82,7 +82,7 @@ worker lead.
 ## Per-ticket loop
 
 1. Pick a frontier ticket; confirm its brief and seams.
-2. Implement with the `osp-build` TDD loop (`references/osp-tdd.md`), one
+2. Implement with the `osp-build` TDD loop (`references/tdd.md`), one
    vertical slice at a time; in refactor lane mode, use the behavior baseline.
 3. Run typecheck and the ticket's tests; run the full suite when the ticket
    touches shared behavior.

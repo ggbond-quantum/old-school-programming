@@ -3,7 +3,7 @@
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-HELP = REPO / "skills" / "osp-status" / "references" / "osp-help.md"
+HELP = REPO / "skills" / "osp-status" / "references" / "help.md"
 
 WORKFLOWS = ("Feature", "Bug", "Experiment", "MVP")
 REVIEWS = ("Architecture", "Algorithm")

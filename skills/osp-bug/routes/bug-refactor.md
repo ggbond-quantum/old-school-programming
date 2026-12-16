@@ -14,7 +14,7 @@ fix as the final fix tickets (`osp-tickets`). Shared gates live in
 | 2 | framing + parent Spec | pm (worker lead) + client | `osp-bug-framing`; parent Bug Spec from `templates/spec/bug-spec.md`; requirement commit | framing + requirement commit | Yes, once |
 | 3 | refactor discovery | architect | `osp-refactor` Step 1: impact analysis, target-area map, callers, data flow, tests, `file:line` evidence, `## Refactor brief`; Serena when available, else file reads + grep | discovery | No |
 | 4 | target design | architect or algo-designer | Architecture content: `osp-codebase-design` + `osp-architecture-design` + ADR(s) with plain-language summary + SAD/change-TRD deltas. Algorithm content: formal problem, metric, baseline, candidate table + Algorithm Note. `osp-prototype` only when a question cannot be settled on paper | delta | No |
-| 5 | behavior baseline | engineer + architect | `osp-baseline` mode `refactor`: `## Behavior baseline`; the defect path is marked as the known failing signature | baseline | No |
+| 5 | behavior baseline | engineer + architect | `osp-integrated-acceptance` baseline mode (`refactor`): `## Behavior baseline`; the defect path is marked as the known failing signature | baseline | No |
 | 6 | design review | reviewer | `osp-doc-review`: `## Document review` (SAD/ADR/change TRD or Algorithm Note consistency where those documents exist) | design review | No |
 | 7 | target decision | client (PM presents) | One-way target ticket; ADR or Algorithm Note accepted; plain-language summary referenced | decision | Yes |
 | 8 | structural batches | engineer | `osp-implement-spec` refactor mode: expand -> migrate -> contract tickets on the parent branch; the baseline stays green except the known defect path | per batch | No |
@@ -46,8 +46,9 @@ framing -> behavior baseline -> scan -> target design -> design review
      -> post-propagation review -> integrated acceptance -> merge -> writeback -> close
 ```
 
-- **Baseline**: `osp-baseline` mode `refactor` records the behavior contract
-  before the first structural change; a Bug lane marks the known defect path.
+- **Baseline**: the `osp-integrated-acceptance` baseline mode (`refactor`)
+  records the behavior contract before the first structural change; a Bug lane
+  marks the known defect path.
 - **Discovery**: `osp-refactor` Step 1 maps the target area, callers, data
   pipelines, tests, and impact radius with `file:line`; it writes
   `## Refactor brief` and records the Serena path or the file-read fallback.
@@ -88,7 +89,7 @@ Bug-specific rules:
   regressions stay. `osp-tickets` (`../../osp-tickets/SKILL.md`) decides the
   ticket count; a single-root-cause fix stays one batch.
 - P0 containment: the containment revert/fix-forward exception and the
-  re-landing rule are owned by `../references/osp-bug.md`
+  re-landing rule are owned by `../SKILL.md`
   ("P0 containment (Bug)").
 - New user-visible behavior is a `Feature child` (`parent=K<bug>`, `blocked_by`
   the scope-change framing decision), not a child Bug. A root cause that
@@ -123,7 +124,7 @@ Bug-specific rules:
 - Protocol: `../../osp-workflow/protocol.md`
 - Size rubric: `../../osp-triage/triage.md`
 - Refactor method: `../../osp-refactor/SKILL.md`
-- Baseline: `../../osp-integrated-acceptance/references/osp-baseline.md`
+- Baseline: `../../osp-integrated-acceptance/references/baseline.md`
 - Integrated acceptance: `../../osp-integrated-acceptance/SKILL.md`
 - Decomposition: `../../osp-tickets/SKILL.md`
 - Attention tickets: `/osp-attention`

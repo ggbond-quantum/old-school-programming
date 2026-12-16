@@ -16,15 +16,15 @@ the sibling contracts:
 | Task handoff and dispatch: Orca adapter, placement self-check, stage handoff, handoff budget, worker order, presentation, triggers, size-history switching | `dispatch.md` |
 | Git commit gate and commit norms: commit request/flow, worklog timing, commit messages, stage PR, state commits, branch model, merge queue | `delivery-git.md` |
 | Review contract: timing and depth, per-type review matrices, severity, reviewer artifacts | `review.md` |
-| Worklog record contract | `osp-worklog.md` |
+| Worklog record contract | `worklog.md` |
 | Teaching norms | `teaching.md` |
 | Collaboration method | `roundtable.md` |
 
 Type-owned rules keep their owner; this file only points at them: the T-large
 refactor lane gates live in `../osp-feature/routes/feature-refactor.md` and
 `../osp-bug/routes/bug-refactor.md`; Experiment checks/freeze and Experiment
-child handoffs in `../osp-experiment/references/osp-experiment.md`; P0
-containment and Bug child handoffs in `../osp-bug/references/osp-bug.md`.
+child handoffs in `../osp-experiment/SKILL.md`; P0
+containment and Bug child handoffs in `../osp-bug/SKILL.md`.
 
 ## Shared stage pipeline
 
@@ -98,7 +98,7 @@ stage tables; the numbered gates below are shared.
 Order: review gate -> commit batch -> worker-lead done signal -> merge+accept
 ticket -> merge -> writeback -> close. One merge+accept ticket; the client
 approves both in one checkpoint, then the router merges the parent branch.
-Preconditions and gate commands: `skills/osp-pr/references/osp-merge.md`.
+Preconditions and gate commands: `skills/osp-pr/references/merge.md`.
 T-small may batch framing into the same checkpoint; T-medium/T-large keep
 framing separate. A Bug shares merge and acceptance in one ticket at every tier;
 T-small Bugs may batch framing, merge, and acceptance. Never auto-merge; silence

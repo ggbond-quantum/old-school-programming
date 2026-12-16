@@ -43,8 +43,7 @@ def test_roundtable_contract_references_neighbors_without_restating_them():
 
 def test_party_mode_keeps_name_and_gains_effectiveness_mechanisms():
     entry = _read("skills", "osp-party-mode", "SKILL.md")
-    text = entry + "\n" + _read(
-        "skills", "osp-party-mode", "references", "osp-party-mode.md")
+    text = entry
     fields = parse_front_matter(entry)
     assert fields["name"] == "osp-party-mode"
     # Open-ended session rule is preserved verbatim.

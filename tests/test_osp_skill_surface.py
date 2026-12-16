@@ -143,9 +143,9 @@ def test_every_merged_reference_exists_and_is_listed():
     for owner, modes in MERGED.items():
         text = (SKILLS / owner / "SKILL.md").read_text(encoding="utf-8")
         for mode in modes:
-            ref = SKILLS / owner / "references" / f"osp-{mode}.md"
+            ref = SKILLS / owner / "references" / f"{mode}.md"
             assert ref.is_file(), f"{owner}: {ref}"
-            assert f"references/osp-{mode}.md" in text, f"{owner}: {mode}"
+            assert f"references/{mode}.md" in text, f"{owner}: {mode}"
 
 
 def test_triage_dispatch_mode_points_to_the_shared_dispatch_contract():
@@ -158,13 +158,15 @@ def test_triage_dispatch_mode_points_to_the_shared_dispatch_contract():
 
 def test_internal_contracts_live_in_the_shared_directory():
     for name in CONTRACTS:
-        assert (SKILLS / "osp-workflow" / f"osp-{name}.md").is_file(), name
+        assert (SKILLS / "osp-workflow" / f"{name}.md").is_file(), name
         assert not (SKILLS / f"osp-{name}" / "SKILL.md").exists(), name
 
 
-def test_attention_and_watchdog_have_full_references():
+def test_attention_and_watchdog_own_their_contracts():
     for name in ("osp-attention", "osp-watchdog"):
-        assert (SKILLS / name / "references" / f"{name}.md").is_file(), name
+        text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+        assert "## Procedure" in text and "## Stop" in text, name
+        assert not (SKILLS / name / "references" / f"osp-{name}.md").exists(), name
 
 
 def test_removed_skills_are_gone():
