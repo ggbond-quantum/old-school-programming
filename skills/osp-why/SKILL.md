@@ -10,7 +10,7 @@ Explain what the AI did, what a block means, re-pitch a message, or answer a ter
 ## Trigger
 
 - Explain what the AI did, what a block means, re-pitch a message, or answer a term or concept question from docs/CONTEXT.md in beginner-friendly language
-- Use term lookup when the user asks what a word or concept means; propose a glossary delta when the term is missing.
+- Use term lookup when the user asks what a word or concept means; triage missing terms and propose a glossary delta only for project terms.
 - See Boundaries in the full contract.
 
 ## Modes

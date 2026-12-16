@@ -12,10 +12,19 @@ When the user asks what a term or concept means ("what does X mean",
 3. **Ambiguous or multi-context.** If the term has more than one meaning, or
    the project has bounded contexts, list the contexts and ask which one the
    user means. Never guess.
-4. **Missing term.** Explain it in plain words, say that it is not in the
-   glossary, and propose a glossary delta with three fields: **Term**,
+4. **Missing term — triage first.** Decide whether the term is
+   **project-specific** (an OSP concept, or an industry term used in this
+   project with a special meaning) or **industry-general** (a standard
+   industry term with no project-specific meaning). When unsure, ask the
+   user which sense they mean; never guess.
+5. **Industry-general term.** Answer from general knowledge in plain words.
+   Say it is a general industry term, not a project glossary entry. Do not
+   propose a glossary delta. If the project uses the term with a special
+   meaning, that meaning is project-specific and goes to step 6.
+6. **Project-specific term.** Explain it in plain words, say that it is not
+   in the glossary, and propose a glossary delta with three fields: **Term**,
    **Definition**, **Avoid**. Wait for explicit approval before writing it.
-5. **Explain-only.** Term lookup never edits `docs/CONTEXT.md`, never modifies
+7. **Explain-only.** Term lookup never edits `docs/CONTEXT.md`, never modifies
    files, never regenerates code, and never opens or moves a ticket. The delta
    is written only after the user says to add it.
 

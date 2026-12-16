@@ -53,6 +53,18 @@ def test_teaching_contract_links_term_lookup_to_osp_why():
     assert "glossary delta" in text
 
 
+def test_missing_terms_triage_general_vs_project():
+    text = " ".join(read(TERM).split()).lower()
+    assert "industry-general" in text
+    assert "project-specific" in text
+    assert "general knowledge" in text
+    assert "do not propose a glossary delta" in text
+    entry = read(WHY / "SKILL.md").lower()
+    assert "only for project terms" in entry
+    teaching = " ".join(read(REPO / "skills" / "osp-workflow" / "teaching.md").split()).lower()
+    assert "term-lookup triage" in teaching
+
+
 def test_term_reference_is_within_the_reference_budget():
     assert TERM.is_file()
     assert len(read(TERM).splitlines()) <= 300
