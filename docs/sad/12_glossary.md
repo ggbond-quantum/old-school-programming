@@ -76,3 +76,5 @@ terms.
 | **Merged reference** | The unchanged body of an absorbed skill at `skills/<owner>/references/<skill>.md`, listed in the owner's merged-reference table. |
 | **Internal contract** | A mechanism document under `skills/osp-workflow/` (attention, watchdog, worklog, extension) loaded by path and not registered as a skill. |
 | **Phase label** | The bracketed phase prefix on every registered description (`Requirements & product`, `Process & team`, `Design & refactoring`, `Testing & quality`). |
+| **Decomposition decision** | The PM's `osp-tickets` call before the implement dispatch: slice or not, slice validity, coverage, and ordering. Outputs child Spec skeletons (`parent: K<n>`) or behavior tickets in the parent Spec; execution stays with `osp-implement-spec`/`osp-build`. |
+| **Slice / behavior ticket** | One independent delivery unit inside a work item: a narrow complete path with its own criteria and verification, fitting one fresh builder context. Each slice's engineer handoff opens its own fresh window in the item worktree; never a per-slice K number, branch, or worktree. |
