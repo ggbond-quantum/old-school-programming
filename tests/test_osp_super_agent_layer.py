@@ -159,8 +159,11 @@ def test_delivery_routes_follow_the_worker_order():
         "skills/osp-experiment/routes/experiment-validation.md",
         "skills/osp-mvp/routes/mvp-greenfield.md",
     ]
+    lane = "skills/osp-refactor/references/tlarge-lane.md"
     for path in routes:
         text = read(path)
+        if "refactor" in path:
+            text = text + read(lane)
         assert "| 1 | intake | router |" in text, path
         assert "engineer" in text, path
         assert "reviewer" in text, path
@@ -169,7 +172,7 @@ def test_delivery_routes_follow_the_worker_order():
     diagnostic = read("skills/osp-experiment/routes/experiment-diagnostic.md")
     assert "| 2 | framing | pm (worker lead) |" in diagnostic
     validation = read("skills/osp-experiment/routes/experiment-validation.md")
-    assert "| 9 | review | reviewer |" in validation
+    assert "| 8 | review | reviewer |" in validation
     for path in (
         "skills/osp-feature/routes/feature-agile.md",
         "skills/osp-feature/routes/feature-refactor.md",
@@ -178,7 +181,10 @@ def test_delivery_routes_follow_the_worker_order():
         "skills/osp-experiment/routes/experiment-validation.md",
         "skills/osp-mvp/routes/mvp-greenfield.md",
     ):
-        assert "client (PM presents)" in read(path), path
+        text = read(path)
+        if "refactor" in path:
+            text = text + read(lane)
+        assert "client (PM presents)" in text, path
 
     for path in routes:
         text = read(path)

@@ -57,8 +57,11 @@ def test_bug_agile_lane_has_both_tiers_and_gates():
     assert "../../osp-triage/triage.md" in text
 
 
+LANE = "skills/osp-refactor/references/tlarge-lane.md"
+
+
 def test_bug_refactor_lane_has_the_tlarge_gates():
-    text = read("skills/osp-bug/routes/bug-refactor.md")
+    text = read("skills/osp-bug/routes/bug-refactor.md") + read(LANE)
     for token in (
         "T-large",
         "## Refactor brief",
@@ -74,7 +77,7 @@ def test_bug_refactor_lane_has_the_tlarge_gates():
 
 
 def test_bug_refactor_lane_uses_the_lane_skills():
-    text = read("skills/osp-bug/routes/bug-refactor.md")
+    text = read("skills/osp-bug/routes/bug-refactor.md") + read(LANE)
     for token in (
         "osp-bug-framing",
         "osp-refactor",

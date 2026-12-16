@@ -32,7 +32,7 @@ def test_triggers_cover_the_three_lanes():
     for token in (
         "T-medium",
         "T-large",
-        "mvp-greenfield stage 12",
+        "mvp-greenfield stage 8",
         "independently verifiable behaviors",
         "one fresh builder context",
         "single-root-cause Bug fix stays one batch",

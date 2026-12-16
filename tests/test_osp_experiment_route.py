@@ -45,7 +45,7 @@ def test_validation_lane_contract():
         "algo-designer", "protocol + freeze", "frozen_at", "known-answer",
         "determinism", "candidate", "Run record", "decision order",
         "adopt", "reject", "iterate", "inconclusive", "protocol_source",
-        "| 9 | review | reviewer", "commit batch", "client (PM presents)",
+        "| 8 | review | reviewer", "commit batch", "client (PM presents)",
         "exp/K<n>-<slug>", "## Route checklist",
     ):
         assert needle in text

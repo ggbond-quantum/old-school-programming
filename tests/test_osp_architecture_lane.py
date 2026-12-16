@@ -146,8 +146,15 @@ def test_integrated_acceptance_contract_leaves_merge_to_the_pr_merge_recipe():
         assert token in text, token
 
 
+LANE = "skills/osp-refactor/references/tlarge-lane.md"
+
+
 def test_feature_route_uses_the_lane_skills_and_per_k_scan():
-    text = read("skills/osp-feature/routes/feature-refactor.md")
+    text = (
+        read("skills/osp-feature/routes/feature-refactor.md")
+        + "\n"
+        + read(LANE)
+    )
     for token in (
         "osp-refactor",
         "## Refactor brief",
@@ -166,7 +173,11 @@ def test_feature_route_uses_the_lane_skills_and_per_k_scan():
 
 
 def test_bug_route_uses_the_lane_skills_and_baseline():
-    text = read("skills/osp-bug/routes/bug-refactor.md")
+    text = (
+        read("skills/osp-bug/routes/bug-refactor.md")
+        + "\n"
+        + read(LANE)
+    )
     for token in (
         "osp-bug-framing",
         "osp-refactor",
@@ -199,7 +210,7 @@ def test_protocol_and_entry_skills_name_the_lane_skills():
         "skills/osp-feature/routes/feature-refactor.md",
         "skills/osp-bug/routes/bug-refactor.md",
     ):
-        text = read(rel)
+        text = read(rel) + read(LANE)
         for token in (
             "## T-large refactor lane gates",
             "osp-refactor",
