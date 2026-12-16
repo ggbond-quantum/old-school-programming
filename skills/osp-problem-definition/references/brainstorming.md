@@ -2,15 +2,13 @@
 
 ## Purpose
 
-Build the complete picture of a request before any question reaches the client.
-The agent fills what it can from the request and the repository, asks only what
-it cannot, and never asks the client to speak engineering.
+Build the complete picture before any question reaches the client: fill what
+the request and repository answer, ask only the rest, in plain language.
 
 ## When / When not
 
-Use as step 1 of problem definition, at a new-project kickoff, or when a request
-is too vague to specify. Do not use it to generate feature options, reproduce a
-bug, decide architecture, or look up a fact; route those to their work types.
+Step 1 of problem definition, a new-project kickoff, or a request too vague
+to specify. Not for feature options, bugs, architecture, or fact lookup.
 
 ## The six dimensions
 
@@ -25,42 +23,35 @@ bug, decide architecture, or look up a fact; route those to their work types.
 
 ## Non-technical rules
 
-1. Start with the person and the situation; technical questions come later.
-2. Gloss every term the first time it appears.
-3. For a technical choice, offer two or three options with one recommendation
-   and one sentence of cost. If the client says "I do not know", take the
-   recommendation and tag `[ASSUMPTION]`; do not ask twice.
-4. Express a parameter as a consequence: not "QPS 1000" but "1,000 people click
-   at once and the page must answer within two seconds".
-5. Ask at most four questions per exchange, one dimension at a time.
-6. For an existing project, read the repository first and cite `file:line`; ask
-   only about gaps or conflicts with the code.
-7. Never ask the client to pick a language or an algorithm; propose a default
-   and explain the consequence of changing it later.
+1. Person and situation first; gloss every term at first use.
+2. A technical choice: two or three options, one recommendation, one sentence
+   of cost. "I do not know" → take the recommendation, tag `[ASSUMPTION]`;
+   do not ask twice.
+3. Parameters as consequences: not "QPS 1000" but "1,000 people click at once
+   and the page answers within two seconds".
+4. At most four questions per exchange, one dimension at a time.
+5. Existing project: read the repository first, cite `file:line`; ask only
+   about gaps or conflicts.
+6. Never ask the client to pick a language or algorithm; propose a default
+   and the consequence of changing it later.
 
 ## Procedure
 
-1. Read the request, the living PRD, the repository, and
-   `.osp/capabilities.md`.
-2. Fill the six dimensions internally; mark each answered by evidence, needs the
+1. Read the request, living PRD, repository, and `.osp/capabilities.md`.
+2. Fill the six dimensions internally; mark each: evidence, needs the
    client, or `N/A` with a reason.
-3. Ask the "needs the client" items, one dimension at a time, with a
-   recommendation.
-4. Record answers, evidence, and assumptions in `problem-definition.md`; append
-   the exchange to `note.md`.
-5. Hand the remaining items to the grill as its frontier.
+3. Ask the "needs the client" items with a recommendation; record answers,
+   evidence, assumptions in `problem-definition.md`; append the exchange to
+   `note.md`; hand remaining items to the grill.
 
-Tier behavior: T-small compresses to who/situation, success signal, scope, and
-the one constraint that matters, inferring the rest with `[ASSUMPTION]` tags;
-T-medium/T-large walk all six dimensions, and T-large also checks integration,
-data governance, and compliance explicitly.
+Tiers: T-small compresses to who/situation, success signal, scope, and the
+one constraint that matters, inferring the rest with `[ASSUMPTION]`;
+T-medium/T-large walk all six; T-large also checks integration, data
+governance, and compliance explicitly.
 
 ## Output and boundaries
 
-A six-dimension draft with a source per claim, an `[ASSUMPTION]` per inference
-the client could not judge, and the frontier list for the grill.
-
-- No feature ideation, no document writing, and no invented facts.
-- No technical question before the user and the situation are clear.
-- No dimension filled silently: every entry is evidence, a client answer, or a
-  tagged assumption.
+A six-dimension draft with a source per claim, an `[ASSUMPTION]` per
+unjudgeable inference, and the frontier list for the grill. No feature
+ideation, document writing, or invented facts; no technical question before
+the user and situation are clear.

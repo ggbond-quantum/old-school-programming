@@ -2,17 +2,17 @@
 
 ## Overview
 
-Actively build and sharpen the project's domain model as the design proceeds.
-Challenge terms, invent edge-case scenarios, and write the glossary the moment
-a term crystallises. Merely reading `CONTEXT.md` for vocabulary is not this
-skill; this skill is for changing the model.
+Actively build and sharpen the domain model as design proceeds: challenge
+terms, invent edge-case scenarios, write the glossary the moment a term
+crystallises. Reading `CONTEXT.md` for vocabulary is not this skill.
 
 ## File structure
 
-- `docs/CONTEXT.md` — the glossary and bounded contexts.
-- `CONTEXT-MAP.md` at the repository root — only when the project has more than
-  one bounded context; it points to each context's `CONTEXT.md`.
-- Create files lazily: only when the first term or the second context exists.
+- `docs/CONTEXT.md` — glossary and bounded contexts; a glossary only, not a
+  spec, scratch pad, or decision store.
+- `CONTEXT-MAP.md` at the repository root — only with more than one bounded
+  context; points to each context's `CONTEXT.md`.
+- Create files lazily: first term or second context.
 
 ```markdown
 # Context
@@ -25,62 +25,42 @@ skill; this skill is for changing the model.
 <Only when the project has more than one; link each context.>
 ```
 
-`CONTEXT.md` is a glossary only. It is not a spec, a scratch pad, or a
-repository for implementation decisions.
-
 ## During the session
 
-- **Challenge against the glossary.** If a term conflicts with
-  `CONTEXT.md`, call it out and ask which meaning is correct.
-- **Sharpen fuzzy language.** Propose a precise canonical term; name the
-  alternatives it replaces.
-- **Discuss concrete scenarios.** Invent edge cases that force precision about
-  where one concept ends and another begins.
-- **Cross-reference the code.** If the code disagrees with the stated model,
-  surface the contradiction and ask which is right.
-- **Update `docs/CONTEXT.md` inline.** Do not batch term resolutions; capture
-  them as they happen.
-- **Offer an ADR sparingly.** Only when the decision is hard to reverse,
-  surprising without context, and the result of a real trade-off.
+- Challenge terms that conflict with `CONTEXT.md`; ask which meaning is right.
+- Sharpen fuzzy language: propose one canonical term, name the alternatives.
+- Invent edge-case scenarios that force precision at concept boundaries.
+- Surface code/model contradictions and ask which is right.
+- Update `docs/CONTEXT.md` inline, never batched.
+- Offer an ADR only when hard to reverse, surprising without context, and a
+  real trade-off.
 
 ## OSP output
 
-- `docs/CONTEXT.md` — glossary and bounded contexts.
-- `docs/sad/12_glossary.md` — a **Glossary / bounded contexts** delta.
-- `docs/sad/08_crosscutting_concepts.md` — naming rules when the domain fixes
-  them.
-- `docs/trd/<date>-<change>.md` — change-level technical requirements when the
-  change needs one.
-- `docs/adr/<date>-<slug>.md` — a hard-to-reverse domain decision.
-
-The SAD delta is merged by the architect in `osp-architecture-design`; one
-writer per SAD file.
+- `docs/CONTEXT.md`; `docs/sad/12_glossary.md` (glossary/bounded-contexts
+  delta); `docs/sad/08_crosscutting_concepts.md` (naming rules);
+  `docs/trd/<date>-<change>.md`; `docs/adr/<date>-<slug>.md` for a
+  hard-to-reverse domain decision.
+- The architect merges the SAD delta in `osp-architecture-design`; one writer
+  per SAD file.
 
 ## Procedure
 
-1. Read the problem definition, PRD, UX flows, ADRs, and the relevant code.
-2. List the terms that carry load in the problem or the design.
-3. Resolve conflicts and fuzzy terms with the client; test them with scenarios.
-4. Write or update `docs/CONTEXT.md`.
-5. Write the TRD glossary delta and the naming rules when relevant.
-6. Offer an ADR only when the three conditions hold.
-7. Return the glossary, the delta, and the open questions.
+1. Read the problem definition, PRD, UX flows, ADRs, and relevant code.
+2. List the load-bearing terms; resolve conflicts and fuzzy terms with the
+   client using scenarios.
+3. Write or update `docs/CONTEXT.md`, the glossary delta, and naming rules.
+4. Offer an ADR only when the three conditions hold; return the glossary,
+   delta, and open questions.
 
 ## Boundaries
 
-- No implementation details, no spec, no scratch pad in `CONTEXT.md`.
-- No module interface design or architecture spine; those belong to
-  `osp-codebase-design` and `osp-architecture-design`.
-- No code changes.
+- No implementation details, spec, or scratch pad in `CONTEXT.md`.
+- No module interfaces or architecture spine; no code changes.
 - No invented terms or definitions; ask the client.
 
 ## Done and evidence
 
-- Every load-bearing term has one canonical entry and explicit alternatives to
-  avoid.
-- The glossary is consistent with the PRD and the code, or the conflict is an
-  open question.
-- `docs/CONTEXT.md` and the TRD glossary delta exist.
-- A domain ADR exists only when the three conditions held.
-- Evidence: the glossary path, the delta path, the ADR list, and the conflicts
-  resolved or left open.
+- Every load-bearing term has one canonical entry and explicit alternatives.
+- The glossary matches the PRD and code, or the conflict is an open question.
+- Evidence: glossary path, delta path, ADR list, conflicts resolved or open.
