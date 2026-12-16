@@ -55,8 +55,7 @@ def test_pm_role_is_the_delivery_worker_lead():
         "single delivery-route client interface",
         "requirement commit",
         "post-review commit batch",
-        "at most twice per stage",
-        "one convergence pass",
+        "Stage convergence and handoff budget",
         "done signal",
     ):
         assert token in pm, token

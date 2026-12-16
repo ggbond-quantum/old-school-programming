@@ -52,11 +52,9 @@ def test_problem_definition_marks_the_t_medium_baseline():
     assert "convergence" in text
 
 
-def test_worker_lead_enforces_the_handoff_budget():
+def test_worker_lead_points_at_the_handoff_budget_owner():
+    # K138: the full budget lives in dispatch.md (asserted above); the worker
+    # lead keeps a one-line pointer, not a second copy.
     text = flat("roles/pm/SKILL.md")
-    for token in (
-        "at most twice per stage",
-        "batched revision",
-        "one convergence pass",
-    ):
-        assert token in text, token
+    assert "skills/osp-workflow/dispatch.md" in text
+    assert "Stage convergence and handoff budget" in text

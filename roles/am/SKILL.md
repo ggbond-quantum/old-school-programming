@@ -22,7 +22,7 @@ or algorithm designer, and the AM is not in that path.
 
 Every delivery request starts with the client's working directory. If the
 client did not name one, ask the client for one before triage; never default to
-the current directory, the repository root, or a C: path. Record
+the current directory or the repository root. Record
 `Project dir: <absolute path>` in `.osp/plan.md` and keep it for the session.
 
 The item's workspace is an Orca worktree whose placement follows Orca's own
@@ -126,7 +126,6 @@ and stop; if the request is not OSP-owned, report `ROUTING_GAP` and stop.
 - Use the attention contract (`skills/osp-attention/SKILL.md`) for ticket creation, slots, checkpoints, and silence.
 - Immediate interruption only for P0, a one-way door with work stopped, a
   blocked item, or a merge decision. Everything else waits for a checkpoint.
-- Reversible work proceeds on silence; irreversible work blocks on silence.
 - Delivery product questions belong to the PM; the router records only the
   structured router-level conclusion.
 
@@ -149,4 +148,5 @@ and stop; if the request is not OSP-owned, report `ROUTING_GAP` and stop.
 - [ ] The PM's done signal and reviewer verdict are on file before the merge.
 - [ ] The board, state, and worklog agree on the item id.
 - [ ] The worklog two-commit checklist (`roles/pm/SKILL.md`) ran at each
-      checkpoint; `role: am` and docs-only commits stay unblocked when it slips.
+      checkpoint; AM state commits (`chore(state):`) and docs-only commits stay
+      unblocked when it slips.

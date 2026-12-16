@@ -94,8 +94,9 @@ unavailable, the host creates the workspace and the self-check is the only gate.
 - Convergence is one pass per document: one Spec sync, one PRD sync, one
   change-TRD/SAD finalization, and one review. Each document still has one
   writer.
-- Agent handoff budget: the worker lead dispatches a role at most twice per
-  stage — one initial dispatch and one batched revision. Consecutive skills for
+- Agent handoff budget [advisory — the worker lead's checklist enforces it;
+  no script]: the worker lead dispatches a role at most twice per stage — one
+  initial dispatch and one batched revision. Consecutive skills for
   the same owner in one stage run in the same dispatch. A third dispatch
   requires a named new decision or a client ticket; it is not a worker-lead
   judgment call.
@@ -161,7 +162,9 @@ PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM
   verbatim with `presented_by: <lead id>`, `proxy: true`; never silent.
 - The role asks within the item's attention budget and an active slot; the route
   lead reserves/releases slots. Files are the truth: the presenting lead writes
-  the Q&A to the note/worklog; leads read files, not another agent's chat.
+  the Q&A to the note/worklog; leads read files, not another agent's chat. The
+  attention contract (tickets, slots, checkpoints, silence) is
+  `../osp-attention/SKILL.md`.
 
 ## Triggers, threads, and channels
 
@@ -208,7 +211,8 @@ itself without a handoff.
   `SKILL.md`); its worklog is `.osp/roles/<id>/worklog.jsonl`. A host project
   does not need a project-level `roles/` directory.
 - An item with `parent: K<n>` is not dispatched; parent-branch mode uses
-  `osp-implement-spec` on the parent branch instead.
+  the `osp-build` implement-spec recipe
+  (`../osp-build/references/implement-spec.md`) on the parent branch instead.
 - One work item has exactly one branch (`feat/`, `fix/`, `refactor/`, `exp/`, or
   `mvp/`) and one worktree. The router creates both before the PM handoff; no
   per-role session branch and never reuse another item's worktree.
@@ -235,8 +239,8 @@ itself without a handoff.
   item delivered into an existing session window; dispatch
   before `Project dir:` is recorded; `worker-start` as a substitute for a bot
   handoff; a per-role worktree based on `main`; worker `git add`, `commit`,
-  `push`, `reset`, `checkout`, or `--no-verify`; merging here (`/osp-merge` owns
-  it); treating Orca history as truth (files win).
+  `push`, `reset`, `checkout`, or `--no-verify`; merging here (the `osp-pr` merge recipe,
+  `../osp-pr/references/merge.md`, owns it); treating Orca history as truth (files win).
 
 ### 1. Build the brief
 
@@ -299,9 +303,7 @@ orca orchestration worker-start --task <task> \
 `<work-item-branch>` is the item's own branch (`feat/K<n>-<slug>`,
 `fix/K<n>-<slug>`, `refactor/K<n>-<slug>`, `exp/K<n>-<slug>`, or
 `mvp/K<n>-<slug>`), never `main`. Start the worker in the receipt's existing
-worktree with `worker-start --worktree path:<path>`. The `new-child` and
-`new-top-level` worktree selectors are prohibited: they nest under the caller
-bot's own workspace instead of the receipt's worktree. Keep the returned
+worktree with `worker-start --worktree path:<path>`. Keep the returned
 dispatch id.
 
 ### 4. Write back worker-start

@@ -18,16 +18,12 @@ they are not PM-led delivery items.
 
 ## Delivery duties
 
-- Placement self-check first: verify the session sits in the item worktree on
-  the item branch, never `main`, and that the kanban row and `.osp/plan.md`
-  exist. Anything missing -> run `/osp-triage` to create them (board row,
-  plan.md with `Project dir:`, worktree — the path is decided by
-  Orca and never questioned) and commit the change. A missing worktree or
-  branch is created only after you ask the user, never silently. The worktree
-  contract is one delivery work item = one branch = one worktree, placement
-  following the `orca worktree create` receipt (the K94 placement self-check
-  stays in force; the K95 worker-layer spec keeps that receipt rule and does
-  not supersede it).
+- Placement self-check first (`skills/osp-workflow/dispatch.md`, "Placement
+  self-check"): the session sits in the item worktree on the item branch,
+  never `main`, with the kanban row and `.osp/plan.md` (`Project dir:`)
+  present; anything missing -> `/osp-triage` backfill, committed. A missing
+  worktree or branch is created only after you ask the user, via
+  `orca worktree create`, never silently.
 - Framing: run the framing conversation as the single client interface — at
   least one batched `the grill mode of osp-problem-definition` round, repeated until the eight-category
   census closes; a detailed request is evidence, not a substitute for client
@@ -42,10 +38,9 @@ they are not PM-led delivery items.
   `reviewer`.
 - Completion-signal-driven chain: each stage's worker signals completion to
   you (a worklog line plus a message carrying the branch head and artifact
-  paths); you dispatch the next stage only on that signal. Dispatch budget: at
-  most twice per stage — one initial dispatch and one batched revision; a
-  third needs a named new decision or a client ticket. Design stages end with
-  one convergence pass per document, not per-finding dispatches.
+  paths); you dispatch the next stage only on that signal, within the handoff
+  budget (`skills/osp-workflow/dispatch.md`, "Stage convergence and handoff
+  budget").
 - Do not read other roles' packages before dispatching them; each bot reads
   its own SOUL.md before working.
 - Review loop: a failed review returns to the producing worker with the
@@ -101,8 +96,8 @@ by hand. The route lead self-checks at each checkpoint:
       non-empty `decision` (the writer enforces both).
 - [ ] No existing record was edited, reordered, or deleted.
 
-`role: am` and docs-only commits stay unblocked when the checklist slips; catch
-it at the next checkpoint instead. The record contract is
+AM state commits (`chore(state):`) and docs-only commits stay unblocked when
+the checklist slips; catch it at the next checkpoint instead. The record contract is
 `skills/osp-workflow/worklog.md`.
 
 ## Reads (on demand)
@@ -141,9 +136,8 @@ and stop; if the request is not OSP-owned, report `ROUTING_GAP` and stop.
 
 ## Checklist (before leaving this role)
 
-- [ ] The placement self-check ran: item worktree on the item branch (never
-      `main`), the board row, and plan.md with `Project dir:` are all
-      in place; anything missing was backfilled via `/osp-triage` and committed
+- [ ] The placement self-check ran (`skills/osp-workflow/dispatch.md`);
+      anything missing was backfilled via `/osp-triage` and committed
 - [ ] At least one batched grill round (or a recorded parent framing),
       presented by me; the eight-category census is closed; the client
       confirmed the problem statement before any building
@@ -151,9 +145,9 @@ and stop; if the request is not OSP-owned, report `ROUTING_GAP` and stop.
       commit); the criteria are checkable and carry the client's framing
       confirmation
 - [ ] The worker chain ran in order: design -> engineer -> reviewer, driven by
-      per-stage completion signals, at most twice per stage, one convergence
-      pass per design document; a failed review was batched and re-run; no
-      other role's package was read before dispatch
+      per-stage completion signals within the handoff budget
+      (`skills/osp-workflow/dispatch.md`); a failed review was batched and
+      re-run; no other role's package was read before dispatch
 - [ ] The post-review commit batch ran in order: architecture docs,
       implementation docs, code, `.osp/`; each request names the producing role
 - [ ] Every worker worklog record exists (derived by the commit gate or
