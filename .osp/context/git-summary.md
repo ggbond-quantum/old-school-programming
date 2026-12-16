@@ -1,5 +1,9 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `be97579` (2026-12-16) chore(board): close K126
+- `6c64edd` (2026-12-16) refactor(osp): make Orca the only execution transport
+- `bd8f68a` (2026-12-16) docs(osp-workflow): name the PM as the worker layer's sole dispatcher
+- `79def70` (2026-12-16) refactor(osp-workflow): fold osp-dispatch execution into dispatch.md
 - `257f98a` (2026-12-16) refactor(osp-workflow): reorganize shared contracts into one theme per file
 - `e726431` (2026-12-16) chore: refresh osp context digests for osp-tickets
 - `fcdf4f2` (2026-12-16) docs(sad): write back osp-tickets decision to views 05/09/12
@@ -16,9 +20,5 @@
 - `2ed0a1d` (2026-12-15) fix(pr): allow sign-off without review and use the primary document
 - `89d64f8` (2026-12-15) fix(acceptance): scope acceptance and propagation to documents in use
 - `d94a816` (2026-12-15) fix(workflow): scope review gates to what the project uses
-- `e4115fd` (2026-12-15) fix(roles): read role packages from the OSP bundle
-- `d0278bd` (2026-12-15) fix(review): scope reviews to opted-in conventions
-- `bd6a262` (2026-12-14) docs(release): move the SAD and PRD to 0.5.1
-- `888ea73` (2026-12-14) chore(release): bump the shipped version to 0.5.1
 
-> Total commits: 573. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 577. This file is a pointer-style digest; it does not replace git itself.
