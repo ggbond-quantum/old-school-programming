@@ -3,7 +3,7 @@ name: osp-correct-course
 description: '[Process & team] Assess a major mid-execution change, record the ADR, amend the active Spec, and block the affected board row. Not for a small fix, a new feature, or an open diagnosis.'
 ---
 
-# Correct Course (OSP)
+# Correct Course
 
 Manage a significant change without losing the evidence trail.
 
