@@ -2,13 +2,13 @@
 id: prd-2026-12-06-old-school-programming-index
 type: prd
 version: 0.2.0
-applies_to: 0.5.1
+applies_to: 0.6.0
 ---
 
 # Product Requirements Document — Old-School Programming (OSP)
 
 - Status: living overview (current product intent, not a dated snapshot; update in place)
-- Applies to: OSP 0.5.1
+- Applies to: OSP 0.6.0
 - Owner: `pm`; updates run through the `osp-prd` skill and add one revision-history row.
 
 ## Product

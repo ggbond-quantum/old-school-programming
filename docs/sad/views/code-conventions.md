@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.5.1
-applies_to: 0.5.1
+version: 0.6.0
+applies_to: 0.6.0
 ---
 
 # Code conventions — naming
