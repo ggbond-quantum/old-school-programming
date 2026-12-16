@@ -14,8 +14,8 @@ Decision record: [ADR 2026-12-16](../../../docs/adr/2026-12-16-osp-tickets-decom
   (`../../osp-build/references/osp-implement-spec.md`).
 - TDD, route sizing, and parent-branch mode stay in `osp-build`.
 - Size rubrics and MVP child caps stay in `osp-triage` and the MVP route.
-- Dispatch mechanics stay in the osp-dispatch contract
-  (`../../osp-triage/references/osp-dispatch.md`).
+- Dispatch mechanics stay in the shared dispatch contract
+  (`../../osp-workflow/dispatch.md`).
 
 ## When to run
 
@@ -92,5 +92,6 @@ lane gates in `../../osp-feature/routes/feature-refactor.md` and
 - No new client gate: existing framing/decision tickets carry any client
   question the decision surfaces.
 - Stop at the decision. Implementation belongs to `osp-build` /
-  `osp-implement-spec`; dispatch execution belongs to the lead's osp-dispatch
-  contract; size re-grade belongs to `osp-triage`.
+  `osp-implement-spec`; dispatch execution belongs to the shared dispatch
+  contract (`../../osp-workflow/dispatch.md`); size re-grade belongs to
+  `osp-triage`.

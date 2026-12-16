@@ -14,7 +14,7 @@ The PM's decomposition-decision skill: when to slice, slice validity, and the wi
   mvp-greenfield stage 12.
 - Not for ticket-graph execution (`osp-implement-spec`), size grading
   (`osp-triage`), TDD and route sizing (`osp-build`), or dispatch mechanics
-  (the osp-dispatch contract).
+  (the shared dispatch contract, `../osp-workflow/dispatch.md`).
 
 ## Modes
 

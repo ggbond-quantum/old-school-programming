@@ -59,7 +59,6 @@ MERGED = {
         "brainstorming",
         "repeat",
     ),
-    "osp-triage": ("dispatch",),
     "osp-board": ("sprint-planning",),
     "osp-pr": ("merge",),
     "osp-init": ("bootstrap", "project-context", "customize"),
@@ -70,7 +69,7 @@ MERGED = {
 }
 
 CONTRACTS = ("worklog",)
-REMOVED = ("osp-doc", "osp-product-brief", "osp-prfaq", "osp-ux")
+REMOVED = ("osp-doc", "osp-product-brief", "osp-prfaq", "osp-ux", "osp-dispatch")
 
 TRIGGERS = {
     "osp-algorithm": ("algorithm", "pseudocode", "complexity"),
@@ -147,6 +146,14 @@ def test_every_merged_reference_exists_and_is_listed():
             ref = SKILLS / owner / "references" / f"osp-{mode}.md"
             assert ref.is_file(), f"{owner}: {ref}"
             assert f"references/osp-{mode}.md" in text, f"{owner}: {mode}"
+
+
+def test_triage_dispatch_mode_points_to_the_shared_dispatch_contract():
+    """The dispatch execution mechanics merged into osp-workflow/dispatch.md."""
+    text = (SKILLS / "osp-triage" / "SKILL.md").read_text(encoding="utf-8")
+    assert "../osp-workflow/dispatch.md" in text
+    assert (SKILLS / "osp-workflow" / "dispatch.md").is_file()
+    assert not (SKILLS / "osp-triage" / "references" / "osp-dispatch.md").exists()
 
 
 def test_internal_contracts_live_in_the_shared_directory():

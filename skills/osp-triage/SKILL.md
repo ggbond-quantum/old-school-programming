@@ -17,7 +17,7 @@ Triage a request into a work item, then dispatch an approved brief to the PM or 
 | Mode | Reference |
 |---|---|
 | full | `references/osp-triage.md` |
-| dispatch | `references/osp-dispatch.md` |
+| dispatch | `../osp-workflow/dispatch.md` (Dispatch execution) |
 
 ## Gates
 

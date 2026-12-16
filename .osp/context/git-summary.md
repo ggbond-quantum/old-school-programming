@@ -1,5 +1,6 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `257f98a` (2026-12-16) refactor(osp-workflow): reorganize shared contracts into one theme per file
 - `e726431` (2026-12-16) chore: refresh osp context digests for osp-tickets
 - `fcdf4f2` (2026-12-16) docs(sad): write back osp-tickets decision to views 05/09/12
 - `ee289cb` (2026-12-16) test: cover osp-tickets contract, routing, and surface registry
@@ -19,6 +20,5 @@
 - `d0278bd` (2026-12-15) fix(review): scope reviews to opted-in conventions
 - `bd6a262` (2026-12-14) docs(release): move the SAD and PRD to 0.5.1
 - `888ea73` (2026-12-14) chore(release): bump the shipped version to 0.5.1
-- `7239f2b` (2026-12-14) fix(checks): scope automatic checks to opted-in conventions
 
-> Total commits: 572. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 573. This file is a pointer-style digest; it does not replace git itself.

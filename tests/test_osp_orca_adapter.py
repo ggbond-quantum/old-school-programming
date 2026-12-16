@@ -53,9 +53,9 @@ def test_pm_has_one_flow_and_no_relay_router_section():
 
 def test_am_and_dispatch_use_the_orca_handoff():
     am = read(ROLES / "am" / "SKILL.md")
-    dispatch = read(SKILLS / "osp-triage" / "references" / "osp-dispatch.md")
+    dispatch = read(ADAPTER)
     assert "## Orca handoff" in am
-    assert "# OSP Dispatch (Orca adapter)" in dispatch
+    assert "# OSP dispatch and handoff (shared contract)" in dispatch
     assert "direct mode" not in dispatch.lower()
 
 
@@ -68,7 +68,6 @@ def test_one_session_window_handles_one_item():
     surfaces = (
         ROLES / "am" / "SKILL.md",
         ROLES / "pm" / "SKILL.md",
-        SKILLS / "osp-triage" / "references" / "osp-dispatch.md",
         ADAPTER,
     )
     for path in surfaces:

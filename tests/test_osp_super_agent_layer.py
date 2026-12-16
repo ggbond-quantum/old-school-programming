@@ -101,7 +101,7 @@ def test_delivery_commit_flow_is_requirement_then_post_review_batch():
 
 def test_one_work_item_uses_one_branch_and_one_worktree():
     protocol = read("skills/osp-workflow/protocol.md")
-    dispatch = read("skills/osp-triage/references/osp-dispatch.md")
+    dispatch = read("skills/osp-workflow/dispatch.md")
     git = read("skills/osp-workflow/delivery-git.md")
     assert "one delivery work item = one branch = one worktree" in protocol
     assert "per-role session child branches are retired" in git
@@ -111,7 +111,7 @@ def test_one_work_item_uses_one_branch_and_one_worktree():
 
 def test_direct_handoff_chain_is_router_pm_specialist():
     protocol = read("skills/osp-workflow/protocol.md")
-    dispatch = read("skills/osp-triage/references/osp-dispatch.md")
+    dispatch = read("skills/osp-workflow/dispatch.md")
     for text in (protocol, dispatch):
         assert "router -> PM" in text
         assert "PM -> specialist" in text

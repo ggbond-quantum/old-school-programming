@@ -142,7 +142,7 @@ def test_protocol_dispatch_and_watchdog_name_the_seams():
     ):
         assert token in dispatch_contract, token
 
-    dispatch = (REPO / "skills/osp-triage/references/osp-dispatch.md").read_text(encoding="utf-8")
+    dispatch = (REPO / "skills/osp-workflow/dispatch.md").read_text(encoding="utf-8")
     assert "osp_trigger.py list --item" in dispatch
     assert "kind instruction" in dispatch
 

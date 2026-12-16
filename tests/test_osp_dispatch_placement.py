@@ -18,7 +18,7 @@ def read(path: str) -> str:
 
 
 def test_dispatch_follows_the_receipt_path():
-    dispatch = read("skills/osp-triage/references/osp-dispatch.md")
+    dispatch = read("skills/osp-workflow/dispatch.md")
     assert "receipt" in dispatch
     assert "orca worktree create" in dispatch
     assert "Project dir:" in dispatch

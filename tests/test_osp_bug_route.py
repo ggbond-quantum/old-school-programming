@@ -159,7 +159,7 @@ def test_t_small_batch_and_merge_queue_contracts():
     ):
         assert token in merge, token
 
-    dispatch = " ".join(read("skills/osp-triage/references/osp-dispatch.md").split())
+    dispatch = " ".join(read("skills/osp-workflow/dispatch.md").split())
     assert "same-file rule is a pre-check" in dispatch
     assert "refresh it onto the new head before its first pass" in dispatch
 

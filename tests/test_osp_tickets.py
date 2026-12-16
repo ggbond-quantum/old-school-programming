@@ -91,7 +91,7 @@ def test_ownership_boundaries():
         "osp-implement-spec",
         "osp-build",
         "osp-triage",
-        "osp-dispatch",
+        "dispatch.md",
         "never implements, dispatches, or re-grades size",
     ):
         assert token in text, token

@@ -2,8 +2,9 @@
 
 > Shared contract, not a skill. Owns task handoff and dispatch: the Orca
 > adapter, placement, the stage handoff, the handoff budget, worker order,
-> presentation assignment, triggers/threads/channels, and size-history route
-> switching. The Orca adapter merged into this file
+> presentation assignment, triggers/threads/channels, size-history route
+> switching, and the dispatch execution mechanics. The Orca adapter merged
+> into this file
 > ([ADR 2026-12-16](../../docs/adr/2026-12-16-osp-workflow-theme-reorganization.md)).
 > Role-duty detail lives in the role packages (`roles/am/`, `roles/pm/`), not
 > here.
@@ -179,6 +180,193 @@ PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM
   bounded message. An instruction that changes scope or acceptance is re-triaged
   as a ticket, not appended. The route lead includes the latest thread events in
   the bounded worker brief.
+
+## Dispatch execution (Orca commands)
+
+The execution mechanics for the contracts above, merged from the former
+`osp-triage/references/osp-dispatch.md` (ADR 2026-12-16 follow-up).
+
+The route lead remains the scheduler; Orca is the transport, never the truth
+source. Every Orca event is written back to `.osp/` files by the sending lead.
+
+Delivery has exactly two handoff links: **router -> PM** and **PM ->
+specialist**. The router never hands a delivery stage to a specialist. Orca is
+the only multi-agent transport; when it is unavailable, the host runs the stage
+itself without a handoff.
+
+### Hard rules
+
+- The item is `doing` on `.osp/kanban.md` with a primary document; the framing
+  gate passed and the document has checkable criteria.
+- The sending lead is correct: the router sends only to the PM; the PM sends
+  only to a specialist. A specialist is never the router's target.
+- The role package exists in the OSP bundle at `roles/<id>/` (`SOUL.md` +
+  `SKILL.md`); its worklog is `.osp/roles/<id>/worklog.jsonl`. A host project
+  does not need a project-level `roles/` directory.
+- An item with `parent: K<n>` is not dispatched; parent-branch mode uses
+  `osp-implement-spec` on the parent branch instead.
+- One work item has exactly one branch (`feat/`, `fix/`, `refactor/`, `exp/`, or
+  `mvp/`) and one worktree. The router creates both before the PM handoff; no
+  per-role session branch and never reuse another item's worktree.
+- One session window handles one work item: every handoff opens its own window
+  with `--chat new` and `--item K<n>`; never deliver a second item into an
+  existing window or continue another item's chat.
+- `Project dir:` (the project path) is recorded in `.osp/plan.md` as the repo
+  ground truth; a dispatch without it is refused, never inferred from the cwd or
+  the repository root. Worktree placement follows Orca's own project settings:
+  read the created path from the `orca worktree create` receipt and use it
+  as-is; the receipt path is the placement of record. OSP never second-guesses
+  drives, roots, or base paths.
+- New triggers are drained (`osp_trigger.py list --item K<n> --status new`) and
+  the latest thread events are in the brief; `route=am|ticket` triggers are
+  handled before dispatch.
+- When the target role has an Orca bot, use the Orca handoff. A worker is not a
+  substitute for a bot handoff; if the role has no Orca bot, record
+  `ROUTING_GAP` and stop.
+- One writer per worktree; never dispatch two stages that touch the same file.
+- Validate the installed Orca surface with `orca orchestration --help` before
+  the first dispatch of a session; the command shapes below are pinned to
+  1.4.x.
+- Prohibited: dispatch without a brief; router-to-specialist handoff; a second
+  item delivered into an existing session window; dispatch
+  before `Project dir:` is recorded; `worker-start` as a substitute for a bot
+  handoff; a per-role worktree based on `main`; worker `git add`, `commit`,
+  `push`, `reset`, `checkout`, or `--no-verify`; merging here (`/osp-merge` owns
+  it); treating Orca history as truth (files win).
+
+### 1. Build the brief
+
+```
+python scripts/osp_brief.py --item K<n> --role <id> \
+  --target "<one sentence>" --change "<specific behavior>" \
+  --constraints "<conventions, prohibitions>" \
+  --may-edit <path> [--may-edit <path>] \
+  --evidence "<command + expected result>" \
+  [--context .osp/context/<file>.md] [--context .osp/context/<file>.md] \
+  [--placement "worktree:<path>"] [--size T-small|T-medium|T-large] \
+  --out .osp/briefs/K<n>-<id>.md
+```
+
+The brief embeds the role package SOUL-first (SOUL.md → SKILL.md). **Prefer
+worklog entries over documents**: select records via
+`.osp/context/manifests/<id>.json` (`role` plus optional `tail`, `items`,
+`match`; ≤20 records, zero matches refused); a selection replaces the default
+last-five tail. Records render with evidence and their `files` paths. Documents
+only fill what the log cannot answer — pass them as repeatable `--context`
+excerpts. The builder refuses a missing role, missing SOUL.md, missing primary
+document (except T-small), non-`doing` item, out-of-`.osp/context/` excerpt,
+invalid or over-budget manifest, and oversized context. Never hand-write a brief
+that skips these checks.
+
+### 2. Hand off (preferred) or create the run and task
+
+```
+orca bot list
+orca orchestration send --to bot:<name> --type handoff --item K<n> \
+  --chat new --subject "<K<n> <stage> handoff>" \
+  --body-file .osp/briefs/K<n>-<id>.md --json
+```
+
+`--type handoff` makes the bot take over; `--chat new` opens the session
+window. Record the chat and message ids in the worklog.
+
+If the setup runs the role as an Orca worker instead, create a run and one task:
+
+```
+orca orchestration run-create --objective "<item + goal>" --json
+orca orchestration task-create --run <run> --spec-file <brief> \
+  --task-title "<item> <role>" --json
+```
+
+One Run may host several tasks of the same work item. Record the returned
+`run` and `task` ids; they are the keys for every later command.
+
+### 3. Start the worker in the item worktree
+
+```
+orca worktree create --repo id:<repoId> --name K<n>-<slug> \
+  --branch <work-item-branch> --json
+
+orca orchestration worker-start --task <task> \
+  --worktree path:<created-worktree-path> --agent <enabled-agent> \
+  --item <n> --json
+```
+
+`<work-item-branch>` is the item's own branch (`feat/K<n>-<slug>`,
+`fix/K<n>-<slug>`, `refactor/K<n>-<slug>`, `exp/K<n>-<slug>`, or
+`mvp/K<n>-<slug>`), never `main`. Start the worker in the receipt's existing
+worktree with `worker-start --worktree path:<path>`. The `new-child` and
+`new-top-level` worktree selectors are prohibited: they nest under the caller
+bot's own workspace instead of the receipt's worktree. Keep the returned
+dispatch id.
+
+### 4. Write back worker-start
+
+```
+python scripts/osp_events.py worker-start --item K<n> --role <role> \
+  --run <run> --dispatch <dispatch> --summary "<task goal>" \
+  --session <primary-doc> --worktree-id <created-worktree-path>
+```
+
+This appends the Orca session id and the worktree id to the role worklog and
+writes `dispatch=orca:run/<run>/dispatch/<dispatch>` into the board note.
+
+### 5. Monitor
+
+- `orca orchestration worker-show --dispatch <dispatch> --json` — state and
+  `observation.agentWait`; a waiting worker is healthy, not failed.
+- `orca orchestration worker-read --dispatch <dispatch> --source auto --limit
+  <n>` — bounded output; store the cursor with the dispatch id.
+- `orca orchestration send --to dispatch:<dispatch> --subject "..." --body
+  "..."` — handoff or question; never more than the worker asked for.
+- A worker `ask` goes to the sending lead: within authority answer with
+  `orca orchestration reply` and record it (`osp_events.py ask --authority
+  within`); outside authority open a ticket (`--authority outside`). In a
+  delivery item the PM presents it to the client; a specialist never opens its
+  own client channel.
+- A new instruction while the worker runs is ingested with `osp_trigger.py
+  ingest --item K<n> --kind instruction`; the sending lead queues it on the
+  thread and sends a bounded message. A scope change opens a ticket; the worker
+  is not killed.
+- Silence and elapsed time are not proof of exit; use `worker-show` to
+  distinguish `lost` from `exited` before any retry. Never auto-retry an
+  irreversible operation.
+
+### 6. Write back worker-done
+
+```
+python scripts/osp_events.py worker-done --item K<n> --role <role> \
+  --run <run> --dispatch <dispatch> --summary "<result>" \
+  --commit <hash> --evidence "<real command output>" \
+  --file <path> [--file <path>]
+```
+
+The line carries summary/files/commit/evidence; the board note records the
+commit. A worker that stops without `worker_done` is an orphan, not a success.
+In the delivery batch flow the worker reports files and evidence and the PM
+commits after review, so a worker-done carries the evidence, not a new commit.
+
+### Parallel limits
+
+- Delivery work is serial in the one item worktree; a route that needs parallel
+  writers is a signal to decompose or split.
+- Across work items, the attention slots are the limit, not the agent count.
+- The same-file rule is a pre-check, not a lease: the merge gate re-checks the
+  diff against the current integration head.
+- After any merge, every other active branch targeting the same integration
+  branch is stale; refresh it onto the new head before its first pass.
+
+### Recovery
+
+- On route-lead restart run `python scripts/osp_events.py recover`, then
+  `orca orchestration run-list` / `worker-list`; adopt or close every orphan and
+  correct the recorded Orca session ids and slots from files.
+- If Orca is unavailable run
+  `python scripts/osp_events.py recover --orca-unavailable --note "<reason>"`,
+  record the fallback in `.osp/state.md`, run sequentially, and reconcile when
+  Orca returns. The attention protocol is unchanged.
+- A failed bot handoff stops the item (`blocked`) and reports; never start a
+  worker in its place.
 
 ## Size history and route switching
 
