@@ -1,10 +1,13 @@
 # OSP shared-contract directory (not a skill)
 
-Shared-contract home for the four type workflows (`osp-feature`, `osp-bug`, `osp-experiment`, `osp-mvp`). **Not a registered
-skill, no user trigger**; the workflow skills and routes load these files by path ([ADR
-2026-12-11](../../docs/adr/2026-12-11-demote-osp-workflow-to-contract-directory.md)), one contract theme per file ([ADR
-2026-12-16](../../docs/adr/2026-12-16-osp-workflow-theme-reorganization.md)). `osp-attention` and `osp-watchdog` are registered
-skills (K107); their complete contracts live in their own `SKILL.md`.
+Shared-contract home for the four type workflows ( `osp-feature`, `osp-bug`,
+`osp-experiment`, `osp-mvp` ). **Not a registered skill, no user trigger**; the
+workflow skills and routes load these files by path ([ADR
+2026-12-11](../../docs/adr/2026-12-11-demote- osp-workflow
+-to-contract-directory.md)), one contract theme per file ([ADR
+2026-12-16](../../docs/adr/2026-12-16- osp-workflow -theme-reorganization.md)).
+`osp-attention` and `osp-watchdog` are registered skills (K107); their complete
+contracts live in their own `SKILL.md`.
 
 ## Files
 
@@ -22,8 +25,8 @@ skills (K107); their complete contracts live in their own `SKILL.md`.
 
 ## Ownership map (one owner per duplicated rule)
 
-When a rule appears here and in another skill, the owner is the source of truth; the other copy is a summary or pointer. Owners
-not in this directory:
+When a rule appears here and in another skill, the owner is the source of truth;
+the other copy is a summary or pointer. Owners not in this directory:
 
 | Rule | Owner |
 |---|---|
@@ -40,5 +43,6 @@ not in this directory:
 | Experiment checks, freeze detail, verdict enums, Experiment child handoffs | `skills/osp-experiment/SKILL.md` + `routes/experiment-validation.md` |
 | T-large lane gates and execution | `skills/osp-feature/routes/feature-refactor.md`, `skills/osp-bug/routes/bug-refactor.md`, `osp-build` (implement-spec mode), `osp-integrated-acceptance` |
 
-Rules with no owner outside this directory live in the file named by the table above (one theme per file). Role packages are
-persona-only (`roles/<id>/SOUL.md`); procedures live in `skills/osp-*/SKILL.md`.
+Rules with no owner outside this directory live in the file named by the table
+above (one theme per file). Role packages are persona-only (
+`roles/<id>/SOUL.md` ); procedures live in `skills/osp-*/SKILL.md`.

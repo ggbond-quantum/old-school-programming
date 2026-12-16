@@ -1,15 +1,19 @@
 # OSP worklog and docs index (shared contract)
 
-> Shared contract, not a skill. Owns the worklog record schema, the script-only writers, and the docs index rebuild. Dispatch
+> Shared contract, not a skill. Owns the worklog record schema, the script-only
+> writers, and the docs index rebuild. Dispatch
 > mechanics (who sends, the brief, the worker lifecycle): `dispatch.md`.
 
 ## Worklog (script-only)
 
-`.osp/roles/<role>/worklog.jsonl` is written only by `scripts/osp_events.py` (one writer; hand edits refused). Delivery
-`worker_done` records are derived by `scripts/osp_commit_gate.py post-commit` from the approved commit request — the producing
-role is the `author` in the request. Decision-only records (`ask`, `escalation`, `recover`) are appended through `osp_events.py`.
-Records are never rewritten; corrections append a new record. The `osp_events.py` CLI validates every field mechanically and
-refuses incomplete records; the schema below is the reference, not a second gate.
+`.osp/roles/<role>/worklog.jsonl` is written only by `scripts/osp_events.py`
+(one writer; hand edits refused). Delivery `worker_done` records are derived by
+`scripts/osp_commit_gate.py post-commit` from the approved commit request — the
+producing role is the `author` in the request. Decision-only records ( `ask`,
+`escalation`, `recover` ) are appended through `osp_events.py`. Records are
+never rewritten; corrections append a new record. The `osp_events.py` CLI
+validates every field mechanically and refuses incomplete records; the schema
+below is the reference, not a second gate.
 
 ### Schema (v2)
 
@@ -28,8 +32,9 @@ refuses incomplete records; the schema below is the reference, not a second gate
 | `evidence` | required for `worker_done` |
 | `question`, `authority`, `answer`, `options` | required for `ask` |
 
-Legacy v1 records stay readable through `scripts/osp_worklog.py` (normalization only; never rewritten); `osp_brief.py` consumes
-the last five normalized records by default, or a manifest-selected window.
+Legacy v1 records stay readable through `scripts/osp_worklog.py` (normalization
+only; never rewritten); `osp_brief.py` consumes the last five normalized records
+by default, or a manifest-selected window.
 
 Worker-start sample:
 
@@ -45,23 +50,32 @@ Worker-done sample:
 
 ## Consumers
 
-- `scripts/osp_brief.py`: last-five window or manifest selection; documents fill gaps only.
-- `scripts/osp_commit_gate.py post-commit`: derives the delivery `worker_done` record and the board done note.
-- `scripts/osp_events.py`: appends decision records and refreshes the docs index on merge.
+- `scripts/osp_brief.py`: last-five window or manifest selection; documents fill
+  gaps only.
+- `scripts/osp_commit_gate.py post-commit`: derives the delivery `worker_done`
+  record and the board done note.
+- `scripts/osp_events.py`: appends decision records and refreshes the docs index
+  on merge.
 
 ## Worklog two-commit checklist (advisory)
 
 Run before every lead handoff and at checkpoints:
 
-- [ ] A worklog line exists for each completed stage; delivery lines are gate-derived, decision lines went through `osp_events.py`
-- [ ] `python scripts/osp_docs_index.py check` passes (no drift); rebuild only through `osp_events.py merge` or a script-driven
-  docs change
-- [ ] Board notes match the worklog commits and the docs index covers touched documents
+- [ ] A worklog line exists for each completed stage; delivery lines are
+  gate-derived, decision lines went through `osp_events.py`
+- [ ] `python scripts/osp_docs_index.py check` passes (no drift); rebuild only
+  through `osp_events.py merge` or a script-driven
+docs change
+- [ ] Board notes match the worklog commits and the docs index covers touched
+  documents
 
-Router state (`chore(state):`) and docs-only commits stay unblocked when the checklist slips; only content commits wait for it.
-Not a script-enforced gate; the watchdog still fails closed on gate failures.
+Router state ( `chore(state):` ) and docs-only commits stay unblocked when the
+checklist slips; only content commits wait for it. Not a script-enforced gate;
+the watchdog still fails closed on gate failures.
 
 ## Docs index
 
-`scripts/osp_docs_index.py rebuild` scans `docs/{prd,trd,specs,adr,algorithms,plans,sad,meetings}` into `.osp/docs/index.jsonl`;
-the router runs `check` at checkpoints and the worker lead refreshes through `osp_events.py merge` after every merge.
+`scripts/osp_docs_index.py rebuild` scans
+`docs/{prd,trd,specs,adr,algorithms,plans,sad,meetings}` into
+`.osp/docs/index.jsonl`; the router runs `check` at checkpoints and the worker
+lead refreshes through `osp_events.py merge` after every merge.
