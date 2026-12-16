@@ -230,6 +230,114 @@ def test_git_with_commits_requires_a_git_summary(tmp_path):
     assert result["exit_code"] == 0
 
 
+def _git_repo_with_commit(root):
+    _git_init(root)
+    (root / "app.py").write_text("print('x')\n", encoding="utf-8")
+    subprocess.run(["git", "add", "app.py"], cwd=root, check=True,
+                   capture_output=True)
+    subprocess.run(
+        ["git", "-c", "user.email=test@example.com", "-c", "user.name=Test",
+         "commit", "-m", "init"],
+        cwd=root, check=True, capture_output=True,
+    )
+    _write(root / ".osp" / "context" / "git-summary.md", "# digest\n")
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root,
+                          capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+def _worklog(root, record, role="engineer"):
+    _write(root / ".osp" / "roles" / role / "worklog.jsonl",
+           json.dumps(record) + "\n")
+
+
+def _board_row(root, note=""):
+    osp_board.save(str(root), [{"id": "K7", "title": "t", "status": "done",
+                                "spec": "", "owner": "-", "type": "feature",
+                                "note": note}])
+
+
+def test_delivery_drift_clean_when_consistent(tmp_path):
+    root = _healthy(tmp_path)
+    head = _git_repo_with_commit(root)
+    _worklog(root, {"item": "K7", "summary": "worker-done: fix: x",
+                    "commit": head, "evidence": "pytest -q -> 1 passed",
+                    "event": "worker-done"})
+    _write(root / ".osp" / "commit-history" / "a-engineer.json",
+           json.dumps({"item": "K7", "message": "fix: x", "role": "engineer"}))
+    _board_row(root, note=f"done={head[:7]}")
+
+    result = osp_check.check(str(root))
+
+    assert result["exit_code"] == 0
+    assert result["drift"]["delivery"] == {
+        "bad_commits": 0, "unmatched_archives": 0,
+        "orphan_done_notes": 0, "missing_evidence": 0}
+    assert not any(item.startswith("delivery:") for item in result["warnings"])
+
+
+def test_delivery_drift_warns_on_unresolvable_commit(tmp_path):
+    root = _healthy(tmp_path)
+    _git_repo_with_commit(root)
+    _worklog(root, {"item": "K7", "summary": "worker-done: fix: x",
+                    "commit": "deadbeef", "evidence": "pytest -q -> 1 passed",
+                    "event": "worker-done"})
+
+    result = osp_check.check(str(root))
+
+    assert result["exit_code"] == 0
+    assert result["drift"]["delivery"]["bad_commits"] == 1
+    assert any("does not resolve in git" in item for item in result["warnings"])
+
+
+def test_delivery_drift_warns_on_unmatched_archive(tmp_path):
+    root = _healthy(tmp_path)
+    _write(root / ".osp" / "commit-history" / "a-engineer.json",
+           json.dumps({"item": "K7", "message": "fix: x", "role": "engineer"}))
+
+    result = osp_check.check(str(root))
+
+    assert result["exit_code"] == 0
+    assert result["drift"]["delivery"]["unmatched_archives"] == 1
+    assert any("no worklog record" in item for item in result["warnings"])
+
+
+def test_delivery_drift_warns_on_orphan_done_note(tmp_path):
+    root = _healthy(tmp_path)
+    head = _git_repo_with_commit(root)
+    # hash resolves but no worklog record exists for the item
+    _board_row(root, note=f"done={head[:7]}")
+
+    result = osp_check.check(str(root))
+
+    assert result["exit_code"] == 0
+    assert result["drift"]["delivery"]["orphan_done_notes"] == 1
+
+
+def test_delivery_drift_warns_on_empty_evidence(tmp_path):
+    root = _healthy(tmp_path)
+    _worklog(root, {"item": "K7", "summary": "worker-done: fix: x",
+                    "evidence": "", "event": "worker-done"})
+
+    result = osp_check.check(str(root))
+
+    assert result["exit_code"] == 0
+    assert result["drift"]["delivery"]["missing_evidence"] == 1
+    assert any("empty evidence" in item for item in result["warnings"])
+
+
+def test_delivery_drift_skips_git_checks_outside_a_repo(tmp_path):
+    root = _healthy(tmp_path)
+    _worklog(root, {"item": "K7", "summary": "worker-done: fix: x",
+                    "commit": "deadbeef", "evidence": "pytest -q -> 1 passed",
+                    "event": "worker-done"})
+
+    result = osp_check.check(str(root))
+
+    assert result["exit_code"] == 0
+    assert result["drift"]["delivery"]["bad_commits"] == 0
+
+
 def test_json_output(tmp_path, capsys):
     root = _healthy(tmp_path)
 

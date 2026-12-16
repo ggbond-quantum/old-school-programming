@@ -8,6 +8,8 @@ Exit codes:
 - 2 corrupt or unsafe (a human must act; init must not write)
 
 The check never writes, repairs, deletes, or follows a symlinked `.osp`.
+Delivery drift (worklog commits vs git, commit-history archives vs worklog,
+kanban done notes, worker-done evidence) is reported as warnings only.
 Standard library only.
 """
 
@@ -18,6 +20,7 @@ import re
 import subprocess
 import sys
 from datetime import datetime
+from pathlib import Path
 
 REQUIRED = (
     "contract.json",
@@ -309,6 +312,95 @@ def _drift(root, result, is_repo, commits):
                 f"drift: directory count changed ({receipt_dirs} -> {current})")
 
 
+def _git_resolves(root, ref):
+    """True when ref names a commit object in the repository."""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--verify", "--quiet",
+             str(ref) + "^{commit}"],
+            capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return proc.returncode == 0
+
+
+def _check_delivery(root, result, is_repo):
+    """Read-only delivery drift: worklog vs git vs archives vs kanban notes.
+
+    Warnings only — legacy noise is tolerated and the exit code stays 0.
+    Counts land under result["drift"]["delivery"].
+    """
+    try:
+        from scripts import osp_board, osp_worklog
+    except ImportError:
+        import osp_board
+        import osp_worklog
+
+    counts = {"bad_commits": 0, "unmatched_archives": 0,
+              "orphan_done_notes": 0, "missing_evidence": 0}
+    records = []
+    for path in sorted((Path(root) / ".osp" / "roles").glob("*/worklog.jsonl")):
+        records.extend(osp_worklog.iter_records(path))
+
+    resolved = {}
+
+    def resolves(ref):
+        if ref not in resolved:
+            resolved[ref] = is_repo and _git_resolves(root, ref)
+        return resolved[ref]
+
+    for record in records:
+        item = record.get("item") or "?"
+        commit = str(record.get("commit") or "").strip()
+        if commit and is_repo and not resolves(commit):
+            counts["bad_commits"] += 1
+            result["warnings"].append(
+                f"delivery: worklog commit {commit} ({item}) does not "
+                "resolve in git")
+        event = record.get("event") or ""
+        summary = str(record.get("summary") or "")
+        is_done = (event == "worker-done"
+                   or (not event and summary.startswith("worker-done")))
+        if is_done and not str(record.get("evidence") or "").strip():
+            counts["missing_evidence"] += 1
+            result["warnings"].append(
+                f"delivery: worker-done record for {item} has empty evidence")
+
+    history = Path(root) / ".osp" / "commit-history"
+    for path in sorted(history.glob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        item = str(data.get("item") or "").strip()
+        if not item:
+            continue
+        expected = "worker-done: " + str(data.get("message") or "").strip()
+        if not any(record.get("item") == item
+                   and str(record.get("summary") or "") == expected
+                   for record in records):
+            counts["unmatched_archives"] += 1
+            result["warnings"].append(
+                f"delivery: archive {path.name} has no worklog record "
+                f"for {item}")
+
+    for row in osp_board.load(root):
+        match = re.search(r"(?:^|\s)done=(\S+)", row.get("note") or "")
+        if not match:
+            continue
+        digest = match.group(1)
+        item = row.get("id")
+        if not resolves(digest) or not any(
+                record.get("item") == item for record in records):
+            counts["orphan_done_notes"] += 1
+            result["warnings"].append(
+                f"delivery: {item} done={digest} lacks a resolving commit "
+                "or a worklog record")
+
+    result["drift"]["delivery"] = counts
+
+
 def check(root):
     """Return the integrity result for `root`; never raises for file issues."""
     root = os.path.abspath(root)
@@ -353,6 +445,10 @@ def check(root):
     _check_optional_install(root, result)
     _check_git_summary(root, result, is_repo, commits)
     _drift(root, result, is_repo, commits)
+    try:
+        _check_delivery(root, result, is_repo)
+    except Exception as exc:
+        result["warnings"].append(f"delivery drift check failed: {exc}")
     return _finalize(result)
 
 
