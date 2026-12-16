@@ -125,9 +125,11 @@ producing role; the reviewer's verdict is the independent check.
 - A standalone Experiment uses `exp/K<n>-<slug>` and merges once at close,
   folded into the verdict/writeback; the verdict ticket authorizes the merge.
   A child Experiment never opens its own branch.
-- Parent-branch mode: an MVP child Spec/plan carries `parent: K<n>`; delivery
-  commits land on the parent branch, the parent verification runs after the
-  child, and no child branch or per-child merge is created.
+- Parent-branch mode: any child Spec/plan carrying `parent: K<n>` (T-medium,
+  T-large, or MVP) delivers on the parent branch; delivery commits land there,
+  the parent verification runs after each slice, and no child branch or
+  per-child merge is created — the parent merges once at close. Slice session
+  rules: `../osp-tickets/SKILL.md`.
 - The router creates the item branch and worktree before the PM handoff; when
   Orca is available it records the `orca worktree create` receipt. If Orca is
   unavailable, the host creates the branch and worktree itself. Every role

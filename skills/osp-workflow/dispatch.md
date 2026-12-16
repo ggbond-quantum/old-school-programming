@@ -210,9 +210,11 @@ itself without a handoff.
 - The role package exists in the OSP bundle at `roles/<id>/` (`SOUL.md` +
   `SKILL.md`); its worklog is `.osp/roles/<id>/worklog.jsonl`. A host project
   does not need a project-level `roles/` directory.
-- An item with `parent: K<n>` is not dispatched; parent-branch mode uses
-  the `osp-build` implement-spec recipe
-  (`../osp-build/references/implement-spec.md`) on the parent branch instead.
+- A slice or child Spec with `parent: K<n>` is not a separate work item: no
+  own K, branch, or worktree. Each slice's engineer handoff opens a fresh
+  window (`--chat new`) in the parent item's worktree per the slice session
+  model (`../osp-tickets/SKILL.md`); slices run serially, one writer per
+  worktree, and the parent verification runs after each slice.
 - One work item has exactly one branch (`feat/`, `fix/`, `refactor/`, `exp/`, or
   `mvp/`) and one worktree. The router creates both before the PM handoff; no
   per-role session branch and never reuse another item's worktree.
