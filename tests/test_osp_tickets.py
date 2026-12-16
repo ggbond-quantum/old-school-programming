@@ -73,6 +73,40 @@ def test_coverage_skeleton_fields_and_ordering():
         assert token in text, token
 
 
+def test_skeleton_files_placement_naming_and_lifecycle():
+    text = flat(REF)
+    for token in (
+        "draft-state Spec file, not a new artifact type",
+        "the template owns the field list",
+        "flat `docs/specs/`, the same directory as every Spec",
+        "No per-parent subdirectory and no skeleton body inside the parent Spec",
+        "`## Child index` link table",
+        "the canonical `<yyyy-mm-dd>-<slug>.md` per the doc-system contract",
+        "Parentage lives in front-matter, never in the filename",
+        "`work_item: K<parent>`",
+        "`parent: K<parent>`",
+        "`parent_branch`",
+        "osp-spec",
+        "before that slice's implement dispatch",
+        "freezes at acceptance",
+    ):
+        assert token in text, token
+
+
+def test_spec_template_carries_optional_child_keys():
+    text = read("templates/spec/spec.md")
+    for token in (
+        "stays the parent K",
+        "# parent:",
+        "# size:",
+        "# covers:",
+        "# verify:",
+        "# blocked_by:",
+        "# parent_branch:",
+    ):
+        assert token in text, token
+
+
 def test_session_model():
     text = flat(REF)
     for token in (

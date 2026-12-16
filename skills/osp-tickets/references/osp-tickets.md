@@ -78,6 +78,26 @@ lane gates in `../../osp-feature/routes/feature-refactor.md` and
   `covers` (parent criterion / ADR / SAD view IDs), `verify` (observable
   evidence), `blocked_by`, the parent branch, and an acceptance theme.
 
+## Child Spec skeleton files
+
+- A skeleton is a draft-state Spec file, not a new artifact type: `type: spec`
+  with `status: draft`, created from the Spec template
+  (`../../../templates/spec/spec.md`); the template owns the field list.
+- Placement: flat `docs/specs/`, the same directory as every Spec. No
+  per-parent subdirectory and no skeleton body inside the parent Spec; the
+  parent Spec keeps a `## Child index` link table, and the decomposition
+  record stays in `.osp/plan.md`.
+- Naming: the canonical `<yyyy-mm-dd>-<slug>.md` per the doc-system contract
+  (`../../osp-workflow/doc-system.md`); the slug describes the slice's
+  behavior. Parentage lives in front-matter, never in the filename.
+- Front-matter: `work_item: K<parent>` (a slice never gets its own K) plus
+  `parent: K<parent>` for index grouping and the Child index back-link, and
+  the skeleton keys `size`, `covers`, `verify`, `blocked_by`, `parent_branch`.
+- Lifecycle: the skeleton stays `status: draft` until the PM completes it
+  into an executable Spec through `osp-spec` (`../../osp-spec/SKILL.md`),
+  before that slice's implement dispatch; it freezes at acceptance like
+  every Spec.
+
 ## Session model
 
 - A slice is a ticket or child Spec within one item; it never gets its own K
