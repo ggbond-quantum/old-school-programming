@@ -25,13 +25,8 @@
 .osp/migrations/
 projects.json
 
-# 角色服务器运行时（可重建；工作日志 JSONL 不在忽略之列）
+# 本地虚拟环境
 .venv/
-.osp/roles.db
-.osp/roles.db-wal
-.osp/roles.db-shm
-.osp/role-server.pid
-.osp/role-server.log
 
 # Python
 __pycache__/
@@ -52,12 +47,6 @@ plugin/
 .trae/
 docs/intent/
 docs/research/
-# >>> OSP machine runtime (managed by scripts/osp_install.py)
-.osp/roles.db
-.osp/roles.db-wal
-.osp/roles.db-shm
-.osp/role-server.pid
-.osp/role-server.log
+# OSP installer machine-local files (absolute paths; never committed)
 .osp/config.json
 .osp/install.json
-# <<< OSP machine runtime
