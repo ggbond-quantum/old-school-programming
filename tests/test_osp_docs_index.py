@@ -1,5 +1,7 @@
 """Tests for scripts/osp_docs_index.py: deterministic rebuild and drift checks."""
 
+import json
+
 from scripts import osp_docs_index
 
 
@@ -26,9 +28,10 @@ def test_rebuild_is_deterministic_and_indexes_legacy_docs(tmp_path):
     second = path.read_text(encoding="utf-8")
 
     assert first == second
-    assert '"doc_id":"spec-x"' in first
-    assert '"doc_id":"legacy:docs/specs/legacy.md"' in first
-    assert '"type":"legacy"' in first
+    entries = [json.loads(line) for line in first.splitlines() if line.strip()]
+    by_id = {entry["doc_id"]: entry for entry in entries}
+    assert "spec-x" in by_id
+    assert by_id["legacy:docs/specs/legacy.md"]["type"] == "legacy"
 
 
 def test_algorithms_directory_is_indexed(tmp_path):

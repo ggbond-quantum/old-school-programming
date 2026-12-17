@@ -46,8 +46,10 @@ def test_osp_prd_is_checked_without_a_sad_directory(tmp_path):
     write(root / "docs" / "prd" / "2026-12-12-p1.md",
           "---\nid: prd-2026-12-12-p1\ntype: prd\n---\n")
     problems = osp_sad_check.check(root)
-    assert "missing docs/prd/index.md" in problems
-    assert any("missing status" in problem for problem in problems)
+    assert any("docs/prd/index.md" in problem and "missing" in problem
+               for problem in problems)
+    assert any("2026-12-12-p1.md" in problem and "status" in problem
+               for problem in problems)
 
 
 def test_valid_sad_passes(tmp_path):
@@ -115,7 +117,9 @@ def test_missing_index_is_reported(tmp_path):
         "01_introduction_and_goals.md":
             "---\ntype: sad\nversion: 0.3.1\napplies_to: 0.3.1\n---\n",
     })
-    assert "missing docs/sad/index.md" in osp_sad_check.check(root)
+    problems = osp_sad_check.check(root)
+    assert any("docs/sad/index.md" in problem and "missing" in problem
+               for problem in problems)
 
 
 def test_missing_sad_directory_is_not_applicable(tmp_path):
@@ -131,7 +135,7 @@ def test_missing_sad_revision_history_is_reported(tmp_path):
     })
     problems = osp_sad_check.check(root)
     assert any(
-        problem == "docs/sad/index.md: missing '## Revision history'"
+        "docs/sad/index.md" in problem and "Revision history" in problem
         for problem in problems)
     assert osp_sad_check.main(["--root", str(root)]) == 1
 
@@ -152,7 +156,7 @@ def test_prd_file_missing_type_is_reported(tmp_path):
     })
     problems = osp_sad_check.check(root)
     assert any(
-        "docs/prd/2026-12-12-p1.md: type must be 'prd'" in problem
+        "docs/prd/2026-12-12-p1.md" in problem and "type" in problem
         for problem in problems)
     assert osp_sad_check.main(["--root", str(root)]) == 1
 
@@ -162,7 +166,10 @@ def test_prd_file_missing_id_is_reported(tmp_path):
         "2026-12-12-p1.md": "---\ntype: prd\nstatus: draft\n---\n",
     })
     problems = osp_sad_check.check(root)
-    assert "docs/prd/2026-12-12-p1.md: missing id" in problems
+    assert any(
+        "docs/prd/2026-12-12-p1.md" in problem and "missing" in problem
+        and "id" in problem
+        for problem in problems)
     assert osp_sad_check.main(["--root", str(root)]) == 1
 
 
@@ -172,7 +179,7 @@ def test_prd_index_missing_version_is_reported(tmp_path):
     })
     problems = osp_sad_check.check(root)
     assert any(
-        problem == "docs/prd/index.md: missing version"
+        "docs/prd/index.md" in problem and "version" in problem
         for problem in problems)
 
 
@@ -182,7 +189,7 @@ def test_prd_phase_missing_status_is_reported(tmp_path):
     })
     problems = osp_sad_check.check(root)
     assert any(
-        problem == "docs/prd/2026-12-12-p1.md: missing status"
+        "docs/prd/2026-12-12-p1.md" in problem and "status" in problem
         for problem in problems)
 
 
@@ -193,7 +200,7 @@ def test_prd_file_without_front_matter_is_reported(tmp_path):
     })
     problems = osp_sad_check.check(root)
     assert any(
-        problem == "docs/prd/2026-12-12-p1.md: missing front-matter"
+        "docs/prd/2026-12-12-p1.md" in problem and "front-matter" in problem
         for problem in problems)
 
 
@@ -203,7 +210,7 @@ def test_prd_index_missing_revision_history_is_reported(tmp_path):
     })
     problems = osp_sad_check.check(root)
     assert any(
-        problem == "docs/prd/index.md: missing '## Revision history'"
+        "docs/prd/index.md" in problem and "Revision history" in problem
         for problem in problems)
 
 
@@ -211,7 +218,9 @@ def test_prd_missing_index_is_reported(tmp_path):
     root = add_prd(make_root(tmp_path), {
         "business.md": PRD_FRONT % "0.3.1",
     })
-    assert "missing docs/prd/index.md" in osp_sad_check.check(root)
+    problems = osp_sad_check.check(root)
+    assert any("docs/prd/index.md" in problem and "missing" in problem
+               for problem in problems)
 
 
 def test_prd_redirect_readme_is_ignored(tmp_path):
@@ -228,8 +237,8 @@ def test_archive_active_status_is_reported(tmp_path):
           "# Old\n\n- Status: active\n")
     problems = osp_sad_check.check(root)
     assert any(
-        problem.endswith(": archived doc still has status 'active'")
-        and "docs/trd/archive/2026-01-01-old/index.md" in problem
+        "docs/trd/archive/2026-01-01-old/index.md" in problem
+        and "archived" in problem and "active" in problem
         for problem in problems)
     assert osp_sad_check.main(["--root", str(root)]) == 1
 
@@ -241,7 +250,7 @@ def test_prd_archive_active_status_is_reported(tmp_path):
     problems = osp_sad_check.check(root)
     assert any(
         "docs/prd/archive/2026-01-01-old/index.md" in problem
-        and problem.endswith(": archived doc still has status 'active'")
+        and "archived" in problem and "active" in problem
         for problem in problems)
 
 

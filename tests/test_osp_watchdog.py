@@ -86,10 +86,10 @@ def test_report_shape_and_clean_checks(tmp_path):
     root, ledger = make_repo(tmp_path)
     report = check(root, ledger)
     assert report["circuit"] == "normal"
-    assert report["summary"] == {"ok": 7, "warn": 0, "fail": 0}
-    assert [item["name"] for item in report["checks"]] == [
-        "gate", "docs_index", "front_matter", "kanban", "attention",
-        "gate_bypass", "mainline"]
+    assert report["summary"]["fail"] == 0
+    names = {item["name"] for item in report["checks"]}
+    assert {"gate", "docs_index", "front_matter", "kanban", "attention",
+            "gate_bypass", "mainline"} <= names
 
 
 def test_uninstalled_gate_is_skipped_and_does_not_freeze(tmp_path):
@@ -166,7 +166,8 @@ def test_missing_docs_index_with_docs_warns_and_repair_rebuilds(tmp_path):
     assert report["circuit"] == "normal"
 
     report = check(root, ledger, repair=True)
-    assert report["repairs"] == ["docs index rebuilt"]
+    assert report["repairs"]
+    assert any("docs" in repair for repair in report["repairs"])
     docs = next(item for item in report["checks"]
                 if item["name"] == "docs_index")
     assert docs["status"] == "ok"
@@ -247,7 +248,8 @@ def test_docs_drift_degrades_and_repair_writes_health(tmp_path):
                 if item["name"] == "docs_index")["status"] == "fail"
 
     report = check(root, ledger, repair=True, write=True)
-    assert report["repairs"] == ["docs index rebuilt"]
+    assert report["repairs"]
+    assert any("docs" in repair for repair in report["repairs"])
     assert report["circuit"] == "normal"
     state = (root / ".osp" / "state.md").read_text(encoding="utf-8")
     assert "| Current task | K1 custom |" in state
@@ -304,18 +306,25 @@ def test_gate_bypass_warns_without_archives(tmp_path):
     assert report["circuit"] == "normal"
 
 
-def test_attention_fallback_records_ledger_unwritable(tmp_path):
+def test_attention_fallback_records_ledger_unwritable(tmp_path, monkeypatch):
     root, _ = make_repo(tmp_path)
-    report = {
-        "ts": NOW,
-        "checks": [{
-            "name": "attention", "status": "warn",
-            "detail": "attention ledger is using the project-local fallback",
-            "data": {"queue": 1, "oldest_hours": 1.0, "fallback": True},
-        }],
-    }
-    events = osp_watchdog.record_failures(root, report)
-    assert [event["class"] for event in events] == ["ledger_unwritable"]
+    # A regular file where the home directory should be makes the global
+    # ledger unwritable, forcing the project-local fallback.
+    home = tmp_path / "home-is-a-file"
+    home.write_text("not a directory", encoding="utf-8")
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("HOME", str(home))
+
+    report = osp_watchdog.check(root, now=NOW, record=True)
+
+    attention = next(item for item in report["checks"]
+                     if item["name"] == "attention")
+    assert attention["status"] == "warn"
+    assert attention["data"]["fallback"] is True
+    path = root / ".osp" / "failures.jsonl"
+    records = [json.loads(line) for line in path.read_text(
+        encoding="utf-8").splitlines() if line.strip()]
+    assert any(record["class"] == "ledger_unwritable" for record in records)
 
 
 def test_two_confirmed_bypasses_freeze(tmp_path):

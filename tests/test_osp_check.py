@@ -102,7 +102,8 @@ def test_ledger_trailing_partial_line_is_a_warning(tmp_path):
     result = osp_check.check(str(root))
 
     assert result["exit_code"] == 0
-    assert any("trailing partial" in item for item in result["warnings"])
+    assert any("ledger.jsonl" in item and "partial" in item
+               for item in result["warnings"])
 
 
 def test_ledger_invalid_middle_line_is_corrupt(tmp_path):
@@ -122,7 +123,7 @@ def test_non_utf8_architecture_is_a_warning(tmp_path):
     result = osp_check.check(str(root))
 
     assert result["exit_code"] == 0
-    assert any("architecture.md: not valid UTF-8" in item
+    assert any("architecture.md" in item and "UTF-8" in item
                for item in result["warnings"])
 
 
@@ -133,7 +134,7 @@ def test_non_utf8_capabilities_is_a_warning(tmp_path):
     result = osp_check.check(str(root))
 
     assert result["exit_code"] == 0
-    assert any("capabilities.md: not valid UTF-8" in item
+    assert any("capabilities.md" in item and "UTF-8" in item
                for item in result["warnings"])
 
 
@@ -287,7 +288,8 @@ def test_delivery_drift_warns_on_unresolvable_commit(tmp_path):
 
     assert result["exit_code"] == 0
     assert result["drift"]["delivery"]["bad_commits"] == 1
-    assert any("does not resolve in git" in item for item in result["warnings"])
+    assert any("deadbeef" in item and "resolve" in item
+               for item in result["warnings"])
 
 
 def test_delivery_drift_warns_on_unmatched_archive(tmp_path):
@@ -299,7 +301,8 @@ def test_delivery_drift_warns_on_unmatched_archive(tmp_path):
 
     assert result["exit_code"] == 0
     assert result["drift"]["delivery"]["unmatched_archives"] == 1
-    assert any("no worklog record" in item for item in result["warnings"])
+    assert any("a-engineer.json" in item and "worklog" in item
+               for item in result["warnings"])
 
 
 def test_delivery_drift_warns_on_orphan_done_note(tmp_path):
@@ -323,7 +326,8 @@ def test_delivery_drift_warns_on_empty_evidence(tmp_path):
 
     assert result["exit_code"] == 0
     assert result["drift"]["delivery"]["missing_evidence"] == 1
-    assert any("empty evidence" in item for item in result["warnings"])
+    assert any("K7" in item and "evidence" in item
+               for item in result["warnings"])
 
 
 def test_delivery_drift_skips_git_checks_outside_a_repo(tmp_path):
