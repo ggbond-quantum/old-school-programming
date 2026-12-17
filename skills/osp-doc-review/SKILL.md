@@ -11,7 +11,7 @@ Review the durable documents in scope as one system, not file by file.
 
 - Before the architecture decision (pre-decision), after propagation and
   before integrated acceptance (post-propagation), or on client request.
-- Scope: the parent document, the documents linked to the same decision or
+- Scope: the item Spec, the documents linked to the same decision or
   change, and project-wide documents governing the same terms; name a wider
   scope explicitly. Do not re-review unrelated documents.
 - Not for code review (`osp-code-review`), a security audit, or document
@@ -20,7 +20,7 @@ Review the durable documents in scope as one system, not file by file.
 ## Procedure
 
 1. Inventory: path and kind; type, status, owner, last commit when declared
-   (OSP front-matter). Include the parent Spec or Refactor Spec and its links
+   (OSP front-matter). Include the item Spec or Refactor Spec and its links
    (SAD views, ADRs, change TRDs, PRD documents, Algorithm Notes),
    project-wide documents for the same terms (`docs/CONTEXT.md`, existing
    READMEs, docs index), and scan artifacts and the repository at HEAD when
@@ -42,7 +42,7 @@ Review the durable documents in scope as one system, not file by file.
    - **Stale references** — broken links, retired paths, superseded ADR IDs,
      change-TRD links, SAD decision-log entries; docs-index events only when
      the project has a docs index.
-   - **Coverage** — every criterion and rule from the parent and its links is
+   - **Coverage** — every criterion and rule from the item Spec and its links is
      decided, deferred with an owner, or open. Do not invent SAD views, NFR
      dimensions, or structural dimensions the project does not use.
 4. Normalize findings: `id`, `lens`, `doc:line`, `conflict_with`,
@@ -51,7 +51,7 @@ Review the durable documents in scope as one system, not file by file.
    and response") into `decision_needed`, `patch`, or `defer`. The reviewer
    does not edit documents; findings go to the producing role, then are
    re-checked.
-6. Write `## Document review` into the parent Spec, or return the section to
+6. Write `## Document review` into the item Spec, or return the section to
    the requesting role. Link to document locations instead of duplicating
    them; keep the reviewer worklog when the project keeps one; no separate
    report.

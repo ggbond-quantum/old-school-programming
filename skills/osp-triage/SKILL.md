@@ -27,7 +27,7 @@ Inputs: the request verbatim; `.osp/kanban.md`, `.osp/inbox.jsonl`,
 | feature | delivery | Spec | pm |
 | bug | delivery | Spec (T-small: `.osp/plan.md`) | pm |
 | experiment | evidence | Spec | pm (worker lead) |
-| mvp | delivery | Parent Spec (+ PRD / SAD / TRD / ADR) | pm |
+| mvp | delivery | Item Spec (+ PRD / SAD / TRD / ADR) | pm |
 
 2. **Set the size**: T-small / T-medium / T-large per `docs/README.md`.
    Feature, Bug, and Experiment use the five-signal rubrics in `triage.md`;

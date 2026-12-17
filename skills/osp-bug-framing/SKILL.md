@@ -5,7 +5,7 @@ description: '[Testing & quality] Frame a reported defect into a confirmed Bug S
 
 # OSP Bug Framing
 
-Turn a reported defect into a confirmed Bug framing and a parent Bug Spec.
+Turn a reported defect into a confirmed Bug framing and a Bug item Spec.
 
 ## Trigger
 
@@ -18,16 +18,16 @@ Turn a reported defect into a confirmed Bug framing and a parent Bug Spec.
 2. Inputs: `K<n>`, the report verbatim, and the severity; the PRD, SAD, change TRD, Spec, or contract that owns the expectation; read-only access to the affected code; `templates/spec/bug-spec.md`. The expected behavior already exists; framing checks the deviation and its source, not a new product scope.
 3. Capture the six framing items: observed behavior; expected behavior; expectation source (PRD/SAD/change TRD/Spec/contract/client confirmation); affected modules; acceptance (observed behavior gone and regression retained); severity P0/P1/P2.
 4. Identify the deviation source and whether the expectation is contested or ambiguous. If contested, invoke `osp-problem-definition` for a bounded exploration before writing.
-5. Write the parent Bug Spec from the template. Fill Observed vs Expected, Impact, Acceptance, Severity, and Expectation source. Leave Reproduction, Root cause, Fix scope, and Regression to RED/GREEN.
+5. Write the Bug item Spec from the template. Fill Observed vs Expected, Impact, Acceptance, Severity, and Expectation source. Leave Reproduction, Root cause, Fix scope, and Regression to RED/GREEN.
 6. Confirm with the client once; at most one clarification round. Record open questions and the size history. Hand off to impact analysis for T-large or RED for T-medium.
-7. Outputs: `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; front-matter `parent` for a child; severity, size, and size history; a framing record in the worklog.
-8. Show the parent Spec path, six items, expectation source, severity, client confirmation, and open questions.
+7. Outputs: `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md`; front-matter `slice_of` for a slice; severity, size, and size history; a framing record in the worklog.
+8. Show the item Spec path, six items, expectation source, severity, client confirmation, and open questions.
 
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
 - Framing gate: all six framing items complete, expectation source cited, severity set, and client confirmation once; no reproduction required at this gate.
-- Evidence: the parent Spec, six items, expectation source, severity, client confirmation, and open questions.
+- Evidence: the item Spec, six items, expectation source, severity, client confirmation, and open questions.
 
 ## Stop
 

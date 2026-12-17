@@ -25,7 +25,7 @@ with only the chapters its scale includes.
 2. Start in the requirements stage right after the repeat; the architecture
    design stage fills the route chapters and freezes it before acceptance.
    A TRD opened at framing and never finalized blocks the done gate.
-3. Read the parent Spec and its acceptance criteria; the accepted ADR(s)
+3. Read the item Spec and its acceptance criteria; the accepted ADR(s)
    this change implements; affected SAD views and scan artifacts; the phase.
 4. Name `docs/trd/<yyyy-mm-dd>-p<n>-<slug>/`; scaffold from `templates/trd/`.
 5. Fill `01_scope` (Spec traceability, constraints) and `02_sad-impact`
@@ -49,7 +49,7 @@ with only the chapters its scale includes.
   reason; Spec/SAD/ADR links resolve; test strategy and rollback concrete;
   no open Blocker or High from review.
 - Done evidence: paths, scale, chapter list, links, review verdict,
-  docs-index rebuild, the parent Spec's link block, worklog entry.
+  docs-index rebuild, the item Spec's link block, worklog entry.
 
 ## Stop
 

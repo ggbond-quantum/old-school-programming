@@ -17,7 +17,7 @@ description: '[Design & refactoring] Clarify and execute a behavior-preserving r
    `../osp-feature/routes/feature-refactor.md` or
    `../osp-bug/routes/bug-refactor.md`; never for a T-small/T-medium item or a
    behavior change outside a T-large lane.
-2. Step 1 — Clarify. Inputs: the parent Spec and its behavior contract, the
+2. Step 1 — Clarify. Inputs: the item Spec and its behavior contract, the
    target area, the repository at HEAD. Map modules, callers, data flow, tests,
    and impact radius; every load-bearing claim carries `file:line` evidence;
    record unknowns, never invent an import edge. With the Serena MCP installed,
@@ -25,7 +25,7 @@ description: '[Design & refactoring] Clarify and execute a behavior-preserving r
    reads; otherwise file reads + grep. Record `tool: serena` or
    `fallback: file reads + grep`.
 3. Judge the 12 dimensions as **keep**, **change**, or **N/A + reason**, then
-   write `## Refactor brief` in the parent Spec.
+   write `## Refactor brief` in the item Spec.
 
 | # | Dimension | Question | Brief entry |
 |---|---|---|---|
@@ -68,7 +68,7 @@ description: '[Design & refactoring] Clarify and execute a behavior-preserving r
 ## Stop
 
 - No behavior change, defect fix, new dependency, or drive-by cleanup.
-- No standalone refactor type, branch, or merge; no child Ks — one parent Spec
-  and one parent branch. A one-way target still goes through
+- No standalone refactor type, branch, or merge; no child Ks — one item Spec
+  and one item branch. A one-way target still goes through
   `osp-architecture-design`.
 - Never self-accept.

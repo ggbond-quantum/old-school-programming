@@ -18,7 +18,7 @@ changes.
 
 ## Inputs
 
-The parent Bug Spec and impact scan, or the T-large parent Spec and behavior
+The Bug item Spec and impact scan, or the T-large item Spec and behavior
 contract; README, manifests, CI config, board row, documented verification
 commands.
 
@@ -60,8 +60,8 @@ commands.
 
 ## Outputs
 
-The baseline section in the parent Spec (`## Mainline baseline` for Bug,
-`## Behavior baseline` for T-large); verify results in the parent Spec and
+The baseline section in the item Spec (`## Mainline baseline` for Bug,
+`## Behavior baseline` for T-large); verify results in the item Spec and
 worklog.
 
 ## Gates

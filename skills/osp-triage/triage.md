@@ -39,7 +39,7 @@ Feature or Bug. An MVP never re-grades below T-large.
 | T-large | `../osp-feature/routes/feature-refactor.md` |
 
 Re-grade at intake, after product definition, after architecture design, and at
-child decomposition. T-small -> T-medium adds the missing PRD/TRD work;
+slice decomposition. T-small -> T-medium adds the missing PRD/TRD work;
 T-medium -> T-large stops before implementation and enters the refactor lane.
 Downgrade only before architecture design; a child Feature cannot be T-large.
 
@@ -70,7 +70,7 @@ Classification (before sizing):
 | T-large | `../osp-bug/routes/bug-refactor.md` |
 
 Re-grade at intake, after framing, after the RED root cause (impact analysis
-for T-large), and at child decomposition; an invariant or module-boundary root
+for T-large), and at slice decomposition; an invariant or module-boundary root
 cause re-grades at that boundary. T-small -> T-medium adds framing/Spec work;
 T-medium -> T-large stops before the fix. Downgrade only before architecture
 design; a child Bug cannot be T-large.
