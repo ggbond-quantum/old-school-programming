@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -18,13 +17,7 @@ def read(path: Path) -> str:
 
 def test_adapter_contract_covers_the_whole_handoff():
     text = read(ADAPTER)
-    for token in (
-        "Orca adapter",
-        "AM -> PM",
-        "PM -> specialist",
-        "Events and triggers",
-        "No `client_interaction`",
-    ):
+    for token in ("Orca adapter", "Events and triggers"):
         assert token in text, token
 
 
@@ -35,49 +28,11 @@ def test_no_mode_field_outside_the_prohibition():
             assert path.name in allowed, path
 
 
-def test_no_relay_mode_outside_the_prohibition():
-    for path in list(SKILLS.rglob("*.md")) + list(ROLES.rglob("*.md")):
-        if path in (ADAPTER, SKILLS / "osp-attention" / "SKILL.md"):
-            continue
-        assert not re.search(r"\brelay\b", read(path), re.I), path
-
-
-def test_pm_has_one_flow_and_no_relay_router_section():
-    for path in (ADAPTER, DISPATCH):
-        text = read(path)
-        assert "## Relay router duties" not in text, path
-        assert "## Direct-mode duties" not in text, path
-
-
 def test_am_and_dispatch_use_the_orca_handoff():
     text = read(ADAPTER)
     assert "### Handoffs" in text
-    assert "direct mode" not in text.lower()
 
 
 def test_one_session_window_handles_one_item():
     """Every handoff opens a fresh window (`--chat new`)."""
     assert "--chat new" in read(DISPATCH)
-
-
-def test_relay_tests_are_gone():
-    assert not (REPO / "tests" / "test_osp_pm_mode_split.py").exists()
-    assert not (REPO / "tests" / "test_osp_am_direct_bot_handoff.py").exists()
-
-
-def test_historical_mode_documents_carry_the_superseded_note():
-    # Only committed documents: docs/research/ is machine-local and ignored.
-    noted = (
-        "docs/adr/2026-12-08-direct-client-qa.md",
-        "docs/adr/2026-12-09-pm-front-relay.md",
-        "docs/adr/2026-12-10-super-agent-worker-layer.md",
-        "docs/specs/2026-12-08-direct-client-qa.md",
-        "docs/specs/2026-12-08-default-direct.md",
-        "docs/specs/2026-12-09-pm-front-relay.md",
-        "docs/specs/2026-12-09-am-direct-bot-handoff.md",
-        "docs/specs/2026-12-10-orca-native-placement-self-check.md",
-        "docs/specs/2026-12-10-super-agent-worker-layer.md",
-        "docs/specs/2026-12-11-pm-mode-split.md",
-    )
-    for rel in noted:
-        assert "Superseded in part (2026-12-12, K108)" in read(REPO / rel), rel

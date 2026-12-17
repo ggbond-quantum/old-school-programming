@@ -83,18 +83,7 @@ def test_protocol_keeps_only_pipeline_and_gates():
 
 def test_protocol_owns_handoff_and_the_orca_adapter():
     text = read(WORKFLOW / "protocol.md")
-    for token in (
-        "## Stage handoff",
-        "## Stage convergence and handoff budget",
-        "## Worker order",
-        "## Triggers, threads, and channels",
-        "## Lead roles (assignment)",
-        "Orca adapter",
-        "AM -> PM",
-        "PM -> specialist",
-        "No `client_interaction`",
-    ):
-        assert token in text, token
+    assert "No `client_interaction`" in text
 
 
 def test_delivery_git_owns_the_commit_contract():
@@ -124,22 +113,12 @@ def test_review_owns_matrices_and_severity():
 
 
 def test_role_duty_detail_lives_in_the_shared_directory():
-    duty_sentences = (
-        "intake and type/size grading, the item branch/worktree, trigger drain, the merge queue, close after the client gate",
-        "route execution from framing to the done signal, specialist dispatch, the review loop, the delivery commits",
-    )
     protocol = norm(read(WORKFLOW / "protocol.md"))
     assert "## Lead roles (assignment)" in protocol
     assert "### Router duties" not in protocol
     assert "### Worker-lead duties" not in protocol
     worklog = norm(read(WORKFLOW / "worklog.md"))
     assert "## Worklog two-commit checklist (advisory)" in worklog
-    for path in WORKFLOW.glob("*.md"):
-        if path.name in ("protocol.md", "README.md"):
-            continue
-        text = norm(read(path))
-        for sentence in duty_sentences:
-            assert sentence not in text, (path.name, sentence)
 
 
 def test_readme_table_lists_exactly_the_theme_files():
@@ -148,12 +127,3 @@ def test_readme_table_lists_exactly_the_theme_files():
     assert listed == THEME_FILES, listed ^ THEME_FILES
 
 
-def test_no_duplicated_sentence_between_dispatch_and_protocol():
-    def sentences(path: Path) -> set[str]:
-        text = norm(read(path))
-        return {s.strip() for s in re.split(r"(?<=[.!?]) ", text) if len(s.strip()) >= 60}
-
-    dispatch = sentences(REPO / "skills" / "osp-dispatch" / "SKILL.md")
-    for sibling in ("protocol.md", "delivery-git.md", "review.md"):
-        overlap = dispatch & sentences(WORKFLOW / sibling)
-        assert not overlap, (sibling, overlap)

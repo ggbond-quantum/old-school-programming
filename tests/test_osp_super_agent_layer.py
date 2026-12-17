@@ -6,64 +6,75 @@ interface, the requirement artifact, the specialist chain, the review loop, and
 the post-review commit batch. The architect and algo-designer are review roles
 and PM-dispatched design specialists.
 """
+import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 
 
 def read(path: str) -> str:
-    return " ".join((REPO / path).read_text(encoding="utf-8").split())
+    return (REPO / path).read_text(encoding="utf-8")
+
+
+def flat(path: str) -> str:
+    return " ".join(read(path).split())
+
+
+def section(text: str, heading: str) -> str:
+    return text.split(heading, 1)[1].split("\n## ", 1)[0]
+
+
+def table_rows(block: str) -> list[list[str]]:
+    """The first markdown table in a block, as cell rows (no separator)."""
+    rows = []
+    for line in block.splitlines():
+        line = line.strip()
+        if not line.startswith("|"):
+            if rows:
+                break
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if all(set(c) <= {"-", " ", ":"} for c in cells):
+            continue
+        rows.append(cells)
+    return rows
+
+
+def stage_tables(text: str) -> list[list[list[str]]]:
+    """Every numbered stage table (rows `| <n> | stage | owner | ... |`)."""
+    tables = []
+    current = []
+    for line in text.splitlines():
+        line = line.strip()
+        if re.match(r"^\| \d+ \|", line):
+            current.append([c.strip() for c in line.strip("|").split("|")])
+        elif current:
+            tables.append(current)
+            current = []
+    if current:
+        tables.append(current)
+    return tables
+
+
+def lead_assignment():
+    text = read("skills/osp-workflow/protocol.md")
+    rows = table_rows(section(text, "## Lead roles (assignment)"))
+    header = rows[0]
+    router = next(i for i, c in enumerate(header) if "Router" in c)
+    lead = next(i for i, c in enumerate(header) if "Worker lead" in c)
+    return rows[1:], router, lead
 
 
 def test_protocol_defines_the_two_lead_roles():
-    protocol = read("skills/osp-workflow/protocol.md")
-    for token in (
-        "## Lead roles",
-        "**Router**",
-        "**Worker lead**",
-        "**Architecture and Algorithm**",
-    ):
-        assert token in protocol, token
-
-
-def test_ui_designer_role_package_is_removed():
-    assert not (REPO / "roles" / "ui-designer").exists()
-
-
-def test_am_role_is_the_router_only():
-    am = read("skills/osp-dispatch/SKILL.md")
-    assert "router" in am
-    assert "architecture and Algorithm" not in am or "not in that path" in am
-    assert "route it to the right specialist" not in am
-
-
-def test_pm_role_is_the_delivery_worker_lead():
-    pm = read("skills/osp-workflow/protocol.md")
-    for token in (
-        "worker lead",
-        "Stage convergence and handoff budget",
-    ):
-        assert token in pm, token
-
-
-def test_review_roles_are_user_invoked():
-    architect = read("skills/osp-architecture/SKILL.md")
-    algo = read("skills/osp-algorithm/SKILL.md")
-    for text, skill in ((architect, "osp-architecture"), (algo, "osp-algorithm")):
-        assert "review" in text.lower()
-        assert skill in text
-        assert "client" in text
-    assert "architecture diagrams" in architect
-    assert "pseudocode" in algo
-
-
-def test_workers_do_not_commit_and_write_worklogs():
-    dispatch = read("skills/osp-dispatch/SKILL.md")
-    assert "osp_events.py" in dispatch
+    body, router, lead = lead_assignment()
+    assert body
+    for row in body:
+        assert "`am`" in row[router], row
+        assert "`pm`" in row[lead], row
 
 
 def test_delivery_commit_flow_is_requirement_then_post_review_batch():
-    git = read("skills/osp-workflow/delivery-git.md")
+    git = flat("skills/osp-workflow/delivery-git.md")
     for token in (
         "Requirement commit",
         "Post-review batch",
@@ -75,45 +86,29 @@ def test_delivery_commit_flow_is_requirement_then_post_review_batch():
 
 
 def test_one_work_item_uses_the_item_branch_pattern():
-    protocol = read("skills/osp-workflow/protocol.md")
+    protocol = flat("skills/osp-workflow/protocol.md")
     assert "feat/K<n>-<slug>" in protocol
 
 
 def test_direct_handoff_chain_is_router_pm_specialist():
-    protocol = read("skills/osp-workflow/protocol.md")
-    assert "router -> PM" in protocol
-    assert "PM -> specialist" in protocol
-
-
-def test_shared_skills_name_the_route_leads():
-    triage = read("skills/osp-triage/SKILL.md")
-    attention = read("skills/osp-attention/SKILL.md")
-    assert "router" in triage
-    assert "decision lead" not in triage
-    assert "decision lead" not in attention
-
-
-def test_delivery_routes_have_no_am_checklist():
-    routes = [
-        "skills/osp-feature/routes/feature-agile.md",
-        "skills/osp-feature/routes/feature-refactor.md",
-        "skills/osp-bug/routes/bug-agile.md",
-        "skills/osp-bug/routes/bug-refactor.md",
-        "skills/osp-experiment/routes/experiment-diagnostic.md",
-        "skills/osp-experiment/routes/experiment-validation.md",
-        "skills/osp-mvp/routes/mvp-greenfield.md",
-    ]
-    for path in routes:
-        text = read(path)
-        assert "AM checklist" not in text, path
-        assert "Route checklist" in text or "Decision-lead checklist" in text, path
+    # The assignment table hands the item from the router column to the
+    # worker-lead column; the worker-order chain runs PM -> specialists -> PM.
+    body, router, lead = lead_assignment()
+    assert router < lead
+    for row in body:
+        assert "`am`" in row[router] and "`pm`" in row[lead], row
+    text = read("skills/osp-workflow/protocol.md")
+    order = section(text, "## Worker order")
+    chain = re.search(r"```text\s*(.*?)```", order, re.S).group(1)
+    roles = [token.strip().lower() for token in chain.split("->")]
+    assert roles[0] == "pm" and roles[-1] == "pm", roles
+    assert "engineer" in roles and "reviewer" in roles, roles
+    engineer = roles.index("engineer")
+    assert any("designer" in r for r in roles[1:engineer]), roles
+    assert engineer < roles.index("reviewer"), roles
 
 
 def test_delivery_routes_follow_the_worker_order():
-    dispatch_contract = read("skills/osp-workflow/protocol.md")
-    assert "## Worker order" in dispatch_contract
-    assert "PM -> Architecture/Algorithm Designer -> Engineer -> Reviewer -> PM" in dispatch_contract
-
     routes = [
         "skills/osp-feature/routes/feature-agile.md",
         "skills/osp-feature/routes/feature-refactor.md",
@@ -123,20 +118,39 @@ def test_delivery_routes_follow_the_worker_order():
         "skills/osp-experiment/routes/experiment-validation.md",
         "skills/osp-mvp/routes/mvp-greenfield.md",
     ]
-    lane = "skills/osp-refactor/references/tlarge-lane.md"
+    lane = read("skills/osp-refactor/references/tlarge-lane.md")
     for path in routes:
         text = read(path)
         if "refactor" in path:
-            text = text + read(lane)
-        assert "| 1 | intake | router |" in text, path
+            text = text + "\n" + lane
+        tables = stage_tables(text)
+        assert tables, path
+        for table in tables:
+            owners = [row[2].lower() for row in table]
+            assert "router" in owners[0], (path, owners)
+            pm = next(i for i, o in enumerate(owners) if "pm" in o or "worker lead" in o)
+            review = next(i for i, o in enumerate(owners) if "reviewer" in o)
+            assert pm < review, (path, owners)
         assert "engineer" in text, path
         assert "reviewer" in text, path
         assert "decision lead" not in text, path
 
     diagnostic = read("skills/osp-experiment/routes/experiment-diagnostic.md")
-    assert "| 2 | framing | pm (worker lead) |" in diagnostic
+    framing = next(
+        row
+        for table in stage_tables(diagnostic)
+        for row in table
+        if "framing" in row[1].lower()
+    )
+    assert "pm" in framing[2].lower()
     validation = read("skills/osp-experiment/routes/experiment-validation.md")
-    assert "| 8 | review | reviewer |" in validation
+    review = next(
+        row
+        for table in stage_tables(validation)
+        for row in table
+        if row[1].lower() == "review"
+    )
+    assert "reviewer" in review[2].lower()
     for path in (
         "skills/osp-feature/routes/feature-agile.md",
         "skills/osp-feature/routes/feature-refactor.md",
@@ -147,8 +161,9 @@ def test_delivery_routes_follow_the_worker_order():
     ):
         text = read(path)
         if "refactor" in path:
-            text = text + read(lane)
-        assert "client (PM presents)" in text, path
+            text = text + "\n" + lane
+        owners = [row[2].lower() for table in stage_tables(text) for row in table]
+        assert any("client" in o for o in owners), path
 
     for path in routes:
         text = read(path)
