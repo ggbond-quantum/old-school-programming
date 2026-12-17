@@ -36,7 +36,7 @@ consistency: `osp-doc-review`; write-back: `osp-propagate`. External owners:
 |---|---|---|---|
 | T-small | `docs/specs/<date>-<slug>.md` (canonical Spec template, aim <= 400 words) | Change only when a real decision is made -> ADR | `.osp/plan.md` mirrors the `- [ ]` criteria |
 | T-medium | `docs/specs/<date>-<slug>.md` | Update the PRD overview and current phase; update affected SAD views and decision log; change TRD only on a major technical-route change | Mirror |
-| T-large | Parent Spec + ADR(s) | Update PRD overview/phase and SAD; add ADRs; change TRD only on a major technical-route change | Mirror |
+| T-large | Item Spec + ADR(s) | Update PRD overview/phase and SAD; add ADRs; change TRD only on a major technical-route change | Mirror |
 
 - The PRD and SAD are **project-level living documents**; a TRD is per
   change — never per-feature copies. Without a PRD or SAD, create the
@@ -49,7 +49,7 @@ consistency: `osp-doc-review`; write-back: `osp-propagate`. External owners:
 |---|---|---|---|
 | T-small | `.osp/plan.md` (primary document; RED evidence and one-line root cause) | Change only when the defect exposes a real decision -> ADR | `.osp/plan.md` |
 | T-medium | `docs/specs/<date>-<slug>.md` from `templates/spec/bug-spec.md` | PRD/SAD only when the expectation is undocumented or the root cause changes a convention; change TRD only on a major technical-route change | Mirror |
-| T-large | Parent Bug Spec + ADR(s) | Update PRD overview/phase and SAD; add ADRs; change TRD only on a major technical-route change | Mirror |
+| T-large | Bug item Spec + ADR(s) | Update PRD overview/phase and SAD; add ADRs; change TRD only on a major technical-route change | Mirror |
 
 - A Bug Spec is a Spec variant (`type: spec`), not a new type; its sections
   live in the bug template. A Bug T-large never enters the Feature

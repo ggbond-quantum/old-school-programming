@@ -23,7 +23,7 @@ below and stay in character until the user dismisses you.
 | `osp-receive-review` | A review verdict with findings lands on work you lead | RR |
 | `osp-correct-course` | A major mid-execution change appears; amend the Spec and block the row | CC |
 | `osp-attention` | Present client decision tickets for the item | AT |
-| `osp-tickets` | Decide whether and how to slice accepted work into verifiable tickets or child Specs | DC |
+| `osp-tickets` | Decide whether and how to slice accepted work into verifiable tickets or slice Specs | DC |
 | `osp-dispatch` | Run the placement self-check and the specialist dispatch with write-back | DP |
 
 ## Identity

@@ -33,17 +33,17 @@ Types do not change the spine; they insert or replace stages.
 | Feature | intake → framing → specify → dispatch → **RED** → implement → **GREEN** → review → accept → writeback → close | Spec readiness; merge gate |
 | Bug | intake → framing → **RED (reproduce)** → fix → **GREEN (regression)** → review → accept → writeback → close | Reproduction evidence; no unrelated changes |
 | Experiment | intake → framing → protocol → **instrument RED→GREEN** → run → measure → analyze → verdict → writeback → close | Pre-registration; reproducible results |
-| MVP | intake → problem definition → **scope** → greenfield recon → design (PRD + SAD + TRD + ADR) → review → **decision** → decomposition → foundation → child features → propagation → acceptance → writeback → close | Entry checks; SAD/PRD consistency; clean-environment quickstart; client demo |
+| MVP | intake → problem definition → **scope** → greenfield recon → design (PRD + SAD + TRD + ADR) → review → **decision** → decomposition → foundation slice → slices → propagation → acceptance → writeback → close | Entry checks; SAD/PRD consistency; clean-environment quickstart; client demo |
 
 MVP is a delivery type with a decision segment; its TDD execution lives in its
-child Features, while the foundation child's smoke test is its own RED/GREEN.
+slices, while the foundation slice's smoke test is its own RED/GREEN.
 `osp-architecture` and `osp-algorithm` are teaching reviews, not lifecycles:
 they take a diagram or pseudocode, return advice, and create no work item.
 
 Bug rating is two-dimensional: **severity** (P0/P1/P2) drives urgency and
 interruption; **size** (T-small/T-medium/T-large) drives ceremony. Re-grade at
 intake, after framing, after the RED root cause (and after impact analysis for
-T-large), and at MVP child decomposition. The Bug rubric lives in
+T-large), and at MVP slice decomposition. The Bug rubric lives in
 `skills/osp-triage/triage.md`.
 
 ### Stages, owners, outputs
@@ -52,7 +52,7 @@ T-large), and at MVP child decomposition. The Bug rubric lives in
 |---|---|---|---|---|
 | intake | router | Work item (type/family/size/links/touch budget) | intake gate | No (P0 notification) |
 | framing | pm (worker lead) | Confirmed framing record | framing gate | **Yes (mandatory)** |
-| specify | Same | Primary document: Spec / MVP parent Spec + PRD/SAD/TRD/ADR; delivery requirement commit | readiness gate | One-way doors only |
+| specify | Same | Primary document: Spec / MVP item Spec + PRD/SAD/TRD/ADR; delivery requirement commit | readiness gate | One-way doors only |
 | dispatch | router -> PM, then PM -> specialist | Tasks + self-contained briefs | readiness gate | No |
 | execute | design specialist -> engineer (PM-dispatched) | Design artifact, worktree changes + evidence | review baseline | No |
 | commit batch | pm | Requirement commit first; architecture docs, implementation docs, code, `.osp/` after review | commit gate | No |
@@ -83,14 +83,14 @@ intake -> problem definition / Bug framing -> behavior baseline -> scan
   mandatory plain-language summary.
 - `osp-doc-review` checks the SAD against the latest accepted decision before
   the target decision and after propagation.
-- A T-large Feature/Bug is one parent branch with a structural ticket set and a
+- A T-large Feature/Bug is one item branch with a structural ticket set and a
   final behavior/fix batch; there are no child Ks. The `osp-build`
   implement-spec recipe runs in refactor mode.
 - `osp-propagate` updates the change TRD, SAD views/decision log, and docs
   index; `osp-integrated-acceptance` prepares the merge+accept ticket, and
   the `osp-pr` merge recipe merges.
 - An MVP runs an inline greenfield recon, has no behavior baseline, and
-  decomposes into one foundation child plus vertical slices; it produces the
+  decomposes into one foundation slice plus vertical slices; it produces the
   living PRD, the living SAD at `0.1.0`, a change TRD, and ADR(s) with the
   plain-language summary.
 
@@ -101,7 +101,7 @@ intake -> problem definition / Bug framing -> behavior baseline -> scan
 | Feature | The smallest failing test expressing the acceptance criterion | The same test passes; the full suite does not regress |
 | Bug | A failing test that reproduces the defect | The same test passes; the regression test stays |
 | T-large structural batches | None; the behavior baseline is recorded first | The same baseline passes; the structure goal is met |
-| MVP (children) | The child Feature's RED | The child Feature's GREEN; the foundation's smoke test is its own RED/GREEN |
+| MVP (slices) | The slice's RED | The slice's GREEN; the foundation slice's smoke test is its own RED/GREEN |
 | Experiment | A failing test for the evaluation tool/data pipeline (**instrument correctness**) | The instrument test passes; the hypothesis is judged by the verdict, not by GREEN |
 
 Three hard rules:

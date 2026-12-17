@@ -270,7 +270,7 @@ Roles are executors, not work state; they do not appear in the object model.
 | Delivery / evidence | Feature | Spec | requirement owner + acceptor |
 | Delivery / evidence | Bug | Bug Spec (`.osp/plan.md` for T-small) | problem reporter + acceptor |
 | Delivery / evidence | Experiment | Spec (pre-registration + results) | metric definer + verdict acceptor |
-| Delivery / evidence | MVP | Parent Spec (+ PRD / SAD / TRD / ADR) | product owner + acceptor |
+| Delivery / evidence | MVP | Item Spec (+ PRD / SAD / TRD / ADR) | product owner + acceptor |
 
 Only two link types exist:
 

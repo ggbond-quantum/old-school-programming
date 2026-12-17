@@ -110,7 +110,7 @@ tiers below summarize them.
 - **T-large** (a Feature or Bug that changes module boundaries, data flow, or
   public contracts): update the living PRD and SAD; add a change-level TRD
   (full tier),
-  ADR(s) and a parent Spec; no child Specs. The T-large refactor lane runs
+  ADR(s) and an item Spec; no slice Specs. The T-large refactor lane runs
   `osp-refactor` Step 1 discovery before target design; a T-large Bug adds the
   impact analysis to that discovery and records a behavior baseline
   (`osp-integrated-acceptance` baseline mode). An **MVP** uses this tier and the full
@@ -330,7 +330,7 @@ The T-large refactor lane adds `osp-refactor` discovery and execution,
 `osp-bug-framing`, and `osp-propagate`. The lane writes per-K scan
 artifacts under `.osp/context/scans/`, a change-level TRD, ADR(s) with the
 plain-language summary, and SAD view deltas; structural batches execute on the
-parent branch, the Feature/Bug behavior or fix lands as the final batch, and
+item branch, the Feature/Bug behavior or fix lands as the final batch, and
 propagation updates the SAD views/decision log and rebuilds the docs index.
 
 The refactor method is not a work type: there is no `refactor` type, no `RF`
@@ -343,11 +343,11 @@ repository: type `mvp`, entry `osp-mvp`, menu `MV`, one route
 (`mvp-greenfield` for T-large only), and four client gates (framing, MVP scope,
 architecture one-way doors, integrated acceptance plus merge). It produces a
 living PRD, a living SAD at `0.1.0`, a full change TRD, ADR(s) with the
-plain-language summary, and a parent Spec; the parent branch is
+plain-language summary, and an item Spec; the item branch is
 `mvp/K<n>-<slug>`; the route runs a greenfield recon inline,
 `osp-codebase-design` in blank-slate mode,
 `osp-architecture-design` in cold-start mode, and `osp-integrated-acceptance` in
-`mvp` mode. Its route produces one foundation child plus two to five vertical
+`mvp` mode. Its route produces one foundation slice plus two to five vertical
 slices (six at most) with the foundation acceptance criteria inline. Entry
 requires `.osp/`, no runnable product code, and no accepted product SAD;
 boundary cases route to Feature, Bug, or Architecture.
@@ -361,7 +361,7 @@ stops at `built`/`review`; merge and acceptance are separate gates.
 Review uses `osp-code-review` (Standards/Structure lenses, quick/thorough,
 Blocker/High/Medium/Low) and `osp-receive-review`; T-large design review uses
 `osp-doc-review` before the decision and after propagation. `osp-pr` opens one
-stage PR per parent K from the working branch to `main`/`master` as a review
+stage PR per item K from the working branch to `main`/`master` as a review
 artifact (a local package by default, a hosted PR on a remote host); the router first-passes it and
 escalates one-way doors. The merge itself stays local. Commits use Conventional
 Commits in English; message lint is reserved in `osp_commit_gate`.

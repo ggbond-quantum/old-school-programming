@@ -1,5 +1,11 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `c600cee` (2026-12-17) docs(skills): rename T-large context wording to item Spec
+- `96c2ab4` (2026-12-17) docs(skills): rename execution and delivery wording to item/slice Spec
+- `7ad0420` (2026-12-17) docs(routes): rename child Spec delivery wording to slice Spec
+- `4b69abf` (2026-12-17) docs(osp-tickets): rename parent/child Spec wording to item/slice Spec
+- `125ca7d` (2026-12-17) docs(adr): accept slice terminology rename ADR and implementation spec
+- `610f1e7` (2026-12-17) docs(osp-status): drop stale seven-workflow count from the description
 - `b79591f` (2026-12-17) docs(osp): dedupe review timing pointer and link doc-review severity
 - `83cecdd` (2026-12-17) docs(osp): write back dispatch registration and test policy
 - `777481c` (2026-12-17) test(osp): retire prose-pinning tests and re-point dispatch tests
@@ -14,11 +20,5 @@
 - `939aa77` (2026-12-17) refactor(workflow): restore conventional 80-column prose wrap
 - `4b12c6e` (2026-12-17) refactor(workflow): deep-slim shared contract documents
 - `4143f90` (2026-12-17) refactor(skills): slim helper skill documents
-- `c7fa899` (2026-12-17) chore(board): close K142 and land derived delivery state
-- `adbe8ac` (2026-12-17) docs(architecture): create the SAD in cold-start mode on any route
-- `de293e9` (2026-12-17) refactor(routes): slim route documents and dedupe shared-gate prose
-- `d372ba3` (2026-12-17) refactor(workflow): slim shared contracts and fix Orca-only fallback
-- `bf2ea4b` (2026-12-17) refactor(roles): make role packages persona-only
-- `96b986ab` (2026-12-16) chore(board): close K141 and land derived delivery state
 
-> Total commits: 647. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 653. This file is a pointer-style digest; it does not replace git itself.

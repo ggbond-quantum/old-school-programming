@@ -26,7 +26,7 @@ The system supports four work types, all delivery or evidence:
 | Delivery / evidence | Feature | Spec | requirement owner + acceptor |
 | Delivery / evidence | Bug | Bug Spec (or `.osp/plan.md` for T-small) | problem reporter + acceptor |
 | Delivery / evidence | Experiment | Spec with pre-registration | metric definer + verdict acceptor |
-| Delivery / evidence | MVP | Parent Spec (+ PRD / SAD / TRD / ADR) | product owner + acceptor |
+| Delivery / evidence | MVP | Item Spec (+ PRD / SAD / TRD / ADR) | product owner + acceptor |
 
 Four user-facing workflows route these types: `osp-feature`, `osp-bug`,
 `osp-experiment`, and `osp-mvp`; the shared contracts live in
