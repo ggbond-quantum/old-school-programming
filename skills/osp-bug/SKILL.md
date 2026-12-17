@@ -28,8 +28,9 @@ The delivery/evidence workflow for existing behavior that is wrong.
 4. Framing: `osp-bug-framing` records the defect framing; the client confirms
    per `routes/bug-agile.md`. No recorded failure signature returns to problem
    definition or triage as a Feature.
-5. RED, root-cause, and GREEN gates follow the `osp-build` TDD loop
-   (`../osp-build/references/tdd.md`) and the lane stage tables.
+5. RED, root-cause, and GREEN steps follow the `osp-build` Bug mode
+   (`../osp-build/references/implement-bug.md`); test quality:
+   `../osp-build/references/tdd.md`; gates: the lane stage tables.
 6. Child handoffs (`## Child handoffs`): a Bug child stays `blocked` with a
    wake condition and closes after the child. A non-deterministic failure
    creates a diagnostic Experiment child (`osp-experiment`, `--parent K<bug>`),

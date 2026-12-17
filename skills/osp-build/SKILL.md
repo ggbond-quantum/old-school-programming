@@ -23,7 +23,7 @@ The Spec is the sole source of truth for scope and acceptance; `references/execu
 4. **Route to the Spec**: first match wins: explicit Spec path; clear recent-conversation reference; the active `doing` row in `.osp/kanban.md` (confirm intent); Specs with `Status: draft` or `active` (list and ask). If none exists, scaffold with `osp-spec` before code; freeform intent never skips the Spec.
 5. **Scope and baseline**: single-goal test — could two parts ship, be reviewed, and merge independently? If yes, offer the split and let the user choose; never split cross-layer details of one goal. Record `git rev-parse HEAD` verbatim; no version-control writes.
 6. **Plan the steps**: read conventions, architecture, `docs/CONTEXT.md`, and ADRs first; investigate code and record files, symbols, reuse, and what must not change (ask the repository, not the user). Each step adds one runnable capability mapped to criteria; write steps and mirrored criteria into `.osp/plan.md`; ensure the board row is `doing`. Full route: wait for plan approval; one-shot: proceed after the compact plan.
-7. **Implement red before green**: `references/tdd.md` owns the test-quality contract; confirm the seams under test with the client before writing tests. Per step, one vertical slice: **Red** — failing test first, show red output; **Green** — only enough code to pass, no extras, no drive-by cleanup; **Show** — show the green run, then stop. One seam, one test, one minimal implementation per cycle — never bulk tests first or after the fact; a criterion stays open until red and green are shown; no refactoring while red. Refactor lane mode skips Red and uses the behavior baseline. Report each step per `references/execution-discipline.md` ("Output format for every step").
+7. **Implement**: run the implementation method for the calling type per "Consumer modes" — the dispatch key is the calling lane/stage, not the Spec template; read the matching reference before the first test. `references/tdd.md` owns the test-quality contract. Report each step per `references/execution-discipline.md` ("Output format for every step").
 8. **Verify against the Spec**: typecheck and single test files regularly, full suite at the end (`uv run pytest`, `node --test`, or documented commands, unchanged). Build the criterion-to-evidence table: criterion, command or observation, result. Every branch, input, or edge case the Spec lists needs a test that ran and passed; skipped, filtered, or unrun tests count as missing. On test–Spec disagreement, fix the code or ask — never edit the expectation to match the code.
 9. **Review and triage**: self-review plus `../osp-code-review/SKILL.md` with the Spec as claims input; independent review subagent when available. Decision-needed → the user decides; in-change → smallest correct fix; pre-existing/out-of-scope → board backlog or the Spec's deferred list; a plan flaw → fix the plan, not a diff patch. At most five review loops, then escalate. After patches, re-run affected tests and rebuild the evidence table.
 10. **Close out**: check off verified criteria in the Spec and `.osp/plan.md`. Report write-back needs (owned by `osp-propagate`: decision → ADR; conventions/architecture → SAD views + change TRD; structure → module-map refresh). The worker lead sets the row to `review` (plan `built`), never `done`. With `slice_of: K<n>`, also report the slice's files/evidence and item verification. A human-only blocker (credentials, CI secrets, dashboard, migration) gets a recorded manual step and an attention ticket (`../osp-attention/SKILL.md`), never a faked step. Do not commit or push; the worker lead owns the post-review batch.
@@ -43,14 +43,14 @@ T-large, or MVP); the slice session model belongs to `../osp-tickets/SKILL.md`.
 - Run the item's verification after the slice: the Bug baseline `verify` for a Bug item, the documented verification for a Feature item; a slice that breaks it is not done.
 - The worker lead records the batch commit range and slice index; the item returns to `review` — never `done`, merge, or push.
 
-### Refactor lane mode
+### Consumer modes
 
-In the T-large Feature/Bug refactor lane:
+The TDD loop serves four consumers; the dispatch key is the calling lane/stage, not the Spec template. Concrete steps live in the mode references; stage facts (gates, human budget, routing) live in the lane files.
 
-- Verify the recorded `## Behavior baseline` before the first edit; no RED for new behavior.
-- Structure-only steps: no public behavior change, no defect fix, no new dependency; run the baseline after every batch — a batch that breaks it is not done.
-- Tests may move to the new seam; public-behavior assertions must not change — if one must, stop and re-triage to Feature.
-- Follow the item Spec's `## Refactor brief` and its expand/migrate/contract batch plan, one batch at a time.
+- **Feature** (`references/implement-feature.md`): Red = the Spec's new capability is absent; expectations come from the Feature Spec.
+- **Bug** (`references/implement-bug.md`): Red = the recorded failure signature reproduces; root cause before GREEN; expectations come from the existing behavior contract.
+- **Refactor** (`references/implement-refactor.md`): Red skipped; the `## Behavior baseline` guards structure-only expand/migrate/contract batches.
+- **Experiment instrument** (`references/implement-experiment-instrument.md`): Red = a known-answer test detects a seeded failure; determinism check; no product code.
 
 ### Failure strategies
 
@@ -68,6 +68,10 @@ Criteria verified, board row `review`, plan `built` — not `done`. Show red out
 | `references/implement-spec.md` | A Spec is split into multiple tickets; per-ticket loop and worker lead |
 | `references/qa-generate-e2e-tests.md` | Generating end-to-end regression tests for implemented behavior |
 | `references/tdd.md` | Writing tests; test-quality contract, seams, anti-patterns |
+| `references/implement-feature.md` | Feature lane or T-large behavior ticket; Red as absent capability |
+| `references/implement-bug.md` | Bug lane or T-large fix ticket; reproduce, root cause, smallest fix |
+| `references/implement-refactor.md` | T-large structural batches; baseline instead of Red |
+| `references/implement-experiment-instrument.md` | Experiment instrument stage; known-answer test, determinism, no product code |
 
 ## Gates
 

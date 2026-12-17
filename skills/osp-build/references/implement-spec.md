@@ -50,7 +50,8 @@ mode"), the session model by `../../osp-tickets/SKILL.md`. Ticket deltas:
 
 ## Refactor lane mode
 
-Lane rules: `osp-build` ("Refactor lane mode"). Tickets are expand -> migrate
+Lane steps: `implement-refactor.md` (dispatched by `osp-build`, "Consumer
+modes"). Tickets are expand -> migrate
 -> contract batches on the one item branch (no child Ks); run the baseline
 verification after each ticket; return the item to `review` after the last
 batch.
