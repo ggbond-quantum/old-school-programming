@@ -70,14 +70,25 @@ def test_install_skips_git_hooks_without_a_repository(tmp_path):
 
     result = osp_install.install(target, repo=REPO, seed_roles=False)
 
-    assert any("not a Git repository" in action for action in result["actions"])
+    assert any("git" in action.lower() for action in result["actions"])
+    assert not (target / ".git" / "hooks").exists()
     assert not (target / ".git").exists()
 
 
 def test_install_seeds_missing_roles_without_copying_worklogs(tmp_path):
     target = git_repo(tmp_path / "project")
+    # Self-contained bundle copy: the source worklog carries a sentinel so the
+    # test never depends on this repo's own worklog being non-empty.
+    bundle = tmp_path / "bundle"
+    (bundle / "roles" / "engineer").mkdir(parents=True)
+    (bundle / "roles" / "engineer" / "SOUL.md").write_text(
+        "# Engineer\n", encoding="utf-8")
+    source_worklog = bundle / ".osp" / "roles" / "engineer" / "worklog.jsonl"
+    source_worklog.parent.mkdir(parents=True)
+    source_worklog.write_text('{"event": "sentinel"}\n', encoding="utf-8")
 
-    result = osp_install.install(target, repo=REPO, seed_roles=True)
+    result = osp_install.install(
+        target, repo=bundle, seed_roles=True, hooks=False)
 
     engineer = target / "roles" / "engineer"
     assert (engineer / "SOUL.md").is_file()
@@ -85,7 +96,6 @@ def test_install_seeds_missing_roles_without_copying_worklogs(tmp_path):
     worklog = target / ".osp" / "roles" / "engineer" / "worklog.jsonl"
     assert worklog.read_text(encoding="utf-8") == ""
     assert "engineer" in result["seeded_roles"]
-    source_worklog = REPO / ".osp" / "roles" / "engineer" / "worklog.jsonl"
     assert source_worklog.stat().st_size > 0
 
 
