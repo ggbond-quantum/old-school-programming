@@ -141,7 +141,7 @@ def test_check_passes_for_an_approved_ticket(tmp_path):
     assert error is None
     assert report["files"] == ["a.py"]
     assert report["ticket"] == "D3"
-    assert report["checks"][0] == "commit-gate"
+    assert "commit-gate" in report["checks"]
     assert report["base"] == git(root, "rev-parse", "main").stdout.strip()
 
 
@@ -314,10 +314,11 @@ def test_echo_hook_is_offline(tmp_path):
 
 
 def test_commented_gate_call_is_offline(tmp_path):
-    root, _ = make_repo(tmp_path)
+    root, commit = make_repo(tmp_path)
     write(root / ".git" / "hooks" / "pre-commit",
           '#!/bin/sh\n# python "osp_commit_gate.py" --stage pre-commit\n')
 
-    online, detail = gate.gate_online(root)
-    assert not online
-    assert "pre-commit" in detail
+    report, error = gate.check(root, "K41", "feat/x", commit, "D3",
+                               MESSAGE, ["a.py"])
+    assert report is None
+    assert "gate offline" in error

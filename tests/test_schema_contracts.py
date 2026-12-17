@@ -1,84 +1,37 @@
-"""Schema fixtures for the Phase 1 file contracts."""
+"""Commit-gate CLI contract: the request schema tolerates the optional item field.
+
+Record schemas for events/docs-index/attention are covered by their own
+behavioral test modules (test_osp_events / test_osp_docs_index / test_osp_attention).
+"""
+
+import json
+import subprocess
 
 from scripts import osp_commit_gate
 
 
-def test_inbox_ticket_has_required_fields():
-    ticket = {
-        "ts": "2026-12-02T17:30:00+08:00",
-        "event": "opened",
-        "id": "D1",
-        "item": "K37",
-        "type": "acceptance",
-        "human_required": True,
-        "reversibility": "two-way",
-        "question": "Accept?",
-        "options": [
-            {"label": "accept", "summary": "accept", "consequence": "close"}
-        ],
-        "recommendation": "accept",
-        "evidence": ["commit:abc"],
-        "blast_radius": "none",
-        "deadline": None,
-        "default_action": "block",
-        "requester": "reviewer",
-        "channel": "am_chat",
-        "status": "open",
-    }
-    required = {
-        "ts", "event", "id", "item", "type", "human_required",
-        "reversibility", "question", "options", "recommendation",
-        "evidence", "blast_radius", "deadline", "default_action",
-        "requester", "channel", "status",
-    }
-    assert required <= set(ticket)
-
-
-def test_docs_index_entry_has_required_fields():
-    entry = {
-        "ts": "2026-12-02",
-        "event": "created",
-        "doc": "docs/specs/x.md",
-        "doc_id": "spec-x",
-        "work_item": "K37",
-        "type": "spec",
-        "status": "draft",
-        "supersedes": None,
-        "owner": "pm",
-        "created": "2026-12-02",
-        "rev": "sha256:abc",
-    }
-    required = {
-        "ts", "event", "doc", "doc_id", "work_item", "type",
-        "status", "supersedes", "owner", "created", "rev",
-    }
-    assert required <= set(entry)
-
-
-def test_attention_ledger_entry_has_required_fields():
-    entry = {
-        "ts": "2026-12-02T17:30:00+08:00",
-        "event": "reserve",
-        "slot_id": "s1",
-        "project_id": "proj-a",
-        "item": "K37",
-        "ticket": "D1",
-        "expires_at": "2026-12-03T17:30:00+08:00",
-        "reason": "framing",
-    }
-    required = {
-        "ts", "event", "slot_id", "project_id", "item",
-        "ticket", "expires_at", "reason",
-    }
-    assert required <= set(entry)
-
-
-def test_commit_request_tolerates_item_field():
+def test_commit_request_tolerates_item_field(tmp_path, capsys):
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"],
+                   cwd=tmp_path, check=True)
+    (tmp_path / ".osp").mkdir()
     request = {
+        "role": "engineer",
+        "session": "docs/specs/example.md",
         "status": "approved",
         "evidence": "pytest -> 8 passed",
         "message": "feat: example",
         "files": ["a.md"],
         "item": "K37",
     }
-    assert osp_commit_gate.validate_request(request, ["a.md"]) == request
+    (tmp_path / ".osp" / "commit-request.json").write_text(
+        json.dumps(request), encoding="utf-8")
+    (tmp_path / "a.md").write_text("example\n", encoding="utf-8")
+    subprocess.run(["git", "add", "--", "a.md"], cwd=tmp_path, check=True)
+
+    code = osp_commit_gate.main(
+        ["--stage", "pre-commit", "--root", str(tmp_path)])
+
+    assert code == 0
+    assert capsys.readouterr().err == ""

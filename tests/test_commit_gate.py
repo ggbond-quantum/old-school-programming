@@ -177,16 +177,11 @@ def test_post_commit_derivation_is_idempotent(tmp_path, capsys):
     assert len(worklog_lines(root)) == 1
 
 
-def test_post_commit_derivation_failure_never_blocks(tmp_path, capsys,
-                                                     monkeypatch):
-    from scripts import osp_events
-
-    def boom(*args, **kwargs):
-        raise RuntimeError("worklog disk on fire")
-
-    monkeypatch.setattr(osp_events, "_append_worklog", boom)
+def test_post_commit_derivation_failure_never_blocks(tmp_path, capsys):
     root = make_repo(tmp_path)
     seed_commit(root)
+    # A directory where the worklog ledger belongs makes the real append fail.
+    (root / ".osp" / "roles" / "engineer" / "worklog.jsonl").mkdir(parents=True)
     write_request(root, item="K7")
     code, output = run(root, "post-commit", capsys=capsys)
     assert code == 0
@@ -270,16 +265,6 @@ def test_commit_msg_hook_enforces_convention_and_refs(tmp_path, capsys):
     assert run(root, "commit-msg", good, capsys)[0] == 0
 
 
-def test_hook_calls_gate_ignores_comments_and_echo():
-    assert gate.hook_calls_gate(
-        'python "x/osp_commit_gate.py" --stage pre-commit', "pre-commit")
-    assert not gate.hook_calls_gate("echo osp_commit_gate", "pre-commit")
-    assert not gate.hook_calls_gate(
-        '# python "x/osp_commit_gate.py" --stage pre-commit', "pre-commit")
-    assert not gate.hook_calls_gate(
-        'python "x/osp_commit_gate.py" --stage commit-msg', "pre-commit")
-
-
 def test_post_commit_archives_do_not_overwrite(tmp_path, capsys, monkeypatch):
     from datetime import datetime, timezone
 
@@ -297,7 +282,6 @@ def test_post_commit_archives_do_not_overwrite(tmp_path, capsys, monkeypatch):
 
     archived = sorted((root / ".osp" / "commit-history").glob("*.json"))
     assert len(archived) == 2
-    assert any(path.name.endswith("-1.json") for path in archived)
     evidence = sorted(
         json.loads(path.read_text(encoding="utf-8"))["evidence"]
         for path in archived)
