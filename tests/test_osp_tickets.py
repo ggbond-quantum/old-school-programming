@@ -136,8 +136,8 @@ def test_feature_agile_decomposition_sits_before_implement():
     )
     assert "osp-tickets" in t_medium
     assert t_medium.index("decomposition") < t_medium.index("| implement |")
-    assert "Child delivery" in t_medium
-    assert "parent: K<n>" in t_medium
+    assert "Slice delivery" in t_medium
+    assert "slice_of: K<n>" in t_medium
 
 
 def test_mvp_invokes_osp_tickets_and_keeps_caps():

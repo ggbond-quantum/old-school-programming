@@ -42,11 +42,11 @@ T-small and T-medium differ only where a cell notes it. Shared contracts:
 - Duplicate: links `informed_by` the canonical Bug, closes with
   `duplicate-of K<n>`; an invalid report closes with a reason.
 
-## Child delivery (parent: K<n>)
+## Slice delivery (slice_of: K<n>)
 
-A child Spec or plan carries `parent: K<n>` in parent-branch mode
+A slice Spec or plan carries `slice_of: K<n>` in item-branch mode
 (`../../osp-workflow/delivery-git.md`); the Bug baseline `verify` runs after
-the child and the parent returns to `review`.
+the slice and the item returns to `review`.
 
 ## Route checklist
 

@@ -7,7 +7,7 @@ Bug deltas.
 
 ## Bug deltas
 
-- Stage 2 is `osp-bug-framing`; the parent Bug Spec comes from
+- Stage 2 is `osp-bug-framing`; the Bug item Spec comes from
   `templates/spec/bug-spec.md` and is the requirement commit.
 - `## Behavior baseline` marks the known defect path.
 - Fix tickets land last and are reviewed as behavior changes; a single-root-cause
@@ -17,7 +17,7 @@ Bug deltas.
 - New user-visible behavior is a `Feature child` (`parent=K<bug>`, `blocked_by`
   the scope-change framing decision), not a child Bug. A root cause that
   reveals a different invariant or module boundary returns to target design.
-- `No child Ks`: one parent Spec, one parent branch (`fix/K<n>-<slug>`), one
+- `No child Ks`: one item Spec, one item branch (`fix/K<n>-<slug>`), one
   merge.
 
 ## T-large refactor lane gates
@@ -31,7 +31,7 @@ baseline green except the marked defect path.
 
 ## Route checklist
 
-- [ ] The parent Bug Spec requirement commit exists; the expectation source is
+- [ ] The Bug item Spec requirement commit exists; the expectation source is
   recorded.
 - [ ] `## Refactor brief` impact analysis (12 dimensions, `file:line`, Serena
   path or fallback) exists before target design; the designer choice or

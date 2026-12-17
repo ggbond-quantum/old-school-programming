@@ -27,13 +27,13 @@ MVP is one of the four type workflows: a first product from an empty repository.
 3. Stage order: the twelve-stage table in `routes/mvp-greenfield.md` owns
    stages, owners, artifacts, gates, worker order, and commit flow.
 4. Documents and versioning: Living PRD and phase PRD, Living SAD at `0.1.0`,
-   change TRD, ADRs, Algorithm Note (conditional), Parent and child Specs,
+   change TRD, ADRs, Algorithm Note (conditional), Item and slice Specs,
    glossary, and a root `VERSION` file; paths and sole-writer rules in
    `routes/mvp-greenfield.md`.
 5. Decomposition and foundation: `osp-tickets` owns slice validity; the caps,
-   child sizes, foundation acceptance, and the single `mvp/K<n>-<slug>` parent
+   slice sizes, foundation acceptance, and the single `mvp/K<n>-<slug>` item
    branch in `routes/mvp-greenfield.md`.
-6. Done definition: the parent closes only when the route's done checklist
+6. Done definition: the item closes only when the route's done checklist
    passes (walking skeleton, clean-environment quickstart, SAD/PRD agreement,
    no open Blocker/High, client demo acceptance).
 7. Lane skills: `osp-codebase-design` blank-slate mode,

@@ -39,7 +39,7 @@ def test_mvp_entry_is_a_full_workflow():
         "Living PRD",
         "Living SAD",
         "change TRD",
-        "Parent and child Specs",
+        "Item and slice Specs",
         "VERSION",
     ):
         assert token in body, token
@@ -59,7 +59,7 @@ def test_mvp_route_has_twelve_stages_and_four_gates():
         "design review",
         "architecture decision",
         "decomposition",
-        "child delivery",
+        "slice delivery",
         "propagation",
         "integrated acceptance",
         "writeback and close",

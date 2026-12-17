@@ -7,11 +7,11 @@ only the Feature deltas.
 
 ## Feature deltas
 
-- Stage 2 is `osp-problem-definition`; parent Spec + PRD (TRD when a major
+- Stage 2 is `osp-problem-definition`; item Spec + PRD (TRD when a major
   route change appears). A scope change returns to problem definition.
 - The Feature's behavior lands last as one or more final behavior tickets
   (`osp-tickets`); structural batches stay behavior-preserving.
-- No child Ks: one parent branch (`feat/K<n>-<slug>`), one merge.
+- No child Ks: one item branch (`feat/K<n>-<slug>`), one merge.
 - When two or more viable targets remain at target design, the worker lead
   proposes a roundtable (`../../osp-workflow/roundtable.md`); the user decides,
   and it is never a gate.
@@ -26,7 +26,7 @@ target and the result.
 
 ## Route checklist
 
-- [ ] The stage 2 requirement commit exists; the parent Spec holds the behavior
+- [ ] The stage 2 requirement commit exists; the item Spec holds the behavior
       contract and acceptance criteria.
 - [ ] `## Refactor brief` (12 dimensions, `file:line`, Serena path or fallback)
       exists before target design; the designer choice or waiver is recorded.
