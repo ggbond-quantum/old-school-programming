@@ -1,8 +1,7 @@
 # OSP dispatch and handoff (shared contract)
 
-> Shared contract, not a skill: Orca adapter, placement, stage handoff and
-> budget, worker order, presentation, triggers/threads/channels, size-history
-> switching, dispatch mechanics ([ADR 2026-12-16](../../docs/adr/2026-12-16-osp-workflow-theme-reorganization.md)).
+> Shared contract, not a skill
+> ([ADR 2026-12-16](../../docs/adr/2026-12-16-osp-workflow-theme-reorganization.md)).
 
 ## Orca adapter (the only multi-agent adapter)
 
@@ -50,24 +49,20 @@ stage work:
   bot handoff.
 - One session window handles one work item — never a second item into an
   existing window, never a worker started for the target role; the router
-  never sends to a delivery specialist. A failed handoff stops the item:
-  `blocked`, recorded, reported — no worker or self-execution fallback.
+  never sends to a delivery specialist. Failed handoff: see Recovery.
 
 ## Stage convergence and handoff budget
 
-- A design stage may end with convergence: sub-steps produce deltas (the
-  change TRD's `## Downstream deltas` or the route's delta list), not
-  downstream edits; one pass per document (Spec sync, PRD sync,
-  change-TRD/SAD finalization, review), one writer each.
-- Handoff budget [advisory; no script]: the worker lead dispatches a role at
-  most twice per stage — one initial dispatch and one batched revision;
-  consecutive skills for one owner in a stage share a dispatch. A third
-  dispatch requires a named new decision or a client ticket.
-- Review findings are batched into the single revision brief; never
-  re-dispatch per finding. Settled consequences go to their document owner;
-  only missing/contradictory rules open cross-role questions. The
-  `osp-triage` attention budget counts client touches; this budget counts
-  agent dispatches — they are separate budgets.
+- Design-stage convergence: sub-steps produce deltas (the change TRD's
+  `## Downstream deltas` or the route's delta list), not downstream edits;
+  one pass per document, one writer each.
+- Handoff budget [advisory; no script]: a role is dispatched at most twice
+  per stage — one initial dispatch and one batched revision; consecutive
+  skills for one owner share a dispatch. A third dispatch requires a named
+  new decision or a client ticket.
+- Review findings batch into the single revision brief; never re-dispatch
+  per finding. The `osp-triage` attention budget counts client touches; this
+  budget counts agent dispatches — separate budgets.
 
 ## Lead roles (assignment)
 
@@ -84,28 +79,23 @@ stage work:
 
 ### Router duties (`am`)
 
-- Working directory (required): every delivery request starts with the
-  client's working directory; if unnamed, ask the client before triage —
-  never default to the cwd or repository root. Record
-  `Project dir: <absolute path>` in `.osp/plan.md`.
-- Router loop: intake (`/osp-triage`; `K<n>` -> `doing`) -> one branch and one
-  worktree (`orca worktree create`, receipt per Hard rules) -> hand the whole
-  item to the Product Manager (bounded brief) -> monitor (trigger drain,
-  watchdog, board) -> done signal -> merge (`/osp-pr`:
-  `scripts/osp_merge_gate.py check`, ticket, client approval, `--no-ff`) ->
-  close after the client's accepting result and writeback (board `done`,
-  `.osp/state.md`, worklog).
-- Every router handoff goes to the PM bot: the handoff target is the PM, with
-  no specialist routing. PM bot unreachable: record `ROUTING_GAP` and stop.
+- Working directory (required): capture the client's working directory; if
+  unnamed, ask the client before triage — never default to the cwd or
+  repository root. Record `Project dir: <absolute path>` in `.osp/plan.md`.
+- Router loop: intake (`/osp-triage`) -> one branch and one worktree
+  (`orca worktree create`) -> hand the whole item to the Product Manager
+  (bounded brief) -> monitor -> done signal -> merge (`/osp-pr`) -> close
+  after the client's accepting result and writeback. Stage details:
+  `protocol.md`; merge gate: `../osp-pr/references/merge.md`.
+- Every router handoff goes to the PM bot: the handoff target is the PM,
+  with no specialist routing (unreachable: `ROUTING_GAP`, Hard rules).
 - Watchdog (`../osp-watchdog/SKILL.md`): light before every handoff, full at
-  every checkpoint. Attention (`../osp-attention/SKILL.md`) owns tickets,
-  slots, checkpoints, silence; delivery product questions belong to the PM.
-- Prohibitions: no sourcing content or source edits; no framing/Spec/PRD
-  authoring; no presenting for the PM; no approving one-way doors,
-  acceptance, or scope; no self-awarded `done`; no bypassing
-  commit/evidence/merge gates. Architecture and Algorithm requests are
-  user-initiated with the architect or algorithm designer; the router is not
-  in that path.
+  every checkpoint. Attention (`../osp-attention/SKILL.md`) owns tickets and
+  slots; delivery product questions belong to the PM.
+- Prohibitions: no source edits, framing/Spec/PRD authoring, presenting for
+  the PM, approving one-way doors/acceptance/scope, self-awarded `done`, or
+  bypassing commit/evidence/merge gates. Architecture and Algorithm requests
+  are user-initiated; the router is not in that path.
 
 ### Worker-lead duties (`pm`)
 
@@ -113,32 +103,26 @@ The PM is the worker lead for every delivery work item (`feature`, `bug`,
 `experiment`, `mvp`) and the single delivery-route client interface, from
 framing to the done signal. It never carries router duties.
 
-- Placement self-check first: item worktree, item branch, `Project dir:`
-  recorded; gaps backfilled via `/osp-triage` or created only after asking
-  the user, never silently.
-- Framing: `osp-problem-definition` as the single client interface (batched
-  grill rounds until the eight-category census closes). A skip request is a
-  recorded risk and keeps the stage `blocked`.
+- Placement self-check first; gaps backfilled via `/osp-triage` or created
+  only after asking the user, never silently.
+- Framing: `osp-problem-definition` (batched grill rounds until the
+  eight-category census closes); a skip request is a recorded risk and keeps
+  the stage `blocked`.
 - Requirement artifact: PRD overview + phase document for T-large, otherwise
   the Spec, with checkable `- [ ]` criteria; the requirement commit lands
-  before design, checked by the client's framing confirmation.
-- Worker chain: design specialist (architect / algo-designer / ui-designer as
-  the route requires) -> `engineer` (TDD) -> independent `reviewer`, driven by
-  per-stage completion signals (worklog line + branch head + artifact paths)
-  within the handoff budget above. Never read another role's package before
-  dispatch; each bot reads its own SOUL.md. Failed review: batched findings
-  to the producer, stage re-runs; never self-review. The PM presents client
-  decisions.
-- After the reviewer passes, run the post-review commit batch in
-  `delivery-git.md` order; each `.osp/commit-request.json` names its producer.
-  Workers do not commit. Delivery worklog records are gate-derived
-  (`worklog.md`); decision records go through `scripts/osp_events.py`. Never
-  hand-edit worklogs or self-accept.
-- Merge: submit the merge request to the AM per
-  `../osp-pr/references/merge.md`, then send the done signal (branch head,
-  commit list, reviewer verdict, worklog paths). The AM is the only router —
-  never schedule its merge queue, create the item branch, or close the board
-  row after merge.
+  before design.
+- Worker chain: design specialist -> `engineer` (TDD) -> independent
+  `reviewer`, driven by per-stage completion signals within the handoff
+  budget above. Each bot reads its own SOUL.md. Failed review: batched
+  findings to the producer, stage re-runs; never self-review.
+- After the reviewer passes, run the post-review commit batch
+  (`delivery-git.md`); workers do not commit. Worklog records are
+  gate-derived (`worklog.md`) via `scripts/osp_events.py`; never hand-edit
+  or self-accept.
+- Merge: submit the merge request to the AM
+  (`../osp-pr/references/merge.md`), then send the done signal (branch head,
+  commit list, reviewer verdict, worklog paths). Never schedule the AM's
+  merge queue, create the item branch, or close the board row.
 
 ## Worker order
 
@@ -168,12 +152,11 @@ Worker rules (every specialist):
 
 ## Presentation
 
-- There is no `client_interaction` field and no interaction mode; the owner
-  presents in its channel over the Orca transport. There is no relay role.
-- Delivery routes: the PM is the single client interface and presents a
-  specialist's prepared round verbatim; specialists never open a client
-  channel — questions go to the PM. Router-level tickets: the router (`am`)
-  presents.
+- No interaction mode; the owner presents in its channel over Orca.
+  There is no relay role.
+- Delivery: the PM is the single client interface and presents a specialist's
+  prepared round verbatim; specialists never open a client channel.
+  Router-level tickets: the router (`am`) presents.
 - Own round: `proxy: false`. Prepared specialist round presented by the PM:
   `presented_by: pm`, `proxy: true`, never rewritten, reordered, or extended;
   when the owner cannot present, the lead presents verbatim
@@ -222,10 +205,9 @@ before first dispatch.
   `mvp/`) and one worktree; no per-role session branch and never reuse
   another item's worktree. Every handoff opens its own window (`--chat new`,
   `--item K<n>`).
-- `Project dir:` recorded in `.osp/plan.md` is the repo ground truth; a
-  dispatch without it is refused, never inferred from the cwd or repository
-  root. Use the `orca worktree create` receipt path as-is; the receipt path is
-  the placement of record.
+- `Project dir:` in `.osp/plan.md` is the repo ground truth; dispatch without
+  it is refused. Use the `orca worktree create` receipt path as-is; the
+  receipt path is the placement of record.
 - New triggers drained (`osp_trigger.py list --item K<n> --status new`),
   latest thread events in the brief, `route=am|ticket` handled first. Bot
   handoff when the role has an Orca bot; a worker is not a substitute. No
@@ -266,8 +248,7 @@ orca orchestration send --to bot:<name> --type handoff --item K<n> \
 ```
 
 `--type handoff` transfers control; `--chat new` opens the window. Record the
-returned chat/message/run/dispatch ids in the worklog; bot handoff is the
-only dispatch path.
+returned chat/message/run/dispatch ids in the worklog.
 
 ### 3. Start the worker in the item worktree
 
