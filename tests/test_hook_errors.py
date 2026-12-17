@@ -177,9 +177,10 @@ def test_handle_dispatches_post_tool_use(tmp_path):
 
     assert out == {}
     assert (tmp_path / ".osp" / "state.md").is_file()
-    assert '"event": "PostToolUse"' in (
-        tmp_path / ".osp" / "ledger.jsonl"
-    ).read_text(encoding="utf-8")
+    lines = (tmp_path / ".osp" / "ledger.jsonl").read_text(
+        encoding="utf-8").splitlines()
+    records = [json.loads(line) for line in lines if line.strip()]
+    assert any(record["event"] == "PostToolUse" for record in records)
 
 
 def test_handle_dispatches_stop_block(tmp_path):
