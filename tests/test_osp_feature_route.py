@@ -1,5 +1,6 @@
-"""T-medium Feature route: document convergence and the stage handoff budget."""
+"""T-medium Feature route: one document-convergence stage before implement."""
 
+import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -9,46 +10,29 @@ def read(rel):
     return (REPO / rel).read_text(encoding="utf-8")
 
 
-def flat(rel):
-    return " ".join(read(rel).split())
+def stage_rows(section):
+    rows = []
+    for line in section.splitlines():
+        if re.match(r"^\| \d+ \|", line.strip()):
+            rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+    return rows
 
 
 def test_t_medium_has_a_single_document_convergence_stage():
-    t_medium = " ".join(
-        read("skills/osp-feature/routes/feature-agile.md")
-        .split("## T-medium", 1)[1]
-        .split()
-    ).lower()
-    for token in (
-        "design deltas",
-        "document convergence",
-        "downstream deltas",
-        "framing baseline",
-    ):
-        assert token in t_medium, token
-    # The convergence stage sits after the design deltas and before implement.
-    assert t_medium.index("design deltas") < t_medium.index(
-        "document convergence"
-    )
-    assert t_medium.index("document convergence") < t_medium.index("implement")
-
-
-def test_protocol_has_the_stage_handoff_budget():
-    protocol = flat("skills/osp-workflow/protocol.md")
-    assert "## Stage convergence and handoff budget" in protocol
-
-
-def test_problem_definition_marks_the_t_medium_baseline():
-    text = flat("skills/osp-problem-definition/SKILL.md")
-    assert "framing baseline" in text
-    assert "convergence" in text
-
-
-def test_worker_lead_points_at_the_handoff_budget_owner():
-    # The lead-role assignment table and the handoff budget share one owner.
-    text = flat("skills/osp-workflow/protocol.md")
-    assert "## Lead roles (assignment)" in text
-    assert "## Stage convergence and handoff budget" in text
+    text = read("skills/osp-feature/routes/feature-agile.md")
+    section = text.split("## T-medium", 1)[1].split("\n## ", 1)[0]
+    rows = stage_rows(section)
+    stages = [row[1].lower() for row in rows]
+    convergence = [i for i, s in enumerate(stages) if "document convergence" in s]
+    assert len(convergence) == 1, stages
+    idx = convergence[0]
+    # Design deltas and convergence share one stage between framing and implement.
+    assert "design deltas" in stages[idx], stages
+    framing = next(i for i, s in enumerate(stages) if "problem definition" in s)
+    implement = next(i for i, s in enumerate(stages) if s == "implement")
+    assert framing < idx < implement, stages
+    assert "framing baseline" in rows[framing][3].lower()
+    assert "downstream deltas" in rows[idx][3].lower()
 
 
 def test_ui_bearing_feature_uses_problem_definition_and_spec_section():

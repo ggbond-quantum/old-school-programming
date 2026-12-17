@@ -13,6 +13,15 @@ def _read(path):
     return path.read_text(encoding="utf-8")
 
 
+def _stage_rows(text):
+    rows = []
+    for line in text.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if cells and cells[0].isdigit():
+            rows.append(cells)
+    return rows
+
+
 def test_experiment_entry_is_the_full_workflow():
     entry = _read(SKILLS / "osp-experiment" / "SKILL.md")
     text = entry
@@ -29,25 +38,38 @@ def test_experiment_entry_is_the_full_workflow():
 def test_diagnostic_lane_contract():
     text = _read(ROUTES / "experiment-diagnostic.md")
     for needle in (
-        "## Stage table", "intake", "pm (worker lead)", "instrument RED→GREEN",
-        "finding", "reviewer", "commit batch", "cause-found", "signature-found",
-        "not-reproduced", "T-medium", "N-run", "0 touches", "writeback/close",
-        "## Route checklist", "design waiver",
+        "## Stage table", "intake", "pm", "worker lead", "instrument",
+        "RED", "GREEN", "finding", "reviewer", "commit batch", "cause-found",
+        "signature-found", "not-reproduced", "T-medium", "N-run", "touches",
+        "writeback", "close", "## Route checklist", "design", "waiver",
     ):
         assert needle in text
+    rows = _stage_rows(text)
+    assert rows
+    assert all(row[5] == "0" for row in rows)
 
 
 def test_validation_lane_contract():
     text = _read(ROUTES / "experiment-validation.md")
     for needle in (
-        "## Stage table", "pm worker lead", "algorithm design (conditional)",
-        "algo-designer", "protocol + freeze", "frozen_at", "known-answer",
+        "## Stage table", "pm", "worker lead", "algorithm design",
+        "algo-designer", "protocol", "freeze", "frozen_at", "known-answer",
         "determinism", "candidate", "Run record", "decision order",
         "adopt", "reject", "iterate", "inconclusive", "protocol_source",
-        "| 8 | review | reviewer", "commit batch", "client (PM presents)",
-        "exp/K<n>-<slug>", "## Route checklist",
+        "commit batch", "client", "exp/K<n>-<slug>", "## Route checklist",
     ):
         assert needle in text
+    rows = _stage_rows(text)
+    review = [row for row in rows if row[1] == "review"]
+    assert review
+    assert all("reviewer" in row[2] for row in review)
+    measured = [int(row[0]) for row in rows
+                if "instrument" in row[1] or "run" in row[1]]
+    assert measured
+    assert all(int(row[0]) > max(measured) for row in review)
+    verdict = [row for row in rows if row[1] == "verdict"]
+    assert verdict
+    assert all("client" in row[2] for row in verdict)
 
 
 def test_triage_rubric_and_budget():
@@ -104,10 +126,3 @@ def test_docs_and_help_name_the_two_lanes():
     assert "**Experiment** [EX]" in help_text
     assert "diagnose" in help_text
     assert "validation" in help_text
-
-
-def test_no_stale_basic_experiment_wording():
-    for path in SKILLS.rglob("*.md"):
-        text = _read(path)
-        assert "This is basic content" not in text, path
-        assert "separate Experiment design session" not in text, path

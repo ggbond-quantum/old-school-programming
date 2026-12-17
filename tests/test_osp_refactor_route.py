@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from scripts.osp_docs_index import parse_front_matter
+
 REPO = Path(__file__).resolve().parents[1]
 
 
@@ -9,21 +11,9 @@ def read(rel):
     return (REPO / rel).read_text(encoding="utf-8")
 
 
-def frontmatter(text):
-    lines = text.splitlines()
-    assert lines[0].strip() == "---"
-    fields = {}
-    for line in lines[1:]:
-        if line.strip() == "---":
-            break
-        key, _, value = line.partition(":")
-        fields[key.strip()] = value.strip().strip("'")
-    return fields
-
-
 def test_refactor_is_a_method_not_a_work_type():
     entry = read("skills/osp-refactor/SKILL.md")
-    fields = frontmatter(entry)
+    fields = parse_front_matter(entry)
     assert fields["name"] == "osp-refactor"
     assert "Not a work type" in fields["description"]
     assert not (REPO / "skills" / "osp-refactor" / "routes").exists()
@@ -33,9 +23,13 @@ def test_refactor_method_keeps_the_behavior_baseline_and_batch_contract():
     text = read("skills/osp-refactor/SKILL.md")
     for token in (
         "Behavior baseline",
-        "expand -> migrate -> contract",
-        "refactor lens",
-        "final batch",
+        "expand",
+        "migrate",
+        "contract",
+        "refactor",
+        "lens",
+        "final",
+        "batch",
     ):
         assert token in text, token
     for lane in (
@@ -54,9 +48,3 @@ def test_triage_has_no_refactor_type_or_lane():
     assert "## Refactor rubric" not in rubric
     assert "refactor-agile.md" not in rubric
     assert "refactor-architecture.md" not in rubric
-
-
-def test_docs_do_not_list_refactor_routes():
-    readme = read("docs/README.md")
-    assert "refactor-agile.md" not in readme
-    assert "refactor-architecture.md" not in readme

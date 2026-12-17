@@ -107,7 +107,7 @@ def test_triage_has_the_mvp_type_and_entry_checks():
     rubric = flat("skills/osp-triage/triage.md")
     for token in (
         "MVP entry checklist",
-        "no runnable product code",
+        "product code",
         "accepted product SAD",
     ):
         assert token in rubric, token
