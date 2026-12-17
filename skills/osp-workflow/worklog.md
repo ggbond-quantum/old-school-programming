@@ -1,7 +1,7 @@
 # OSP worklog and docs index (shared contract)
 
 > Shared contract, not a skill: worklog schema, script-only writers, docs
-> index rebuild. Dispatch mechanics: `dispatch.md`.
+> index rebuild. Dispatch mechanics: `../osp-dispatch/SKILL.md`.
 
 ## Worklog (script-only)
 

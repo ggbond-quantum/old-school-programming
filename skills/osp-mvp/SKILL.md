@@ -58,7 +58,7 @@ MVP is one of the four type workflows: a first product from an empty repository.
   rubric. Client gates G1–G4 and the four-touch budget:
   `routes/mvp-greenfield.md`.
 - Supporting gates: `../osp-workflow/delivery-git.md`, `review.md`,
-  `dispatch.md`, `doc-system.md`.
+  `doc-system.md`; dispatch: `../osp-dispatch/SKILL.md`.
 
 ## Stop
 

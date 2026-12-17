@@ -2,8 +2,8 @@
 
 Route loaded by `osp-bug` after triage. Stage facts live only in the table;
 T-small and T-medium differ only where a cell notes it. Shared contracts:
-`../../osp-workflow/protocol.md`, `dispatch.md`, `review.md`, `delivery-git.md`;
-Bug size rubric: `../../osp-triage/triage.md`.
+`../../osp-workflow/protocol.md`, `review.md`, `delivery-git.md`; dispatch:
+`../../osp-dispatch/SKILL.md`; Bug size rubric: `../../osp-triage/triage.md`.
 
 ## Stage table
 

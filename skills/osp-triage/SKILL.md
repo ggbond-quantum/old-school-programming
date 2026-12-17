@@ -10,7 +10,7 @@ description: '[Process & team] Triage a request into a work item, then dispatch 
 - A request needs type, family, size, decision class, attention budget, links,
   and capabilities before any specialist starts.
 - New requests enter the router (`am`, the route lead); dispatch mechanics:
-  `../osp-workflow/dispatch.md`.
+  `../osp-dispatch/SKILL.md`.
 
 ## Procedure
 

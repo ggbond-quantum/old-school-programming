@@ -8,8 +8,7 @@ description: '[Process & team] The attention protocol: create decision tickets, 
 ## Trigger
 
 - Open, answer, expire, withdraw, or supersede an attention ticket; present a
-  checkpoint digest; apply a ticket's deadline and default action.
-- Not for board-only state changes; use `osp-board`.
+  checkpoint digest; apply deadlines/defaults. Not for board-only state changes (`osp-board`).
 
 ## Procedure
 
@@ -46,10 +45,13 @@ This skill owns the only queue allowed to consume human attention.
    a second opinion; default `proceed_with_recommendation` after 24h. A fully
    confident reversible choice is worklog-only, not a ticket. External triggers
    never open tickets directly; the route lead drains `route=am|ticket`.
-5. **Presentation**: the PM worker lead is the single presenter in a delivery
-   item; router-level tickets (branch/workspace, merge, blocked item) go to the
-   AM. Shared presentation contract (channels, proxy rounds, verbatim rules):
-   `../osp-workflow/dispatch.md`.
+5. **Presentation**: no interaction mode or relay role; the owner presents over Orca
+   in its channel. Delivery: the PM is the single client interface, presenting a
+   specialist's prepared round verbatim; specialists never open a client channel;
+   router-level tickets: the router (`am`) presents. Own round `proxy: false`; a
+   presented round: `presented_by: pm` (or fallback lead id), `proxy: true`, never
+   rewritten/reordered/extended/silent; ask within budget and an active slot; the
+   lead writes Q&A to note/worklog — files are the truth, leads read files not chat.
 6. **Slots**: limit **3** (configurable 2–5), per human not per agent. A unit is
    an item in `framing`/`awaiting_decision`/`awaiting_merge`/`awaiting_acceptance`;
    batched T-small share one slot, agent-only holds none. When full, items queue
@@ -107,9 +109,8 @@ Reply: D12 agree, D13 choose B
 ## Gates
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
-- Every ticket has a reversibility, default action, `presented_by`, and `proxy`;
-  mandatory tickets never auto-execute; slot count matches the global ledger; the
-  digest is ≤5 items and supports batch answers.
+- Every ticket has a reversibility, default action, `presented_by`, and `proxy`; mandatory
+  tickets never auto-execute; slots match the global ledger; digest ≤5 items, batch answers.
 - Teaching and explanation rules: `../osp-workflow/teaching.md`.
 
 ## Stop

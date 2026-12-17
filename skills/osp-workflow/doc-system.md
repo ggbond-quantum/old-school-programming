@@ -94,4 +94,4 @@ consistency: `osp-doc-review`; write-back: `osp-propagate`. External owners:
 - `.osp/docs/index.jsonl` is derived: rebuild with `scripts/osp_docs_index.py`,
   never hand-edit; the watchdog checks drift.
 - One writer per document: the producing role owns its edits; convergence
-  passes sync each document once (`dispatch.md` budget).
+  passes sync each document once (`protocol.md` budget).

@@ -1,8 +1,9 @@
 # Feature Agile Lane — T-small and T-medium
 
 Route loaded by `osp-feature` after triage. Stage facts live only in the tables;
-shared contracts: `../../osp-workflow/protocol.md`, `dispatch.md`, `review.md`,
-`delivery-git.md`; size rubric: `../../osp-triage/triage.md`.
+shared contracts: `../../osp-workflow/protocol.md`, `review.md`,
+`delivery-git.md`; dispatch: `../../osp-dispatch/SKILL.md`; size rubric:
+`../../osp-triage/triage.md`.
 
 ## T-small
 

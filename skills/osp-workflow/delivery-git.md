@@ -91,7 +91,7 @@ document content. Content commits name their producing role.
   `mvp/K<n>-<slug>` as the type dictates) and one worktree before the PM
   handoff, recording the
   `orca worktree create` receipt. Orca unavailable: the item stays `blocked`
-  (`dispatch.md`, Recovery); no host fallback. Delivery workers work serially
+  (`../osp-dispatch/SKILL.md`, Recovery); no host fallback. Delivery workers work serially
   in that worktree; per-role session child branches are retired for delivery
   work.
 - Two writers must not touch the same file on the branch at the same time;

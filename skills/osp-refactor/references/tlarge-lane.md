@@ -2,7 +2,7 @@
 
 Shared lane for `../../osp-feature/routes/feature-refactor.md` and
 `../../osp-bug/routes/bug-refactor.md`; each route adds its deltas. Worker
-order per `../../osp-workflow/dispatch.md`; the PM picks the designer by
+order per `../../osp-workflow/protocol.md`; the PM picks the designer by
 content or records a designer waiver in `.osp/plan.md`.
 
 ## Stage table
@@ -40,7 +40,7 @@ stage 2; architecture documents join the post-review batch.
 ## Refs
 
 - Protocol: `../../osp-workflow/protocol.md`; dispatch:
-  `../../osp-workflow/dispatch.md`; refactor method: `../SKILL.md`
+  `../../osp-dispatch/SKILL.md`; refactor method: `../SKILL.md`
 - Baseline: `../../osp-integrated-acceptance/references/baseline.md`;
   acceptance: `../../osp-integrated-acceptance/SKILL.md`; decomposition:
   `../../osp-tickets/SKILL.md`

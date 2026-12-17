@@ -14,7 +14,7 @@ description: '[Process & team] Decide whether and how to decompose a work item i
   stage 8 decomposition (slice validity; the route keeps the child caps).
 - Not for ticket-graph execution (the `osp-build` implement-spec recipe), size
   grading (`osp-triage`), TDD and route sizing (`osp-build`), or dispatch
-  mechanics (`../osp-workflow/dispatch.md`).
+  mechanics (`../osp-dispatch/SKILL.md`).
 
 ## Procedure
 
