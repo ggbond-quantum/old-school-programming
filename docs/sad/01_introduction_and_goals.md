@@ -1,7 +1,7 @@
 ---
 type: sad
-version: 0.6.1
-applies_to: 0.6.1
+version: 0.7.0
+applies_to: 0.7.0
 ---
 
 # 01 Introduction and Goals
