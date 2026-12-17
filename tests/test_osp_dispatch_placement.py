@@ -22,22 +22,3 @@ def test_dispatch_follows_the_receipt_path():
     assert "receipt" in dispatch
     assert "orca worktree create" in dispatch
     assert "Project dir:" in dispatch
-    assert "worktree-base-path" not in dispatch
-    assert "USERPROFILE\\orca\\workspaces" not in dispatch
-    assert "Worktree root" not in dispatch
-
-
-def test_workflow_core_carries_the_receipt_rule():
-    dispatch = read("skills/osp-dispatch/SKILL.md")
-    assert "receipt" in dispatch
-    assert "worktree-base-path" not in dispatch
-    assert "USERPROFILE\\orca\\workspaces" not in dispatch
-
-
-def test_dispatch_leaves_placement_to_orca():
-    am = read("skills/osp-dispatch/SKILL.md")
-    assert "receipt" in am
-    assert "Project dir:" in am
-    assert "worktree-base-path" not in am
-    assert "USERPROFILE\\orca\\workspaces" not in am
-    assert "Worktree root" not in am

@@ -17,14 +17,14 @@ def read(path: str) -> str:
     return " ".join((REPO / path).read_text(encoding="utf-8").split())
 
 
-def test_am_role_requires_the_working_directory_before_triage():
+def test_am_role_declares_the_working_directory_contract():
     am = read("skills/osp-dispatch/SKILL.md")
     assert "Project dir:" in am
     assert "orca worktree create" in am
     assert "Worktree root" not in am
 
 
-def test_triage_refuses_without_a_working_directory():
+def test_triage_uses_the_project_dir_label():
     triage = read("skills/osp-triage/SKILL.md")
     assert "Project dir:" in triage
     assert "Worktree root" not in triage
@@ -43,18 +43,6 @@ def test_dispatch_carries_the_placement_self_check():
     dispatch = read("skills/osp-dispatch/SKILL.md")
     assert "Placement self-check" in dispatch
     assert "orca worktree create" in dispatch
-
-
-def test_pm_runs_the_placement_self_check():
-    pm = read("skills/osp-dispatch/SKILL.md")
-    assert "Placement self-check" in pm
-    assert "orca worktree create" in pm
-    assert "Project dir:" in pm
-
-
-def test_am_runs_the_placement_self_check_as_handoff_fallback():
-    am = read("skills/osp-dispatch/SKILL.md")
-    assert "placement self-check" in am
 
 
 def test_project_dir_replaces_the_work_dir_label():
