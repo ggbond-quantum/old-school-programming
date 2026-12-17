@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import osp_install, osp_package
+from scripts import osp_package
 from scripts.version import VERSION
 
 REPO = Path(__file__).resolve().parents[1]
@@ -71,7 +71,6 @@ def test_package_builds_both_manifests_and_the_full_payload(tmp_path):
     for name in ("skills", "roles", "templates", "rules", "scripts"):
         assert (out / name).is_dir(), name
     hooks = json.loads((out / "hooks" / "trae-hooks.json").read_text(encoding="utf-8"))
-    assert hooks == osp_install.HOOK_TEMPLATE
     assert all(
         "scripts/osp_hook.py" in hook.get("command", "")
         for groups in hooks["hooks"].values()
@@ -164,24 +163,33 @@ def test_install_rejects_unsafe_versions_before_delete_or_copy(
     assert copied == []
 
 
-def test_default_install_root_uses_home_without_userprofile(tmp_path, monkeypatch):
+def test_install_defaults_to_the_home_plugin_registry(tmp_path, monkeypatch):
     monkeypatch.delenv("USERPROFILE", raising=False)
-    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    home = tmp_path / "home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    out = tmp_path / "plugin"
 
-    assert osp_package.default_install_root() == (
-        tmp_path / ".trae-cn" / "plugins" / "local"
+    assert osp_package.main(["--out", str(out), "--install"], repo=REPO) == 0
+
+    target = (
+        home / ".trae-cn" / "plugins" / "local" / "old-school-programming" / VERSION
     )
+    assert (target / ".trae-plugin" / "plugin.json").is_file()
+    success = json.loads((target / ".success").read_text(encoding="utf-8"))
+    assert success["version"] == VERSION
 
 
-def test_default_install_root_reports_home_resolution_failure(monkeypatch):
+def test_install_reports_home_resolution_failure(tmp_path, monkeypatch, capsys):
     def fail_home(cls):
         raise RuntimeError("home unavailable")
 
     monkeypatch.delenv("USERPROFILE", raising=False)
     monkeypatch.setattr(Path, "home", classmethod(fail_home))
+    out = tmp_path / "plugin"
 
-    with pytest.raises(osp_package.PackageError, match="resolve home directory"):
-        osp_package.default_install_root()
+    assert osp_package.main(["--out", str(out), "--install"], repo=REPO) == 1
+
+    assert "home" in capsys.readouterr().err
 
 
 def test_install_copies_the_package_and_writes_success(tmp_path):

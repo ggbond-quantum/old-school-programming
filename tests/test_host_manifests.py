@@ -1,6 +1,7 @@
 """K76 — host manifest matrix golden tests."""
 
 import json
+import re
 from pathlib import Path
 
 from scripts.version import VERSION
@@ -59,8 +60,10 @@ def test_marketplaces_point_to_the_repo():
 
 def test_hermes_manifest_carries_name_and_version():
     text = (ROOT / ".hermes-plugin" / "plugin.yaml").read_text(encoding="utf-8")
-    assert f"name: {NAME}" in text
-    assert f"version: {VERSION}" in text
+    assert re.search(
+        rf"^name:\s*['\"]?{re.escape(NAME)}['\"]?\s*$", text, re.MULTILINE)
+    assert re.search(
+        rf"^version:\s*['\"]?{re.escape(VERSION)}['\"]?\s*$", text, re.MULTILINE)
 
 
 def test_readme_matrix_lists_every_host():
