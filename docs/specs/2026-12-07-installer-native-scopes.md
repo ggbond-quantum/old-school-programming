@@ -7,10 +7,10 @@ supersedes: null
 owner: engineer
 created: 2026-12-07
 size: T-medium
-parent: K74
+slice_of: K74
 covers: parent Spec criteria 4, 5; ADR 2026-12-07 §3, §5, §7; TRD 03/04/05/06/07
 verify: scope refusal test; duplicate-hook test; no-role-seeding test; foreign-cwd hook verification
-parent_branch: feat/K74-plugin-installation
+item_branch: feat/K74-plugin-installation
 ---
 
 # Spec: Installer native scopes and hooks

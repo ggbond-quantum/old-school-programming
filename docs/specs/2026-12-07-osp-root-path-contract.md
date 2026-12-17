@@ -7,10 +7,10 @@ supersedes: null
 owner: architect
 created: 2026-12-07
 size: T-medium
-parent: K74
+slice_of: K74
 covers: parent Spec criterion 3; ADR 2026-12-07 §4 + amendment; TRD 05/06
 verify: foreign-cwd OSP_ROOT test; install.json validation test
-parent_branch: feat/K74-plugin-installation
+item_branch: feat/K74-plugin-installation
 ---
 
 # Spec: OSP_ROOT path contract

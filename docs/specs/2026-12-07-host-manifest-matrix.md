@@ -7,10 +7,10 @@ supersedes: null
 owner: architect
 created: 2026-12-07
 size: T-medium
-parent: K74
+slice_of: K74
 covers: parent Spec criteria 1, 2, 7; ADR 2026-12-07 §1, §2, §8
 verify: manifest golden tests; version consistency; README matrix check
-parent_branch: feat/K74-plugin-installation
+item_branch: feat/K74-plugin-installation
 ---
 
 # Spec: Host manifest matrix

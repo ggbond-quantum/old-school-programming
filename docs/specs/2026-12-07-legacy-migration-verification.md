@@ -7,10 +7,10 @@ supersedes: null
 owner: engineer
 created: 2026-12-07
 size: T-medium
-parent: K74
+slice_of: K74
 covers: parent Spec criteria 6, 7, 8; ADR 2026-12-07 §6, §8; TRD 09/11
 verify: legacy detection report; no-deletion test; README matrix; Trae CN/Claude smoke; docs index/SAD checks
-parent_branch: feat/K74-plugin-installation
+item_branch: feat/K74-plugin-installation
 ---
 
 # Spec: Legacy migration and release verification
