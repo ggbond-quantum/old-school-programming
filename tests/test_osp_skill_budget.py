@@ -67,11 +67,6 @@ def test_description_word_budget():
         assert words <= 40, f"{name}: {words} words"
 
 
-def test_no_owner_body_reference_files_remain():
-    for path in SKILLS.glob("*/references/*.md"):
-        assert not path.name.startswith("osp-"), path
-
-
 def test_no_osp_prefixed_reference_names():
     for path in SKILLS.rglob("*.md"):
         if path.name == "SKILL.md":

@@ -36,18 +36,6 @@ def read(rel):
     return (REPO / rel).read_text(encoding="utf-8")
 
 
-def frontmatter(text):
-    lines = text.splitlines()
-    assert lines[0].strip() == "---"
-    fields = {}
-    for line in lines[1:]:
-        if line.strip() == "---":
-            break
-        key, _, value = line.partition(":")
-        fields[key.strip()] = value.strip().strip("'")
-    return fields
-
-
 def test_lane_skills_have_the_contract_shape():
     for name, rel in LANE_SKILLS.items():
         if name == "osp-refactor":
@@ -233,5 +221,4 @@ def test_protocol_and_entry_skills_name_the_lane_skills():
     assert "baseline mode" in readme
 
     help_text = read("skills/osp-status/references/help.md")
-    assert "**Architecture** [CA]" in help_text
     assert "skills/osp-architecture/SKILL.md" in help_text

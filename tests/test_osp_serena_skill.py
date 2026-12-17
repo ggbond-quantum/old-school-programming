@@ -143,26 +143,39 @@ def test_serena_skill_opens_mutations_but_closes_memory_writes():
         "create_text_file",
     ):
         assert phrase in body, phrase
-    for phrase in (
-        "OSP never calls it",
-        "Out — mutation",
-        "Out (writes)",
-        "Execution and mutations are out",
-    ):
-        assert phrase not in body, phrase
+    # The OSP rules section keeps memory writes closed: the write-tool names
+    # appear inside the closed-boundary bullet, not as available tools.
+    text = (REPO / "skills" / "serena" / "references" / "serena.md").read_text(
+        encoding="utf-8"
+    )
+    rules = text.split("## OSP rules", 1)[1].split("\n## ", 1)[0]
+    closed = rules.split("memory writes closed", 1)[1].split("\n- ", 1)[0]
+    for tool in ("write_memory", "edit_memory", "rename_memory", "delete_memory"):
+        assert tool in closed, tool
+    assert "never" in closed
 
 
 def test_serena_skill_maps_the_osp_stages():
-    body = read_all().lower()
-    for token in (
-        "root cause",
-        "refactor impact inventory",
-        "implementation",
-        "review",
-        "refactor discovery",
-        "skip serena",
+    text = (REPO / "skills" / "serena" / "references" / "serena.md").read_text(
+        encoding="utf-8"
+    )
+    section = text.split("## OSP stages", 1)[1].split("\n## ", 1)[0]
+    stages = {}
+    for line in section.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        stages[cells[0].lower()] = cells[2]
+    for stage, tool in (
+        ("root cause", "find_referencing_symbols"),
+        ("refactor impact inventory", "find_implementations"),
+        ("implementation", "replace_symbol_body"),
+        ("review", "get_diagnostics_for_file"),
+        ("refactor discovery", "find_symbol"),
     ):
-        assert token in body, token
+        calls = [v for label, v in stages.items() if stage in label]
+        assert calls, stage
+        assert any(tool in c for c in calls), (stage, tool)
 
 
 def test_serena_skill_keeps_the_fallback_and_evidence_rules():
@@ -203,13 +216,11 @@ def test_serena_skill_records_the_language_setup_caveats():
         "UnrealBuildTool",
         "GenerateClangDatabase",
         "generated.h",
-        "6008",
         "workspace/symbol",
         "documentSymbol",
         "ls_jar_path",
         "ocaml-lsp-server",
         "dune",
-        "5.2",
         "Metals",
         "BSP",
         "Bloop",

@@ -15,7 +15,7 @@ def test_teaching_contract_exists_with_style_and_repitch_rules():
     text = _read("skills", "osp-workflow", "teaching.md")
     assert "ASD-STE" in text
     assert "docs/CONTEXT.md" in text
-    assert "150" in text
+    assert "150 words" in text
     assert "## Re-pitch protocol" in text
     assert "Explain-only" in text or "explain-only" in text.lower()
     assert "## Style rules" in text

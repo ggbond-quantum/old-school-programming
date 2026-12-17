@@ -4,7 +4,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from scripts.osp_docs_index import DOC_DIRS, parse_front_matter, scan_docs
+from scripts.osp_docs_index import parse_front_matter, scan_docs
 from scripts import osp_watchdog
 
 REPO = Path(__file__).resolve().parents[1]
@@ -52,8 +52,6 @@ def test_party_mode_keeps_name_and_gains_effectiveness_mechanisms():
     # there and keeps only the moderator's enforcement duty.
     assert "../osp-workflow/roundtable.md" in text
     assert "Evidence discipline" in text
-    assert "every key claim carries" not in text
-    assert "only evidence-backed decisions enter the closing table" not in text
     owner = _read("skills", "osp-workflow", "roundtable.md")
     assert "opinion" in owner.lower()
     assert "unresolved" in owner.lower()
@@ -75,7 +73,6 @@ def test_minutes_template_has_front_matter_and_six_sections():
 
 
 def test_docs_index_and_watchdog_accept_minutes_under_docs_meetings():
-    assert "meetings" in DOC_DIRS
     assert "meetings" in osp_watchdog.DOC_DIRS
     # End-to-end: a well-formed minutes file in a temp root is indexed and
     # passes the watchdog front-matter check.

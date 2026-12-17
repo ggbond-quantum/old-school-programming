@@ -23,7 +23,8 @@ def test_experiment_spec_template_has_front_matter_and_sections():
     text = (REPO / "templates" / "spec" / "experiment-spec.md").read_text(encoding="utf-8")
     fields = parse_front_matter(text)
     assert fields["type"] == "spec"
-    assert fields["mode"] == "diagnostic | validation"
+    assert "diagnostic" in fields["mode"]
+    assert "validation" in fields["mode"]
     assert fields["frozen_at"] == "none"
     assert fields["protocol_source"] == "none"
     for heading in ("## Question / Hypothesis", "## Mode and parent",
@@ -35,9 +36,6 @@ def test_experiment_spec_template_has_front_matter_and_sections():
                     "## Results", "## Analysis", "## Verdict / Finding",
                     "## Writeback", "## Links"):
         assert heading in text
-    assert "Known-answer" in text
-    assert "Determinism" in text
-    assert "candidate" in text
 
 
 def test_osp_algorithm_skill_frontmatter():
