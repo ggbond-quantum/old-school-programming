@@ -1,7 +1,7 @@
 """Global attention ledger tests for scripts/osp_attention.py."""
 
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 from scripts import osp_attention
 
@@ -89,10 +89,12 @@ def test_slot_limit_refuses_the_fourth_and_reuses_a_freed_slot(tmp_path):
 
 def test_expire_frees_slots_past_the_expiry(tmp_path):
     ledger = tmp_path / "attention.jsonl"
-    expiry = osp_attention._iso(osp_attention._now() + timedelta(hours=1))
+    expiry = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(
+        timespec="seconds")
     result, error = reserve(tmp_path, ledger, expires_at=expiry)
     assert error is None
-    later = osp_attention._iso(osp_attention._now() + timedelta(hours=2))
+    later = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat(
+        timespec="seconds")
     expired, error = osp_attention.expire(
         tmp_path, now=later, ledger=str(ledger))
     assert error is None
