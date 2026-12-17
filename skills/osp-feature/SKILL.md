@@ -22,7 +22,7 @@ product behavior.
    - T-medium — `routes/feature-agile.md`: framing → design deltas → one
      convergence pass → implement → review → merge+accept.
    - T-large — `routes/feature-refactor.md`: the shared T-large refactor lane.
-2. T-large keeps the Feature type; the one-parent/no-child-K contract,
+2. T-large keeps the Feature type; the one-item/no-child-K contract,
    behavior-last batching, and lane deltas live in `routes/feature-refactor.md`.
 3. Artifacts follow the route stage tables and the Feature tiers in
    `../osp-workflow/doc-system.md`; slice with `osp-tickets` as the routes

@@ -20,7 +20,8 @@ criteria with evidence, technical refs, non-goals.
 ## Procedure
 
 1. Read the PRD phase entry and feature IDs; affected SAD views, the change
-   TRD, constraining ADRs; the parent Spec for a child work item.
+   TRD, constraining ADRs; the item Spec for a slice, or the parent Spec for
+   an Experiment child.
 2. Pick the variant from `templates/spec/` — feature, bug, refactor,
    experiment, or algorithm note — and name
    `docs/specs/<yyyy-mm-dd>-<slug>.md`.

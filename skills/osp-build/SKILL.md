@@ -26,22 +26,22 @@ The Spec is the sole source of truth for scope and acceptance; `references/execu
 7. **Implement red before green**: `references/tdd.md` owns the test-quality contract; confirm the seams under test with the client before writing tests. Per step, one vertical slice: **Red** — failing test first, show red output; **Green** — only enough code to pass, no extras, no drive-by cleanup; **Show** — show the green run, then stop. One seam, one test, one minimal implementation per cycle — never bulk tests first or after the fact; a criterion stays open until red and green are shown; no refactoring while red. Refactor lane mode skips Red and uses the behavior baseline. Report each step per `references/execution-discipline.md` ("Output format for every step").
 8. **Verify against the Spec**: typecheck and single test files regularly, full suite at the end (`uv run pytest`, `node --test`, or documented commands, unchanged). Build the criterion-to-evidence table: criterion, command or observation, result. Every branch, input, or edge case the Spec lists needs a test that ran and passed; skipped, filtered, or unrun tests count as missing. On test–Spec disagreement, fix the code or ask — never edit the expectation to match the code.
 9. **Review and triage**: self-review plus `../osp-code-review/SKILL.md` with the Spec as claims input; independent review subagent when available. Decision-needed → the user decides; in-change → smallest correct fix; pre-existing/out-of-scope → board backlog or the Spec's deferred list; a plan flaw → fix the plan, not a diff patch. At most five review loops, then escalate. After patches, re-run affected tests and rebuild the evidence table.
-10. **Close out**: check off verified criteria in the Spec and `.osp/plan.md`. Report write-back needs (owned by `osp-propagate`: decision → ADR; conventions/architecture → SAD views + change TRD; structure → module-map refresh). The worker lead sets the row to `review` (plan `built`), never `done`. With `parent: K<n>`, also report the child's files/evidence and parent verification. A human-only blocker (credentials, CI secrets, dashboard, migration) gets a recorded manual step and an attention ticket (`../osp-attention/SKILL.md`), never a faked step. Do not commit or push; the worker lead owns the post-review batch.
+10. **Close out**: check off verified criteria in the Spec and `.osp/plan.md`. Report write-back needs (owned by `osp-propagate`: decision → ADR; conventions/architecture → SAD views + change TRD; structure → module-map refresh). The worker lead sets the row to `review` (plan `built`), never `done`. With `slice_of: K<n>`, also report the slice's files/evidence and item verification. A human-only blocker (credentials, CI secrets, dashboard, migration) gets a recorded manual step and an attention ticket (`../osp-attention/SKILL.md`), never a faked step. Do not commit or push; the worker lead owns the post-review batch.
 
 ### Execution model
 
 - Orca is the only execution transport: one worktree per item, no per-ticket merge, no per-role branch; if Orca is unavailable, report the blocker and stop.
 - Exploration and independent review use subagents; a bounded implementation subagent takes one sequential step, one writer per workspace; briefs are bounded (inputs, changes, acceptance, forbidden actions) and communicate via pointers.
 
-### Parent-branch mode
+### Item-branch mode
 
-With `parent: K<n>` the work is a child slice of a parent item (T-medium,
+With `slice_of: K<n>` the work is a slice of an item (T-medium,
 T-large, or MVP); the slice session model belongs to `../osp-tickets/SKILL.md`.
 
-- Resolve the parent Spec and the parent branch (`feat/K<n>-<slug>`, `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`); if either is missing, ask the worker lead — never invent a branch.
-- No commit, no child branch, no worktree, no per-child merge; report files and evidence, and the worker lead commits the post-review batch on the parent branch.
-- Run the parent's verification after the child: the Bug baseline `verify` for a Bug parent, the documented verification for a Feature parent; a child that breaks it is not done.
-- The worker lead records the batch commit range and child index; the parent returns to `review` — never `done`, merge, or push.
+- Resolve the item Spec and the item branch (`feat/K<n>-<slug>`, `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`); if either is missing, ask the worker lead — never invent a branch.
+- No commit, no slice branch, no worktree, no per-slice merge; report files and evidence, and the worker lead commits the post-review batch on the item branch.
+- Run the item's verification after the slice: the Bug baseline `verify` for a Bug item, the documented verification for a Feature item; a slice that breaks it is not done.
+- The worker lead records the batch commit range and slice index; the item returns to `review` — never `done`, merge, or push.
 
 ### Refactor lane mode
 
@@ -50,7 +50,7 @@ In the T-large Feature/Bug refactor lane:
 - Verify the recorded `## Behavior baseline` before the first edit; no RED for new behavior.
 - Structure-only steps: no public behavior change, no defect fix, no new dependency; run the baseline after every batch — a batch that breaks it is not done.
 - Tests may move to the new seam; public-behavior assertions must not change — if one must, stop and re-triage to Feature.
-- Follow the parent Spec's `## Refactor brief` and its expand/migrate/contract batch plan, one batch at a time.
+- Follow the item Spec's `## Refactor brief` and its expand/migrate/contract batch plan, one batch at a time.
 
 ### Failure strategies
 
@@ -58,7 +58,7 @@ Reason codes/hook blocks: `references/execution-discipline.md`, `/osp-why`. Thin
 
 ### Done and evidence
 
-Criteria verified, board row `review`, plan `built` — not `done`. Show red output per new test, green counts, the criterion-to-evidence table, review resolutions, deferred items, and (parent mode) child evidence plus parent verification.
+Criteria verified, board row `review`, plan `built` — not `done`. Show red output per new test, green counts, the criterion-to-evidence table, review resolutions, deferred items, and (item-branch mode) slice evidence plus item verification.
 
 ## Recipes
 
@@ -73,7 +73,7 @@ Criteria verified, board row `review`, plan `built` — not `done`. Show red out
 
 - Shared stage, evidence, review, and commit gates: `../osp-workflow/protocol.md`.
 - Readiness gate on both routes; fast feedback while coding, full suite before review.
-- Evidence: red/green output, criterion-to-evidence table, coverage audit, review resolutions, deferred items, parent verification in parent mode.
+- Evidence: red/green output, criterion-to-evidence table, coverage audit, review resolutions, deferred items, item verification in item-branch mode.
 - Never set `done`; review, merge, and acceptance close the item.
 
 ## Stop

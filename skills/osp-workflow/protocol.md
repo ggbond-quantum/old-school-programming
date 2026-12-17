@@ -36,7 +36,7 @@ it explicitly opts out:
    merge ticket (below); the PM never merges.
 8. **Writeback** — board, state, worklog, and docs index are reconciled
    (below).
-9. **Close** — the done gate and parent reconciliation run (below).
+9. **Close** — the done gate and item reconciliation run (below).
 
 ## Orca adapter (the only multi-agent adapter)
 
@@ -169,10 +169,10 @@ when present, symbol queries precede whole-file reads
 - The router closes the board row only after the client's accepting result
   and writeback; state and worklog agree with the board.
 
-## Done gate and parent
+## Done gate and item
 
-- A child (`parent: K<n>`) closes only after the parent verifies its slice;
-  the parent's criteria stay authoritative (slice rules:
+- A slice (`slice_of: K<n>`) closes only after the item verifies it;
+  the item's criteria stay authoritative (slice rules:
   `../osp-tickets/SKILL.md`).
-- The parent closes only when every child is done and its own `- [ ]`
+- The item closes only when every slice is done and its own `- [ ]`
   criteria are checked.

@@ -11,10 +11,10 @@ before first dispatch.
   gate, and checkable criteria.
 - Role package at `roles/<id>/SOUL.md`; worklog at
   `.osp/roles/<id>/worklog.jsonl`.
-- A slice/child Spec with `parent: K<n>` is not a separate work item (no own
+- A slice Spec with `slice_of: K<n>` is not a separate work item (no own
   K, branch, or worktree); slice sessions follow `../../osp-tickets/SKILL.md`
-  (fresh `--chat new` window per slice in the parent worktree, serial, one
-  writer, parent verification).
+  (fresh `--chat new` window per slice in the item worktree, serial, one
+  writer, item verification).
 - One work item: exactly one branch (`feat/`, `fix/`, `refactor/`, `exp/`, or
   `mvp/`) and one worktree; no per-role session branch and never reuse
   another item's worktree. Every handoff opens its own window (`--chat new`,

@@ -7,7 +7,7 @@ description: '[Process & team] Propagate an accepted change back into the living
 
 ## Trigger
 
-- After child delivery and before integrated acceptance; also after a decision
+- After slice delivery and before integrated acceptance; also after a decision
   that changes durable documents.
 - Update only the document types the project uses and the change affects;
   never create a type just to satisfy this skill.
@@ -16,8 +16,8 @@ description: '[Process & team] Propagate an accepted change back into the living
 
 ## Procedure
 
-1. Inventory changed decisions, behavior, and structure from the child commits
-   and Specs; read the parent Spec, SAD, ADR, change-level TRD, docs index,
+1. Inventory changed decisions, behavior, and structure from the slice commits
+   and Specs; read the item Spec, SAD, ADR, change-level TRD, docs index,
    module map, README, and `docs/CONTEXT.md`. The architect writes here
    (sole-writer rule owned by `osp-architecture-design`); the SAD is a
    synthesis, not a decision source.
@@ -37,7 +37,7 @@ description: '[Process & team] Propagate an accepted change back into the living
    `check`); it is derived from document front-matter.
 7. Run the stale-reference sweep on the changed documents and their links:
    broken links, retired paths, old IDs, duplicate decisions.
-8. Record `## Propagation` in the parent Spec and the worklog; hand the result
+8. Record `## Propagation` in the item Spec and the worklog; hand the result
    to `osp-doc-review` for the post-propagation check.
 
 Output shape under `## Propagation`:

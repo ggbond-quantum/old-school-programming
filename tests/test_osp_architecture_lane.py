@@ -1,4 +1,4 @@
-"""T-large refactor lane: lane skills, routes, and parent-branch mode."""
+"""T-large refactor lane: lane skills, routes, and item-branch mode."""
 
 from pathlib import Path
 
@@ -189,13 +189,13 @@ def test_bug_route_uses_the_lane_skills_and_baseline():
     assert "TopoCodology" not in text
 
 
-def test_parent_branch_mode_is_in_both_delivery_skills():
+def test_item_branch_mode_is_in_both_delivery_skills():
     for rel in ("skills/osp-build/SKILL.md", "skills/osp-build/references/implement-spec.md"):
         text = read(rel)
-        assert "## Parent-branch mode" in text, rel
-        assert "parent: K<n>" in text, rel
-        assert "parent branch" in text, rel
-        assert "per-child merge" in text, rel
+        assert "## Item-branch mode" in text, rel
+        assert "slice_of: K<n>" in text, rel
+        assert "item branch" in text, rel
+        assert "per-slice merge" in text, rel
         assert "mvp/K<n>-<slug>" in text, rel
 
 
@@ -215,7 +215,7 @@ def test_protocol_and_entry_skills_name_the_lane_skills():
         ):
             assert token in text, (rel, token)
     git = read("skills/osp-workflow/delivery-git.md")
-    assert "Parent-branch mode" in git
+    assert "Item-branch mode" in git
 
     for rel in ("skills/osp-feature/SKILL.md", "skills/osp-bug/SKILL.md"):
         text = read(rel)

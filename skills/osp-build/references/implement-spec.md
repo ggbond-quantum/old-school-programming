@@ -27,31 +27,31 @@ commit), never duplicated context.
   tickets, one writer per workspace; the worker lead commits the post-review
   batch on the item branch; only that branch merges to `main`, once at close.
   Orca unavailable: report the blocker and stop.
-- A child Spec (`parent: K<n>`) runs in the parent item's worktree on the
-  parent branch; one slice = one fresh engineer window (`--chat new`),
+- A slice Spec (`slice_of: K<n>`) runs in the item's worktree on the
+  item branch; one slice = one fresh engineer window (`--chat new`),
   serial, per `../../osp-tickets/SKILL.md`.
 - No subagent capability: report the blocker and stop; no solo fallback.
 - The worker lead owns board, commit requests, and batch; the engineer
   reports files and evidence and records its worklog via
   `scripts/osp_events.py`.
 
-## Parent-branch mode
+## Item-branch mode
 
-With `parent: K<n>` the Spec is a child slice of a parent item (T-medium,
-T-large, or MVP); execution steps are owned by `osp-build` ("Parent-branch
+With `slice_of: K<n>` the Spec is a slice of an item (T-medium,
+T-large, or MVP); execution steps are owned by `osp-build` ("Item-branch
 mode"), the session model by `../../osp-tickets/SKILL.md`. Ticket deltas:
 
-- All tickets land on the one parent branch (`feat/K<n>-<slug>`,
-  `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`); no per-child merge, no per-ticket
+- All tickets land on the one item branch (`feat/K<n>-<slug>`,
+  `fix/K<n>-<slug>`, or `mvp/K<n>-<slug>`); no per-slice merge, no per-ticket
   worktree.
-- Run the parent verification after each ticket; the worker lead commits the
-  post-review batch and returns the parent to `review`.
+- Run the item verification after each ticket; the worker lead commits the
+  post-review batch and returns the item to `review`.
 
 ## Refactor lane mode
 
 Lane rules: `osp-build` ("Refactor lane mode"). Tickets are expand -> migrate
--> contract batches on the one parent branch (no child Ks); run the baseline
-verification after each ticket; return the parent to `review` after the last
+-> contract batches on the one item branch (no child Ks); run the baseline
+verification after each ticket; return the item to `review` after the last
 batch.
 
 ## Implementer brief
@@ -72,7 +72,7 @@ the worker lead.
    and executes the batch.
 5. Review the ticket diff with an independent review subagent when available.
 6. Keep the ticket in the item's one worktree and re-run its verification. No
-   per-ticket merge exists; parent-branch mode applies for a child Spec.
+   per-ticket merge exists; item-branch mode applies for a slice Spec.
 7. Recompute the frontier; repeat until no tickets remain.
 8. Run `/osp-code-review` on the item worktree; fix in-change issues in a
    single implementer pass.
@@ -98,7 +98,7 @@ the worker lead.
 
 - Every ticket done or explicitly blocked with a reason; frontier empty or
   explained; full suite and review loop passed in the item worktree.
-- Parent mode: parent verification passed; the worker lead records the batch
+- Item-branch mode: item verification passed; the worker lead records the batch
   commit range and sets board `review` / plan `built`; no criterion marked
   done.
 - Evidence: ticket states, batch commit hashes, test counts, review findings,

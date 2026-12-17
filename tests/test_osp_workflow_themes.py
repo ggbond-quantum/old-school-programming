@@ -48,7 +48,7 @@ def test_protocol_keeps_only_pipeline_and_gates():
         "## Shared stage pipeline",
         "## Merge and accept",
         "## Writeback and close",
-        "## Done gate and parent",
+        "## Done gate and item",
         "## Orca adapter (the only multi-agent adapter)",
         "### Handoffs",
         "### Events and triggers",
@@ -106,7 +106,7 @@ def test_delivery_git_owns_the_commit_contract():
         "## Stage PR",
         "## Branch model",
         "## Merge queue and cross-work-item refresh",
-        "Parent-branch mode",
+        "Item-branch mode",
     ):
         assert token in text, token
 

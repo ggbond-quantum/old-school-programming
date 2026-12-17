@@ -23,7 +23,7 @@ The delivery/evidence workflow for existing behavior that is wrong.
 2. T-small/T-medium use `routes/bug-agile.md`; T-large uses
    `routes/bug-refactor.md`. Lane documents and client confirmations live in
    the route files and the Bug tiers in `../osp-workflow/doc-system.md`.
-3. A T-large Bug keeps the Bug type; the one-parent/no-child-K contract and
+3. A T-large Bug keeps the Bug type; the one-item/no-child-K contract and
    fix-last batching live in `routes/bug-refactor.md`.
 4. Framing: `osp-bug-framing` records the defect framing; the client confirms
    per `routes/bug-agile.md`. No recorded failure signature returns to problem

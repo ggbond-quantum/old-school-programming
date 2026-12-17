@@ -20,7 +20,7 @@ description: '[Process & team] Open and maintain the stage PR, then run the loca
 | Local (default) | Local PR package: branch, base/head SHA, PR body, router review request |
 | Remote | Real PR from the working branch to `main`/`master`, same contract |
 
-3. One PR per parent item (`K<n>`); commits accumulate on the working branch — one branch, one worktree, PR head stays that branch; no PR per child or commit. Each batch sends the router the stage delta (base -> head SHA), PR body update, and review verdict (or route-lead sign-off). For T-small, package and first pass may fold into the batched merge/accept checkpoint; evidence and ticket still exist.
+3. One PR per item (`K<n>`); commits accumulate on the working branch — one branch, one worktree, PR head stays that branch; no PR per slice or commit. Each batch sends the router the stage delta (base -> head SHA), PR body update, and review verdict (or route-lead sign-off). For T-small, package and first pass may fold into the batched merge/accept checkpoint; evidence and ticket still exist.
 4. Write the PR body: title per the repo's commit convention; domain language from `docs/CONTEXT.md`; brief prose, smallest clear view.
 
    ```markdown

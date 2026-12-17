@@ -71,7 +71,7 @@ rules, command shapes, parallel limits, recovery — is
    orphan, not a success. In the delivery batch the PM commits after review,
    so worker-done carries evidence, not a new commit.
 
-A slice/child Spec with `parent: K<n>` is not a separate work item; slice
+A slice Spec with `slice_of: K<n>` is not a separate work item; slice
 sessions follow `../osp-tickets/SKILL.md`.
 
 ## Gates

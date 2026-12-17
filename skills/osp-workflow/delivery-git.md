@@ -73,14 +73,14 @@ commit-msg. State commits: `chore(state): ...`; no `role:` exception.
 
 ## Stage PR (review artifact)
 
-A stage PR is a review artifact, never a merge mechanism. One PR per parent
+A stage PR is a review artifact, never a merge mechanism. One PR per item
 `K<n>`, updated per batch; the router's first pass decides readiness only.
 Form, body fields, branch rules, first-pass checklist:
 `skills/osp-pr/SKILL.md`.
 
 ## Worker-lead state commits
 
-The worker lead writes kanban/plan/child-index changes under its own role id
+The worker lead writes kanban/plan/slice-index changes under its own role id
 (`pm`) in the post-review `.osp/` batch; state commits carry no source or
 document content. Content commits name their producing role.
 
@@ -104,8 +104,8 @@ document content. Content commits name their producing role.
 - A standalone Experiment uses `exp/K<n>-<slug>` and merges once at close;
   the verdict ticket authorizes the merge. A child Experiment never opens
   its own branch.
-- Parent-branch mode: any child Spec/plan carrying `parent: K<n>` delivers
-  on the parent branch — no child branch or per-child merge; the parent
+- Item-branch mode: any slice Spec/plan carrying `slice_of: K<n>` delivers
+  on the item branch — no slice branch or per-slice merge; the item
   merges once at close. Execution: `../osp-build/references/implement-spec.md`,
   `../osp-tickets/SKILL.md`.
 - Every working branch is based on `main` / `master`, never on another
