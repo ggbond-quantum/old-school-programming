@@ -215,8 +215,12 @@ def on_pre_tool_use(root, payload):
     decision, reason = None, None
 
     # Single-writer state (deny tier): kanban/worklog are script-owned.
+    # Cover every edit-tool family routed by osp_install.HOOK_MATCHER
+    # (Write|Edit|Replace|Apply|Save), e.g. codex apply_patch, gemini replace.
     tool_lower = str(tool).lower()
-    if ("write" in tool_lower or "edit" in tool_lower) and files:
+    edit_tool = any(k in tool_lower
+                    for k in ("write", "edit", "replace", "apply", "save"))
+    if edit_tool and files:
         if any(is_single_writer_state(root, f) for f in files):
             decision, reason = "deny", OSP_HAND_EDIT
 

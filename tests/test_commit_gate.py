@@ -245,6 +245,17 @@ def test_check_commit_message_rejects_long_period_emoji_and_attribution():
         "feat: x\n\nGenerated with Claude Code"))
 
 
+def test_check_commit_message_attribution_ai_needs_word_boundary():
+    # Regression: bare "ai" substring matched main/said/mainstream and
+    # wrongly rejected legitimate "generated with ..." messages.
+    assert gate.check_commit_message("fix: generated with main toolchain") == []
+    assert gate.check_commit_message("fix: generated with said helper") == []
+    assert gate.check_commit_message(
+        "docs: note generated with mainstream tools") == []
+    assert any("attribution" in f for f in gate.check_commit_message(
+        "feat: x\n\nGenerated with AI assistance"))
+
+
 def test_check_commit_message_requires_refs_footer_for_item():
     findings = gate.check_commit_message("feat: x", item="K138")
     assert any("Refs: K138" in f for f in findings)

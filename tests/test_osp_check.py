@@ -335,11 +335,15 @@ def test_delivery_drift_skips_git_checks_outside_a_repo(tmp_path):
     _worklog(root, {"item": "K7", "summary": "worker-done: fix: x",
                     "commit": "deadbeef", "evidence": "pytest -q -> 1 passed",
                     "event": "worker-done"})
+    # Regression: done= notes must not be flagged as orphans outside a repo
+    # when the worklog record exists; git resolution is skipped entirely.
+    _board_row(root, note="done=deadbee")
 
     result = osp_check.check(str(root))
 
     assert result["exit_code"] == 0
     assert result["drift"]["delivery"]["bad_commits"] == 0
+    assert result["drift"]["delivery"]["orphan_done_notes"] == 0
 
 
 def test_json_output(tmp_path, capsys):

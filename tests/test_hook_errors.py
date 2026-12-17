@@ -96,7 +96,11 @@ def test_armed_scope_resolves_paths_against_project_root(
     "state_path",
     (".osp/kanban.md", ".osp/roles/engineer/worklog.jsonl"),
 )
-@pytest.mark.parametrize("tool", ("Write", "Edit", "MultiEdit", "NotebookEdit"))
+@pytest.mark.parametrize(
+    "tool",
+    ("Write", "Edit", "MultiEdit", "NotebookEdit",
+     "Replace", "Apply", "Save", "apply_patch"),
+)
 def test_hand_edit_of_machine_state_is_denied_in_armed(tmp_path, state_path, tool):
     from scripts import osp_hook as hooks
 

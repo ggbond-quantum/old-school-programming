@@ -391,7 +391,7 @@ def _check_delivery(root, result, is_repo):
             continue
         digest = match.group(1)
         item = row.get("id")
-        if not resolves(digest) or not any(
+        if (is_repo and not resolves(digest)) or not any(
                 record.get("item") == item for record in records):
             counts["orphan_done_notes"] += 1
             result["warnings"].append(

@@ -133,7 +133,7 @@ HEADER_RE = re.compile(
     r"^(feat|fix|refactor|docs|test|chore|perf|build|ci)(\([^)]+\))?!?: .+")
 AI_ATTRIBUTION_RE = re.compile(
     r"(?i)(co-authored-by:.*(claude|anthropic|copilot|chatgpt|openai|\bai\b)"
-    r"|generated with .*(claude|ai|copilot))")
+    r"|generated with .*(claude|\bai\b|copilot))")
 EMOJI_RANGES = ((0x1F000, 0x1FAFF), (0x2600, 0x27BF), (0x2B00, 0x2BFF),
                 (0xFE0F, 0xFE0F))
 
