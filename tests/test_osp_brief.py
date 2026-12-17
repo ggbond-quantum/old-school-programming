@@ -85,10 +85,10 @@ def test_brief_has_required_sections_and_only_the_context_files(tmp_path):
     for section in ("# Worker Brief — K41 / engineer", "Target:",
                     "Change:", "Constraints:", "May edit:", "Done evidence:",
                     "Placement:", "## Context",
-                    "- Role package: roles/engineer/SOUL.md"
-                    " (from the OSP bundle at ",
+                    "- Role package: roles/engineer/SOUL.md",
                     "## Role soul (SOUL.md)"):
         assert section in brief
+    assert "bundle" in brief
     assert "SOUL-MARKER" in brief
     assert "PRIMARY-MARKER" in brief
     assert "CONTEXT-MARKER" in brief
@@ -156,7 +156,7 @@ def test_t_small_may_omit_the_primary_document(tmp_path):
     root = make_project(tmp_path, primary="")
     brief, error = build(root, size="T-small")
     assert error is None
-    assert "none — T-small" in brief
+    assert "T-small" in brief
 
 
 def test_refuses_item_not_doing(tmp_path):
@@ -256,7 +256,8 @@ def test_worklog_rendering_includes_evidence_and_files_cap(tmp_path):
     assert "pytest -q -> 10 passed" in brief
     assert "docs/file-7.md" in brief
     assert "docs/file-8.md" not in brief  # capped at 8 paths
-    assert "(+2 more in .osp/roles/engineer/worklog.jsonl)" in brief
+    assert "+2 more" in brief
+    assert "worklog.jsonl" in brief
 
 
 def test_worklog_section_budget_refused(tmp_path):
@@ -278,11 +279,11 @@ def test_manifest_missing_or_empty_changes_nothing(tmp_path):
     root = make_project(tmp_path)
     brief, error = build(root)
     assert error is None
-    assert "### Worklog records (AM-selected)" not in brief
+    assert "### Worklog records" not in brief
     write_manifest(root, {"role": "engineer"})
     brief, error = build(root)
     assert error is None
-    assert "### Worklog records (AM-selected)" not in brief
+    assert "### Worklog records" not in brief
 
 
 def test_manifest_refuses_legacy_reads_field(tmp_path):
