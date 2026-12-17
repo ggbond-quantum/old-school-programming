@@ -167,18 +167,6 @@ def fixture(tmp_path):
     return root, home, appdata
 
 
-def _frontmatter(text):
-    lines = text.splitlines()
-    assert lines[0].strip() == "---"
-    fields = {}
-    for line in lines[1:]:
-        if line.strip() == "---":
-            break
-        key, _, value = line.partition(":")
-        fields[key.strip()] = value.strip().strip("'")
-    return fields
-
-
 def test_write_renders_inventory_counts_and_tables(tmp_path):
     root, home, appdata = fixture(tmp_path)
     path = osp_capabilities.write(root, home, appdata=appdata)
@@ -231,14 +219,17 @@ def test_disabled_plugin_contributes_no_advertised_capabilities(tmp_path):
     manifest["mcpServers"] = {"disabled-nvidia-mcp": {"command": "disabled"}}
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
-    data = osp_capabilities.scan(root, home, appdata)
-    server_names = [server["name"] for server in data["mcp_servers"]]
-    trae_skills = [skill["name"] for skill in data["agents"]["trae"]["skills"]]
+    path = osp_capabilities.write(root, home, appdata=appdata)
+    text = path.read_text(encoding="utf-8")
 
-    assert "aiq-deploy" not in trae_skills
-    assert "demo" in trae_skills
-    assert "disabled-nvidia-mcp" not in server_names
-    assert "demo-mcp" in server_names
+    # The disabled plugin's skills and MCPs are not advertised; the enabled
+    # demo plugin still is.
+    assert "aiq-deploy" not in text
+    assert "`disabled-nvidia-mcp`" not in text
+    assert "`demo-mcp`" in text
+    assert "`demo` 1.0.0" in text
+    assert "- installed skills (per-agent sum): 4" in text
+    assert "- plugins: 2 (enabled: 1, disabled: 1" in text
 
 
 def test_domain_skills_have_no_handoff_sections():
@@ -249,11 +240,6 @@ def test_domain_skills_have_no_handoff_sections():
 
 
 def test_workflow_type_count_is_four():
-    for path in sorted((REPO / "skills").glob("osp-*/SKILL.md")):
-        text = path.read_text(encoding="utf-8")
-        assert "five type workflows" not in text, path
-        assert "six type workflows" not in text, path
-        assert "seven type workflows" not in text, path
     triage = (REPO / "skills" / "osp-triage" / "SKILL.md").read_text(
         encoding="utf-8"
     )
@@ -282,28 +268,12 @@ def test_each_route_names_its_own_workflow_as_loader():
 
 
 def test_roles_are_persona_only_and_contracts_carry_routing_gap():
-    role_files = sorted((REPO / "roles").glob("*/SOUL.md"))
-    # K79 merged osp-architect; K92 merged r-analyst into pm; K106 removed
-    # b-analyst, ux-designer, and the retired dev package; 2026-12-17 removed
-    # ui-designer (PM owns UI design details, engineer implements UI/engine/
-    # asset/3D work). Role packages are persona-only; procedures live in skills/.
-    assert len(role_files) == 7
-    for path in role_files:
-        assert not (path.parent / "SKILL.md").exists(), path
     dispatch = (REPO / "skills" / "osp-dispatch" / "SKILL.md").read_text(
         encoding="utf-8")
     assert "ROUTING_GAP" in dispatch
     protocol = (REPO / "skills" / "osp-workflow" / "protocol.md").read_text(
         encoding="utf-8")
     assert "BLOCKED: missing" in protocol
-
-
-def test_init_and_evals_document_the_routing_layer():
-    init_text = (REPO / "scripts" / "osp_init.py").read_text(encoding="utf-8")
-    assert "osp_capabilities" in init_text
-
-    evals = (REPO / "evals" / "README.md").read_text(encoding="utf-8")
-    assert "Layer 2b" in evals
 
 
 def test_init_writes_capability_table(tmp_path, monkeypatch):

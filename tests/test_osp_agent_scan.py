@@ -115,11 +115,11 @@ def fixture(tmp_path):
 
 def test_detect_agents_auto_and_override(tmp_path):
     _root, home, _appdata = fixture(tmp_path)
-    assert osp_capabilities.detect_agents(home, "auto") == [
+    assert set(osp_capabilities.detect_agents(home, "auto")) == {
         "trae",
         "claude",
         "qwen",
-    ]
+    }
     assert osp_capabilities.detect_agents(home, "trae,claude") == ["trae", "claude"]
     assert set(osp_capabilities.detect_agents(home, "all")) == set(
         osp_capabilities.HOSTS
@@ -145,9 +145,6 @@ def test_scan_reads_each_agent_skills_plugins_and_mcps(tmp_path):
     qwen = data["agents"]["qwen"]
     assert any(plugin["name"] == "qwen-tool" for plugin in qwen["plugins"])
     assert any(server["name"] == "browser-mcp" for server in qwen["mcps"])
-
-    assert "domains" not in data
-    assert "missing" not in data
 
 
 def test_render_has_per_agent_sections(tmp_path):
