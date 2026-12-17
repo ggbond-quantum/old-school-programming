@@ -1,5 +1,8 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `83cecdd` (2026-12-17) docs(osp): write back dispatch registration and test policy
+- `777481c` (2026-12-17) test(osp): retire prose-pinning tests and re-point dispatch tests
+- `46b3fa1` (2026-12-17) feat(osp-dispatch): register shared dispatch skill and placement check
 - `c98901c` (2026-12-17) docs(adr): accept osp-dispatch skill and prose-pin test retirement
 - `59f8c5c` (2026-12-17) refactor(workflow): dedupe dispatch preamble rules
 - `81ac292` (2026-12-17) refactor(workflow): second-pass slim of shared contracts
@@ -17,8 +20,5 @@
 - `bf2ea4b` (2026-12-17) refactor(roles): make role packages persona-only
 - `96b986ab` (2026-12-16) chore(board): close K141 and land derived delivery state
 - `db88d05` (2026-12-16) refactor(init): retire the bootstrap contract mechanism
-- `5eb4af4` (2026-12-16) docs(correct-course): drop the redundant OSP suffix from the title
-- `bd40610` (2026-12-16) chore(state): close K140 and land derived delivery state
-- `8154d6b` (2026-12-16) test(tickets): pin the unified slice dispatch contract
 
-> Total commits: 643. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 646. This file is a pointer-style digest; it does not replace git itself.

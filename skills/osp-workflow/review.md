@@ -51,12 +51,11 @@
 
 ## Review timing and depth
 
-Depth: `quick` after a green slice, `thorough` before merge; lenses and
-mandates: `skills/osp-code-review/SKILL.md` ("Depth and timing").
-`osp-doc-review` runs
-before the target decision and after propagation; with SAD/ADR it checks the
-SAD against the latest accepted decision and the ADR summary. Never gate on a
-red tree; T-large batch details: the refactor lane routes.
+Code-review depth, timing, lenses, and mandates: the depth table in
+`skills/osp-code-review/SKILL.md`. `osp-doc-review` runs before the target
+decision and after propagation; with SAD/ADR it checks the SAD against the
+latest accepted decision and the ADR summary. Never gate on a red tree;
+T-large batch details: the refactor lane routes.
 
 ## Severity and response
 

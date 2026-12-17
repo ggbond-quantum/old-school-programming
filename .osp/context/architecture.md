@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-12-17T11:05:47)
+# Project architecture (L0 structural analysis · 2026-12-17T11:43:38)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. For an import-level graph, use the external TopoCodology CLI (`topo graph --root .`).
 

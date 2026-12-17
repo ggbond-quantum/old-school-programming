@@ -47,9 +47,10 @@ Review the durable documents in scope as one system, not file by file.
      dimensions, or structural dimensions the project does not use.
 4. Normalize findings: `id`, `lens`, `doc:line`, `conflict_with`,
    `trigger_condition`, `consequence`, `severity`, `proposed_resolution`.
-5. Triage with the existing severity scale into `decision_needed`, `patch`,
-   or `defer`. The reviewer does not edit documents; findings go to the
-   producing role, then are re-checked.
+5. Triage with the severity scale in `../osp-workflow/review.md` ("Severity
+   and response") into `decision_needed`, `patch`, or `defer`. The reviewer
+   does not edit documents; findings go to the producing role, then are
+   re-checked.
 6. Write `## Document review` into the parent Spec, or return the section to
    the requesting role. Link to document locations instead of duplicating
    them; keep the reviewer worklog when the project keeps one; no separate
