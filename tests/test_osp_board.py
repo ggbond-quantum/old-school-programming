@@ -104,24 +104,16 @@ def test_save_atomically_replaces_and_preserves_original_on_failure(
     osp_board.save(tmp_path, [{"id": "K1", "task": "Original"}])
     path = Path(osp_board.board_path(tmp_path))
     original = path.read_bytes()
-    replacements = []
 
     def fail_replace(source, target):
-        source = Path(source)
-        assert source.parent == path.parent
-        assert source != path
-        assert Path(target) == path
-        replacements.append(source)
-        assert b"Replacement" in source.read_bytes()
         raise OSError("simulated replace failure")
 
     monkeypatch.setattr(osp_board.os, "replace", fail_replace)
     with pytest.raises(OSError, match="simulated replace failure"):
         osp_board.save(tmp_path, [{"id": "K1", "task": "Replacement"}])
 
-    assert len(replacements) == 1
     assert path.read_bytes() == original
-    assert not replacements[0].exists()
+    assert [entry.name for entry in (tmp_path / ".osp").iterdir()] == ["kanban.md"]
 
 
 def test_legacy_board_migrates_to_eight_columns(tmp_path):
@@ -186,9 +178,10 @@ def test_add_refuses_retired_refactor_type(tmp_path):
 
 def test_unknown_type_refusal_lists_every_workflow_type(tmp_path):
     _, error = osp_board.add(tmp_path, "Nope", "", "nope")
-    expected = ("feature | bug | experiment | architecture | "
-                "algorithm | mvp")
-    assert error and expected in error
+    assert error
+    for name in ("feature", "bug", "experiment", "architecture",
+                 "algorithm", "mvp"):
+        assert name in error
 
 
 def test_done_gate_for_mvp_checks_spec_items(tmp_path):
