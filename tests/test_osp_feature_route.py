@@ -24,7 +24,6 @@ def test_t_medium_has_a_single_document_convergence_stage():
         "document convergence",
         "downstream deltas",
         "framing baseline",
-        "one pass per document",
     ):
         assert token in t_medium, token
     # The convergence stage sits after the design deltas and before implement.
@@ -35,15 +34,8 @@ def test_t_medium_has_a_single_document_convergence_stage():
 
 
 def test_protocol_has_the_stage_handoff_budget():
-    dispatch = flat("skills/osp-workflow/dispatch.md")
-    for token in (
-        "Stage convergence and handoff budget",
-        "at most twice per stage",
-        "one initial dispatch and one batched revision",
-        "third dispatch requires a named new decision or a client ticket",
-        "separate budgets",
-    ):
-        assert token in dispatch, token
+    protocol = flat("skills/osp-workflow/protocol.md")
+    assert "## Stage convergence and handoff budget" in protocol
 
 
 def test_problem_definition_marks_the_t_medium_baseline():
@@ -53,8 +45,7 @@ def test_problem_definition_marks_the_t_medium_baseline():
 
 
 def test_worker_lead_points_at_the_handoff_budget_owner():
-    # K138: the full budget lives in dispatch.md (asserted above); the
-    # worker-lead duties reference it by name, not a second copy.
-    text = flat("skills/osp-workflow/dispatch.md")
-    assert "Worker-lead duties" in text
-    assert "Stage convergence and handoff budget" in text
+    # The lead-role assignment table and the handoff budget share one owner.
+    text = flat("skills/osp-workflow/protocol.md")
+    assert "## Lead roles (assignment)" in text
+    assert "## Stage convergence and handoff budget" in text

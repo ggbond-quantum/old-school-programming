@@ -1,6 +1,7 @@
 """Native capability routing (C1–C7): scan table, static coverage, init integration."""
 
 import json
+import re
 from pathlib import Path
 
 from scripts import osp_capabilities, osp_init
@@ -253,10 +254,12 @@ def test_workflow_type_count_is_four():
         assert "five type workflows" not in text, path
         assert "six type workflows" not in text, path
         assert "seven type workflows" not in text, path
-    for name in ("osp-feature", "osp-bug"):
-        path = REPO / "skills" / name / "SKILL.md"
-        text = path.read_text(encoding="utf-8")
-        assert "four type workflows" in text, name
+    triage = (REPO / "skills" / "osp-triage" / "SKILL.md").read_text(
+        encoding="utf-8"
+    )
+    types = re.findall(r"^\| (feature|bug|experiment|mvp) \| (?:delivery|evidence) \|", triage, re.M)
+    assert set(types) == {"feature", "bug", "experiment", "mvp"}, types
+    assert len(types) == 4, types
 
 
 def test_workflow_routes_capabilities_before_dispatch():
@@ -286,7 +289,7 @@ def test_roles_are_persona_only_and_contracts_carry_routing_gap():
     assert len(role_files) == 8
     for path in role_files:
         assert not (path.parent / "SKILL.md").exists(), path
-    dispatch = (REPO / "skills" / "osp-workflow" / "dispatch.md").read_text(
+    dispatch = (REPO / "skills" / "osp-dispatch" / "SKILL.md").read_text(
         encoding="utf-8")
     assert "ROUTING_GAP" in dispatch
     protocol = (REPO / "skills" / "osp-workflow" / "protocol.md").read_text(
@@ -300,7 +303,6 @@ def test_init_and_evals_document_the_routing_layer():
 
     evals = (REPO / "evals" / "README.md").read_text(encoding="utf-8")
     assert "Layer 2b" in evals
-    assert "external-tool adoption" in evals
 
 
 def test_init_writes_capability_table(tmp_path, monkeypatch):

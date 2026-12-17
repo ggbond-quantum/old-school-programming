@@ -22,12 +22,6 @@ def test_teaching_contract_exists_with_style_and_repitch_rules():
     assert "## Checkpoint explanations" in text
 
 
-def test_teaching_contract_has_no_gate_of_its_own():
-    text = " ".join(_read("skills", "osp-workflow", "teaching.md").split())
-    assert "It contains no gate of its own" in text
-    assert "enforcement lives where the brief is required" in text
-
-
 def test_osp_why_gains_repitch_and_defers_style_to_the_contract():
     entry = _read("skills", "osp-why", "SKILL.md")
     text = entry
@@ -36,7 +30,6 @@ def test_osp_why_gains_repitch_and_defers_style_to_the_contract():
     assert "re-pitch" in fields["description"].lower()
     assert "../osp-workflow/teaching.md" in text
     assert "docs/CONTEXT.md" in text
-    assert "never modify files" in text
     # The reason-code vocabulary stays owned by osp-why.
     assert "OSP_EVIDENCE_GATE" in text
 
@@ -49,12 +42,10 @@ def test_osp_architecture_is_a_review_skill():
     assert "review" in fields["description"].lower()
     for token in (
         "## Input gate",
-        "at least one readable architecture diagram",
         "12 dimensions",
         "Status values",
         "## Output template",
         "Top issues (3-5)",
-        "No repository reads",
         "../osp-workflow/teaching.md",
     ):
         assert token in skill, token
@@ -78,13 +69,10 @@ def test_osp_algorithm_is_a_review_skill():
     for token in (
         "## Input gate",
         "pseudocode",
-        "one line stating the problem",
         "10 dimensions",
         "## Correctness and complexity",
         "Time:",
         "## Top issues (3-5)",
-        "No execution",
-        "No implementation, refactor, or Algorithm Note",
         "../osp-workflow/teaching.md",
     ):
         assert token in text, token

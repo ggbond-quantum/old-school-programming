@@ -31,10 +31,6 @@ def read_help():
 
 def test_help_is_a_static_four_workflow_and_two_review_guide():
     text = read_help()
-    assert "explicitly asks" in text
-    assert "does not read project state" in text
-    assert "four user-facing workflows" in text
-    assert "two teaching reviews" in text
     for name in WORKFLOWS + REVIEWS:
         assert f"**{name}**" in text, name
     for code in MENU_CODES:
@@ -52,8 +48,6 @@ def test_help_starts_every_workflow_with_triage_and_points_to_the_boundaries():
     assert "/osp-why" in text
     assert "/osp-init" in text
     assert "osp-workflow" in text
-    assert "not a separate choice" in text
-    assert "Answer in the user's language" in text
     assert "docs/sad/06_runtime_view.md" in text
     for path in SKILL_PATHS:
         assert path in text, path

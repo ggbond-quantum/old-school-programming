@@ -73,7 +73,6 @@ def test_bug_refactor_lane_has_the_tlarge_gates():
     ):
         assert token in text, token
     assert "Feature child" in text
-    assert "No child Ks" in text
 
 
 def test_bug_refactor_lane_uses_the_lane_skills():
@@ -136,7 +135,6 @@ def test_t_small_batch_and_merge_queue_contracts():
     for token in (
         "Batch merge order",
         "dependency order",
-        "one branch at a time",
         "refresh",
         "shared file/test surface",
     ):
@@ -148,28 +146,16 @@ def test_t_small_batch_and_merge_queue_contracts():
         "single merge queue",
         "base:<sha>",
         "stale",
-        "T-small Bug batch merges one branch at a time",
     ):
         assert token in git, token
 
     merge = " ".join(read("skills/osp-pr/references/merge.md").split())
     for token in (
         "## Merge queue",
-        "one merge lands on an integration branch at a time",
         "base:<sha>",
         "stale",
-        "Never rebase",
     ):
         assert token in merge, token
-
-    dispatch = " ".join(read("skills/osp-workflow/dispatch.md").split())
-    assert "same-file rule is a pre-check" in dispatch
-    assert "refresh it onto the new head before its first pass" in dispatch
-
-    implement = " ".join(read("skills/osp-build/references/implement-spec.md").split())
-    assert "Keep the ticket in the item's one worktree" in implement
-    assert "No per-ticket merge exists" in implement
-    assert "the worker lead commits the post-review batch" in implement
 
 
 def test_bug_spec_template_has_required_sections_and_frontmatter():

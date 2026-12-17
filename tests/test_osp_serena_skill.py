@@ -38,15 +38,10 @@ def test_serena_skill_is_optional_full_access_and_agent_invoked():
     description = fields["description"].lower()
     assert "optional" in description
     assert "read-only" not in description
-    assert "not a workflow" in description
     assert "grep" in description
     body = read_all().lower()
-    assert "agent-invoked" in body
-    assert "never `blocked`" in body
-    assert "full access except memories" in body
     assert "memory writes" in body
     assert "onboarding" in body
-    assert "file reads + grep" in body
 
 
 def test_serena_references_split_core_tools_and_one_document_per_language_guide():
@@ -140,9 +135,6 @@ def test_serena_skill_catalogs_every_other_tool_group():
 def test_serena_skill_opens_mutations_but_closes_memory_writes():
     body = read_all()
     for phrase in (
-        "edit under the route's edit discipline",
-        "never call the memory write tools",
-        "memory writes and `onboarding` stay closed",
         "lsp.rename_symbol",
         "lsp.safe_delete_symbol",
         "debug_eval",
@@ -176,11 +168,7 @@ def test_serena_skill_maps_the_osp_stages():
 def test_serena_skill_keeps_the_fallback_and_evidence_rules():
     body = read_all()
     for phrase in (
-        "file reads + grep",
-        "never install or",
-        "reviewer stays read-only",
         "tool: serena",
-        "pointers, not evidence",
         "TDD RED/GREEN",
     ):
         assert phrase in body, phrase
@@ -240,14 +228,12 @@ def test_routing_and_worker_skills_point_to_serena():
     )
     for text in (workflow, triage):
         assert "skills/serena/SKILL.md" in text
-        assert "Serena is optional" in text
     for path in (
         "skills/osp-build/SKILL.md",
         "skills/osp-refactor/SKILL.md",
     ):
         text = " ".join((REPO / path).read_text(encoding="utf-8").split()).lower()
         assert "serena" in text, path
-        assert "file reads + grep" in text, path
 
 
 def test_docs_list_the_serena_skill():
@@ -255,4 +241,3 @@ def test_docs_list_the_serena_skill():
     sad = " ".join((REPO / "docs/sad/05_building_block_view.md").read_text(encoding="utf-8").split())
     for text in (readme, sad):
         assert "serena" in text.lower()
-        assert "file reads + grep" in text

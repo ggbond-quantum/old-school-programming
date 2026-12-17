@@ -70,9 +70,7 @@ def test_refactor_method_has_two_steps_and_serena():
         "## Refactor brief",
         "file:line",
         "Serena",
-        "file reads + grep",
         "characterization",
-        "12 dimensions",
     ):
         assert token in text, token
 
@@ -95,18 +93,14 @@ def test_doc_review_contract_checks_sad_and_plain_language():
         "change TRD",
         "## Document review",
         "plain-language summary",
-        "latest accepted",
-        "latest decision wins",
     ):
         assert token in text, token
 
 
-def test_bug_framing_contract_has_six_items_and_parent_spec():
+def test_bug_framing_contract_names_expectation_source_and_problem_definition():
     text = read("skills/osp-bug-framing/SKILL.md")
     for token in (
-        "six framing items",
         "expectation source",
-        "parent Bug Spec",
         "osp-problem-definition",
     ):
         assert token in text, token

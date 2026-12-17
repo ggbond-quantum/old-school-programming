@@ -132,7 +132,7 @@ def test_session_start_reports_pending_triggers(tmp_path):
 
 
 def test_protocol_dispatch_and_watchdog_name_the_seams():
-    dispatch_contract = (REPO / "skills/osp-workflow/dispatch.md").read_text(encoding="utf-8")
+    protocol = (REPO / "skills/osp-workflow/protocol.md").read_text(encoding="utf-8")
     for token in (
         "## Triggers, threads, and channels",
         "thread",
@@ -140,11 +140,11 @@ def test_protocol_dispatch_and_watchdog_name_the_seams():
         "kind=instruction",
         "osp_trigger.py",
     ):
-        assert token in dispatch_contract, token
+        assert token in protocol, token
 
-    dispatch = (REPO / "skills/osp-workflow/dispatch.md").read_text(encoding="utf-8")
+    dispatch = (REPO / "skills/osp-dispatch/SKILL.md").read_text(encoding="utf-8")
     assert "osp_trigger.py list --item" in dispatch
-    assert "kind instruction" in dispatch
+    assert "--kind instruction" in dispatch
 
     watchdog = (REPO / "skills/osp-watchdog/SKILL.md").read_text(encoding="utf-8")
     assert "## External runner contract" in watchdog

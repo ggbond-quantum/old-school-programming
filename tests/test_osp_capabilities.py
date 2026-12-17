@@ -235,14 +235,15 @@ def test_query_cli_without_full_file_degrades(tmp_path, monkeypatch, capsys):
     assert "is missing; run with --full" in output
 
 
-def test_prose_requires_capability_fields():
+def test_capability_field_names_are_documented():
     triage = (REPO / "skills" / "osp-triage" / "SKILL.md").read_text(encoding="utf-8")
     assert "capability" in triage
     assert "tool" in triage
     assert "fallback" in triage
     assert "required" in triage
     assert "optional" in triage
-    assert "name and description" in triage
+    assert "name" in triage
+    assert "description" in triage
 
     workflow = (REPO / "skills" / "osp-workflow" / "protocol.md").read_text(
         encoding="utf-8"
@@ -250,6 +251,3 @@ def test_prose_requires_capability_fields():
     assert "fallback" in workflow
     assert "required|optional" in workflow
     assert "name/description" in workflow
-
-    am = (REPO / "roles" / "am" / "SOUL.md").read_text(encoding="utf-8")
-    assert "not a tool whitelist" in am

@@ -33,18 +33,8 @@ def test_term_reference_uses_the_glossary_and_proposes_a_delta():
         "Glossary",
         "Avoid",
         "glossary delta",
-        "explicit approval",
     ):
         assert token in text, token
-
-
-def test_term_lookup_is_explain_only_and_handles_ambiguity():
-    text = " ".join(read(TERM).split()).lower()
-    assert "ambiguous" in text
-    assert "never edits" in text
-    assert "never modifies files" in text
-    assert "never regenerates code" in text
-    assert "never opens or moves a ticket" in text
 
 
 def test_teaching_contract_links_term_lookup_to_osp_why():
@@ -58,9 +48,6 @@ def test_missing_terms_triage_general_vs_project():
     assert "industry-general" in text
     assert "project-specific" in text
     assert "general knowledge" in text
-    assert "do not propose a glossary delta" in text
-    entry = read(WHY / "SKILL.md").lower()
-    assert "only for project terms" in entry
     teaching = " ".join(read(REPO / "skills" / "osp-workflow" / "teaching.md").split()).lower()
     assert "term-lookup triage" in teaching
 

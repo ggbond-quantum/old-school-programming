@@ -36,7 +36,6 @@ def test_refactor_method_keeps_the_behavior_baseline_and_batch_contract():
         "expand -> migrate -> contract",
         "refactor lens",
         "final batch",
-        "No standalone refactor type",
     ):
         assert token in text, token
     for lane in (

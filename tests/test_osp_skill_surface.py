@@ -1,4 +1,4 @@
-"""Skill surface: 37 registered skills, phase labels, merged references, contracts."""
+"""Skill surface: 38 registered skills, phase labels, merged references, contracts."""
 
 from pathlib import Path
 
@@ -15,6 +15,7 @@ PHASES = {
     ),
     "Process & team": (
         "osp-triage",
+        "osp-dispatch",
         "osp-attention",
         "osp-watchdog",
         "osp-board",
@@ -73,7 +74,6 @@ REMOVED = (
     "osp-product-brief",
     "osp-prfaq",
     "osp-ux",
-    "osp-dispatch",
     "osp-wizard",
 )
 
@@ -91,6 +91,7 @@ TRIGGERS = {
     "osp-codebase-design": ("deep modules", "domain model", "prototype"),
     "osp-correct-course": ("mid-execution change",),
     "osp-adr": ("adr", "decision", "plain-language"),
+    "osp-dispatch": ("dispatch", "handoff", "worktree", "placement"),
     "osp-doc-review": ("review", "consistency"),
     "osp-propagate": ("propagate", "write-back"),
     "osp-experiment": ("experiment", "evidence"),
@@ -125,7 +126,7 @@ def description(name):
     raise AssertionError(f"{name}: no description")
 
 
-def test_exactly_the_37_expected_skills_are_registered():
+def test_exactly_the_38_expected_skills_are_registered():
     names = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
     expected = {name for names in PHASES.values() for name in names}
     assert names == expected, names ^ expected
@@ -153,11 +154,11 @@ def test_every_merged_reference_exists_and_is_listed():
             assert f"references/{mode}.md" in text, f"{owner}: {mode}"
 
 
-def test_triage_dispatch_mode_points_to_the_shared_dispatch_contract():
-    """The dispatch execution mechanics merged into osp-workflow/dispatch.md."""
+def test_triage_dispatch_mode_points_to_the_dispatch_skill():
+    """The dispatch execution mechanics live in skills/osp-dispatch/SKILL.md."""
     text = (SKILLS / "osp-triage" / "SKILL.md").read_text(encoding="utf-8")
-    assert "../osp-workflow/dispatch.md" in text
-    assert (SKILLS / "osp-workflow" / "dispatch.md").is_file()
+    assert "../osp-dispatch/SKILL.md" in text
+    assert (SKILLS / "osp-dispatch" / "SKILL.md").is_file()
     assert not (SKILLS / "osp-triage" / "references" / "osp-dispatch.md").exists()
 
 

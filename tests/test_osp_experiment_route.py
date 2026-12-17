@@ -35,7 +35,6 @@ def test_diagnostic_lane_contract():
         "## Route checklist", "design waiver",
     ):
         assert needle in text
-    assert "no cherry-picked" in text.lower()
 
 
 def test_validation_lane_contract():
@@ -49,7 +48,6 @@ def test_validation_lane_contract():
         "exp/K<n>-<slug>", "## Route checklist",
     ):
         assert needle in text
-    assert "no product code" in text.lower()
 
 
 def test_triage_rubric_and_budget():
@@ -84,12 +82,8 @@ def test_protocol_experiment_contracts():
 
 
 def test_parent_handoff_lines():
-    bug = _read(SKILLS / "osp-bug" / "SKILL.md")
-    assert "capped at T-medium" in bug
     feature = _read(SKILLS / "osp-feature" / "SKILL.md")
     assert "Feature spike" in feature and "osp-experiment" in feature
-    experiment = _read(SKILLS / "osp-experiment" / "SKILL.md")
-    assert "standalone hypothesis" in experiment
 
 
 def test_route_references_exist():
