@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from scripts import osp_board, osp_events, osp_roles
+from scripts import osp_board, osp_events
 
 
 def write_bundle(tmp_path, root=None):
@@ -17,6 +17,15 @@ def write_bundle(tmp_path, root=None):
     if root is not None:
         (root / ".osp" / "install.json").write_text(
             json.dumps({"osp_root": str(bundle)}), encoding="utf-8")
+    return bundle
+
+
+def write_empty_bundle(tmp_path, root):
+    """An installed bundle whose roles/ ships no role packages."""
+    bundle = tmp_path / "empty-bundle"
+    (bundle / "roles").mkdir(parents=True, exist_ok=True)
+    (root / ".osp" / "install.json").write_text(
+        json.dumps({"osp_root": str(bundle)}), encoding="utf-8")
     return bundle
 
 
@@ -88,10 +97,9 @@ def test_worker_start_records_worktree_id(tmp_path):
     assert line["worktree_id"] == "wt-1"
 
 
-def test_role_package_resolves_from_the_osp_bundle(tmp_path, monkeypatch):
+def test_role_package_resolves_from_the_osp_bundle(tmp_path):
     root = make_project(tmp_path, with_package=False)
-    monkeypatch.setattr(osp_roles, "bundle_root",
-                        lambda _root: write_bundle(tmp_path))
+    write_bundle(tmp_path, root)
     result, error = osp_events.apply(
         root, "worker-start", item="K41", role="engineer", run="R1",
         dispatch="w1")
@@ -99,14 +107,14 @@ def test_role_package_resolves_from_the_osp_bundle(tmp_path, monkeypatch):
     assert result["status"] == "recorded"
 
 
-def test_project_roles_directories_are_ignored(tmp_path, monkeypatch):
+def test_project_roles_directories_are_ignored(tmp_path):
     root = make_project(tmp_path, with_package=False)
     for parent in (root / "roles", root / ".osp" / "roles"):
         decoy = parent / "engineer"
         decoy.mkdir(parents=True, exist_ok=True)
         (decoy / "SOUL.md").write_text("DECOY-SOUL\n", encoding="utf-8")
         (decoy / "SKILL.md").write_text("DECOY-SKILL\n", encoding="utf-8")
-    monkeypatch.setattr(osp_roles, "bundle_root", lambda _root: None)
+    write_empty_bundle(tmp_path, root)
     result, error = osp_events.apply(
         root, "worker-start", item="K41", role="engineer", run="R1",
         dispatch="w1")
@@ -114,9 +122,9 @@ def test_project_roles_directories_are_ignored(tmp_path, monkeypatch):
     assert "role package" in error
 
 
-def test_worker_start_refuses_a_role_without_a_package(tmp_path, monkeypatch):
+def test_worker_start_refuses_a_role_without_a_package(tmp_path):
     root = make_project(tmp_path, with_package=False)
-    monkeypatch.setattr(osp_roles, "bundle_root", lambda _root: None)
+    write_empty_bundle(tmp_path, root)
     result, error = osp_events.apply(
         root, "worker-start", item="K41", role="engineer", run="R1",
         dispatch="w1")
@@ -365,7 +373,9 @@ def test_legacy_prefix_records_still_dedup(tmp_path):
 def test_recover_detects_orphans_from_legacy_prefix_records(tmp_path):
     root = make_project(tmp_path)
     ref = "orca:run/R1/dispatch/w1"
-    osp_events._set_note(root, "K41", "dispatch", ref)
+    rows = osp_board.load(root)
+    rows[0]["note"] = "dispatch=" + ref
+    osp_board.save(root, rows)
     _write_raw_worklog(root, "engineer", [
         {"date": "2026-12-01T10:00", "role_id": "engineer", "item": "K41",
          "summary": "worker-start: legacy", "orca_session_id": ref},
@@ -403,14 +413,19 @@ def test_worker_done_refuses_a_non_hex_commit(tmp_path, commit):
     assert records(root) == []
 
 
-def test_append_worklog_refuses_worker_done_without_evidence(tmp_path):
+def test_worker_done_without_evidence_is_refused(tmp_path):
     root = make_project(tmp_path)
-    with pytest.raises(ValueError, match="evidence"):
-        osp_events._append_worklog(root, "engineer", "K41", "worker-done: x",
-                                   commit="abc1234", event="worker-done")
+    result, error = osp_events.apply(
+        root, "worker-done", item="K41", role="engineer", run="R1",
+        dispatch="w1", summary="module built", commit="abc1234", evidence="")
+    assert result is None
+    assert "evidence" in error
+    assert records(root) == []
 
 
 def test_append_worklog_refuses_an_empty_decision(tmp_path):
+    # Private call on purpose: guards the write-layer last line of defense;
+    # no public event forwards an empty decision to the writer.
     root = make_project(tmp_path)
     with pytest.raises(ValueError, match="decision"):
         osp_events._append_worklog(root, "engineer", "K41", "ask: x",

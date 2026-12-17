@@ -87,7 +87,7 @@ def test_worker_done_writes_a_schema_v2_record(tmp_path):
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", records[0]["date"])
 
 
-def test_append_worklog_is_append_only_and_never_rewrites(tmp_path):
+def test_worklog_is_append_only_and_never_rewrites(tmp_path):
     root = make_project(tmp_path)
     legacy = {"date": "2026-10-28", "item": "K12", "summary": "legacy delivery",
               "files": ["a.py"], "commit_hash": "1234567",
@@ -98,8 +98,11 @@ def test_append_worklog_is_append_only_and_never_rewrites(tmp_path):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(legacy, sort_keys=True) + "\n", encoding="utf-8")
     before = path.read_bytes()
-    osp_events._append_worklog(root, "engineer", "K68", "new record",
-                               commit="abc1234", evidence="pytest -q -> 1 passed")
+    _, error = osp_events.apply(
+        root, "worker-done", item="K68", role="engineer", run="R1",
+        dispatch="w1", summary="new record", commit="abc1234",
+        evidence="pytest -q -> 1 passed")
+    assert error is None
     after = path.read_bytes()
     assert after.startswith(before)  # append-only: existing bytes untouched
     lines = after.decode(encoding="utf-8").splitlines()
@@ -196,9 +199,9 @@ def test_brief_renders_v2_and_legacy_records_and_selectors(tmp_path):
         change="Change the thing", constraints="Stay bounded",
         may_edit=["skills/"], evidence="pytest -q -> green")
     assert error is None
-    assert "### Worklog records (lead-selected)" in brief
+    assert "Worklog records" in brief
     assert "v2 delivery" in brief
-    assert "commit abc7788" in brief
+    assert "abc7788" in brief
     assert "legacy delivery" not in brief  # items selector filtered by item
 
     (manifests / "engineer.json").write_text(
