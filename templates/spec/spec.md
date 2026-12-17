@@ -6,14 +6,14 @@ status: draft
 supersedes: null
 owner: <role-id>
 created: <yyyy-mm-dd>
-# Optional child keys (child Spec / osp-tickets skeleton only; work_item
-# stays the parent K; see skills/osp-tickets/SKILL.md):
-# parent: <K<n>>
+# Optional slice keys (slice Spec / osp-tickets skeleton only; work_item
+# stays the item K; see skills/osp-tickets/SKILL.md):
+# slice_of: <K<n>>
 # size: <T-small | T-medium>
-# covers: <parent criterion / ADR / SAD view IDs>
+# covers: <item criterion / ADR / SAD view IDs>
 # verify: <observable evidence or verification command>
 # blocked_by: <sibling spec ids>
-# parent_branch: <feat/K<n>-<slug>>
+# item_branch: <feat/K<n>-<slug>>
 ---
 
 <!--

@@ -49,7 +49,7 @@ def test_slice_validity_and_wide_refactor_exception():
 def test_coverage_skeleton_fields_and_ordering():
     text = flat(REF)
     for token in (
-        "parent: K<n>",
+        "slice_of: K<n>",
         "`covers`",
         "`verify`",
         ".osp/plan.md",
@@ -60,26 +60,26 @@ def test_coverage_skeleton_fields_and_ordering():
 def test_skeleton_files_placement_naming_and_lifecycle():
     text = flat(REF)
     for token in (
-        "`## Child index`",
+        "`## Slice index`",
         "`docs/specs/`",
         "`<yyyy-mm-dd>-<slug>.md`",
-        "`work_item: K<parent>`",
-        "`parent: K<parent>`",
-        "`parent_branch`",
+        "`work_item: K<n>`",
+        "`slice_of: K<n>`",
+        "`item_branch`",
         "osp-spec",
     ):
         assert token in text, token
 
 
-def test_spec_template_carries_optional_child_keys():
+def test_spec_template_carries_optional_slice_keys():
     text = read("templates/spec/spec.md")
     for token in (
-        "# parent:",
+        "# slice_of:",
         "# size:",
         "# covers:",
         "# verify:",
         "# blocked_by:",
-        "# parent_branch:",
+        "# item_branch:",
     ):
         assert token in text, token
 
