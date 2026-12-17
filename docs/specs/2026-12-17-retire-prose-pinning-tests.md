@@ -2,7 +2,7 @@
 id: spec-2026-12-17-retire-prose-pinning-tests
 type: spec
 work_item: null
-status: draft
+status: satisfied
 supersedes: null
 owner: client
 created: 2026-12-17
@@ -11,9 +11,9 @@ created: 2026-12-17
 # Spec: Retire prose-pinning tests repo-wide
 
 - Date: 2026-12-17
-- Status: draft (client acceptance pending)
+- Status: satisfied (2026-12-17)
 - traces_to: none (test-suite policy change, no product change)
-- Related ADR: [ADR 2026-12-17 retire prose-pinning tests](../adr/2026-12-17-retire-prose-pinning-tests.md) (proposed; client acceptance is the first gate)
+- Related ADR: [ADR 2026-12-17 retire prose-pinning tests](../adr/2026-12-17-retire-prose-pinning-tests.md) (accepted)
 - Related Spec: [Spec 2026-12-17 register osp-dispatch](2026-12-17-register-osp-dispatch-skill.md) (dispatch-related test edits follow this policy)
 
 ## Goal
@@ -84,21 +84,21 @@ pinned wording" is retired; wording may be edited freely at the destinations.
 
 ## Acceptance criteria
 
-- [ ] The ADR is accepted by the client (status `accepted`) before any test
+- [x] The ADR is accepted by the client (status `accepted`) before any test
       edit.
-- [ ] The 7 listed tests are deleted; no replacement prose pin exists.
-- [ ] The 61 listed tests are rewritten per the rewrite rule (or deleted
+- [x] The 7 listed tests are deleted; no replacement prose pin exists.
+- [x] The 61 listed tests are rewritten per the rewrite rule (or deleted
       when nothing structural remains); each rewritten test still fails if
       its structural/behavioral core breaks.
-- [ ] No test in the suite asserts a quoted English prose sentence from a
+- [x] No test in the suite asserts a quoted English prose sentence from a
       Markdown document (spot-check: grep for sentence-shaped string
       literals in `tests/`; remaining string literals are headings, tokens,
       paths, field names, or script outputs).
-- [ ] Negative guards (relay / client_interaction / direct mode / retired
+- [x] Negative guards (relay / client_interaction / direct mode / retired
       roles) and the cross-file duplicate-sentence scan remain.
-- [ ] Full suite green after cleanup (with the osp-dispatch migration when
+- [x] Full suite green after cleanup (with the osp-dispatch migration when
       implemented together); docs index and SAD checks pass.
-- [ ] SAD 09 decision log records the policy; the ADR index lists the ADR.
+- [x] SAD 09 decision log records the policy; the ADR index lists the ADR.
 
 ## Out of scope
 
@@ -116,7 +116,21 @@ pinned wording" is retired; wording may be edited freely at the destinations.
   any rewrite-become-empty deletions, recorded in the verification result).
 - Grep audit: no sentence-shaped doc-prose assertions remain.
 
+### Verification result (2026-12-17)
+
+- The 7 listed tests deleted; the 61 listed tests rewritten; no
+  rewrite-became-empty deletions beyond the 7. 21 test files changed in total
+  (the 19 rewrite-list files plus `test_osp_skill_surface.py` for the
+  38-skill surface and `test_osp_trigger.py` for the dispatch re-pointing).
+- Full suite: 503 collected — 501 passed, 2 skipped (pre-existing platform
+  symlink skips, unrelated to this cleanup).
+- Grep audit: remaining string literals in `tests/` are headings, table-row
+  labels, command tokens, paths, field names, error codes, or script outputs;
+  no quoted doc-prose sentence assertions remain.
+- Negative guards (relay / `client_interaction` / direct mode / retired
+  roles) and the cross-entry duplicate-sentence scan remain in place.
+
 ## Write-back check
 
-- [ ] ADR status flipped on client acceptance.
-- [ ] SAD 09 decision log + ADR index; docs index refresh.
+- [x] ADR status flipped on client acceptance.
+- [x] SAD 09 decision log + ADR index; docs index refresh.

@@ -1,13 +1,13 @@
 {
   "generator": "osp-init L0",
-  "timestamp": "2026-12-16T15:07:57",
+  "timestamp": "2026-12-17T11:05:47",
   "repo": "old-school-programming",
   "scenario": "refresh",
-  "files_scanned": 174,
+  "files_scanned": 175,
   "dirs": 22,
   "empty_project": false,
   "git_repository": true,
-  "git_commits_total": 577,
+  "git_commits_total": 643,
   "dependency_analysis": "not_performed",
   "dependency_analysis_reason": "L0 structural analysis has no import/dependency graph",
   "skipped_dirs": [

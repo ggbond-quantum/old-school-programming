@@ -1,4 +1,4 @@
-# Project architecture (L0 structural analysis · 2026-12-16T15:07:57)
+# Project architecture (L0 structural analysis · 2026-12-17T11:05:47)
 
 > Honest boundary: this graph is **directory-level file structure**; no dependency/import analysis was performed (L0). Each node's evidence is the entry list under its path. For an import-level graph, use the external TopoCodology CLI (`topo graph --root .`).
 
@@ -26,7 +26,7 @@ graph TD
   ROOT --> scripts["scripts (23 items)"]
   ROOT --> skills["skills (38 items)"]
   ROOT --> templates["templates (9 items)"]
-  ROOT --> tests["tests (50 items)"]
+  ROOT --> tests["tests (51 items)"]
 ```
 
 ## Directory details (evidence inventory)
@@ -50,7 +50,7 @@ graph TD
 - `hooks/` (1 entries): hooks.json
 - `roles/` (8 entries): algo-designer/, am/, architect/, builder/, engineer/, pm/, reviewer/, ui-designer/
 - `rules/` (1 entries): osp-core.md
-- `scripts/` (23 entries): __init__.py, osp_attention.py, osp_board.py, osp_bootstrap.py, osp_brief.py, osp_capabilities.py, osp_check.py, osp_cleanup.py, osp_commit_gate.py, osp_docs_index.py, osp_events.py, osp_hook.py…
+- `scripts/` (23 entries): __init__.py, osp_attention.py, osp_board.py, osp_brief.py, osp_capabilities.py, osp_check.py, osp_cleanup.py, osp_commit_gate.py, osp_dispatch_check.py, osp_docs_index.py, osp_events.py, osp_hook.py…
 - `skills/` (38 entries): osp-adr/, osp-algorithm/, osp-architecture/, osp-architecture-design/, osp-arm/, osp-attention/, osp-board/, osp-bug/, osp-bug-framing/, osp-build/, osp-code-review/, osp-codebase-design/…
 - `templates/` (9 entries): adr/, archive/, context/, prd/, process/, sad/, spec/, trd/, trd-change.md
-- `tests/` (50 entries): test_commit_gate.py, test_eval_runner.py, test_hook_errors.py, test_host_manifests.py, test_install.py, test_install_migration.py, test_install_scopes.py, test_osp_agent_scan.py, test_osp_architecture_lane.py, test_osp_attention.py, test_osp_board.py, test_osp_brief.py…
+- `tests/` (51 entries): test_commit_gate.py, test_eval_runner.py, test_hook_errors.py, test_host_manifests.py, test_install.py, test_install_migration.py, test_install_scopes.py, test_osp_agent_scan.py, test_osp_architecture_lane.py, test_osp_attention.py, test_osp_board.py, test_osp_brief.py…

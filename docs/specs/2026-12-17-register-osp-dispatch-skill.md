@@ -2,7 +2,7 @@
 id: spec-2026-12-17-register-osp-dispatch-skill
 type: spec
 work_item: null
-status: draft
+status: satisfied
 supersedes: null
 owner: client
 created: 2026-12-17
@@ -11,10 +11,10 @@ created: 2026-12-17
 # Spec: Register osp-dispatch as a shared AM/PM skill
 
 - Date: 2026-12-17
-- Status: draft (client acceptance pending)
+- Status: satisfied (2026-12-17)
 - traces_to: none (no PRD-level product change)
 - Tech refs: SAD `docs/sad/05_building_block_view.md`, `09_architecture_decisions.md`, `12_glossary.md` (write-back rows); no change TRD — contract reorganization plus one read-only check script
-- Related ADR: [ADR 2026-12-17 register osp-dispatch](../adr/2026-12-17-register-osp-dispatch-skill.md) (proposed; client acceptance is the first gate)
+- Related ADR: [ADR 2026-12-17 register osp-dispatch](../adr/2026-12-17-register-osp-dispatch-skill.md) (accepted)
 - Related ADR: [ADR 2026-12-17 retire prose-pinning tests](../adr/2026-12-17-retire-prose-pinning-tests.md) (test edits in this Spec follow that policy)
 
 ## Goal
@@ -96,28 +96,28 @@ documents (accepted ADRs/Specs, worklogs) are never edited.
 
 ## Acceptance criteria
 
-- [ ] The ADR is accepted by the client (status `accepted`) before any file
+- [x] The ADR is accepted by the client (status `accepted`) before any file
       move or test edit.
-- [ ] `skills/osp-dispatch/SKILL.md` exists: `[Process & team]` description
+- [x] `skills/osp-dispatch/SKILL.md` exists: `[Process & team]` description
       with the four trigger words, standard sections, Procedure with exactly
       the two parts; no third subject in the body.
-- [ ] `scripts/osp_dispatch_check.py` implements the three checks, read-only,
+- [x] `scripts/osp_dispatch_check.py` implements the three checks, read-only,
       non-zero exit on failure; behavior tests cover pass, wrong branch,
       `main`, missing `Project dir:`, and receipt-path mismatch.
-- [ ] `dispatch.md` deleted; every migrated section lives at its destination;
+- [x] `dispatch.md` deleted; every migrated section lives at its destination;
       duty-prose/size-history/child-pointer deletions verified against their
       owners (no rule loses its only owner).
-- [ ] `roles/am/SOUL.md` and `roles/pm/SOUL.md` Skills tables list
+- [x] `roles/am/SOUL.md` and `roles/pm/SOUL.md` Skills tables list
       `osp-dispatch` with a Menu code.
-- [ ] Surface tests expect 38 skills; osp-dispatch in `Process & team` and
+- [x] Surface tests expect 38 skills; osp-dispatch in `Process & team` and
       TRIGGERS, out of REMOVED; the triage-dispatch test points at the skill;
       dispatch-related tests assert structure and script behavior only
       (companion test-policy ADR).
-- [ ] Living references re-pointed; frozen documents untouched; README table
+- [x] Living references re-pointed; frozen documents untouched; README table
       and ownership map updated.
-- [ ] `docs/CONTEXT.md`, SAD 05/09/12, decision log, docs index updated.
-- [ ] Full suite green; docs index and SAD checks pass.
-- [ ] No gate, budget, or hard-rule semantics changed.
+- [x] `docs/CONTEXT.md`, SAD 05/09/12, decision log, docs index updated.
+- [x] Full suite green; docs index and SAD checks pass.
+- [x] No gate, budget, or hard-rule semantics changed.
 
 ## Out of scope
 
@@ -134,9 +134,25 @@ documents (accepted ADRs/Specs, worklogs) are never edited.
   form, and new `osp_dispatch_check` behavior tests pass.
 - Full suite, docs index (`osp_docs_index.py check`), and SAD check pass.
 
+### Verification result (2026-12-17)
+
+- Full suite: 503 collected — 501 passed, 2 skipped (pre-existing platform
+  symlink skips in `test_osp_check.py` / `test_osp_init.py`).
+- `osp_docs_index.py check`: OK (233 entries); `osp_sad_check.py`: OK
+  (15 files, v0.6.1); digest refreshed via `osp_init.py` (check: healthy).
+- Structure decision: the 120-line entry budget required a split — the entry
+  (93 lines) keeps part 1 in full plus a six-step summary of part 2; the full
+  execution contract (hard rules, steps 1–6 command blocks, parallel limits,
+  recovery) lives in `skills/osp-dispatch/references/execution.md` (138
+  lines) with semantics unchanged — the same entry+reference pattern as
+  `osp-pr/references/merge.md`.
+- `osp_dispatch_check.py` behavior tests: 7 passed (pass, wrong branch, main
+  checkout, missing `Project dir:`, receipt mismatch/match, CLI exit codes
+  and `--json`).
+
 ## Write-back check
 
-- [ ] ADR status flipped on client acceptance.
-- [ ] SAD 05 file list, 09 decision log + ADR index, 12 glossary.
-- [ ] `docs/CONTEXT.md` skill count and dispatch path.
-- [ ] Refresh the digest: `python scripts/osp_init.py`.
+- [x] ADR status flipped on client acceptance.
+- [x] SAD 05 file list, 09 decision log + ADR index, 12 glossary.
+- [x] `docs/CONTEXT.md` skill count and dispatch path.
+- [x] Refresh the digest: `python scripts/osp_init.py`.

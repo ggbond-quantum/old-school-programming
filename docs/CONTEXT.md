@@ -23,7 +23,7 @@
 | Skill owner | A retained skill that runs one phase or work type; its `SKILL.md` carries the necessary procedure inline and lists optional method recipes in `references/`. | wrapper skill, container skill |
 | Recipe | A method or route document under `skills/<owner>/references/` or `routes/`, listed in the owner's `## Recipes` table and loaded only when that recipe is chosen; filenames carry no `osp-` prefix. | merged reference, owner body |
 | Internal contract | A mechanism document under `skills/osp-workflow/` (worklog) loaded by path and not registered as a skill. | hidden skill, private skill |
-| Orca adapter | The only multi-agent adapter (`skills/osp-workflow/dispatch.md`): placement, AM -> PM and PM -> specialist handoffs, events/triggers, and presentation. There is no interaction-mode field. | relay, direct mode, adapter mode |
+| Orca adapter | The only multi-agent adapter (`skills/osp-workflow/protocol.md`): placement, AM -> PM and PM -> specialist handoffs, events/triggers; dispatch mechanics in `skills/osp-dispatch/SKILL.md`, presentation in `skills/osp-attention/SKILL.md`. There is no interaction-mode field. | relay, direct mode, adapter mode |
 | Capability layer | An installed MCP, a functionally non-overlapping plugin, or a functionally non-overlapping skill that executes something OSP does not implement; default preference is MCP, then plugin, then skill, then an OSP fallback. | tool, dependency |
 | Role menu | A row in a role's `## Skills` table in `SOUL.md` that surfaces a common work responsibility; it extends the role and never restricts which tools or capabilities the role may use. | whitelist, permission |
 | Capability routing | The mandatory check before planning that reads the per-agent capability inventory in `.osp/capabilities.md`, matches a task by name and description, and records capability, tool, fallback, and required/optional in `.osp/plan.md`. | tool discovery, optional check, domain matrix |
@@ -36,7 +36,9 @@
 > K103 phase-consolidation ADR (2026-12-11); K107 narrowed Internal contract to
 > `worklog` and `extension` and re-registered `osp-attention` and
 > `osp-watchdog` as skills; K124 retired the extension contract, so `worklog`
-> is the only remaining internal contract.
+> is the only remaining internal contract. The 2026-12-17 dispatch ADR
+> registered `osp-dispatch` as a shared AM/PM skill (38 skills) and dissolved
+> `dispatch.md` into `protocol.md`, `osp-attention`, and the skill.
 
 ## Bounded contexts
 

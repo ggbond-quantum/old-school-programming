@@ -8,7 +8,7 @@ what happened, gates what counts as done, and keeps the teaching discipline.
 ## What remains
 
 - `roles/<id>/` — `SOUL.md` (persona + skills) and `SKILL.md` (procedure); worklogs live in `.osp/roles/<id>/worklog.jsonl`.
-- `skills/` — the workflow contracts and 37 skills.
+- `skills/` — the workflow contracts and 38 skills.
 - `.trae/hooks.json` — host hooks calling `scripts/osp_hook.py` by absolute path.
 - `.osp/commit-request.json` + Git hooks — the file-based commit gate.
 - `docs/` — Plan / ADR / Spec / PRD / TRD pipeline and templates.
@@ -178,7 +178,7 @@ The Node/console/server/runtime suites are gone with the runtime.
 
 ```text
 roles/                         # role definitions (SOUL.md, SKILL.md)
-skills/                        # 37 skills + the osp-workflow contracts
+skills/                        # 38 skills + the osp-workflow contracts
 scripts/
 ├── osp_hook.py                # standalone host hook dispatcher
 ├── osp_commit_gate.py         # pre-commit / commit-msg / post-commit gate

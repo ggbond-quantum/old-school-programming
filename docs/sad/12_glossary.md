@@ -24,7 +24,7 @@ terms.
 | **Decision ticket (`D<n>`)** | The only object allowed to consume human attention. Append-only in `.osp/inbox.jsonl`. |
 | **Slot** | An attention seat held by a work item in a human-facing stage. The default limit is 3 per human, shared across projects. |
 | **Checkpoint** | A scheduled moment when open tickets are presented in a batch digest by the route lead; every ticket names its presenter. |
-| **Orca adapter** | The only multi-agent adapter (`skills/osp-workflow/dispatch.md`): placement, AM -> PM and PM -> specialist handoffs, events/triggers, and presentation. There is no interaction-mode field. |
+| **Orca adapter** | The only multi-agent adapter (`skills/osp-workflow/protocol.md`): placement, AM -> PM and PM -> specialist handoffs, events/triggers; dispatch mechanics in `skills/osp-dispatch/SKILL.md`, presentation in `skills/osp-attention/SKILL.md`. There is no interaction-mode field. |
 | **Framing** | The mandatory human–agent conversation before a work item enters execution. One grill round is one framing ticket and one touch; the MVP route records up to six rounds inside its single framing ticket. |
 | **Two-gate model** | Reviewer evidence gate + human acceptance gate. The route lead may sign neither (Feature reversible exception aside). |
 | **Definition / execution / completion gates** | Intake, framing, readiness; commit, merge; acceptance, write-back, done. |
