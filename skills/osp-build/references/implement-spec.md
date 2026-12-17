@@ -7,9 +7,10 @@ per ticket; implementers are bounded subagents.
 
 ## Inputs
 
-The active Spec and its tickets with `blocked_by` edges; SAD building-block
-and crosscutting views, change TRD, area ADRs, `docs/CONTEXT.md` when present;
-board row, `.osp/plan.md`, `.osp/capabilities.md`.
+The active Spec and its tickets with `blocked_by` edges; its `## UI design`
+section when UI-bearing; SAD building-block and crosscutting views, change TRD,
+area ADRs, `docs/CONTEXT.md` when present; board row, `.osp/plan.md`,
+`.osp/capabilities.md`.
 
 ## Task graph and frontier
 
@@ -65,7 +66,9 @@ the worker lead.
 
 1. Pick a frontier ticket; confirm its brief and seams.
 2. Implement with the `osp-build` TDD loop (`references/tdd.md`), one vertical
-   slice at a time; refactor lane uses the behavior baseline.
+   slice at a time; refactor lane uses the behavior baseline. UI, game-engine,
+   game-asset, and 3D tickets implement the confirmed Spec `## UI design` and
+   verify its revert paths and budgets with evidence.
 3. Run typecheck and the ticket's tests; full suite when shared behavior is
    touched.
 4. Report files and evidence; the lead writes the commit request after review
@@ -91,7 +94,8 @@ the worker lead.
 ## Boundaries
 
 - No `done`, no push, no merge to `main`; acceptance is a separate gate.
-- No architecture or product decisions; return to the Spec or the architect.
+- No architecture, product, or UI design decisions; confirmed UI details live
+  in the Spec `## UI design` and gaps return to the PM.
 - No unbounded briefs, no duplicated context.
 
 ## Done and evidence

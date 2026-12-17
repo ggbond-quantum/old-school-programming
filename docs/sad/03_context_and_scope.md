@@ -20,7 +20,7 @@ flowchart LR
     Human -->|architecture/algorithm| DL[Decision lead: architect / algo-designer]
     Router -->|one item, one worktree| PM[Worker lead: Product Manager]
     PM -->|framing, review outcome| Human
-    PM -->|briefs, dispatch| Specialists[Specialists: architect, algo-designer, ui-designer, builder]
+    PM -->|briefs, dispatch| Specialists[Specialists: architect, algo-designer, builder]
     PM -->|briefs, dispatch| Orca[Orca]
     DL -->|framing, decisions| Human
     Orca -->|runs, tasks, events| Workers[Engineer / Reviewer]

@@ -49,3 +49,18 @@ def test_worker_lead_points_at_the_handoff_budget_owner():
     text = flat("skills/osp-workflow/protocol.md")
     assert "## Lead roles (assignment)" in text
     assert "## Stage convergence and handoff budget" in text
+
+
+def test_ui_bearing_feature_uses_problem_definition_and_spec_section():
+    assert (REPO / "skills/osp-problem-definition/references/ui-design.md").is_file()
+    assert not (REPO / "skills/osp-ui-design").exists()
+    spec_template = read("templates/spec/spec.md")
+    assert "## UI design" in spec_template
+    for rel in (
+        "skills/osp-feature/SKILL.md",
+        "skills/osp-feature/routes/feature-agile.md",
+        "skills/osp-feature/routes/feature-refactor.md",
+        "skills/osp-problem-definition/SKILL.md",
+        "skills/osp-spec/SKILL.md",
+    ):
+        assert "## UI design" in read(rel), rel

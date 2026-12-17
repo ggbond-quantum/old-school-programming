@@ -21,7 +21,7 @@ graph TD
   ROOT --> docs["docs (11 items)"]
   ROOT --> evals["evals (4 items)"]
   ROOT --> hooks["hooks (1 items)"]
-  ROOT --> roles["roles (8 items)"]
+  ROOT --> roles["roles (7 items)"]
   ROOT --> rules["rules (1 items)"]
   ROOT --> scripts["scripts (23 items)"]
   ROOT --> skills["skills (38 items)"]
@@ -48,7 +48,7 @@ graph TD
 - `docs/` (11 entries): CONTEXT.md, README.md, adr/, handoff/, intent/, plans/, prd/, research/, sad/, specs/, trd/
 - `evals/` (4 entries): README.md, cases/, run_evals.py, test_osp_board.py
 - `hooks/` (1 entries): hooks.json
-- `roles/` (8 entries): algo-designer/, am/, architect/, builder/, engineer/, pm/, reviewer/, ui-designer/
+- `roles/` (7 entries): algo-designer/, am/, architect/, builder/, engineer/, pm/, reviewer/
 - `rules/` (1 entries): osp-core.md
 - `scripts/` (23 entries): __init__.py, osp_attention.py, osp_board.py, osp_brief.py, osp_capabilities.py, osp_check.py, osp_cleanup.py, osp_commit_gate.py, osp_dispatch_check.py, osp_docs_index.py, osp_events.py, osp_hook.py…
 - `skills/` (38 entries): osp-adr/, osp-algorithm/, osp-architecture/, osp-architecture-design/, osp-arm/, osp-attention/, osp-board/, osp-bug/, osp-bug-framing/, osp-build/, osp-code-review/, osp-codebase-design/…

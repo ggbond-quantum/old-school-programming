@@ -1,12 +1,12 @@
 ---
 name: osp-spec
-description: '[Design & refactoring] Write the implementation spec for engineer or ui-designer: scope, acceptance criteria with evidence, technical refs, and non-goals. Replaces the retired Plan document type. Not for product intent, a TRD, or an ADR.'
+description: '[Design & refactoring] Write the implementation spec for engineer: scope, acceptance criteria with evidence, technical refs, and non-goals. Replaces the retired Plan document type. Not for product intent, a TRD, or an ADR.'
 ---
 
 # OSP Spec
 
-The implementation spec for engineer or ui-designer: scope, acceptance
-criteria with evidence, technical refs, non-goals.
+The implementation spec for engineer: scope, acceptance criteria with
+evidence, technical refs, non-goals.
 
 ## Trigger
 
@@ -36,6 +36,10 @@ criteria with evidence, technical refs, non-goals.
    implementation consumes it.
 9. Never edit an accepted Spec's criteria silently; changes go through
    change control.
+- A UI-bearing Spec carries `## UI design` copied from the confirmed
+  `osp-problem-definition` frontier: screens and states, interactions and
+  revert paths, visual direction, accessibility, engine/asset budgets, and UI
+  acceptance evidence.
 
 ## Gates
 
@@ -51,6 +55,8 @@ criteria with evidence, technical refs, non-goals.
 
 - A criterion without evidence: write the evidence or drop it.
 - A technical route decision inside the Spec: route to the TRD or an ADR.
+- A UI-bearing Spec without `## UI design`, or with unconfirmed UI details:
+  return to `osp-problem-definition`.
 - A Spec spanning several outcomes: split it.
 - No PRD intent, TRD decision, ADR rationale, or board sequencing.
 - No second Spec for the same outcome; supersede the old one.

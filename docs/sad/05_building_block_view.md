@@ -33,7 +33,7 @@ flowchart TB
     end
     subgraph Roles[roles/]
         Manager[am]
-        Counsel[pm, architect, algo-designer, ui-designer, builder]
+        Counsel[pm, architect, algo-designer, builder]
         Execution[engineer, reviewer]
     end
     subgraph Skills[skills/]
@@ -110,18 +110,21 @@ decoupled from any particular agent id.
 | Layer | Roles | Human-visible | Responsibility |
 |---|---|---|---|
 | Router | `am` | Yes (home) | Delivery intake, work item, one branch/worktree, PM handoff, merge queue, close. No specialist routing or content decisions. |
-| Worker lead | `pm` | Yes | Owns every delivery item: delivery client interface, PRD/Spec, specialist chain, review loop, commit batch, done signal. Never carries router duties. |
+| Worker lead | `pm` | Yes | Owns every delivery item: delivery client interface, PRD/Spec, UI design details through `osp-problem-definition`, specialist chain, review loop, commit batch, done signal. Never carries router duties. |
 | Counsel | `architect` | Yes | Architecture design, SAD, invariants, ADRs; diagram reviews; PM-dispatched design worker inside delivery items. |
 | Counsel | `algo-designer` | Yes | Algorithm and experiment design; pseudocode reviews; PM-dispatched design worker inside delivery items. |
-| Counsel | `ui-designer` | On demand (implementation) | UI design, game-engine operation, game-asset management, 3D modeling. |
 | Counsel | `builder` | On demand | Design and evolve role packages. |
-| Execution | `engineer` | No | Implementation, TDD, small steps, evidence. |
+| Execution | `engineer` | No | Implementation (including UI), TDD, small steps, evidence; game-engine operation, game-asset management, 3D modeling. |
 | Execution | `reviewer` | No | Independent review, evidence, write-back. |
 
 The retired `dev` package (merged into `engineer`) was removed by client
 decision in K106. `osp-architect` was merged into `architect` in K79 and its
 package removed; `architect` is the single architecture role (it absorbed the
-ADR-drafting menu entry).
+ADR-drafting menu entry). The `ui-designer` package was removed by client
+decision on 2026-12-17: the PM owns every UI design detail through
+`osp-problem-definition` (brainstorm, grill, repeat; Spec `## UI design`), and
+the engineer implements UI, game-engine operation, game-asset management, and
+3D modeling; no new skill, route, or document type is added.
 
 **Package contents:** `SOUL.md` (persona: Basics bootstrap, Identity,
 Principles, and the `## Skills` table — the only file in the package).

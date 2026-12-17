@@ -1,6 +1,6 @@
 ---
 name: osp-problem-definition
-description: '[Requirements & product] Define the problem first: brainstorm the six dimensions, grill the open frontier with at most four questions per round, and repeat the confirmed picture back to the user. Not for bug reproduction, architecture decisions, or algorithm protocols.'
+description: '[Requirements & product] Define the problem first: brainstorm six dimensions and UI design details, grill the open frontier, and repeat the confirmed picture. Not for bugs, architecture, or algorithm protocols.'
 ---
 
 # OSP Problem Definition
@@ -11,6 +11,8 @@ document is written.
 ## Trigger
 
 - A new Feature, a new project, or a request too vague to specify.
+- A UI-bearing request (user interface, game-engine operation, game-asset
+  management, or 3D modeling) includes its UI design details in the same flow.
 - Not for bug reproduction, architecture decisions, algorithm protocols, or
   fact lookup.
 
@@ -19,10 +21,10 @@ document is written.
 | Step | Owner | Action | Output |
 |---|---|---|---|
 | 0 | route lead / pm | Bind `K<n>`, create `docs/research/<date>-<theme>/note.md` and `problem-definition.md`, read the request and project context | Note directory |
-| 1 | PM | `osp-brainstorming`: fill the six dimensions from the request and repository, confirm gaps with the user | Six-dimension draft |
-| 2 | PM | `osp-grill`: ask the remaining frontier, at most four questions per round, each with a recommendation | Answers in `note.md` / `grill.md` |
-| 3 | PM | `osp-repeat`: restate the picture with one real usage scenario; the user confirms | Confirmed problem statement |
-| 4 | PM | `osp-prd`; `osp-trd` when a major technical-route change shows; then `osp-spec`; open questions keep owners | PRD + TRD + Spec commit |
+| 1 | PM | `osp-brainstorming`: fill the six dimensions from the request and repository, confirm gaps with the user; UI-bearing requests add the UI design frontier | Six-dimension draft |
+| 2 | PM | `osp-grill`: ask the remaining frontier, at most four questions per round, each with a recommendation; UI design questions share these rounds | Answers in `note.md` / `grill.md` |
+| 3 | PM | `osp-repeat`: restate the picture with one real usage scenario; UI-bearing requests include the UI path and one failure state; the user confirms | Confirmed problem statement |
+| 4 | PM | `osp-prd`; `osp-trd` when a major technical-route change shows; then `osp-spec`; UI-bearing Specs carry `## UI design`; open questions keep owners | PRD + TRD + Spec commit |
 
 - Inputs: the request verbatim and `K<n>`; the living PRD, ADRs,
   `.osp/context/`, `.osp/capabilities.md`; the repository — infer technical
@@ -42,7 +44,8 @@ document is written.
   every open question has an owner; at least one grill round recorded, every
   question with a recommendation; the repeat presented and confirmed; the
   statement names problem, users, scope, success signal, and technical
-  constraints in plain language.
+  constraints in plain language; UI-bearing requests confirm every UI design
+  detail and record it in the Spec `## UI design`.
 
 ## Recipes
 
@@ -51,6 +54,7 @@ document is written.
 | `references/brainstorming.md` | Step 1: six dimensions, non-technical rules, tier behavior |
 | `references/grill.md` | Step 2: question sources, round format, caps, failure rules |
 | `references/repeat.md` | Step 3: template, scenario rules, confirmation loop |
+| `references/ui-design.md` | UI-bearing request: design-detail frontier, Spec section, evidence |
 
 ## Gates
 
@@ -72,4 +76,6 @@ document is written.
   conflict, grill the difference.
 - No code, architecture, or algorithm decision; no question the repository
   can answer; no invented evidence, personas, market facts, or user quotes.
+- No unconfirmed UI design detail in the Spec; UI design stays in the same
+  rounds and tier caps, never a separate question channel.
 - Never self-accept.

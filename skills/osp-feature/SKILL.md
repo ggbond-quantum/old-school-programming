@@ -11,6 +11,9 @@ product behavior.
 ## Trigger
 
 - Run a Feature work item: add, build, change, or improve product behavior.
+- A UI-bearing Feature adds the PM's UI design frontier and engineer
+  implementation (UI, game-engine operation, game-asset management, 3D
+  modeling) inside the same route.
 - Not for bugs, experiments, architecture, or algorithms.
 
 ## Procedure
@@ -30,6 +33,11 @@ product behavior.
 4. A Feature spike creates a validation Experiment child (`osp-experiment`,
    `--parent K<feature>`, `blocked_by` the spike decision); its result feeds
    the Feature's decision; a scope change follows the Feature's size path.
+5. UI-bearing Feature: the PM owns every UI design detail through
+   `osp-problem-definition` (brainstorm, grill, repeat) and records the
+   confirmed details in the Spec `## UI design`; the engineer implements them,
+   including game-engine operation, game-asset management, and 3D modeling.
+   No extra role, stage, route, or skill.
 
 ## Recipes
 
@@ -40,6 +48,7 @@ product behavior.
 | `../osp-refactor/SKILL.md` | T-large refactor method |
 | `../osp-integrated-acceptance/references/baseline.md` | Baseline mode: record and verify the behavior baseline |
 | `../osp-problem-definition/SKILL.md` | Framing method |
+| `../osp-problem-definition/references/ui-design.md` | UI-bearing Feature: UI design frontier and Spec section |
 | `../osp-codebase-design/SKILL.md` | Design method (deep modules, domain model) |
 | `../osp-architecture-design/SKILL.md` | Design method (architecture spine, ADR) |
 

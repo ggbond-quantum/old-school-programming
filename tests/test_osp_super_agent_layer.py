@@ -26,8 +26,8 @@ def test_protocol_defines_the_two_lead_roles():
         assert token in protocol, token
 
 
-def test_ui_designer_role_package_exists():
-    assert (REPO / "roles" / "ui-designer" / "SOUL.md").is_file()
+def test_ui_designer_role_package_is_removed():
+    assert not (REPO / "roles" / "ui-designer").exists()
 
 
 def test_am_role_is_the_router_only():

@@ -284,9 +284,10 @@ def test_each_route_names_its_own_workflow_as_loader():
 def test_roles_are_persona_only_and_contracts_carry_routing_gap():
     role_files = sorted((REPO / "roles").glob("*/SOUL.md"))
     # K79 merged osp-architect; K92 merged r-analyst into pm; K106 removed
-    # b-analyst, ux-designer, and the retired dev package. Role packages are
-    # persona-only; procedures live in skills/.
-    assert len(role_files) == 8
+    # b-analyst, ux-designer, and the retired dev package; 2026-12-17 removed
+    # ui-designer (PM owns UI design details, engineer implements UI/engine/
+    # asset/3D work). Role packages are persona-only; procedures live in skills/.
+    assert len(role_files) == 7
     for path in role_files:
         assert not (path.parent / "SKILL.md").exists(), path
     dispatch = (REPO / "skills" / "osp-dispatch" / "SKILL.md").read_text(

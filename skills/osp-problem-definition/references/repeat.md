@@ -36,6 +36,8 @@ One page, in this order:
   does and the result the person sees.
 - Add one boundary or failure scene: offline, two people at once, a lost
   connection, a wrong input.
+- UI-bearing request: show the main UI path as the person sees it, with
+  screen or state names, and include one visible failure state.
 - Show a quality constraint through the scene, not as a bare number.
 - No invented detail; an unknown is an `[ASSUMPTION]` in part 5.
 

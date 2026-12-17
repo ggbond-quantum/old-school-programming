@@ -9,6 +9,11 @@ only the Feature deltas.
 
 - Stage 2 is `osp-problem-definition`; item Spec + PRD (TRD when a major
   route change appears). A scope change returns to problem definition.
+- UI-bearing target design: the PM runs the UI design frontier
+  (`osp-problem-definition` -> grill -> repeat) and records confirmed details
+  in the Spec `## UI design`; the baseline and behavior tickets cover the UI
+  behavior, and the engineer implements UI, game-engine operation, game-asset
+  management, and 3D modeling.
 - The Feature's behavior lands last as one or more final behavior tickets
   (`osp-tickets`); structural batches stay behavior-preserving.
 - No child Ks: one item branch (`feat/K<n>-<slug>`), one merge.
@@ -30,6 +35,8 @@ target and the result.
       contract and acceptance criteria.
 - [ ] `## Refactor brief` (12 dimensions, `file:line`, Serena path or fallback)
       exists before target design; the designer choice or waiver is recorded.
+- [ ] A UI-bearing target records the confirmed UI design details in the Spec
+      `## UI design`, covered by the baseline and behavior tickets.
 - [ ] The baseline is green before the first structural batch and after every
       ticket; the client decided the one-way target; no child Ks or per-batch
       merge.

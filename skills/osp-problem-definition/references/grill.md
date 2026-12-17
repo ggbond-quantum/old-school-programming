@@ -8,13 +8,16 @@ confirmed; never re-ask what brainstorming resolved.
 ## When / When not
 
 Step 2 of problem definition, after brainstorming, and again when the repeat
-finds a mismatch. Not for fact lookup, ideation, bugs, or design decisions.
+finds a mismatch. Not for fact lookup, ideation, bugs, or architecture and
+algorithm decisions; UI design details on a UI-bearing request are part of the
+same frontier (`ui-design.md`).
 
 ## Question sources
 
-An unanswered, contradictory, or assumed six-dimension item; a mismatch the
-client named during the repeat; an answer conflicting with code or a
-document. Never ask what the repository or documents can answer.
+An unanswered, contradictory, or assumed six-dimension item; an unanswered UI
+design frontier item on a UI-bearing request; a mismatch the client named
+during the repeat; an answer conflicting with code or a document. Never ask
+what the repository or documents can answer.
 
 ## Round format
 

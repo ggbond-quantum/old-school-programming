@@ -17,15 +17,19 @@ it explicitly opts out:
    work item = one branch = one worktree.
 2. **Problem definition** — the worker lead runs `osp-problem-definition` as
    the single client interface (batched grill rounds, eight-category census);
-   a detailed request is evidence, not confirmation. A skip request is a
-   recorded risk; the stage stays `blocked`.
+   a detailed request is evidence, not confirmation. A UI-bearing request
+   includes its UI design details (screens, states, interactions, visual
+   direction, asset and engine constraints) in the same rounds; confirmed
+   details land in the Spec `## UI design`. A skip request is a recorded risk;
+   the stage stays `blocked`.
 3. **Design** — the design specialist produces the artifact the route requires
    (TRD/SAD, algorithm note, or protocol); the requirement commit lands before
-   design starts (`delivery-git.md`).
+   design starts (`delivery-git.md`). UI design details stay with the PM, not
+   the design specialist.
 4. **Implementation** — the engineer delivers runnable steps with real
-   evidence, TDD where the route requires it. During implementation, wake
-   `ui-designer` when the request touches user interfaces, 3D modeling, or
-   game assets.
+   evidence, TDD where the route requires it, including UI implementation from
+   the Spec and, when the Spec requires it, game-engine operation, game-asset
+   management, and 3D modeling.
 5. **Review** — an independent reviewer reviews the uncommitted worktree
    against the requirement commit; Blocker/High returns batched findings to
    the producing worker. No self-review (`review.md`).
@@ -120,8 +124,10 @@ for algorithm content; no design content means a recorded designer waiver in
 Worker rules live in their owners: no client channel and no worker commits
 (`delivery-git.md`), gate-derived worklogs via `scripts/osp_events.py`
 (`worklog.md`), the reviewer's uncommitted-worktree review against
-`base:<req-sha>` (`review.md`), and the `ui-designer` wake rule
-(`roles/ui-designer/SOUL.md`, stage 4 above).
+`base:<req-sha>` (`review.md`), PM ownership of UI design details
+(`roles/pm/SOUL.md`), and engineer implementation including UI, game-engine
+operation, game-asset management, and 3D modeling
+(`roles/engineer/SOUL.md`).
 
 ## Triggers, threads, and channels
 

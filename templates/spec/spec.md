@@ -40,6 +40,16 @@ Evidence-gate contract: the ACTIVE spec's acceptance criteria are the durable so
 - [ ] <checkable criterion>
 - [ ] <checkable criterion>
 
+## UI design
+
+<!-- Optional: delete when the work item has no user-facing interface,
+game-engine operation, game-asset management, or 3D modeling. Fill only from
+confirmed osp-problem-definition details. -->
+
+<Confirmed UI design details: screens and states, interactions and revert
+paths, visual direction, accessibility, engine/asset budgets, and UI
+acceptance evidence.>
+
 ## Write-back check
 
 After all criteria pass, close the loop before declaring done:

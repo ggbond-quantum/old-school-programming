@@ -17,6 +17,9 @@
   records the verdict. Scope: code and documents; module coupling and data
   pipelines get mandatory attention on interface/data-flow changes. The
   reviewer never edits; findings return to the producer and are re-checked.
+  For a UI-bearing Feature, review also checks the Spec `## UI design` against
+  the implementation: screens and states, revert paths, accessibility,
+  engine/asset budgets, and the named UI acceptance evidence.
 - The verdict lives in the Spec's `## Review` section and the reviewer's
   worklog; a separate report only on request or when findings outgrow it.
   Evidence sign-off: SAD runtime view if present, else the worklog; one-way

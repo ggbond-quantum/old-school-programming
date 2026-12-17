@@ -130,6 +130,7 @@ manual decision document.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
+| 0.6.1 | 2026-12-17 | Remove `ui-designer`: PM owns UI design details through `osp-problem-definition` and Spec `## UI design`; engineer implements UI, game-engine operation, game-asset management, and 3D modeling | ADR 2026-12-17-remove-ui-designer-role |
 | 0.6.1 | 2026-12-17 | Slice terminology rename: item Spec / slice Spec / `slice_of:` / `item_branch` / item-branch mode; glossary notes the former names; real parent/child work items unchanged | ADR 2026-12-17-slice-terminology |
 | 0.6.1 | 2026-12-16 | Skill procedures inlined into each SKILL.md (Modes replaced by Recipes); reference filenames drop the osp- prefix; owner-body references removed | K136 |
 | 0.6.0 | 2026-12-16 | Single-writer delivery records (post-commit gate derives worklog/kanban notes; hand edits banned); osp-why triages industry-general vs project terms before a glossary delta; osp-init provisions idempotent .gitignore OSP ignore lines | K131/K133/K134 |

@@ -21,6 +21,10 @@ to specify. Not for feature options, bugs, architecture, or fact lookup.
 | Quality constraints | How many users at once? How slow is too slow? May it stop on failure? Privacy/compliance? Which devices? How would you know it broke? | Performance, security, reliability, scalability, cost, compatibility, observability, each as one testable sentence | One target and one evidence per constraint |
 | Acceptance and tests | What counts as success? Three most typical situations? What counts as failure? | Acceptance themes, three to five test scenarios (normal, edge, failure) | Acceptance themes, scenarios, evidence |
 
+A UI-bearing request fills the same six dimensions and adds the UI design
+frontier (`ui-design.md`); UI details live inside these dimensions, never as a
+separate process.
+
 ## Non-technical rules
 
 1. Person and situation first; gloss every term at first use.

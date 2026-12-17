@@ -19,11 +19,11 @@ description: '[Process & team] Run party mode, a moderated roundtable where role
 1. **Set the room.** Two to four roles from the bundle's `roles/` talk to each
    other and to the user like distinct people. You moderate; you do not
    participate.
-2. **Cast the room.** Pick from the eight role packages:
+2. **Cast the room.** Pick from the seven role packages:
 
    | Question shape | Roles |
    |---|---|
-   | Product shaping, scope, and users | `pm`, `architect`, `ui-designer` |
+   | Product shaping, scope, and users | `pm`, `architect` |
    | Technical design and trade-offs | `architect`, `engineer` |
    | Reviewing a finished change | `reviewer`, `architect`, `engineer` |
    | Requirement wrangling | `pm`, `architect` |

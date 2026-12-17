@@ -1,7 +1,7 @@
 ---
 id: prd-2026-12-06-old-school-programming-index
 type: prd
-version: 0.2.0
+version: 0.2.1
 applies_to: 0.6.1
 ---
 
@@ -23,8 +23,8 @@ across sessions.
 <The user or system problem OSP solves, in the product owner's words.>
 
 The people are the human client, the Account Manager, the specialists (pm,
-architect, algo-designer, ui-designer, builder), the workers (engineer,
-reviewer), and the maintainer. Each persona's goal and attention budget still
+architect, algo-designer, builder), the workers (engineer, reviewer), and the
+maintainer. Each persona's goal and attention budget still
 need a product-level statement (open question below).
 
 ## Functional framework
@@ -77,6 +77,7 @@ Installing and running OSP:
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
+| 0.2.1 | 2026-12-17 | Persona roster: PM owns UI design details; engineer implements UI, game-engine operation, game-asset management, and 3D modeling (`ui-designer` removed) | ADR 2026-12-17-remove-ui-designer-role |
 | 0.2.0 | 2026-12-12 | Phase model: this file becomes the living overview; the six-file skeleton is archived | Spec K111 / ADR 2026-12-12-document-system-type-skills |
 | 0.1.2 | 2026-12-07 | Added one-bundle plugin installation to the feature list | Spec 2026-12-07-plugin-installation (K74) |
 | 0.1.1 | 2026-12-06 | Added the seventh MVP workflow | ADR 2026-12-06-mvp-as-seventh-workflow |
