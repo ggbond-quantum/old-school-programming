@@ -1,5 +1,6 @@
 # git history digest (latest 20; use git log for the full history)
 
+- `b79591f` (2026-12-17) docs(osp): dedupe review timing pointer and link doc-review severity
 - `83cecdd` (2026-12-17) docs(osp): write back dispatch registration and test policy
 - `777481c` (2026-12-17) test(osp): retire prose-pinning tests and re-point dispatch tests
 - `46b3fa1` (2026-12-17) feat(osp-dispatch): register shared dispatch skill and placement check
@@ -19,6 +20,5 @@
 - `d372ba3` (2026-12-17) refactor(workflow): slim shared contracts and fix Orca-only fallback
 - `bf2ea4b` (2026-12-17) refactor(roles): make role packages persona-only
 - `96b986ab` (2026-12-16) chore(board): close K141 and land derived delivery state
-- `db88d05` (2026-12-16) refactor(init): retire the bootstrap contract mechanism
 
-> Total commits: 646. This file is a pointer-style digest; it does not replace git itself.
+> Total commits: 647. This file is a pointer-style digest; it does not replace git itself.

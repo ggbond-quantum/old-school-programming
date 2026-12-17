@@ -1,11 +1,11 @@
 ---
 name: osp-status
-description: '[Process & team] Show status, enforcement mode, block previews, and the seven-workflow usage guide.'
+description: '[Process & team] Show status, enforcement mode, block previews, and the workflow usage guide.'
 ---
 
 # OSP Status
 
-Show status, enforcement mode, block previews, and the seven-workflow usage guide.
+Show status, enforcement mode, block previews, and the workflow usage guide.
 
 ## Trigger
 
