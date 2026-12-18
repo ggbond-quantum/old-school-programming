@@ -154,6 +154,21 @@ def test_defaults_to_master_when_main_is_absent(tmp_path):
     assert report["main"] == "master"
 
 
+def test_trailing_osp_only_state_fold_is_allowed(tmp_path):
+    """K144: the commit gate's derived tail rides an .osp-only fold commit
+    after the evidenced commit; the merge gate must accept it."""
+    root, commit = make_repo(tmp_path)
+    git(root, "checkout", "feat/x")
+    write(root / ".osp" / "note.md", "fold\n")
+    git(root, "add", "-A")
+    commit_without_hooks(root, "chore(state): fold")
+    git(root, "checkout", "main")
+    report, error = gate.check(root, "K41", "feat/x", commit, "D3",
+                               MESSAGE, ["a.py", ".osp"])
+    assert error is None, error
+    assert report["files"] == [".osp/note.md", "a.py"]
+
+
 def test_missing_ticket_is_refused(tmp_path):
     root, commit = make_repo(tmp_path)
     report, error = gate.check(root, "K41", "feat/x", commit, "D9",
@@ -248,7 +263,7 @@ def test_branch_commit_after_the_evidenced_commit_is_refused(tmp_path):
     report, error = gate.check(root, "K41", "feat/x", commit, "D3",
                                MESSAGE, ["a.py", "b.py"])
     assert report is None
-    assert "non-merge commit(s) after" in error
+    assert "content commit(s) after" in error
 
 
 def test_refresh_merge_commit_after_the_evidenced_commit_is_allowed(tmp_path):
