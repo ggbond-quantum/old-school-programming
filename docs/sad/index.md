@@ -1,13 +1,13 @@
 ---
 type: sad
-version: 0.7.0
-applies_to: 0.7.0
+version: 0.7.1
+applies_to: 0.7.1
 ---
 
 # Software Architecture Document — Old-School Programming (OSP)
 
 - Status: living (current architecture, not a dated snapshot)
-- Applies to: OSP 0.7.0
+- Applies to: OSP 0.7.1
 - Owner: `architect` (sole writer); the route lead schedules updates; the
   reviewer checks consistency with the decision log.
 - Entry point: this file. Every section is a view of the same system at the same
@@ -130,6 +130,7 @@ manual decision document.
 
 | Version | Date | Change summary | Source |
 |---|---|---|---|
+| 0.7.1 | 2026-12-18 | Dispatch briefs carry the placement: required `--placement` receipt path, `## Working directory` cd-first section, receipt-rooted self-check (K143, ADR 2026-12-18-handoff-carries-placement); merge gate accepts trailing `.osp/`-only state folds after the evidenced commit (K144) | K143, K144 |
 | 0.7.0 | 2026-12-17 | Review fixes: hook single-writer deny covers the Replace/Apply/Save tool families routed by `HOOK_MATCHER`; AI-attribution regex requires word-bounded `ai`; `osp_check` skips done-note git resolution outside repos | Code review review-79e1a07f |
 | 0.6.1 | 2026-12-17 | Remove `ui-designer`: PM owns UI design details through `osp-problem-definition` and Spec `## UI design`; engineer implements UI, game-engine operation, game-asset management, and 3D modeling | ADR 2026-12-17-remove-ui-designer-role |
 | 0.6.1 | 2026-12-17 | Slice terminology rename: item Spec / slice Spec / `slice_of:` / `item_branch` / item-branch mode; glossary notes the former names; real parent/child work items unchanged | ADR 2026-12-17-slice-terminology |
