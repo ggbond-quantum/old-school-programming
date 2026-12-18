@@ -292,9 +292,28 @@ is machine-local; project content stays in the project's `.osp/`.
 
 ## .gitignore contract
 
-- Track `roles/**` and `.osp/roles/**/worklog.jsonl`; ignore
-  `.osp/roles/**/worklog.lock`.
+- `osp-init` provisions exactly one managed block in the project-root
+  `.gitignore`:
+
+  ```text
+  >> OSP Plugin
+  .osp/*
+  !.osp/kanban.md
+  !.osp/plan.md
+  !.osp/roles/
+  .osp/roles/*/worklog.lock
+  << OSP Plugin
+  ```
+
+  `.osp/*` keeps the runtime state machine-local, and the re-inclusions keep
+  the board, the session plan, and the role worklogs tracked so they sync with
+  the repository. Git cannot re-include a file whose parent directory is
+  excluded, so the block never ignores `.osp/` itself. The legacy per-file list
+  and the short-lived whole-directory block are replaced by this block on the
+  next init; user-authored lines are untouched.
+- A standalone user `.osp/` line defeats the re-inclusions; init reports it
+  and never removes it.
+- Track `roles/**` (role personas shipped in the bundle) and `docs/**`.
 - Track `experiments/**` except large or sensitive run outputs; ignore
   `.osp/experiments/**`.
-- Keep ignoring `.osp/state.md`, `.osp/plan.md`, `.osp/inbox.jsonl`,
-  `.osp/docs/index.jsonl`, and `plugin/` (generated).
+- Keep `plugin/` (generated) ignored.

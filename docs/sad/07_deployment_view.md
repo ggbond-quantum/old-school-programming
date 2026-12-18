@@ -74,7 +74,7 @@ always project-level. Legacy plugin copies are detected and removed only with
 | Process skills | `skills/` + generated plugin `skills/` | Committed source; packaged for install. |
 | Scripts | `scripts/` + generated plugin `scripts/` | Stdlib Python 3.12+. |
 | Templates | `templates/` + generated plugin `templates/` | Canonical document stubs. |
-| Runtime state | Project `.osp/` | Mostly gitignored; worklogs and board committed. |
+| Runtime state | Project `.osp/` | One managed `.gitignore` block: board, plan, and role worklogs tracked; the rest machine-local. |
 | Global attention ledger | `~/.osp/attention.jsonl` | Machine-local; never project content. |
 | Orca | Required external runtime | The only execution transport; when unavailable the agent reports the blocker and stops. |
 

@@ -1,8 +1,10 @@
 # OSP Project Documentation
 
 Durable project documents live here (committed). Session runtime state lives in
-`.osp/` (state/ledger gitignored): `.osp/capabilities.md` is the generated native
-capability handoff table, beside `.osp/state.md`, `.osp/plan.md`, and the
+`.osp/`; the OSP `.gitignore` block tracks the board, `plan.md`, and the role
+worklogs while the rest stays machine-local:
+`.osp/capabilities.md` is the generated native
+capability handoff table, beside `.osp/state.md` and the
 regenerable `.osp/context/` digests. Personal research and design inputs live in
 `docs/intent/` and `docs/research/` (gitignored).
 
@@ -158,7 +160,7 @@ Durable acceptance criteria live in the active **Spec**. While a task runs,
 `.osp/plan.md` mirrors or cites them; the Stop hook reads `.osp/plan.md` only —
 no hook changes needed.
 
-### `.osp/plan.md` format (session checklist, gitignored)
+### `.osp/plan.md` format (session checklist, tracked by the OSP block)
 
 ```markdown
 # Session checklist

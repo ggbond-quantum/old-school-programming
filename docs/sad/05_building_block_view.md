@@ -198,12 +198,12 @@ layout and contracts are detailed in
 
 | Path | Role | Persistence |
 |---|---|---|
-| `.osp/kanban.md` | Coarse work-item status | Truth (committed) |
+| `.osp/kanban.md` | Coarse work-item status | Truth (tracked via the OSP block) |
 | `.osp/inbox.jsonl` | Attention tickets | Queue (transient) |
 | `.osp/docs/index.jsonl` | Derived document index | Derived (rebuilt) |
 | `.osp/state.md` | Route-lead state and health | Derived |
-| `.osp/plan.md` | Session checklist mirroring the active Spec | Session |
-| `.osp/roles/<id>/worklog.jsonl` | Activity and decision ledger | Truth (committed) |
+| `.osp/plan.md` | Session checklist mirroring the active Spec | Session (tracked via the OSP block) |
+| `.osp/roles/<id>/worklog.jsonl` | Activity and decision ledger | Truth (tracked via the OSP block) |
 | `.osp/context/` | Digest and scan cache | Rebuildable |
 | `.osp/commit-history/` | Archived commit requests | Gate evidence (ignored) |
 | `.osp/experiments/K<n>/runs/` | Raw experiment data | Ignored; hashes in the manifest |
