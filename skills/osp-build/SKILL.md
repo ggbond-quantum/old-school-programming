@@ -30,7 +30,7 @@ The Spec is the sole source of truth for scope and acceptance; `references/execu
 
 ### Execution model
 
-- Orca is the only execution transport: one worktree per item, no per-ticket merge, no per-role branch; if Orca is unavailable, report the blocker and stop.
+- Execution transport follows the Orca adapter (`../osp-workflow/protocol.md`): one worktree per item, no per-ticket merge, no per-role branch.
 - Exploration and independent review use subagents; a bounded implementation subagent takes one sequential step, one writer per workspace; briefs are bounded (inputs, changes, acceptance, forbidden actions) and communicate via pointers.
 
 ### Item-branch mode

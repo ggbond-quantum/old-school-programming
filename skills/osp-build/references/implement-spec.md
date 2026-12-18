@@ -24,10 +24,10 @@ commit), never duplicated context.
 
 ## Execution model
 
-- Orca is the only execution transport: the item's one worktree, sequential
+- Execution transport follows the Orca adapter
+  (`../../osp-workflow/protocol.md`): the item's one worktree, sequential
   tickets, one writer per workspace; the worker lead commits the post-review
   batch on the item branch; only that branch merges to `main`, once at close.
-  Orca unavailable: report the blocker and stop.
 - A slice Spec (`slice_of: K<n>`) runs in the item's worktree on the
   item branch; one slice = one fresh engineer window (`--chat new`),
   serial, per `../../osp-tickets/SKILL.md`.

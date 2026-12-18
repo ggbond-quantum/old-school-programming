@@ -31,8 +31,8 @@ Inputs: the request verbatim; `.osp/kanban.md`, `.osp/inbox.jsonl`,
 
 2. **Set the size**: T-small / T-medium / T-large per `docs/README.md`.
    Feature, Bug, and Experiment use the five-signal rubrics in `triage.md`;
-   MVP is always T-large. A Bug records severity P0/P1/P2; an Experiment
-   records mode `diagnostic` or `validation`.
+   MVP follows the MVP entry checklist there. A Bug records severity P0/P1/P2;
+   an Experiment records mode `diagnostic` or `validation`.
 3. **Set the decision class**: one-way = schema/migration, deletion, public
    API, new dependency, security, scope change, or a T-large target removing a
    widely used seam or crossing a module boundary; two-way = implementation

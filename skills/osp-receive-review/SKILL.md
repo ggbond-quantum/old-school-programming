@@ -39,7 +39,7 @@ an accepted ADR or the client's prior decision. Buckets follow
 `osp-code-review`: **decision-needed** → the client decides; **patch** → the
 smallest correct fix; **defer** → pre-existing or out-of-scope, recorded on
 the board or the Spec's deferred list; **rejected** → record the technical
-reason; never silently drop a finding.
+reason (no silent drop: `../osp-workflow/review.md`).
 
 ## Gates
 

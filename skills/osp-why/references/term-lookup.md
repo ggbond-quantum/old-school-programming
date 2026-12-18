@@ -24,9 +24,8 @@ When the user asks what a term or concept means ("what does X mean",
 6. **Project-specific term.** Explain it in plain words, say that it is not
    in the glossary, and propose a glossary delta with three fields: **Term**,
    **Definition**, **Avoid**. Wait for explicit approval before writing it.
-7. **Explain-only.** Term lookup never edits `docs/CONTEXT.md`, never modifies
-   files, never regenerates code, and never opens or moves a ticket. The delta
-   is written only after the user says to add it.
+7. **Explain-only.** Term lookup follows the Explain-only boundary in
+   `../../osp-workflow/teaching.md`.
 
-Style follows `../osp-workflow/teaching.md`: short sentences, one idea per
+Style follows `../../osp-workflow/teaching.md`: short sentences, one idea per
 sentence, and a one-sentence explanation for any new term.

@@ -84,7 +84,8 @@ With a Spec, append `## Review findings` before offering actions:
 - [x] [Review][Defer] <title> [<file>:<line>] — deferred: <reason>
 ```
 
-Add a `Rejected` appendix — one line per rejection with its reason; never silently drop a finding. Announce counts by severity and bucket; failed layers before the counts. Zero findings with a failed layer → warn the review may be incomplete; nothing surviving and no failure → "Clean review — all layers passed", go to Step 7.
+Add a `Rejected` appendix — one line per rejection with its reason
+(no silent drop: `../osp-workflow/review.md`). Announce counts by severity and bucket; failed layers before the counts. Zero findings with a failed layer → warn the review may be incomplete; nothing surviving and no failure → "Clean review — all layers passed", go to Step 7.
 
 ### Step 6: Act
 

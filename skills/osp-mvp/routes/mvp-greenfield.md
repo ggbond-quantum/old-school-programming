@@ -1,4 +1,4 @@
-# MVP Greenfield Route — always T-large
+# MVP Greenfield Route
 
 This route is loaded by `osp-mvp` after triage. Stage facts live only in the
 table; shared gates: `../../osp-workflow/protocol.md`; entry checklist:

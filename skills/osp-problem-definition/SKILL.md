@@ -71,7 +71,7 @@ document is written.
 - Client silence on a blocking question, or a cap reached with an open
   frontier: stage `blocked`, frontier recorded.
 - Client wants to skip the grill: record the risk, present the minimum
-  confirmation round; never write documents on a promise to ask later.
+  confirmation round (skip rule: `references/grill.md`).
 - A client answer conflicts with the code: verify the code, record the
   conflict, grill the difference.
 - No code, architecture, or algorithm decision; no question the repository

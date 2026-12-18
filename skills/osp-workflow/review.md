@@ -72,6 +72,9 @@ T-large batch details: the refactor lane routes.
 `false` / `maybe-false` are verification conclusions, not severities. The
 producing role follows `osp-receive-review`. No open Blocker/High at merge;
 no open High at acceptance; every Medium is fixed or deferred with an owner.
+No finding is silently dropped: every finding ends fixed, deferred with an
+owner, rejected with a recorded reason, or escalated — in the reviewer's
+`Rejected` appendix and the producer's response alike.
 
 ## Reviewer artifacts
 

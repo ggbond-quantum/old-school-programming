@@ -24,8 +24,8 @@ Enforced by `scripts/osp_merge_gate.py`; prepare before the ticket:
 
 ## Merge queue
 
-- The router is the only merger; one merge lands on an integration branch
-  at a time. No concurrent merges to `main`/`master`.
+- One merge lands on an integration branch at a time; no concurrent merges
+  to `main`/`master` (merger authority: `../../osp-workflow/protocol.md`).
 - After any merge, every other branch targeting that integration branch is
   stale: merge the new head into it, re-run verification and the first pass
   before its ticket.

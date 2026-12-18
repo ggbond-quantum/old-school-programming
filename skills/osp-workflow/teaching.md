@@ -48,8 +48,14 @@ When the client signals a message did not land ("wait what", "没听懂",
    above, one idea per sentence; (c) terms routed through `docs/CONTEXT.md` —
    undefined terms defined in plain words first; glossary deltas only for
    project terms (term-lookup triage).
-4. **Explain-only**: a re-pitch is explain-only — it never modifies files,
-   never regenerates code, and never opens or moves a ticket.
+4. **Explain-only**: a re-pitch follows the Explain-only boundary below.
+
+## Explain-only boundary
+
+All client-facing explanation — every `osp-why` mode, term lookup, and
+re-pitch — is explain-only: never modify files, never regenerate code, never
+open or move a ticket. A glossary delta is written only after the user
+approves it.
 
 ## Checkpoint explanations
 

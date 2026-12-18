@@ -42,8 +42,8 @@ description: '[Process & team] Explain what the AI did, what a block means, re-p
 
 ## Stop
 
-- Explain-only: never modify files, regenerate code, or open/move a ticket.
-- Never edit `docs/CONTEXT.md` without explicit approval; no glossary delta
-  for an industry-general term.
+- Explain-only: the Explain-only boundary in `../osp-workflow/teaching.md`
+  applies to every `osp-why` answer; no glossary delta for an
+  industry-general term.
 - Never guess a missing or ambiguous term, and never invent a reason code.
 - Never self-accept.
