@@ -171,15 +171,27 @@ def check(root, item, branch, commit, ticket, message, scope, main=""):
                       % branch)
     after_commits = [line.strip() for line in after.stdout.splitlines()
                      if line.strip()]
-    if after_commits:
-        listing = ", ".join(sha[:8] for sha in after_commits[:5])
-        if len(after_commits) > 5:
+    # Trailing .osp-only state folds may follow the evidenced commit (K144):
+    # the commit gate's post-commit derivation always dirties .osp, and the
+    # item-less fold that carries it is state, not content. Any content
+    # commit after the evidenced commit still refuses.
+    strays = []
+    for sha in after_commits:
+        names = _git(root, "show", "--name-only", "--pretty=format:", sha)
+        paths = [p.replace("\\", "/").strip()
+                 for p in names.stdout.splitlines() if p.strip()]
+        if names.returncode != 0 or any(
+                not p.startswith(".osp/") for p in paths):
+            strays.append(sha)
+    if strays:
+        listing = ", ".join(sha[:8] for sha in strays[:5])
+        if len(strays) > 5:
             listing += "…"
         return None, (
-            "REFUSED: branch %s (head %s) has %d non-merge commit(s) after the "
+            "REFUSED: branch %s (head %s) has %d content commit(s) after the "
             "evidenced commit %s: %s; record worker-done for the final commit "
-            "or remove them before the merge"
-            % (branch, branch_sha[:12], len(after_commits), commit, listing))
+            "or remove them before the merge (.osp-only state folds are allowed)"
+            % (branch, branch_sha[:12], len(strays), commit, listing))
 
     online, detail = gate_online(root)
     if not online:
