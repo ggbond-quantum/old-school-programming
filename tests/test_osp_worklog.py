@@ -182,7 +182,8 @@ def test_brief_renders_v2_and_legacy_records_and_selectors(tmp_path):
     brief, error = osp_brief.build(
         root, item="K68", role="engineer", target="Do the thing",
         change="Change the thing", constraints="Stay bounded",
-        may_edit=["skills/"], evidence="pytest -q -> green")
+        may_edit=["skills/"], evidence="pytest -q -> green",
+        placement=str(root))
     assert error is None
     assert "legacy delivery" in brief
     assert "v2 delivery" in brief
@@ -197,7 +198,8 @@ def test_brief_renders_v2_and_legacy_records_and_selectors(tmp_path):
     brief, error = osp_brief.build(
         root, item="K68", role="engineer", target="Do the thing",
         change="Change the thing", constraints="Stay bounded",
-        may_edit=["skills/"], evidence="pytest -q -> green")
+        may_edit=["skills/"], evidence="pytest -q -> green",
+        placement=str(root))
     assert error is None
     assert "Worklog records" in brief
     assert "v2 delivery" in brief
@@ -210,7 +212,8 @@ def test_brief_renders_v2_and_legacy_records_and_selectors(tmp_path):
     brief, error = osp_brief.build(
         root, item="K68", role="engineer", target="Do the thing",
         change="Change the thing", constraints="Stay bounded",
-        may_edit=["skills/"], evidence="pytest -q -> green")
+        may_edit=["skills/"], evidence="pytest -q -> green",
+        placement=str(root))
     assert error is None
     assert "legacy delivery" in brief
     assert "pytest -q -> 3 passed" in brief  # evidence included for legacy

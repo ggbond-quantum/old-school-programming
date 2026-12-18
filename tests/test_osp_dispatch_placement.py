@@ -22,3 +22,18 @@ def test_dispatch_follows_the_receipt_path():
     assert "receipt" in dispatch
     assert "orca worktree create" in dispatch
     assert "Project dir:" in dispatch
+
+
+def test_handoff_carries_placement_in_the_brief():
+    """K143: Orca opens bot chats in the bot's default workspace, so the
+    brief carries the placement and the receiver is cd-first."""
+    dispatch = read("skills/osp-dispatch/SKILL.md")
+    execution = read("skills/osp-dispatch/references/execution.md")
+    protocol = read("skills/osp-workflow/protocol.md")
+    assert "## Working directory" in dispatch
+    assert "--placement <receipt-path>" in dispatch
+    assert "placement-less" in dispatch.lower()
+    assert "## Working directory" in execution
+    assert "--placement <receipt-path>" in execution
+    assert "placement-less dispatch" in execution
+    assert "## Working directory" in protocol

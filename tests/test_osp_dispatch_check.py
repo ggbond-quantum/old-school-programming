@@ -119,3 +119,28 @@ def test_cli_exit_codes_and_json(repo):
         [sys.executable, str(SCRIPT), "--item", "K7", "--root", str(root)],
         capture_output=True, text=True, timeout=60)
     assert failed.returncode == 1
+
+
+def test_receipt_is_the_root_when_root_is_absent(repo, tmp_path):
+    """K143: run from a foreign cwd (the bot's default workspace); the
+    --worktree receipt alone must place the check."""
+    _, worktree = repo
+
+    passed = subprocess.run(
+        [sys.executable, str(SCRIPT), "--item", "K7",
+         "--worktree", str(worktree), "--json"],
+        capture_output=True, text=True, timeout=60, cwd=str(tmp_path))
+    assert passed.returncode == 0
+    assert json.loads(passed.stdout)["summary"]["fail"] == 0
+
+
+def test_missing_plan_detail_names_the_working_directory_remedy(repo):
+    _, worktree = repo
+    (worktree / ".osp" / "plan.md").unlink()
+
+    report = osp_dispatch_check.check(str(worktree), "K7")
+
+    project_dir = [c for c in report["checks"]
+                   if c["name"] == "project-dir"][0]
+    assert project_dir["status"] == "fail"
+    assert "Working directory" in project_dir["detail"]
