@@ -150,3 +150,4 @@
 | K141 | Retire the bootstrap contract mechanism (skill recipe, script, evals, docs, tests) | feature | done | .osp/plan.md | 2026-12-16T23:15:13 | done=db88d05 |  |
 | K142 | Create the full SAD in cold-start mode on any route when no SAD exists | feature | done | .osp/plan.md | 2026-12-17T00:56:09 | done=adbe8ac |  |
 | K143 | Handoff carries placement: brief Working directory + cd-first self-check | bug | doing | docs/specs/2026-12-18-handoff-carries-placement.md | 2026-12-18T13:01:43 | done=5c7fa7c |  |
+| K144 | Merge gate: allow trailing .osp-only state folds after the evidenced commit | bug | doing | docs/specs/2026-12-18-merge-gate-state-tail.md | 2026-12-18T14:42:07 | done=34b85a0 merge=aad9ba35df5a |  |

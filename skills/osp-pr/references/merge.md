@@ -47,7 +47,9 @@ python scripts/osp_merge_gate.py check --item K<n> --branch <branch> \
 and refuses when none resolves. The check covers branch-ahead,
 commit-on-branch, hooks, worklog evidence, diff scope (files inside the brief's
 May edit paths), conflicts, and a clean integration branch; it decides "ready
-for the human" only.
+for the human" only. Trailing commits after the evidenced one are allowed only
+when they touch `.osp/` alone (the gate-derived state folds, K144); any content
+commit after it refuses.
 
 Record the integration head as `base:<sha>` in the ticket evidence; a head
 move before approval makes the ticket stale — refresh, re-run verification
