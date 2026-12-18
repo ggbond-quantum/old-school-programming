@@ -30,7 +30,8 @@ before first dispatch.
 - New triggers drained (`osp_trigger.py list --item K<n> --status new`),
   latest thread events in the brief, `route=am|ticket` handled first. Bot
   handoff when the role has an Orca bot; a worker is not a substitute. No
-  bot: record `ROUTING_GAP` and stop.
+  bot, or a bot that cannot be enabled: record `ROUTING_GAP`, stop, and
+  report to the user.
 - Prohibited: briefless dispatch; placement-less dispatch;
   router-to-specialist handoff; second item
   into a window; dispatch before `Project dir:`; `worker-start` replacing a
@@ -147,5 +148,5 @@ not a new commit.
   `orca orchestration run-list` / `worker-list`; adopt or close every orphan
   and correct recorded session ids and slots from files.
 - Orca unavailable or a failed bot handoff: the item stays `blocked`,
-  reported — no sequential fallback, no worker substitute
+  reported to the user — no sequential fallback, no worker substitute
   ([ADR 2026-12-16](../../../docs/adr/2026-12-16-orca-only-transport.md)).

@@ -43,10 +43,9 @@ python scripts/osp_dispatch_check.py --item K<n> --worktree <receipt-path>
 
 ### Part 2 — Dispatch execution (Orca commands)
 
-The route lead is the scheduler; Orca is transport, never the truth source —
-every Orca event is written back to `.osp/` files by the sending lead.
-Command shapes are pinned to Orca 1.4.x; validate with
-`orca orchestration --help` before first dispatch. The full contract — hard
+The route lead is the scheduler; command shapes are pinned to Orca 1.4.x —
+validate with `orca orchestration --help` before first dispatch. The full
+contract — transport never the truth source, write-back to `.osp/`, hard
 rules, command shapes, parallel limits, recovery — is
 `references/execution.md`; the six steps:
 
@@ -58,8 +57,9 @@ rules, command shapes, parallel limits, recovery — is
    excerpts/manifests, oversized context, placement-less/relative/absent
    paths — never hand-write a brief. New
    triggers drained (`osp_trigger.py list --item K<n> --status new`), latest
-   thread events in the brief, `route=am|ticket` handled first; no bot:
-   record `ROUTING_GAP` and stop.
+   thread events in the brief, `route=am|ticket` handled first; no bot or a
+   bot that cannot be enabled: record `ROUTING_GAP`, stop, and report to
+   the user.
 2. **Handoff**: `orca orchestration send --to bot:<name> --type handoff
    --item K<n> --chat new` with the brief as `--body-file`; record the
    returned chat/message/run/dispatch ids in the worklog.
@@ -94,7 +94,10 @@ sessions follow `../osp-tickets/SKILL.md`.
 ## Stop
 
 - Stop on `ROUTING_GAP`, a failed placement check, or Orca unavailable; the
-  item stays `blocked` and the blocker is reported.
+  item stays `blocked` and the blocker is reported to the user.
+- Hard bot constraint: if the target role's bot is missing or cannot be
+  enabled, record `ROUTING_GAP`, stop, and report to the user; a worker is
+  not a substitute.
 - No silent worktree/branch creation, no briefless dispatch, no
   placement-less dispatch, no worker substitute for a bot handoff.
 - Never self-accept.
