@@ -9,6 +9,11 @@ lead-selected records from .osp/context/manifests/<role>.json), and optional
 the repository: only the named files appear, and an oversized context is
 refused instead of truncated silently.
 
+Placement is required: --placement carries the `orca worktree create`
+receipt's absolute path, and the brief renders it as a `## Working directory`
+section with a cd-first instruction (Orca opens bot chats in the bot's
+default workspace, not the item worktree; see ADR 2026-12-18).
+
 Usage:
   python scripts/osp_brief.py --item K41 --role engineer \
       --target "..." --change "..." --constraints "..." \
@@ -16,7 +21,7 @@ Usage:
       --evidence "uv run pytest -q" \
       [--context .osp/context/architecture.md] \
       [--context .osp/context/glossary.md] \
-      [--placement "worktree:../wt-K41"] [--size T-medium] \
+      --placement D:/orca/workspaces/proj/K41-widget [--size T-medium] \
       [--out .osp/briefs/K41-engineer.md]
 
 Exit semantics: a refusal exits 1 with a REFUSED: line; success exits 0.
@@ -306,7 +311,21 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
     constraints = str(constraints).strip() or (
         "Follow the repo conventions; change only the May edit paths; no "
         "unrequested refactors; never bypass the commit gate.")
-    placement = str(placement).strip() or "worktree: set by the dispatching lead"
+    placement = str(placement).strip()
+    if placement.lower().startswith("worktree:"):
+        placement = placement[len("worktree:"):].strip()
+    if not placement:
+        return None, ("REFUSED: brief needs --placement <receipt-path> (the "
+                      "orca worktree create path); placement-less dispatch "
+                      "is refused")
+    placement_path = Path(placement)
+    if not placement_path.is_absolute():
+        return None, ("REFUSED: --placement must be the absolute receipt "
+                      "path, not %s" % placement)
+    if not placement_path.is_dir():
+        return None, ("REFUSED: --placement is not an existing directory: %s"
+                      % placement)
+    placement = placement_path.as_posix()
     tail = _worklog_tail(root, role)
     tail_lines = []
     for record in tail:
@@ -339,6 +358,13 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "> whole repository: the files named below are the complete working set.",
         "> Ask the dispatching lead instead of guessing when something is missing.",
         "",
+        "## Working directory",
+        "",
+        "- Worktree (placement of record): %s" % placement,
+        "- Your Orca session may start in the bot's default workspace, not",
+        "  this worktree. Run `cd \"%s\"` FIRST, before any other command," % placement,
+        "  and run every later command from that directory.",
+        "",
         "## Task",
         "",
         "- Target: %s" % str(target).strip(),
@@ -346,7 +372,6 @@ def build(root, item, role, target, change, constraints, may_edit, evidence,
         "- Constraints: %s" % constraints,
         "- May edit: %s" % ", ".join(edits),
         "- Done evidence: %s" % str(evidence).strip(),
-        "- Placement: %s" % placement,
         "",
         "## Context",
         "",
@@ -409,7 +434,9 @@ def main(argv=None):
     parser.add_argument("--may-edit", action="append", default=[])
     parser.add_argument("--evidence", required=True)
     parser.add_argument("--context", action="append", default=[])
-    parser.add_argument("--placement", default="")
+    parser.add_argument("--placement", default="",
+                        help="required: the absolute orca worktree create "
+                             "receipt path (the brief's Working directory)")
     parser.add_argument("--size", default="T-medium")
     parser.add_argument("--primary-doc", default="")
     parser.add_argument("--out", default="")
