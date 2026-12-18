@@ -52,6 +52,7 @@ def make_project(tmp_path, status="doing", primary="docs/specs/spec.md",
     (context / "architecture.md").write_text(
         "CONTEXT-MARKER\n" + ("x" * context_size), encoding="utf-8")
     (root / "secret.md").write_text("REPO-SECRET-MARKER\n", encoding="utf-8")
+    (tmp_path / "wt-K41").mkdir(exist_ok=True)  # the placement of record
     return root
 
 
@@ -72,7 +73,7 @@ def build(root, **overrides):
         "may_edit": ["scripts/"],
         "evidence": "pytest -q -> green",
         "contexts": [".osp/context/architecture.md"],
-        "placement": "worktree:../wt-K41",
+        "placement": str(root.parent / "wt-K41"),
     }
     arguments.update(overrides)
     return osp_brief.build(root, **arguments)
@@ -84,7 +85,7 @@ def test_brief_has_required_sections_and_only_the_context_files(tmp_path):
     assert error is None
     for section in ("# Worker Brief — K41 / engineer", "Target:",
                     "Change:", "Constraints:", "May edit:", "Done evidence:",
-                    "Placement:", "## Context",
+                    "## Working directory", "## Context",
                     "- Role package: roles/engineer/SOUL.md",
                     "## Role soul (SOUL.md)"):
         assert section in brief
@@ -114,6 +115,36 @@ def test_soul_is_embedded_before_the_report_contract(tmp_path):
     brief, error = build(root)
     assert error is None
     assert brief.index("SOUL-MARKER") < brief.index("## Report contract")
+
+
+def test_working_directory_section_carries_the_receipt_and_cd(tmp_path):
+    root = make_project(tmp_path)
+    brief, error = build(root)
+    assert error is None
+    assert brief.index("## Working directory") < brief.index("## Task")
+    receipt = str(root.parent / "wt-K41").replace("\\", "/")
+    assert 'Run `cd "%s"` FIRST' % receipt in brief
+
+
+def test_refuses_a_missing_placement(tmp_path):
+    root = make_project(tmp_path)
+    brief, error = build(root, placement="")
+    assert brief is None
+    assert "placement" in error
+
+
+def test_refuses_a_relative_placement(tmp_path):
+    root = make_project(tmp_path)
+    brief, error = build(root, placement="wt-K41")
+    assert brief is None
+    assert "absolute" in error
+
+
+def test_refuses_a_nonexistent_placement(tmp_path):
+    root = make_project(tmp_path)
+    brief, error = build(root, placement=str(tmp_path / "no-such-worktree"))
+    assert brief is None
+    assert "existing directory" in error
 
 
 def test_refuses_a_role_without_a_worklog(tmp_path):

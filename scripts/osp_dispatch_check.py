@@ -10,7 +10,9 @@ with `--worktree`, it equals the receipt path). No git writes, no file edits.
 
 Usage:
   python scripts/osp_dispatch_check.py --item K<n> [--worktree <receipt-path>]
-      [--root .] [--json]
+      [--root <path>] [--json]
+  Root resolution: --root, else the --worktree receipt, else
+  TRAE_PROJECT_DIR, else cwd.
 
 Exit semantics: non-zero when any check fails.
 """
@@ -38,7 +40,11 @@ def _check(name, status, detail, **data):
 def check_project_dir(root):
     plan = Path(root) / ".osp" / "plan.md"
     if not plan.is_file():
-        return _check("project-dir", "fail", ".osp/plan.md is missing")
+        return _check(
+            "project-dir", "fail",
+            ".osp/plan.md is missing (this is not an OSP checkout: cd to the "
+            "brief's Working directory and re-run with --worktree "
+            "<receipt-path>)")
     text = plan.read_text(encoding="utf-8", errors="replace")
     match = re.search(r"^Project dir:\s*(.+?)\s*$", text, re.MULTILINE)
     if not match:
@@ -122,14 +128,17 @@ def main(argv=None):
                         help="work item id, e.g. K123")
     parser.add_argument("--worktree", default="",
                         help="the orca worktree create receipt path")
-    parser.add_argument("--root",
-                        default=os.environ.get("TRAE_PROJECT_DIR") or ".")
+    parser.add_argument("--root", default="",
+                        help="check root (default: --worktree receipt, "
+                             "TRAE_PROJECT_DIR, then cwd)")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     if not re.match(r"^K\d+$", args.item):
         print("REFUSED: --item must look like K<n>", file=sys.stderr)
         return 1
-    report = check(args.root, args.item, receipt=args.worktree)
+    root = (args.root or args.worktree
+            or os.environ.get("TRAE_PROJECT_DIR") or ".")
+    report = check(root, args.item, receipt=args.worktree)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, sort_keys=True))
     else:

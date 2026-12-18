@@ -54,7 +54,9 @@ Orca unavailable: report the blocker and stop; the item stays `blocked`
 ### Handoffs
 
 - AM -> PM and PM -> specialist: `orca handoff` with a bounded brief (goal,
-  evidence, files, stop condition).
+  evidence, files, stop condition, and the absolute `## Working directory` —
+  Orca opens bot chats in the bot's default workspace, so the brief carries
+  the placement and the receiver cd-s there first).
 
 ### Events and triggers
 

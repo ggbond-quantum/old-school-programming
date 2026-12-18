@@ -22,11 +22,17 @@ before first dispatch.
 - `Project dir:` in `.osp/plan.md` is the repo ground truth; dispatch without
   it is refused. Use the `orca worktree create` receipt path as-is; the
   receipt path is the placement of record.
+- Orca does not bind a bot session's directory: `send --to bot:<name>` opens
+  the chat in the bot's default workspace. Placement therefore travels in
+  the brief — `--placement <receipt-path>` is required, and the receiving
+  role starts with `cd <brief Working directory>` before any command
+  ([ADR 2026-12-18](../../../docs/adr/2026-12-18-handoff-carries-placement.md)).
 - New triggers drained (`osp_trigger.py list --item K<n> --status new`),
   latest thread events in the brief, `route=am|ticket` handled first. Bot
   handoff when the role has an Orca bot; a worker is not a substitute. No
   bot: record `ROUTING_GAP` and stop.
-- Prohibited: briefless dispatch; router-to-specialist handoff; second item
+- Prohibited: briefless dispatch; placement-less dispatch;
+  router-to-specialist handoff; second item
   into a window; dispatch before `Project dir:`; `worker-start` replacing a
   bot handoff; per-role worktree on `main`; worker git writes
   (`add`/`commit`/`push`/`reset`/`checkout`/`--no-verify`); merging here
@@ -41,16 +47,20 @@ python scripts/osp_brief.py --item K<n> --role <id> \
   --may-edit <path> [--may-edit <path>] \
   --evidence "<command + expected result>" \
   [--context .osp/context/<file>.md] \
-  [--placement "worktree:<path>"] [--size T-small|T-medium|T-large] \
+  --placement <receipt-path> [--size T-small|T-medium|T-large] \
   --out .osp/briefs/K<n>-<id>.md
 ```
+
+`--placement` is the absolute `orca worktree create` receipt path; the brief
+renders it as `## Working directory` with the cd-first instruction.
 
 Prefer worklog over documents: `.osp/context/manifests/<id>.json` (`role`
 plus optional `tail`, `items`, `match`; ≤20 records, zero matches refused)
 replaces the default last-five tail; repeatable `--context` excerpts fill
 gaps. `osp_brief.py` refuses
 missing role/SOUL.md/primary document (except T-small), non-`doing` items,
-bad excerpts/manifests, oversized context; never hand-write a brief.
+bad excerpts/manifests, oversized context, missing/relative/nonexistent
+placement; never hand-write a brief.
 
 ## 2. Hand off
 
@@ -61,7 +71,10 @@ orca orchestration send --to bot:<name> --type handoff --item K<n> \
   --body-file .osp/briefs/K<n>-<id>.md --json
 ```
 
-`--type handoff` transfers control; `--chat new` opens the window. Record the
+`--type handoff` transfers control; `--chat new` opens the window. The chat
+still starts in the bot's default workspace — the brief's `## Working
+directory` is the placement carrier, and the receiving role cd-s there
+before any command. Record the
 returned chat/message/run/dispatch ids in the worklog.
 
 ## 3. Start the worker in the item worktree
