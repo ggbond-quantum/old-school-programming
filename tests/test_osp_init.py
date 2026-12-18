@@ -90,6 +90,10 @@ def test_capability_inventory_is_rescanned_on_every_run(tmp_path, monkeypatch):
     assert second != first
     assert "| Trae / Trae CN | `~/.trae-cn` | yes | 2 | 0 | 0 |" in second
     assert "- installed skills (per-agent sum): 2" in second
+    full = json.loads(
+        (project / ".osp" / "capabilities-full.json").read_text(
+            encoding="utf-8"))
+    assert "zotero" in full["trae"]["skills"]
 
 
 @pytest.mark.parametrize("mode", ["ARMED", "OBSERVING"])
@@ -182,12 +186,20 @@ def test_mermaid_graph_reserves_the_root_node_id(tmp_path, monkeypatch):
     assert dir_nodes[0][0] != "ROOT"
 
 
-def test_lazy_directories_are_not_precreated(tmp_path, monkeypatch):
+def test_role_worklogs_are_seeded_from_the_bundle(tmp_path, monkeypatch):
     project, home, appdata = _tree(tmp_path)
+    bundle = Path(osp_init.__file__).resolve().parents[1]
+    bundled = sorted(path.parent.name
+                     for path in (bundle / "roles").glob("*/SOUL.md"))
 
     _run_init(monkeypatch, project, home, appdata)
 
-    assert not (project / ".osp" / "roles").exists()
+    seeded = sorted(path.parent.name for path in
+                    (project / ".osp" / "roles").glob("*/worklog.jsonl"))
+    assert seeded == bundled
+    for role in bundled:
+        worklog = project / ".osp" / "roles" / role / "worklog.jsonl"
+        assert worklog.read_text(encoding="utf-8") == ""
 
 
 def test_no_git_does_not_claim_a_git_summary(tmp_path, monkeypatch):
@@ -398,7 +410,7 @@ def test_skill_documents_the_six_sections_and_never_rules():
     assert "--root" in text
 
 
-def test_gitignore_is_created_with_all_osp_lines(tmp_path, monkeypatch):
+def test_gitignore_gets_only_the_single_managed_block(tmp_path, monkeypatch):
     project, home, appdata = _tree(tmp_path)
     gitignore = project / ".gitignore"
     assert not gitignore.exists()
@@ -406,28 +418,89 @@ def test_gitignore_is_created_with_all_osp_lines(tmp_path, monkeypatch):
     output, code = _run_main(monkeypatch, project, home, appdata)
 
     assert code == 0
-    lines = {line.strip()
-             for line in gitignore.read_text(encoding="utf-8").splitlines()}
-    assert set(osp_init.GITIGNORE_LINES) <= lines
+    assert gitignore.read_text(encoding="utf-8") == (
+        "\n".join(osp_init.GITIGNORE_BLOCK) + "\n")
     written_line = next(line for line in output.splitlines()
                         if line.startswith("- Written: "))
     assert ".gitignore (project root)" in written_line
 
 
-def test_gitignore_appends_missing_lines_and_preserves_user_content(
+def test_gitignore_appends_the_block_and_preserves_user_content(
         tmp_path, monkeypatch):
     project, home, appdata = _tree(tmp_path)
     gitignore = project / ".gitignore"
-    # Whitespace-padded line counts as present (exact match after strip).
-    gitignore.write_text(".venv/\n  .osp/state.md  \n", encoding="utf-8")
+    gitignore.write_text(".venv/\n  build/  \n", encoding="utf-8")
 
     _run_main(monkeypatch, project, home, appdata)
 
     text = gitignore.read_text(encoding="utf-8")
-    assert text.startswith(".venv/\n  .osp/state.md  \n")
-    lines = [line.strip() for line in text.splitlines()]
-    for line in osp_init.GITIGNORE_LINES:
-        assert lines.count(line) == 1
+    assert text.startswith(".venv/\n  build/  \n")
+    assert text.splitlines()[-len(osp_init.GITIGNORE_BLOCK):] == list(
+        osp_init.GITIGNORE_BLOCK)
+    assert text.splitlines().count(">> OSP Plugin") == 1
+
+
+def test_gitignore_replaces_the_legacy_block(tmp_path, monkeypatch):
+    project, home, appdata = _tree(tmp_path)
+    gitignore = project / ".gitignore"
+    legacy = "\n".join([osp_init.LEGACY_GITIGNORE_HEADER]
+                       + list(osp_init.LEGACY_GITIGNORE_LINES)) + "\n"
+    gitignore.write_text(".venv/\n\n" + legacy, encoding="utf-8")
+
+    _run_init(monkeypatch, project, home, appdata)
+
+    assert gitignore.read_text(encoding="utf-8").splitlines() == (
+        [".venv/", ""] + list(osp_init.GITIGNORE_BLOCK))
+    migrated = gitignore.read_bytes()
+    _run_init(monkeypatch, project, home, appdata)
+    assert gitignore.read_bytes() == migrated
+
+
+def test_gitignore_upgrades_the_superseded_whole_directory_block(
+        tmp_path, monkeypatch):
+    project, home, appdata = _tree(tmp_path)
+    gitignore = project / ".gitignore"
+    gitignore.write_text(
+        ".venv/\n\n" + "\n".join(osp_init.GITIGNORE_V2_BLOCK) + "\n",
+        encoding="utf-8")
+
+    _run_init(monkeypatch, project, home, appdata)
+
+    assert gitignore.read_text(encoding="utf-8").splitlines() == (
+        [".venv/", ""] + list(osp_init.GITIGNORE_BLOCK))
+
+
+def test_a_standalone_osp_line_is_reported_and_never_removed(
+        tmp_path, monkeypatch):
+    project, home, appdata = _tree(tmp_path)
+    gitignore = project / ".gitignore"
+    gitignore.write_text(".osp/\n", encoding="utf-8")
+
+    output = _run_init(monkeypatch, project, home, appdata)
+
+    assert "gitignore warning" in output
+    lines = gitignore.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == ".osp/"
+    assert list(osp_init.GITIGNORE_BLOCK) in [lines[i:i + len(
+        osp_init.GITIGNORE_BLOCK)] for i in range(len(lines))]
+
+
+def test_config_json_is_created_once_and_preserved(tmp_path, monkeypatch):
+    project, home, appdata = _tree(tmp_path)
+
+    _run_init(monkeypatch, project, home, appdata)
+    config = project / ".osp" / "config.json"
+    data = json.loads(config.read_text(encoding="utf-8"))
+    assert data["project_id"] == project.name
+    assert Path(data["osp_root"]).is_dir()
+    before = config.read_bytes()
+
+    output = _run_init(monkeypatch, project, home, appdata)
+
+    assert config.read_bytes() == before
+    preserved_line = next(line for line in output.splitlines()
+                          if line.startswith("- Preserved: "))
+    assert "config.json" in preserved_line
 
 
 def test_complete_gitignore_is_a_byte_identical_noop(tmp_path, monkeypatch):

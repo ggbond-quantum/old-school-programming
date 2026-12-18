@@ -12,11 +12,20 @@ Outputs (written under .osp/):
 - ledger.jsonl             event ledger (empty file)
 - kanban.md                 cross-session task pool (created only when missing;
                             an existing board is never overwritten)
+- capabilities.md           compact per-agent capability inventory
+- capabilities-full.json    full inventory behind `--find` queries
+- config.json               project identity (version / osp_root / project_id)
+- roles/<id>/worklog.jsonl  empty worklog for every bundled role package
+                            (tracked: the board and worklogs sync in git)
 
-Outside .osp/ the only touched file is the project-root .gitignore: the OSP
-volatile-state ignore lines are provisioned idempotently (created when
-missing, missing lines appended, no write at all when already complete).
-User-authored lines are never modified.
+Outside .osp/ the only touched file is the project-root .gitignore: exactly one
+managed block (`>> OSP Plugin` … `<< OSP Plugin`) is provisioned idempotently —
+created when missing, migrated from the legacy per-file list or the superseded
+whole-directory block, and left byte-identical when already present. The block
+ignores `.osp/*` and re-includes the board, the session plan, and the role
+worklogs, so those stay tracked and sync while the rest of the state stays
+machine-local.
+User-authored lines are never modified, reordered, or deleted.
 
 The L1 enhancement layer (archex: AST dependency graph / blast radius /
 context bundles) is a separate, optional integration; when absent we degrade
@@ -57,10 +66,30 @@ DEFAULT_CONTRACT = {
     "_note": "mode: OBSERVING record-only / ARMED machine-enforced; files_scope: null=unrestricted or whitelist; deps/hash: ask=confirm-first allow=pass-through. Modify via /osp-arm.",
 }
 
-# OSP volatile-state ignore lines provisioned into the project-root
-# .gitignore. Only these lines are managed; user lines are never touched.
-GITIGNORE_HEADER = "# OSP volatile state (managed by osp-init)"
-GITIGNORE_LINES = [
+# The project-root .gitignore carries exactly one managed block. `.osp/*`
+# keeps the runtime state machine-local while the board, the session plan, and
+# the role worklogs stay tracked: git cannot re-include a file whose parent
+# directory is excluded, so the directory itself is not excluded.
+GITIGNORE_BLOCK = (
+    ">> OSP Plugin",
+    ".osp/*",
+    "!.osp/kanban.md",
+    "!.osp/plan.md",
+    "!.osp/roles/",
+    ".osp/roles/*/worklog.lock",
+    "<< OSP Plugin",
+)
+# The pre-fix 0.7.0 build wrote this three-line block; init upgrades it so the
+# worklogs are tracked again.
+GITIGNORE_V2_BLOCK = (">> OSP Plugin", ".osp/", "<< OSP Plugin")
+# A standalone `.osp/` line anywhere in the file excludes the whole directory
+# and defeats the re-inclusions; init reports it and never edits that line.
+GITIGNORE_CONFLICT = ".osp/"
+# Previous releases provisioned this per-file list. Init migrates the
+# contiguous machine-written block to GITIGNORE_BLOCK and leaves any other
+# line alone; the list is kept for that migration only.
+LEGACY_GITIGNORE_HEADER = "# OSP volatile state (managed by osp-init)"
+LEGACY_GITIGNORE_LINES = (
     ".osp/state.md",
     ".osp/ledger.jsonl",
     ".osp/plan.md",
@@ -82,7 +111,7 @@ GITIGNORE_LINES = [
     ".osp/migrations/",
     ".osp/config.json",
     ".osp/install.json",
-]
+)
 
 STATE_TEXT = (
     "# OSP state (machine-maintained; do not edit by hand; view via /osp-status)\n\n"
@@ -194,6 +223,99 @@ def mermaid_graph(repo_name, entries):
         label = name.replace('"', "#quot;")
         lines.append(f'  ROOT --> {safe}["{label} ({n} items)"]')
     return "\n".join(lines)
+
+
+def _strip_legacy_gitignore_block(lines):
+    """Remove the contiguous legacy managed block; return (lines, removed)."""
+    try:
+        start = lines.index(LEGACY_GITIGNORE_HEADER)
+    except ValueError:
+        return lines, False
+    end = start + 1
+    while end < len(lines) and lines[end].strip() in LEGACY_GITIGNORE_LINES:
+        end += 1
+    if end == start + 1:
+        return lines, False
+    return lines[:start] + lines[end:], True
+
+
+def _has_gitignore_block(lines):
+    size = len(GITIGNORE_BLOCK)
+    block = list(GITIGNORE_BLOCK)
+    return any(lines[index:index + size] == block
+               for index in range(len(lines) - size + 1))
+
+
+def _replace_gitignore_block(lines, old_block):
+    """Replace an exact earlier version of the managed block in place."""
+    old = list(old_block)
+    size = len(old)
+    for index in range(len(lines) - size + 1):
+        if lines[index:index + size] == old:
+            return lines[:index] + list(GITIGNORE_BLOCK) + lines[index + size:], True
+    return lines, False
+
+
+def stale_osp_ignore_line(lines):
+    """Line number of a standalone `.osp/` line, or None.
+
+    Such a line excludes the whole directory, which makes the worklog
+    re-inclusions impossible. Init reports it instead of editing a user line.
+    """
+    for index, line in enumerate(lines):
+        if line.strip() in (GITIGNORE_CONFLICT, GITIGNORE_CONFLICT.rstrip("/")):
+            return index + 1
+    return None
+
+
+def provision_gitignore(path):
+    """Write the single managed block; return (status, stale_line).
+
+    status is created / updated / unchanged. An existing file keeps every user
+    line; only the managed block is added, or an earlier version of it (the
+    legacy per-file list or the whole-directory block) is replaced. A file
+    that already carries the current block is not written at all.
+    """
+    if not os.path.exists(path):
+        with open(path, "w", encoding="utf-8", newline="") as handle:
+            handle.write("\n".join(GITIGNORE_BLOCK) + "\n")
+        return "created", None
+    with open(path, encoding="utf-8-sig") as handle:
+        original = handle.read()
+    lines, migrated = _strip_legacy_gitignore_block(original.splitlines())
+    lines, replaced = _replace_gitignore_block(lines, GITIGNORE_V2_BLOCK)
+    stale = stale_osp_ignore_line(lines)
+    if _has_gitignore_block(lines):
+        if not (migrated or replaced):
+            return "unchanged", stale
+    else:
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines.extend(GITIGNORE_BLOCK)
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write("\n".join(lines) + "\n")
+    return "updated", stale
+
+
+
+def seed_role_worklogs(osp, bundle, write_text):
+    """Create an empty worklog for every bundled role package; never rewrite.
+
+    Returns (seeded, preserved) role ids. A role worklog that already exists
+    is left byte-identical, and a package without SOUL.md is not a role.
+    """
+    seeded, preserved = [], []
+    for role_dir in sorted(Path(bundle).glob("roles/*")):
+        if not (role_dir / "SOUL.md").is_file():
+            continue
+        role = role_dir.name
+        path = Path(osp) / "roles" / role / "worklog.jsonl"
+        if path.exists():
+            preserved.append(role)
+            continue
+        write_text("roles/%s/worklog.jsonl" % role, "")
+        seeded.append(role)
+    return seeded, preserved
 
 
 def parse_args(argv=None):
@@ -318,6 +440,21 @@ def main(argv=None):
                               ensure_ascii=False, indent=2))
     elif os.path.exists(install_path):
         preserved.append("install.json")
+
+    # 0b. Project identity (read by user-scope hooks and the installer).
+    config_path = os.path.join(osp, "config.json")
+    config_note = "existing (preserved)"
+    if os.path.exists(config_path):
+        preserved.append("config.json")
+    elif osp_root:
+        write_text("config.json",
+                   json.dumps({"version": VERSION, "osp_root": osp_root,
+                               "project_id": repo_name},
+                              ensure_ascii=False, indent=2))
+        config_note = "created (version / osp_root / project_id)"
+    else:
+        skipped.append("config.json (OSP_ROOT unresolved)")
+        config_note = "skipped (OSP_ROOT unresolved)"
 
     # 1. git digest
     is_repo, commits = git_state(root)
@@ -447,38 +584,44 @@ def main(argv=None):
             import osp_capabilities
         capability_data = osp_capabilities.scan(root, Path.home())
         capability_path = osp_capabilities.write(
-            root, Path.home(), result=capability_data
+            root, Path.home(), result=capability_data, full=True
         )
         written.append("capabilities.md")
+        written.append("capabilities-full.json")
     except Exception as exc:
         print(f"- capability scan warning: {exc}")
         skipped.append("capabilities.md (scan failed)")
+        skipped.append("capabilities-full.json (scan failed)")
 
-    # 7. .gitignore provisioning (idempotent; only OSP lines are managed).
-    #    Missing file -> create; missing lines -> append under one managed
-    #    header; all present -> no write at all (bytes and mtime unchanged).
+    # 6b. Role worklogs (empty files for every bundled role package; needed by
+    #     `osp_brief` / dispatch, which refuse a role without a worklog).
+    seeded_roles, kept_roles = [], []
+    roles_note = "skipped (OSP_ROOT unresolved)"
+    if osp_root:
+        try:
+            seeded_roles, kept_roles = seed_role_worklogs(
+                osp, osp_root, write_text)
+            roles_note = ("%d seeded, %d preserved"
+                          % (len(seeded_roles), len(kept_roles)))
+        except Exception as exc:
+            failures.append(f"roles: {exc}")
+            roles_note = "skipped (warning above)"
+            print(f"- role worklog warning: {exc}")
+
+    # 7. .gitignore provisioning (idempotent; only the managed block).
+    #    Missing file -> create; missing block -> append; legacy per-file
+    #    block -> replace; block present -> no write at all (bytes unchanged).
     gitignore_path = os.path.join(root, ".gitignore")
     try:
-        if os.path.exists(gitignore_path):
-            with open(gitignore_path, encoding="utf-8-sig") as handle:
-                existing_text = handle.read()
-            present = {line.strip() for line in existing_text.splitlines()}
-            missing = [line for line in GITIGNORE_LINES if line not in present]
-            if missing:
-                separator = ""
-                if existing_text:
-                    separator = ("" if existing_text.endswith("\n") else "\n") + "\n"
-                with open(gitignore_path, "a", encoding="utf-8", newline="") as handle:
-                    handle.write(separator + GITIGNORE_HEADER + "\n"
-                                 + "\n".join(missing) + "\n")
-                written.append(".gitignore (project root)")
-            else:
-                preserved.append(".gitignore (project root)")
+        status, stale = provision_gitignore(gitignore_path)
+        if status == "unchanged":
+            preserved.append(".gitignore (project root)")
         else:
-            with open(gitignore_path, "w", encoding="utf-8", newline="") as handle:
-                handle.write(GITIGNORE_HEADER + "\n"
-                             + "\n".join(GITIGNORE_LINES) + "\n")
             written.append(".gitignore (project root)")
+        if stale:
+            print(f"- gitignore warning: line {stale} `.osp/` excludes the whole "
+                  "directory and defeats the worklog re-inclusions; remove that "
+                  "line to sync kanban and role worklogs")
     except Exception as exc:
         failures.append(f".gitignore: {exc}")
 
@@ -504,8 +647,11 @@ def main(argv=None):
         print(f"- Contract: {mode_note}")
     print("- Three-line status: .osp/state.md | ledger: .osp/ledger.jsonl")
     print(f"- Kanban: .osp/kanban.md — {board_note}; created only when missing, existing rows preserved")
+    print(f"- Project identity: .osp/config.json — {config_note}")
+    print(f"- Role worklogs: .osp/roles/<id>/worklog.jsonl — {roles_note}")
     if capability_data is not None and capability_path is not None:
         print(f"- Capability inventory: {capability_path}")
+        print("- Full inventory: .osp/capabilities-full.json (query with --find; never read whole)")
         print(
             f"  agents: {len(capability_data['agents'])}; "
             f"project skills: {len(capability_data['project_skills'])}; "
