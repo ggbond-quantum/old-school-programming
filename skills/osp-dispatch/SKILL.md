@@ -19,11 +19,13 @@ Exactly two parts: the placement self-check, then dispatch execution.
 ### Part 1 — Placement self-check (required)
 
 Worktree + branch = the bot's work area. Every role receiving an Orca
-handoff runs this check before any stage work. Run the mechanical checker
-first; a failure blocks dispatch:
+handoff runs this check before any stage work. Orca opens a bot chat in
+the bot's default workspace, not the item worktree — so step 0 is the
+cd. Run the mechanical checker first; a failure blocks dispatch:
 
 ```
-python scripts/osp_dispatch_check.py --item K<n> [--worktree <receipt-path>]
+cd <brief's ## Working directory>
+python scripts/osp_dispatch_check.py --item K<n> --worktree <receipt-path>
 ```
 
 1. Workspace maps to the item: correct repository and work-item branch
@@ -33,7 +35,9 @@ python scripts/osp_dispatch_check.py --item K<n> [--worktree <receipt-path>]
    as-is; the receipt path is the placement of record.
 3. Missing worktree/branch: ask the user whether to create it with
    `orca worktree create` (workspace `K<n>-<slug>`, explicit branch); never
-   create silently. Wrong checkout: switch, or ask the user.
+   create silently. Wrong checkout: `cd` to the brief's `## Working
+   directory` (the receipt path); ask the user only when that path does
+   not exist.
 4. Record the outcome in the role worklog; the router pre-creates, this
    self-check is the fallback.
 
@@ -47,9 +51,12 @@ rules, command shapes, parallel limits, recovery — is
 `references/execution.md`; the six steps:
 
 1. **Brief**: `python scripts/osp_brief.py --item K<n> --role <id>` with
-   target/change/constraints/may-edit/evidence; it refuses missing
+   target/change/constraints/may-edit/evidence and the required
+   `--placement <receipt-path>` (the absolute `orca worktree create` path,
+   rendered as the brief's `## Working directory`); it refuses missing
    role/SOUL.md/primary document (except T-small), non-`doing` items, bad
-   excerpts/manifests, oversized context — never hand-write a brief. New
+   excerpts/manifests, oversized context, placement-less/relative/absent
+   paths — never hand-write a brief. New
    triggers drained (`osp_trigger.py list --item K<n> --status new`), latest
    thread events in the brief, `route=am|ticket` handled first; no bot:
    record `ROUTING_GAP` and stop.
@@ -88,6 +95,6 @@ sessions follow `../osp-tickets/SKILL.md`.
 
 - Stop on `ROUTING_GAP`, a failed placement check, or Orca unavailable; the
   item stays `blocked` and the blocker is reported.
-- No silent worktree/branch creation, no briefless dispatch, no worker
-  substitute for a bot handoff.
+- No silent worktree/branch creation, no briefless dispatch, no
+  placement-less dispatch, no worker substitute for a bot handoff.
 - Never self-accept.
