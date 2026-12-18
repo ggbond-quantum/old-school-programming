@@ -149,3 +149,4 @@
 | K140 | Unify slice dispatch: one session per slice in the parent worktree, osp-tickets owns the rule | architecture | done | docs/adr/2026-12-16-unified-slice-dispatch.md | 2026-12-16T22:52:40 | done=8154d6b |  |
 | K141 | Retire the bootstrap contract mechanism (skill recipe, script, evals, docs, tests) | feature | done | .osp/plan.md | 2026-12-16T23:15:13 | done=db88d05 |  |
 | K142 | Create the full SAD in cold-start mode on any route when no SAD exists | feature | done | .osp/plan.md | 2026-12-17T00:56:09 | done=adbe8ac |  |
+| K144 | Merge gate: allow trailing .osp-only state folds after the evidenced commit | bug | doing | docs/specs/2026-12-18-merge-gate-state-tail.md | 2026-12-18T14:42:07 | done=03a37fc |  |
