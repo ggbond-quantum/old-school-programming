@@ -35,8 +35,12 @@ Full mode; `customize` and `project-context` are Recipes.
 
 Run `python "<resolved>/osp_init.py" --root "<project root>"`. Never hand-edit
 generated files. The script is idempotent: preserves existing state, rewrites
-context digests, rescans capabilities. It provisions the project-root `.gitignore` (create when missing, append missing
-OSP lines, byte-identical when complete). Report failed writes exactly; no
+context digests, rescans capabilities, writes `config.json`, the full
+capability inventory, and empty role worklogs when missing. It provisions one
+managed block in the project-root `.gitignore` (`>> OSP Plugin` … `<< OSP
+Plugin`): ignores `.osp/*` and re-includes the board, `plan.md`, and the role
+worklogs so they sync; created, migrated from an earlier block, or
+byte-identical when complete. Report failed writes exactly; no
 destructive retry. It prints its own `Check:` line from the read-only
 `scripts/osp_check.py`.
 
@@ -87,9 +91,9 @@ not expand the mermaid graph.
 ### Never
 
 - Do not create source files, documents, a README, or a git repository; only
-  `.osp/` and the OSP ignore lines in the project-root `.gitignore`.
-- Do not ignore the whole `.osp/` directory (kanban and worklogs are committed
-  state); never modify, reorder, or delete user-authored `.gitignore` lines.
+  `.osp/` and the OSP managed block in the project-root `.gitignore`.
+- Provision only the managed `>> OSP Plugin` / `.osp/` / `<< OSP Plugin`
+  block; never modify, reorder, or delete user-authored `.gitignore` lines.
 - Do not overwrite existing `contract.json`, `state.md`, or `kanban.md`; do not
   change the enforcement mode.
 - Do not auto-install hooks, auto-arm, or auto-triage.
